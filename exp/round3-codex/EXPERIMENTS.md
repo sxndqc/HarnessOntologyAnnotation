@@ -1,7 +1,7 @@
 # 第三轮实验说明（交给 Codex 执行）
 
 本文件是第三轮实验的完整说明：要回答的问题、每个实验的设定和命令、打分、分析和验收标准。
-所有脚本和数据都已经在 `exp/round3/` 里准备好（见第 3 节），能直接跑。没有写好的只有几个分析脚本
+所有脚本和数据都已经在 `exp/round3-codex/` 里准备好（见第 3 节），能直接跑。没有写好的只有几个分析脚本
 和两个可选工具，第 5、6 节给了它们的规格。
 
 论文在单独的私有仓库 `harness-reflect-paper`（与 Overleaf 同步），已经按这三个问题重写：已有的
@@ -65,7 +65,7 @@
 
 ## 2. 准备环境
 
-在 `exp/round3/` 下执行：
+在 `exp/round3-codex/` 下执行：
 
 ```bash
 pip install -r requirements.txt
@@ -151,7 +151,7 @@ rm -rf reflect/fake-* runs/d4-notes/*-fake-* reflect/manifest.json   # 测完删
 
 ## 4. 实验
 
-所有命令都在 `exp/round3/` 下执行。`run_codex.py` 可以中断后接着跑：已经完成的文档会跳过。
+所有命令都在 `exp/round3-codex/` 下执行。`run_codex.py` 可以中断后接着跑：已经完成的文档会跳过。
 遇到用量限制时，它会等待后重试；限制一直不解除就停下来，以退出码 3 结束，之后再跑同一条命令即可。
 
 ### E0 所有手段一起，只用 clean 数据（P0）

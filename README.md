@@ -14,17 +14,17 @@
 
 论文的 LaTeX 在单独的私有仓库 [sxndqc/harness-reflect-paper](https://github.com/sxndqc/harness-reflect-paper)，与 Overleaf 同步（整个本仓库有 4,700 多个文件、约 190 MB，超过 Overleaf 的限制，所以论文单独放）。本仓库是实验：
 
-- `exp/round3/`：本文的实验。`EXPERIMENTS.md`（中文）是交给 Codex 的完整实验说明：每个实验的命令、分析脚本、优先级、成本和验收清单；`README.md` 说明代码。
+- `exp/round3-codex/`：本文的实验。`EXPERIMENTS.md`（中文）是交给 Codex 的完整实验说明：每个实验的命令、分析脚本、优先级、成本和验收清单；`README.md` 说明代码。
 - `exp/review-round2/`、`exp/` 的其他目录：前两轮实验。第三轮沿用第二轮的打分代码。
 - `archive/v2-annoforge/`：上一版论文（AnnoForge）；`archive/v1`、`archive/B-instruction`：更早的版本；`obsolete/`：AnnoForge 版的数据。
 - `notes/`：参考文献核实记录。
 
 ## 更新论文里的数字
 
-论文正文的每个数字都是宏 `\res{设定}{组}{指标}`，取自论文仓库的 `tables/r3numbers.tex`；这个文件由本仓库的 `exp/round3/scripts/paper_numbers.py` 生成，不要手改。还没有的数字显示为红色 **TBD**，还没做的实验的解读显示为红色方括号（`\gap{...}`），所以任何阶段都能编译。
+论文正文的每个数字都是宏 `\res{设定}{组}{指标}`，取自论文仓库的 `tables/r3numbers.tex`；这个文件由本仓库的 `exp/round3-codex/scripts/paper_numbers.py` 生成，不要手改。还没有的数字显示为红色 **TBD**，还没做的实验的解读显示为红色方括号（`\gap{...}`），所以任何阶段都能编译。
 
 ```bash
-cd exp/round3
+cd exp/round3-codex
 python3 pipeline/score.py --set all                                  # -> analysis/scores.json
 python3 scripts/paper_numbers.py --paper ../../../harness-reflect-paper   # -> analysis/r3numbers.tex 和论文仓库的 tables/r3numbers.tex
 ```
@@ -34,5 +34,5 @@ python3 scripts/paper_numbers.py --paper ../../../harness-reflect-paper   # -> a
 ## 现状
 
 - 已有数字：一行描述 vs. 完整 guideline 作为文件，juːmæʧ 32.6 → 35.8（共享任务两个微调系统为 23.8 和 22.2）；按 AnCast++，提升来自句图和时间关系，模态和共指几乎不变。这两组暂用第二轮的运行，第三轮重跑完成后自动替换（论文里带"来自第二轮"的标记）。
-- 其余实验待 Codex 按 `exp/round3/EXPERIMENTS.md` 运行。
+- 其余实验待 Codex 按 `exp/round3-codex/EXPERIMENTS.md` 运行。
 - 一个已修复的发现：第一版 guideline 搜索工具漏掉了 13 个缩进的标题，约 14% 的 guideline 被归到错误的章节下；论文 RQ1 里写了这一点，所有实验用修复后的工具。
