@@ -14,9 +14,11 @@
 
 论文的 LaTeX 在单独的私有仓库 [sxndqc/harness-reflect-paper](https://github.com/sxndqc/harness-reflect-paper)，与 Overleaf 同步（整个本仓库有 4,700 多个文件、约 190 MB，超过 Overleaf 的限制，所以论文单独放）。本仓库是实验：
 
-- `exp/round3-codex/`：本文的实验。`EXPERIMENTS.md`（中文）是交给 Codex 的完整实验说明：每个实验的命令、分析脚本、优先级、成本和验收清单；`README.md` 说明代码。
-- `exp/review-round2/`、`exp/` 的其他目录：前两轮实验。第三轮沿用第二轮的打分代码。
-- `archive/v2-annoforge/`：上一版论文（AnnoForge）；`archive/v1`、`archive/B-instruction`：更早的版本；`obsolete/`：AnnoForge 版的数据。
+- `exp/round3-codex/`：本文的实验。`EXPERIMENTS.md`（中文）是交给 Codex 的完整实验说明：每个实验的命令、分析脚本、优先级、成本和验收清单；`README.md` 说明代码。`scripts/paper_numbers.py` 也负责把下面几处已有的结果写进论文。
+- `exp/round3/`：主分支上另一个会话做的 Claude Sonnet 5.5 实验（原样保留，不要改）：五个设定在 4 篇截到 25 句的测试文档上各跑 10 次，训练集审阅和修订版 gold（模型审阅，未经人工确认），三种反思方法各两轮，以及论文原方法的 12 轮改进。先看 `exp/round3/analysis/report.html`、`ancast-report.html`。论文第 7 节（Section `sec:sonnet`）用的就是它的 `analysis/ancast.json`。
+- `exp/review-round2/`：第二轮 Codex（GPT-6.1-sol）实验，4 个设定 × 2 种措辞 × 48 篇（`runs/s0-oneline`、`s1-full`、`s3-all`、`a2-sentence-all`）。论文用其中的一行描述和完整 guideline 文件两组暂代第三轮重跑；整篇标（`s3-all`）和逐句标（`a2-sentence-all`）的 gold 检索同时检索了 clean 和非 clean 训练数据，论文里带 † 注明。
+- `exp/runs/`：第一轮，只有 3 篇测试文档（zh-0028、zh-0032、en-0008），Opus 5.5 和 GPT-6.1-sol 走 API、Claude Code 各一次；论文附录“Earlier Runs”。第三轮沿用这些轮次的打分代码。
+- `archive/v2-annoforge/`：上一版论文（AnnoForge）；它的反思轨迹（中文、英文各 10 轮）在新论文 RQ3 的 pilot 和附录里，英文那条用了非 clean 训练数据、测试含 en-0008，已注明；`archive/v1`、`archive/B-instruction`：更早的版本；`obsolete/`：AnnoForge 版的数据。
 - `notes/`：参考文献核实记录。
 
 ## 更新论文里的数字
@@ -25,7 +27,7 @@
 
 ```bash
 cd exp/round3-codex
-python3 pipeline/score.py --set all                                  # -> analysis/scores.json
+python3 pipeline/score.py --set test                                 # -> analysis/scores.json（--set all 另含训练块）
 python3 scripts/paper_numbers.py --paper ../../../harness-reflect-paper   # -> analysis/r3numbers.tex 和论文仓库的 tables/r3numbers.tex
 ```
 
@@ -33,6 +35,10 @@ python3 scripts/paper_numbers.py --paper ../../../harness-reflect-paper   # -> a
 
 ## 现状
 
-- 已有数字：一行描述 vs. 完整 guideline 作为文件，juːmæʧ 32.6 → 35.8（共享任务两个微调系统为 23.8 和 22.2）；按 AnCast++，提升来自句图和时间关系，模态和共指几乎不变。这两组暂用第二轮的运行，第三轮重跑完成后自动替换（论文里带"来自第二轮"的标记）。
+- 论文里已有的数字：
+  - 一行描述 vs. 完整 guideline 作为文件：AnCast++ 34.8 → 39.9（共享任务两个微调系统 28.4 和 26.1），提升来自句图和时间关系。这两组暂用第二轮的运行，第三轮重跑完成后自动替换。
+  - 第二轮整篇标 42.5、逐句标 44.5（带 †，gold 检索含非 clean 数据）。
+  - Sonnet 重复实验（均值、标准差、Welch 区间、置换检验、Holm 校正）。
+  - 第一轮 3 篇文档的试跑；AnnoForge 中英文反思轨迹。
 - 其余实验待 Codex 按 `exp/round3-codex/EXPERIMENTS.md` 运行。
 - 一个已修复的发现：第一版 guideline 搜索工具漏掉了 13 个缩进的标题，约 14% 的 guideline 被归到错误的章节下；论文 RQ1 里写了这一点，所有实验用修复后的工具。

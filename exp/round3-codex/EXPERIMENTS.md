@@ -41,8 +41,9 @@
    - 测试：30 个测试文件，gold 是 UMR 2.2 test-gold（`data/gold_st22`）。
    - 训练：`resources/training/training-clean`。它去掉了 english_umr-0001 和 english_umr-0003，因为这两篇和
      测试文件 en-0006、en-0008 是同一篇文本。
-   - 不用 dirty 数据，也不用第二轮的 s3-all、a2-sentence-all 结果：它们的 search_annotations 检索了
-     dirty 数据，所以 E0 要用 s3-all-clean 重跑。
+   - 不用 dirty 数据，也不拿第二轮的 s3-all、a2-sentence-all 结果当任何条件的结果：它们的 search_annotations
+     检索了 dirty 数据，所以 E0 要用 s3-all-clean 重跑。论文只把它们（`s3-tools-round2`、`a2-sentence-round2`）
+     和第一轮 3 篇文档的试跑（`pilot-*`）作为带标记的对照列出，`paper_numbers.py` 自动生成，不用处理。
 2. **en-0008 不计入任何汇总**（`docs.json` 里 `"aggregate": false`）。它 9 句里有 7 句原文出现在完整
    guideline 里，也在训练文件 english_umr-0003 里。这篇照常跑、照常打分，单独列出（组名 `en0008`）。
    en-0005 和 en-0007 是同一篇文本、两份不同的 gold，按 shared task 的设定都计入。
@@ -60,6 +61,8 @@
 
    transcript、TASK.md、raw.txt 不提交（`.gitignore` 已经写好），但要在本机保留到论文完成，
    检索日志分析和个案分析会用到它们。
+7. **不要改 `exp/round3/`。**那是主分支上另一个会话做的 Claude Sonnet 5.5 实验，用户决定原样保留；
+   `paper_numbers.py` 只读它的 `analysis/ancast.json` 和 `skills/*.meta.json`（论文第 7 节，设定名 `sn-...`）。
 
 ---
 

@@ -25,6 +25,20 @@ is printed as a red TBD, so the paper compiles before every experiment is done. 
             reflection only: kept, tried (proposals kept / tried), chars (size of the notes)
 
 One decimal everywhere; differences with a sign.
+
+Also the numbers of the other round-3 study, exp/round3 (Claude Sonnet 5.5 through the claude CLI, ten runs per
+setting on four test documents cut to 25 sentences; its own scoring in exp/round3/analysis/ancast.json), under
+settings that start with sn- (sonnet_numbers below):
+
+  setting   sn-s0 sn-s1 sn-s2g sn-s2p sn-s3 (its five settings), sn-m1r1 ... sn-m3r2 (s3 with the skill of
+            reflection method 1-3 after round 1-2), sn-pmh1 ... sn-pmh4 (s3 with the paper-method skill after
+            training document 1-4); a test sn-<a>-<b> (b compared with a)
+  group     all (the four test documents), zh, en (two each), train (the four training documents, original
+            gold), trainrev (the same against the model-revised gold)
+  metric    comp sent modal temporal coref jm (mean over the runs), <metric>-sd, n (runs); for a test
+            <metric>-d (b minus a), -lo -hi (Welch 95% interval), -p (exact permutation test), -ph (Holm),
+            p values with their relation ("= 0.051", "< 0.001");
+            for a skill chars, bullets
 """
 import argparse
 import json
@@ -42,6 +56,8 @@ BASE = "g1-abridged"
 METRICS = ("jm", "comp", "sent", "modal", "temporal", "coref")
 # settings whose round-2 runs are used while the round-3 runs are missing (config.json "reuse_from_round2")
 FALLBACK = {"g0-oneline": "g0-oneline-round2", "g2-full-file": "g2-full-file-round2"}
+# round 1's model folders (config.json "pilot_round1")
+PILOT_MODELS = {"claude-opus-5-5-v2": "opus", "gpt-6.1-sol-medium": "gpt", "claude-code": "cc"}
 
 
 def reference(setting):
@@ -104,6 +120,8 @@ def setting_names(system, manifest):
     cond, label = system.split("/", 1)
     if label == "release":          # a shared-task system: one run, no wordings
         return [cond], "release"
+    if cond.startswith("pilot-"):     # round 1's pilot: one run per model, three documents
+        return ["%s-%s" % (cond, PILOT_MODELS.get(label, label))], "release"
     m = re.match(r"^.*?-(r[12])(?:-(.*))?$", label)
     if not m:
         return [], None
@@ -126,8 +144,72 @@ def setting_names(system, manifest):
 def fmt(x, signed=False):
     if x is None:
         return None
+    if round(x, 1) == 0:
+        x = 0.0             # no "-0.0"
     s = ("%+.1f" if signed else "%.1f") % x
     return s.replace("-", "$-$") if signed else s
+
+
+SONNET = os.path.join(os.path.dirname(PKG), "round3")
+SN_COND = {"s0-oneline": "s0", "s1-abridged": "s1", "s2-guideline-search": "s2g", "s2-propbank-search": "s2p",
+           "s3-full-two-tool": "s3"}
+SN_GROUP = {"test": "all", "test-zh": "zh", "test-en": "en", "train": "train", "train-rev": "trainrev"}
+SN_METRIC = {"comp": "comp", "sent": "sent", "modal": "modal", "temporal": "temporal", "coref": "coref", "jumach": "jm"}
+
+
+def sn_name(cond):
+    """sn-<short name> of an exp/round3 condition (s3-full-two-tool+m1-r1 -> sn-m1r1)."""
+    if "+" in cond:
+        return "sn-" + cond.split("+", 1)[1].replace("-", "")
+    return "sn-" + SN_COND[cond]
+
+
+def fmt_p(p):
+    """A p value with its relation, for "$p$\\res{...}{...}{comp-ph}": "${}<{}0.001$" or "${}={}0.051$"."""
+    return "${}<{}0.001$" if p < 0.001 else "${}={}%.3f$" % p
+
+
+def sonnet_numbers():
+    """{(setting, group, metric): text} from exp/round3/analysis/ancast.json and exp/round3/skills/*.meta.json."""
+    path = os.path.join(SONNET, "analysis", "ancast.json")
+    if not os.path.exists(path):
+        return {}
+    J = json.load(open(path, encoding="utf-8"))
+    out = {}
+    for g, conds in J["data"].items():
+        for cond, ms in conds.items():
+            n = sn_name(cond)
+            for k, xs in ms.items():
+                if k not in SN_METRIC or not xs:
+                    continue
+                m = SN_METRIC[k]
+                mean = sum(xs) / len(xs)
+                out[(n, SN_GROUP[g], m)] = fmt(mean)
+                if len(xs) > 1:
+                    sd = (sum((x - mean) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+                    out[(n, SN_GROUP[g], m + "-sd")] = fmt(sd)
+                if k == "comp":
+                    out[(n, SN_GROUP[g], "n")] = "%d" % len(xs)
+    for g, fams in J["tests"].items():
+        for fam, tests in fams.items():
+            for key, t in tests.items():
+                k, a, b = key.split("|")
+                if k not in SN_METRIC:
+                    continue
+                n = "%s-%s" % (sn_name(a), sn_name(b)[3:])
+                m = SN_METRIC[k]
+                out[(n, SN_GROUP[g], m + "-d")] = fmt(t["d"], signed=True)
+                out[(n, SN_GROUP[g], m + "-lo")] = fmt(t["lo"], signed=True)
+                out[(n, SN_GROUP[g], m + "-hi")] = fmt(t["hi"], signed=True)
+                out[(n, SN_GROUP[g], m + "-p")] = fmt_p(t["p_perm"])
+                out[(n, SN_GROUP[g], m + "-ph")] = fmt_p(t["p_holm"])
+    for meta in sorted(os.listdir(os.path.join(SONNET, "skills"))):
+        if meta.endswith(".meta.json"):
+            j = json.load(open(os.path.join(SONNET, "skills", meta), encoding="utf-8"))
+            n = "sn-" + meta[:-len(".meta.json")].replace("-", "")
+            out[(n, "all", "chars")] = "{:,}".format(j["chars"])
+            out[(n, "all", "bullets")] = "%d" % j["bullets"]
+    return out
 
 
 def main():
@@ -151,12 +233,18 @@ def main():
     lines, values = [], {}
     for n, runs in sorted(per.items()):
         for run, s in sorted(runs.items()):
+            if run == "release":    # one run: the plain metric below is the run
+                continue
             for g, row in s.items():
                 for k, v in row.items():
                     values[(n, g, "%s-%s" % (k, run))] = v
         if set(runs) == {"release"}:
             for g, row in runs["release"].items():
+                if n.startswith("pilot-") and g in ("all", "zhen"):     # the same files as zh
+                    continue
                 for k, v in row.items():
+                    if n.startswith("pilot-") and k.startswith("j-"):
+                        continue
                     values[(n, g, k)] = v
         if len(runs) == 2:
             a, b = runs["r1"], runs["r2"]
@@ -205,8 +293,11 @@ def main():
         else:
             val = fmt(v, signed=k.startswith("d-"))
         lines.append("\\setres{%s}{%s}{%s}{%s}" % (n, g, k, val))
+    for (n, g, k), v in sorted(sonnet_numbers().items()):
+        lines.append("\\setres{%s}{%s}{%s}{%s}" % (n, g, k, v))
     text = ("% generated by exp/round3-codex/scripts/paper_numbers.py (HarnessOntologyAnnotation) from "
-            "exp/round3-codex/analysis/scores.json and exp/round3-codex/reflect/; do not edit\n" + "\n".join(lines) + "\n")
+            "exp/round3-codex/analysis/scores.json, exp/round3-codex/reflect/ and exp/round3/analysis/ancast.json; "
+            "do not edit\n" + "\n".join(lines) + "\n")
     for out in outs:
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8") as f:

@@ -32,3 +32,10 @@ full-guidelines-as-a-file runs, test files only, as `g0-oneline-round2` and `g2-
 at en-0008 as an example, so round 3 reruns both as `g0-oneline` and `g2-full-file` with this round's inline task
 (EXPERIMENTS.md, E1a). Until those runs exist, `paper_numbers.py` prints round 2's numbers under the round-3
 names and marks them (`\res{<setting>}{all}{fromround2}`).
+
+Scored for the record and marked in the paper, not replacements: round 2's whole-document and sentence-by-sentence
+runs with all three tools (`s3-tools-round2`, `a2-sentence-round2`; their gold search read the clean and the
+non-clean training data), and round 1's pilot runs on three documents (`config.json` `pilot_round1`, settings
+`pilot-<setting>-<model>`). `paper_numbers.py` also writes the numbers of the other round-3 study, exp/round3
+(Claude Sonnet 5.5, ten runs per setting; settings `sn-...` with means, standard deviations and tests), from its
+`analysis/ancast.json`; it only reads that folder.

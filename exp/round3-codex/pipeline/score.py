@@ -43,7 +43,8 @@ _spec = {}
 
 
 def systems(want_conds=None):
-    """[(system name, folder)]: runs/<cond>/<label>/, the reused round-2 folders and the shared-task systems."""
+    """[(system name, folder)]: runs/<cond>/<label>/, the reused round-2 folders, round 1's pilot folders
+    (config.json "pilot_round1", one subfolder per model) and the shared-task systems."""
     out = []
     if os.path.isdir(C.RUNS):
         for cond in sorted(os.listdir(C.RUNS)):
@@ -53,7 +54,7 @@ def systems(want_conds=None):
                 f = os.path.join(C.RUNS, cond, label)
                 if os.path.isdir(f) and any(x.endswith(".umr") for x in os.listdir(f)):
                     out.append(("%s/%s" % (cond, label), f))
-    for name, rel in C.CONFIG.get("reuse_from_round2", {}).items():
+    for name, rel in list(C.CONFIG.get("reuse_from_round2", {}).items()) + list(C.CONFIG.get("pilot_round1", {}).items()):
         if want_conds and name not in want_conds:
             continue
         base = os.path.normpath(os.path.join(C.PKG, rel))
