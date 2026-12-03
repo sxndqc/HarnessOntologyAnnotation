@@ -1,6 +1,7 @@
 # Round 3: what helps an LLM annotate UMR (guidelines, tools, gold data)
 
-The experiments of the paper (repository root: `main.tex`, `sections/`), organised by its three questions:
+The experiments of the paper (its LaTeX is the private repository HarnessOntologyAnnotation-paper, synced with
+Overleaf), organised by its three questions:
 can the model use the **guidelines** (in context, through search, with a learned search policy), can it use
 **tools** such as PropBank, and can it use **gold data** (few-shot examples, search, reflection on gold).
 
@@ -15,8 +16,9 @@ can the model use the **guidelines** (in context, through search, with a learned
 - `pipeline/`: `run_codex.py` (annotate), `score.py` (juːmæʧ, AnCast++, umrjudge), `ancast_run.py`, `common.py`.
 - `scripts/reflect/`: GEPA (`gepa_run.py`) and git-style edits (`gitedit_run.py`) on the notes or the search
   policy; `notes_test.py` runs learned notes on the test files.
-- `scripts/paper_numbers.py`: `analysis/scores.json` and `reflect/` -> `../../tables/r3numbers.tex`, which the
-  paper reads (`\res{setting}{group}{metric}`; a number not there yet prints as TBD).
+- `scripts/paper_numbers.py`: `analysis/scores.json` and `reflect/` -> `analysis/r3numbers.tex`; with
+  `--paper <checkout of the paper repository>` also its `tables/r3numbers.tex`, which the paper reads
+  (`\res{setting}{group}{metric}`; a number not there yet prints as TBD).
 - `tools/`: the search tools the annotator calls (a copy of round 2's, with the guideline-heading fix and a
   record of what each call returned).
 

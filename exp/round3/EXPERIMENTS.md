@@ -4,10 +4,11 @@
 所有脚本和数据都已经在 `exp/round3/` 里准备好（见第 3 节），能直接跑。没有写好的只有几个分析脚本
 和两个可选工具，第 5、6 节给了它们的规格。
 
-论文（仓库根目录的 `main.tex`、`sections/`）已经按这三个问题重写：已有的数字已经填进去，缺的数字显示为
-红色 TBD。论文里所有数字都从 `tables/r3numbers.tex` 读（`\res{设定}{语言}{指标}`），这个文件由
-`scripts/paper_numbers.py` 生成。**不要改论文正文**：跑完实验、更新 `tables/r3numbers.tex` 和
-`analysis/` 就够了，正文由我们来写。
+论文在单独的私有仓库 `HarnessOntologyAnnotation-paper`（与 Overleaf 同步），已经按这三个问题重写：已有的
+数字已经填进去，缺的数字显示为红色 TBD。论文里所有数字都从它的 `tables/r3numbers.tex` 读
+（`\res{设定}{语言}{指标}`），这个文件由本仓库的 `scripts/paper_numbers.py` 生成，本仓库保留一份
+`analysis/r3numbers.tex`。**不要改论文正文**：跑完实验、更新 `analysis/`（含 `analysis/r3numbers.tex`）
+就够了，正文由我们来写，数字由我们拷到论文仓库。论文用到的全部数字键见第 6 节。
 
 ---
 
@@ -55,8 +56,7 @@
    - `runs/` 下每篇的 `.umr`、`.meta.json`、`.trace.json`、`.tool_calls.jsonl`，以及反思条件的
      `_notes.md`、`_search_policy.md`；
    - `reflect/` 下除 `fake-*` 以外的全部；
-   - `analysis/` 下的 `.md`、`.json`；
-   - `../../tables/r3numbers.tex`。
+   - `analysis/` 下的 `.md`、`.json`，以及 `analysis/r3numbers.tex`。
 
    transcript、TASK.md、raw.txt 不提交（`.gitignore` 已经写好），但要在本机保留到论文完成，
    检索日志分析和个案分析会用到它们。
@@ -138,7 +138,7 @@ rm -rf reflect/fake-* runs/d4-notes/*-fake-* reflect/manifest.json   # 测完删
 |---|---|
 | `pipeline/run_codex.py` | 跑标注（第二轮的改版，见文件头说明） |
 | `pipeline/score.py` | 打分：juːmæʧ、AnCast++、umrjudge 一起算，结果按文件缓存 |
-| `scripts/paper_numbers.py` | 由 `analysis/scores.json` 和 `reflect/` 生成 `../../tables/r3numbers.tex` |
+| `scripts/paper_numbers.py` | 由 `analysis/scores.json` 和 `reflect/` 生成 `analysis/r3numbers.tex`（`--paper <论文仓库>` 同时写进论文仓库） |
 | `scripts/reflect/core.py` | 反思实验的公共部分：标注、打分、反馈文本、调用反思模型、泄漏检查 |
 | `scripts/reflect/gepa_run.py` | GEPA 进化 notes 或检索策略 |
 | `scripts/reflect/gitedit_run.py` | git-style edit 进化 notes |
@@ -523,7 +523,7 @@ python3 scripts/reflect/notes_test.py --all
 
 ```bash
 python3 pipeline/score.py --jobs 8          # 全部 runs/，加上复用的第二轮结果
-python3 scripts/paper_numbers.py            # 生成 ../../tables/r3numbers.tex
+python3 scripts/paper_numbers.py            # 生成 analysis/r3numbers.tex
 ```
 
 - `pipeline/score.py` 对每个输出同时算三种分数，按 (输出, gold) 的内容缓存：
@@ -624,7 +624,7 @@ JSON（`analysis/search_log.json`、`propbank_use.json`、`reflection_curves.jso
 
 - [ ] P0 每个条件：每篇两种措辞都有 `.umr`，没有 `.failed.json`。有失败的，在 `notes/` 里记下原因。
 - [ ] `.meta.json` 的 `audit` 都看过：有越界读取（读包里的 gold、训练文件、联网）的会话要重跑，并记录。
-- [ ] `analysis/scores.md`、`tables/r3numbers.tex` 是最新的。
+- [ ] `analysis/scores.md`、`analysis/r3numbers.tex` 是最新的。
 - [ ] 反思：
   - 每条轨迹有 `run.json`、`best.md`，以及 `lineage.json`（GEPA）或 `history.json`（git-edit），
     还有 `proposals/`；
