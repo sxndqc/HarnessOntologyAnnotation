@@ -35,7 +35,7 @@ settings that start with sn- (sonnet_numbers below):
             training document 1-4); a test sn-<a>-<b> (b compared with a)
   group     all (the four test documents), zh, en (two each), train (the four training documents, original
             gold), trainrev (the same against the model-revised gold)
-  metric    comp sent modal temporal coref jm (mean over the runs), <metric>-sd, n (runs); for a test
+  metric    comp sent modal temporal coref jm j-<check> (mean over the runs), <metric>-sd, n (runs); for a test
             <metric>-d (b minus a), -lo -hi (Welch 95% interval), -p (exact permutation test), -ph (Holm),
             p values with their relation ("= 0.051", "< 0.001");
             for a skill chars, bullets
@@ -170,7 +170,8 @@ def fmt_p(p):
 
 
 def sonnet_numbers():
-    """{(setting, group, metric): text} from exp/round3/analysis/ancast.json and exp/round3/skills/*.meta.json."""
+    """{(setting, group, metric): text} from exp/round3/analysis/ancast.json (AnCast++, juːmæʧ, tests),
+    exp/round3/analysis/scores.json (umrjudge F1 per check, j-<check>) and exp/round3/skills/*.meta.json."""
     path = os.path.join(SONNET, "analysis", "ancast.json")
     if not os.path.exists(path):
         return {}
@@ -203,6 +204,19 @@ def sonnet_numbers():
                 out[(n, SN_GROUP[g], m + "-hi")] = fmt(t["hi"], signed=True)
                 out[(n, SN_GROUP[g], m + "-p")] = fmt_p(t["p_perm"])
                 out[(n, SN_GROUP[g], m + "-ph")] = fmt_p(t["p_holm"])
+    spath = os.path.join(SONNET, "analysis", "scores.json")
+    if os.path.exists(spath):       # umrjudge F1 per check, pooled over a run's documents, mean over runs
+        S = json.load(open(spath, encoding="utf-8"))
+        checks = set(S["checks"])
+        for g, grp in S["groups"].items():
+            if g not in SN_GROUP:
+                continue
+            for cond, row in grp["conditions"].items():
+                for k, v in row.items():
+                    if k in checks and isinstance(v, dict) and v.get("mean") is not None:
+                        out[(sn_name(cond), SN_GROUP[g], "j-" + k)] = fmt(v["mean"])
+                        if v.get("sd") is not None:
+                            out[(sn_name(cond), SN_GROUP[g], "j-%s-sd" % k)] = fmt(v["sd"])
     for meta in sorted(os.listdir(os.path.join(SONNET, "skills"))):
         if meta.endswith(".meta.json"):
             j = json.load(open(os.path.join(SONNET, "skills", meta), encoding="utf-8"))
