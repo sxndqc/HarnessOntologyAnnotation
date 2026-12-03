@@ -11,7 +11,7 @@ The paper reads every number with \\res{setting}{group}{metric} (main.tex); a nu
 is printed as a red TBD, so the paper compiles before every experiment is done. Each line here is
 \\setres{setting}{group}{metric}{value}.
 
-  setting   a condition (g1-abridged, g3-search, d2-fewshot-retr, s3-all-clean, ...; g0-oneline and
+  setting   st-orange, st-sema (the shared-task systems' released outputs), a condition (g1-abridged, g3-search, d2-fewshot-retr, s3-all-clean, ...; g0-oneline and
             g2-full-file are round 2's runs, g0-oneline-round2 and g2-full-file-round2, until the round-3 runs
             are there: then \\setres{<setting>}{all}{fromround2}{1} is not written), or a reflection checkpoint <trajectory>-k<k> / <trajectory>-best
             (reflect/manifest.json; the empty notes: notes-empty), or an ablation tag (notes_test.py --tag)
@@ -102,6 +102,8 @@ def scores(files):
 def setting_names(system, manifest):
     """The settings a system (<cond>/<label>) stands for, and its wording (r1/r2)."""
     cond, label = system.split("/", 1)
+    if label == "release":          # a shared-task system: one run, no wordings
+        return [cond], "release"
     m = re.match(r"^.*?-(r[12])(?:-(.*))?$", label)
     if not m:
         return [], None
@@ -152,6 +154,10 @@ def main():
             for g, row in s.items():
                 for k, v in row.items():
                     values[(n, g, "%s-%s" % (k, run))] = v
+        if set(runs) == {"release"}:
+            for g, row in runs["release"].items():
+                for k, v in row.items():
+                    values[(n, g, k)] = v
         if len(runs) == 2:
             a, b = runs["r1"], runs["r2"]
             for g in set(a) & set(b):

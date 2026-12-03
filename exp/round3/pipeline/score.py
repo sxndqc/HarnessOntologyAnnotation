@@ -43,7 +43,7 @@ _spec = {}
 
 
 def systems(want_conds=None):
-    """[(system name, folder)]: runs/<cond>/<label>/ and the reused round-2 folders."""
+    """[(system name, folder)]: runs/<cond>/<label>/, the reused round-2 folders and the shared-task systems."""
     out = []
     if os.path.isdir(C.RUNS):
         for cond in sorted(os.listdir(C.RUNS)):
@@ -60,6 +60,12 @@ def systems(want_conds=None):
         for label in sorted(os.listdir(base)) if os.path.isdir(base) else []:
             if os.path.isdir(os.path.join(base, label)):
                 out.append(("%s/%s" % (name, label), os.path.join(base, label)))
+    for name, rel in C.CONFIG.get("reference_systems", {}).items():
+        if want_conds and name not in want_conds:
+            continue
+        folder = os.path.normpath(os.path.join(C.PKG, rel))
+        if os.path.isdir(folder):
+            out.append(("%s/release" % name, folder))
     return out
 
 
