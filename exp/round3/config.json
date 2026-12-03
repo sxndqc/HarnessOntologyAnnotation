@@ -1,0 +1,123 @@
+{
+  "_comment": "Round 3 (see EXPERIMENTS.md). Edit here, not in the scripts. Every condition runs with both wordings (models r1, r2) unless --runs says otherwise. A condition's \"docs\" is a set of pipeline/common.py doc_set (test, test-zhen, chunks-zh-train, ...). \"guideline\": which guidelines are put into the prompt ({guideline_text}); \"guidelines\": the files copied into guidelines/ of the run directory; \"inline_task\": the whole task description is the prompt (sent on stdin), so that what is \"in context\" really is. \"fewshot\", \"notes\", \"search_policy\", \"oracle\": the blocks a template has, read from the files named. Conditions marked \"priority\": \"P2\" are optional.",
+  "models": [
+    {
+      "key": "r1",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "run": "r1",
+      "prompts": "prompts",
+      "instruction": "The task is below; the same text is in TASK.md in this directory. Do it and write the answer to answer.txt. Work on your own, without asking questions, until answer.txt holds the whole answer. Use only this directory."
+    },
+    {
+      "key": "r2",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "run": "r2",
+      "prompts": "prompts-r2",
+      "instruction": "Below is a task (TASK.md in this directory has the same text). Carry it out by yourself, asking nothing, and put the answer in answer.txt; you are done only when answer.txt contains the complete answer. Do not use anything outside this directory."
+    }
+  ],
+  "conditions": [
+    {"key": "g1", "name": "g1-abridged", "exp": "E1a", "priority": "P0", "kind": "whole", "docs": "test",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": [], "inline_task": true},
+    {"key": "g2c", "name": "g2-full-ctx", "exp": "E1a", "priority": "P0", "kind": "whole", "docs": "test",
+     "guideline": "umr_guidelines.md", "guidelines": ["umr_guidelines.md"], "tools": [], "inline_task": true},
+    {"key": "g3", "name": "g3-search", "exp": "E1b", "priority": "P0", "kind": "whole", "docs": "test",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": ["search_guidelines"], "inline_task": true},
+    {"key": "g3r", "name": "g3-search-route", "template": "g3-search-policy", "exp": "E1c", "priority": "P1", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": ["search_guidelines"], "inline_task": true,
+     "search_policy": "resources/search_policy/route.md"},
+    {"key": "g3g", "name": "g3-search-gepa", "template": "g3-search-policy", "exp": "E1c", "priority": "P1", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": ["search_guidelines"], "inline_task": true,
+     "search_policy": "reflect/gepa-search-plain/best.md"},
+    {"key": "g3rg", "name": "g3-search-route-gepa", "template": "g3-search-policy", "exp": "E1c", "priority": "P1", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": ["search_guidelines"], "inline_task": true,
+     "search_policy": "reflect/gepa-search-route/best.md"},
+    {"key": "g3o", "name": "g3-oracle", "exp": "E1d", "priority": "P2", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": [], "inline_task": true,
+     "oracle": "resources/oracle"},
+    {"key": "l1", "name": "l1-propbank", "exp": "E2a", "priority": "P0", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": ["propbank_lookup"], "inline_task": true},
+    {"key": "l2", "name": "l2-inventory", "exp": "E2b", "priority": "P2", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": ["umr_inventory"], "inline_task": true},
+    {"key": "l3", "name": "l3-validate", "exp": "E2b", "priority": "P2", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": ["validate_umr"], "inline_task": true},
+    {"key": "d1", "name": "d1-fewshot-fixed", "exp": "E3a", "priority": "P0", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": [], "inline_task": true,
+     "fewshot": "resources/fewshot/fixed"},
+    {"key": "d2", "name": "d2-fewshot-retr", "exp": "E3a", "priority": "P0", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": [], "inline_task": true,
+     "fewshot": "resources/fewshot/retrieved"},
+    {"key": "d3", "name": "d3-gold-search", "exp": "E3b", "priority": "P0", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": ["search_annotations"], "inline_task": true},
+    {"key": "s3c", "name": "s3-all-clean", "exp": "E0", "priority": "P0", "kind": "whole", "docs": "test",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"],
+     "tools": ["search_guidelines", "propbank_lookup", "search_annotations"], "inline_task": true}
+  ],
+  "_reflection_conditions": "Run only by scripts/reflect/*.py (never by run_codex.py on its own: they need the notes of a trajectory): runs/<condition>/<model>-<trajectory>-<hash or checkpoint>/. See EXPERIMENTS.md E3c.",
+  "reflection_conditions": [
+    {"key": "d4", "name": "d4-notes", "exp": "E3c", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"], "tools": [], "inline_task": true},
+    {"key": "s3n", "name": "s3-all-notes", "exp": "E3c", "priority": "P2", "kind": "whole", "docs": "test-zhen",
+     "guideline": "umr_guidelines_abridged.md", "guidelines": ["umr_guidelines_abridged.md"],
+     "tools": ["search_guidelines", "propbank_lookup", "search_annotations"], "inline_task": true}
+  ],
+  "reuse_from_round2": {
+    "g0-oneline": "../review-round2/runs/s0-oneline",
+    "g2-full-file": "../review-round2/runs/s1-full"
+  },
+  "work_dir": "../../../umr-codex-work-r3",
+  "jobs": 8,
+  "retries": 2,
+  "codex": {
+    "bin": "codex",
+    "exec_args": [
+      "exec",
+      "--skip-git-repo-check",
+      "--sandbox",
+      "workspace-write",
+      "--json",
+      "--ephemeral"
+    ],
+    "clean_args": [
+      "--ignore-user-config"
+    ],
+    "model_flag": "--model",
+    "cd_flag": "--cd",
+    "last_message_flag": "--output-last-message",
+    "effort_override": "model_reasoning_effort=\"{effort}\"",
+    "stdin_prompt_arg": "-",
+    "drop_env": [
+      "OPENAI_API_KEY",
+      "CODEX_API_KEY",
+      "OPENAI_BASE_URL",
+      "OPENAI_ORG_ID",
+      "AZURE_OPENAI_API_KEY"
+    ],
+    "timeout_minutes": {
+      "whole_base": 30,
+      "whole_per_sentence": 4,
+      "sentence": 30
+    },
+    "limit_patterns": [
+      "usage limit",
+      "rate limit",
+      "rate_limit",
+      "too many requests",
+      "429",
+      "quota"
+    ],
+    "limit_wait_minutes": 10,
+    "limit_max_waits": 6
+  },
+  "lang_labels": {
+    "zh": "zh",
+    "en": "en",
+    "cs": "cs (Czech)",
+    "it": "it (Italian)",
+    "la": "la (Latin)",
+    "arp": "arp (Arapaho)",
+    "nv": "nv (Navajo)"
+  }
+}
