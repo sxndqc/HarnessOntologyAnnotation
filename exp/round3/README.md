@@ -20,5 +20,9 @@ can the model use the **guidelines** (in context, through search, with a learned
 - `tools/`: the search tools the annotator calls (a copy of round 2's, with the guideline-heading fix and a
   record of what each call returned).
 
-Reused from round 2 (same model, same two wordings): the one-line-guideline runs (`g0-oneline`) and the
-full-guidelines-as-a-file runs (`g2-full-file`), test files only.
+Reused from round 2 until they are rerun (same model, same two wordings): the one-line-guideline runs and the
+full-guidelines-as-a-file runs, test files only, as `g0-oneline-round2` and `g2-full-file-round2`
+(`config.json` `reuse_from_round2`). Round 2 gave the task description as a file and its full-file prompt pointed
+at en-0008 as an example, so round 3 reruns both as `g0-oneline` and `g2-full-file` with this round's inline task
+(EXPERIMENTS.md, E1a). Until those runs exist, `paper_numbers.py` prints round 2's numbers under the round-3
+names and marks them (`\res{<setting>}{all}{fromround2}`).

@@ -17,7 +17,7 @@
 
 | 问题 | 子问题 | 实验 | 条件（config.json 里的 name） | 文档 | 优先级 |
 |---|---|---|---|---|---|
-| RQ1 能不能用好 guideline | (a) 放进 context 有多大用 | E1a | g0-oneline（复用第二轮结果）、g1-abridged、g2-full-ctx、g2-full-file（复用第二轮结果） | test（30 篇） | P0 |
+| RQ1 能不能用好 guideline | (a) 放进 context 有多大用 | E1a | g0-oneline、g1-abridged、g2-full-ctx、g2-full-file | test（30 篇） | P0（g0、g2-full-file 的重跑是 P1） |
 | | (b) 作为检索工具有多大用，为什么作用有限 | E1b | g3-search，加检索日志分析 | test | P0 |
 | | (c) 检索策略能不能学（先判断属于哪个 NLP 任务再检索；GEPA 进化检索策略） | E1c | g3-search-route、g3-search-gepa、g3-search-route-gepa | test-zhen（20 篇） | P1 |
 | | (d) 上限：直接给出该文档需要的 guideline 章节 | E1d | g3-oracle | test-zhen | P2 |
@@ -30,7 +30,7 @@
 
 每个设定用同一个模型（GPT-6.1-sol，effort medium），通过 `codex exec` 用订阅登录跑；每个设定跑两种
 措辞（r1：`prompts/`；r2：`prompts-r2/`，内容相同、措辞和顺序不同），报告两者的平均。这和第二轮相同，
-所以第二轮的 s0-oneline、s1-full 两个设定可以直接复用（见 config.json 的 `reuse_from_round2`）。
+所以第二轮的 s0-oneline、s1-full 两个设定可以先拿来用（config.json 的 `reuse_from_round2`），第三轮会在同样条件下重跑（E1a）。
 
 ---
 
@@ -106,7 +106,7 @@ rm -rf reflect/fake-* runs/d4-notes/*-fake-* reflect/manifest.json   # 测完删
 | 测试输入 | `data/input/<doc>.txt` | 同上 |
 | 训练块及其 gold | `data/input/<块>.txt`、`data/gold_chunks/` | 同上 |
 | 训练/开发划分 | `data/splits.json` | 同上 |
-| 任务描述模板（14 个 × 2 种措辞） | `prompts/`、`prompts-r2/` | `scripts/make_prompts.py` |
+| 任务描述模板（16 个 × 2 种措辞） | `prompts/`、`prompts-r2/` | `scripts/make_prompts.py` |
 | few-shot 例子 | `resources/fewshot/fixed/{zh,en}.md`、`resources/fewshot/retrieved/<doc>.md` | `scripts/fewshot.py` |
 | 检索策略的两个种子 | `resources/search_policy/plain.md`、`resources/search_policy/route.md` | 手写 |
 | 删节版 guideline | `resources/guidelines/umr_guidelines_abridged.md` | 第二轮的删节版，例句已换掉 |
@@ -165,27 +165,37 @@ python3 pipeline/run_codex.py --conds s3-all-clean
 
 ### E1 guideline
 
-#### E1a guideline 放进 context（P0）
+#### E1a guideline 放进 context（P0；两个重跑的设定 P1）
 
 ```bash
-python3 pipeline/run_codex.py --conds g1-abridged,g2-full-ctx
+python3 pipeline/run_codex.py --conds g1-abridged,g2-full-ctx      # P0
+python3 pipeline/run_codex.py --conds g0-oneline,g2-full-file      # P1：第二轮两个设定在第三轮条件下重跑
 ```
 
 四个设定，从短到长：
 
 | 设定 | guideline | 结果来源 |
 |---|---|---|
-| g0-oneline | 一行，第二轮的 s0-oneline | 复用 |
-| g1-abridged | 删节版（14k 字符），在 prompt 里 | 新跑 |
-| g2-full-ctx | 完整版（366k 字符，约 9 万 token），整份放进 prompt | 新跑 |
-| g2-full-file | 完整版作为目录里的文件，模型自己决定读不读、读哪里；第二轮的 s1-full | 复用 |
+| g0-oneline | 一句话（775 字符），在 prompt 里 | P1 重跑；跑完之前论文用第二轮的 s0-oneline |
+| g1-abridged | 删节版（14k 字符），在 prompt 里 | P0 新跑 |
+| g2-full-ctx | 完整版（366k 字符，约 9 万 token），整份放进 prompt | P0 新跑 |
+| g2-full-file | 完整版作为目录里的文件，prompt 里没有 guideline 正文，模型自己决定读不读、读哪里 | P1 重跑；跑完之前论文用第二轮的 s1-full |
+
+为什么要重跑 g0、g2-full-file：第二轮的结果和第三轮有两处不同。
+- 第二轮的任务描述是目录里的文件，模型读了才知道任务；第三轮整个放在 prompt 里。
+- 第二轮输出格式的例句来自测试文件 en-0008。
+
+两处都不大，但要让 E1a 的四个设定严格可比，就要在同样的条件下重跑。第二轮的结果打分时叫
+g0-oneline-round2、g2-full-file-round2；`paper_numbers.py` 在第三轮结果出来之前用它们代替，并写出
+`\setres{g0-oneline}{all}{fromround2}{1}` 作为标记。重跑完，标记自动消失。
 
 - g2-full-ctx 的 prompt 很长。如果有会话因为 context 超长失败，在 `notes/E1a.md` 里记下：哪些文档、
   报了什么错。不要换模型，也不要截断 guideline。超长本身就是一个结果。
 - 要看的问题：同样是完整 guideline，放在 context 里（g2-full-ctx）和让模型自己读（g2-full-file）哪个好；
   两者和删节版（g1）比又怎样。
-- en-0008 单独看：g2-full-file 在 en-0008 上的 AnCast++ 是 76.7，g0 只有 48.2，因为它在 guideline 里
-  找到了原句。这说明模型确实会去读 guideline 文件。g2-full-ctx 在 en-0008 上的分数也要单独报告。
+- en-0008 单独看：第二轮的 full-file 在 en-0008 上的 AnCast++ 是 76.7，one-line 只有 48.2，因为它在
+  guideline 里找到了原句的标注并照抄（连 guideline 里拼错的 `:wiki "Edmond_Pope"` 都抄了）。这说明模型确实
+  会去读 guideline 文件。g2-full-ctx 和重跑的 g2-full-file 在 en-0008 上的分数也要单独报告。
 
 #### E1b guideline 作为检索工具（P0）
 
@@ -487,7 +497,7 @@ python3 scripts/reflect/notes_test.py --all
      如果其他轨迹更合适，在 `notes/E3c.md` 里说明换成了哪条、为什么。
    - 每次去掉一个 domain 的全部条目（条目少于 3 条的 domain 并入 other），生成
      `analysis/items/ablate/<轨迹>-no-<domain>.md`。
-   - 再按 abstraction 做一组：只留 A3+A4、只留 A1+A2。
+   - 再按 abstraction 做一组：只留 A3+A4（tag `ablate-<轨迹>-only-A34`）、只留 A1+A2（tag `ablate-<轨迹>-only-A12`）。
    - 每个文件跑：
 
      ```bash
@@ -563,7 +573,7 @@ JSON（`analysis/search_log.json`、`propbank_use.json`、`reflection_curves.jso
 | `\res{<轨迹>}{all}{restates}` / `{specifies}` / `{contradicts}` / `{outside}` | 与 guideline 的关系，各类比例（%） |
 | `\res{<轨迹>}{all}{followed}` / `{changed}` / `{gold-agree}` / `{helpful}` / `{harmful}` | 遵循分析（%） |
 | `\res{<轨迹>}{<abstraction 或 domain>}{followed}` 等 | 同上，按类别 |
-| `\res{ablate-<轨迹>-no-<domain>}{zh}{d-comp}` | 相对该轨迹 best 的变化。注意：不是相对 g1-abridged，需要在 `paper_numbers.py` 里特别处理 |
+| `\res{ablate-<轨迹>-no-<domain>}{zh}{d-comp}` | 相对该轨迹 best（`<轨迹>-best`）的变化，不是相对 g1-abridged；`paper_numbers.py` 已按 tag 名处理 |
 | `\res{<轨迹>-k<k>}{train}{gain}` | 产生检查点 k 的那次 minibatch 提升，单位：分 |
 
 ---
@@ -582,14 +592,15 @@ JSON（`analysis/search_log.json`、`propbank_use.json`、`reflection_curves.jso
 | | E3b d3 | 40 |
 | | 打分，search_log.py，propbank_use.py | — |
 | | **P0 合计** | **约 400，加分析** |
-| P1 | E1c：两条 GEPA 轨迹（各 150 块） | 300 |
+| P1 | E1a 重跑 g0-oneline、g2-full-file | 120 |
+| | E1c：两条 GEPA 轨迹（各 150 块） | 300 |
 | | E1c：三个测试条件 | 120 |
 | | E3c：中文 6 条轨迹（各 150 块） | 900 |
 | | E3c：英文 2 条轨迹（各 100 块） | 200 |
 | | E3c：检查点测试，中文约 25 个不同文本 × 30 | 750 |
 | | E3c：检查点测试，英文约 9 个 × 10 | 90 |
 | | E3c：分析 1、2、3、5 | — |
-| | **P1 合计** | **约 2400，加约 100 次反思调用、约 300 次遵循判断调用** |
+| | **P1 合计** | **约 2500，加约 100 次反思调用、约 300 次遵循判断调用** |
 | P2 | E1d g3-oracle | 40 |
 | | E2b l2、l3 | 80 |
 | | E3c 消融：约 10 个文件 × 30 | 300 |

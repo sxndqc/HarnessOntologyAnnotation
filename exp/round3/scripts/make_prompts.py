@@ -8,7 +8,9 @@ content in other words); the parts new in round 3 are written in both wordings h
 
 What a condition gives, and how:
   guideline   "abridged" (the abridged guidelines, *in the prompt*), "full" (the full guidelines, in the
-              prompt), "oneline" (one sentence, in the prompt). The file is also in guidelines/.
+              prompt), "oneline" (one sentence, in the prompt); the file is also in guidelines/. "file":
+              the full guidelines only as a file in guidelines/, nothing of them in the prompt (as
+              review-round2's s1-full; the round-3 g2-full-file).
   tools       search_guidelines, propbank_lookup, search_annotations (commands in tools/), and the optional
               umr_inventory, validate_umr (see EXPERIMENTS.md, E2b)
   blocks      fewshot_fixed / fewshot_retrieved (gold examples, in the prompt), notes (notes learned by
@@ -28,7 +30,9 @@ PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CONDITIONS = {
     # E1 guidelines as context and as something to search
+    "g0-oneline":        dict(guideline="oneline", tools=[], blocks=[]),
     "g1-abridged":       dict(guideline="abridged", tools=[], blocks=[]),
+    "g2-full-file":      dict(guideline="file", tools=[], blocks=[]),
     "g2-full-ctx":       dict(guideline="full", tools=[], blocks=[]),
     "g3-search":         dict(guideline="abridged", tools=["search_guidelines"], blocks=[]),
     "g3-search-policy":  dict(guideline="abridged", tools=["search_guidelines"], blocks=["search_policy"]),
@@ -92,6 +96,25 @@ AIM_READ = {
 - Start by reading the guidelines below closely. Whenever a decision is uncertain, return to them: which
   concept and which sense, a numbered or a non-core role, abstract concepts and named entities, aspect,
   modal strength, polarity, and the temporal, modal and coreference relations.
+""",
+}
+
+AIM_READ_FILE = {       # g2-full-file: the guidelines are a file, as in review-round2's s1-full
+    "r1": """- Read the guidelines carefully before you start, and go back to them for every decision you are not
+  sure of: the concept and its sense, the numbered and non-core roles, abstract concepts and named
+  entities, aspect, modal strength, polarity, and the temporal, modal and coreference relations.
+- Follow the examples: when a sentence has a construction an example shows, annotate it the way the
+  example does.
+- Do not guess when you can check: the answer to almost every question is in the guidelines file and its
+  examples; look it up there rather than answer from memory.
+""",
+    "r2": """- The examples are the model to follow: a construction that an example shows is annotated the way that
+  example annotates it.
+- Start by reading the guidelines closely. Whenever a decision is uncertain, return to them: which concept
+  and which sense, a numbered or a non-core role, abstract concepts and named entities, aspect, modal
+  strength, polarity, and the temporal, modal and coreference relations.
+- Check instead of guessing: the answer to almost every question is in the guidelines file and its
+  examples; look it up there rather than answer from memory.
 """,
 }
 
@@ -221,6 +244,25 @@ examples; the same text is in `guidelines/umr_guidelines.md`). Where they use th
 </guidelines>
 """,
     },
+}
+
+GUIDE["file"] = {
+    "r1": """## Guidelines
+
+`guidelines/umr_guidelines.md`: the full UMR guidelines (umr4nlp/umr-guidelines, about 366,000
+characters, with many examples). It is long: read it in parts and search it (for example with `rg` or
+`grep -n`) for the terms of a case. Read the parts this document needs before you start, and go back to
+it for every decision you are not sure of. It often writes the older short names (AUTH, DCT, FullAff,
+:modstr); your answer uses the release names listed under Output format.
+""",
+    "r2": """## Guidelines
+
+`guidelines/umr_guidelines.md` holds the complete UMR guidelines (umr4nlp/umr-guidelines, about 366,000
+characters, with many examples). It is too long to take in at once: read it part by part and search it
+(`rg` or `grep -n`, for example) for the terms of a case. Before you start, read the parts this document
+needs; come back to it whenever a decision is uncertain. Where it uses the older short names (AUTH, DCT,
+FullAff, :modstr), write the release names listed under Output format instead.
+""",
 }
 
 TOOL_DOC = {
@@ -365,7 +407,9 @@ def wrap(text):
 
 def task(name, spec, w):
     out = [INTRO[w]]
-    if spec["guideline"] != "oneline":
+    if spec["guideline"] == "file":
+        out.append(AIM_READ_FILE[w])
+    elif spec["guideline"] != "oneline":
         out.append(AIM_READ[w])
     if "fewshot_fixed" in spec["blocks"] or "fewshot_retrieved" in spec["blocks"]:
         out.append(AIM_FEWSHOT[w])

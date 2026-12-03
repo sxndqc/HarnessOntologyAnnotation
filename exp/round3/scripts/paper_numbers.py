@@ -6,15 +6,17 @@ The paper reads every number with \\res{setting}{group}{metric} (main.tex); a nu
 is printed as a red TBD, so the paper compiles before every experiment is done. Each line here is
 \\setres{setting}{group}{metric}{value}.
 
-  setting   a condition (g1-abridged, g3-search, d2-fewshot-retr, s3-all-clean, ...; the round-2 runs reused:
-            g0-oneline, g2-full-file), or a reflection checkpoint <trajectory>-k<k> / <trajectory>-best
+  setting   a condition (g1-abridged, g3-search, d2-fewshot-retr, s3-all-clean, ...; g0-oneline and
+            g2-full-file are round 2's runs, g0-oneline-round2 and g2-full-file-round2, until the round-3 runs
+            are there: then \\setres{<setting>}{all}{fromround2}{1} is not written), or a reflection checkpoint <trajectory>-k<k> / <trajectory>-best
             (reflect/manifest.json; the empty notes: notes-empty), or an ablation tag (notes_test.py --tag)
   group     a test language (zh en cs it la arp nv), zhen (the 19 zh and en files that count), all (the 29
             files that count; en-0008 never counts), en0008 (that file alone), dev (reflection: the dev
             chunks), train (reflection: the minibatches)
   metric    jm (juːmæʧ), comp sent modal temporal coref (AnCast++), j-<check> (umrjudge F1, e.g. j-c_aspect):
             the mean of the two wordings r1 and r2; the same with -r1 / -r2 for one wording; d-<metric> the
-            difference to g1-abridged (the abridged-guidelines baseline) in the same group;
+            difference to g1-abridged (the abridged-guidelines baseline) in the same group, for an ablation tag
+            to the best notes of its trajectory (<trajectory>-best);
             reflection only: kept, tried (proposals kept / tried), chars (size of the notes)
 
 One decimal everywhere; differences with a sign.
@@ -32,6 +34,15 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(PKG)), "tables", "r3numbers.t
 BY_NAME = {d["doc"]: d for d in C.DOCS}
 BASE = "g1-abridged"
 METRICS = ("jm", "comp", "sent", "modal", "temporal", "coref")
+# settings whose round-2 runs are used while the round-3 runs are missing (config.json "reuse_from_round2")
+FALLBACK = {"g0-oneline": "g0-oneline-round2", "g2-full-file": "g2-full-file-round2"}
+
+
+def reference(setting):
+    """What d-<metric> of a setting is relative to: an ablation tag (ablate-<trajectory>-no-<domain>,
+    ablate-<trajectory>-only-A34) to the best notes of its trajectory, everything else to g1-abridged."""
+    m = re.match(r"^ablate-(.+)-(no-[a-z-]+|only-A\d+)$", setting)
+    return "%s-best" % m.group(1) if m else BASE
 
 
 def f1(c, g, p):
@@ -133,9 +144,17 @@ def main():
                 for k in set(a[g]) & set(b[g]):
                     if a[g][k] is not None and b[g][k] is not None:
                         values[(n, g, k)] = (a[g][k] + b[g][k]) / 2
+    for n in FALLBACK:          # round 2's runs stand in until the round-3 runs are there
+        if not any(key[0] == n for key in values):
+            for (m, g, k), v in list(values.items()):
+                if m == FALLBACK[n]:
+                    values[(n, g, k)] = v
+            if any(key[0] == n for key in values):
+                values[(n, "all", "fromround2")] = 1
     for (n, g, k), v in list(values.items()):
-        if n != BASE and "-r" not in k and (BASE, g, k) in values and v is not None:
-            values[(n, g, "d-" + k)] = v - values[(BASE, g, k)]
+        ref = reference(n)
+        if n != ref and "-r" not in k and (ref, g, k) in values and v is not None:
+            values[(n, g, "d-" + k)] = v - values[(ref, g, k)]
     base = os.path.join(PKG, "reflect")
     for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         if name.startswith("fake"):
@@ -161,7 +180,7 @@ def main():
     for (n, g, k), v in sorted(values.items()):
         if v is None:
             continue
-        if k in ("kept", "tried", "chars"):
+        if k in ("kept", "tried", "chars", "fromround2"):
             val = "%d" % v
         else:
             val = fmt(v, signed=k.startswith("d-"))
