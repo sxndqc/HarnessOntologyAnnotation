@@ -1,6 +1,6 @@
 # Round 3: what helps an LLM annotate UMR (guidelines, tools, gold data)
 
-The experiments of the paper (its LaTeX is the private repository HarnessOntologyAnnotation-paper, synced with
+The experiments of the paper (its LaTeX is the private repository harness-reflect-paper, synced with
 Overleaf), organised by its three questions:
 can the model use the **guidelines** (in context, through search, with a learned search policy), can it use
 **tools** such as PropBank, and can it use **gold data** (few-shot examples, search, reflection on gold).

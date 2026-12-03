@@ -1,6 +1,6 @@
 # HarnessOntologyAnnotation
 
-论文 **Guidelines, Lexicons or Gold Data? What Helps a Language Model Annotate Uniform Meaning Representation** 的稿子和实验（2026-12 按三个研究问题全面重写；之前的 AnnoForge 版在 `archive/v2-annoforge/`）。
+论文 **Guidelines, Lexicons or Gold Data? What Helps a Language Model Annotate Uniform Meaning Representation** 的实验（2026-12 按三个研究问题全面重写）。论文本身在私有仓库 [sxndqc/harness-reflect-paper](https://github.com/sxndqc/harness-reflect-paper)；之前的 AnnoForge 版在 `archive/v2-annoforge/`。
 
 研究的问题：大模型做复杂标注（UMR）的时候，人类标注员用来学这项任务的三种资源，哪种真正能提升标注效果，为什么？
 
@@ -12,38 +12,24 @@
 
 ## 目录
 
-论文只需要仓库根目录下的这些文件（共 24 个）：
-
-- `main.tex`：主文件，pdfLaTeX 编译；`acl.sty`、`acl_natbib.bst`：ACL 模板；`references.bib`。
-- `sections/`：abstract、intro、related、setup、rq1（guideline）、rq2（工具）、rq3（金标数据）、discussion、conclusion、limitations、appendix。
-- `tables/`：各表。正文的每个数字都是宏 `\res{设定}{组}{指标}`，取自 `tables/r3numbers.tex`；这个文件由 `exp/round3/scripts/paper_numbers.py` 生成，不要手改。还没有的数字显示为红色 **TBD**，还没做的实验的解读显示为红色方括号（`\gap{...}`），所以任何阶段都能编译。
-
-其余都是实验和旧版本，Overleaf 不需要：
+论文的 LaTeX 在单独的私有仓库 [sxndqc/harness-reflect-paper](https://github.com/sxndqc/harness-reflect-paper)，与 Overleaf 同步（整个本仓库有 4,700 多个文件、约 190 MB，超过 Overleaf 的限制，所以论文单独放）。本仓库是实验：
 
 - `exp/round3/`：本文的实验。`EXPERIMENTS.md`（中文）是交给 Codex 的完整实验说明：每个实验的命令、分析脚本、优先级、成本和验收清单；`README.md` 说明代码。
 - `exp/review-round2/`、`exp/` 的其他目录：前两轮实验。第三轮沿用第二轮的打分代码。
 - `archive/v2-annoforge/`：上一版论文（AnnoForge）；`archive/v1`、`archive/B-instruction`：更早的版本；`obsolete/`：AnnoForge 版的数据。
 - `notes/`：参考文献核实记录。
 
-## 放到 Overleaf
+## 更新论文里的数字
 
-整个仓库有 4,700 多个文件、约 190 MB，超过 Overleaf 的限制（GitHub 同步建议项目小于 100 MB、每次提交少于 100 个文件），所以不能直接导入整个仓库。另外，Overleaf 从 GitHub 导入的是仓库的**默认分支**，目前默认分支是 `claude/happy-mccarthy-ml6ttj`，上面还是 AnnoForge 旧版；新版在 `claude/sleepy-ramanujan-bcal7b`。
-
-只把论文的 24 个文件打成 zip，在 Overleaf 里 New Project → Upload Project 上传：
-
-```bash
-zip -r paper-overleaf.zip main.tex acl.sty acl_natbib.bst references.bib sections tables
-```
-
-实验出了新数字之后，只需要在 Overleaf 里替换 `tables/r3numbers.tex` 这一个文件。
-
-## 更新数字
+论文正文的每个数字都是宏 `\res{设定}{组}{指标}`，取自论文仓库的 `tables/r3numbers.tex`；这个文件由本仓库的 `exp/round3/scripts/paper_numbers.py` 生成，不要手改。还没有的数字显示为红色 **TBD**，还没做的实验的解读显示为红色方括号（`\gap{...}`），所以任何阶段都能编译。
 
 ```bash
 cd exp/round3
-python3 pipeline/score.py --set all     # -> analysis/scores.json
-python3 scripts/paper_numbers.py        # -> ../../tables/r3numbers.tex
+python3 pipeline/score.py --set all                                  # -> analysis/scores.json
+python3 scripts/paper_numbers.py --paper ../../../harness-reflect-paper   # -> analysis/r3numbers.tex 和论文仓库的 tables/r3numbers.tex
 ```
+
+（`--paper` 指向论文仓库的检出；不加时只写 `analysis/r3numbers.tex`。）然后在论文仓库提交、推送，再在 Overleaf 里 GitHub → Pull changes。
 
 ## 现状
 

@@ -4,7 +4,7 @@
 所有脚本和数据都已经在 `exp/round3/` 里准备好（见第 3 节），能直接跑。没有写好的只有几个分析脚本
 和两个可选工具，第 5、6 节给了它们的规格。
 
-论文在单独的私有仓库 `HarnessOntologyAnnotation-paper`（与 Overleaf 同步），已经按这三个问题重写：已有的
+论文在单独的私有仓库 `harness-reflect-paper`（与 Overleaf 同步），已经按这三个问题重写：已有的
 数字已经填进去，缺的数字显示为红色 TBD。论文里所有数字都从它的 `tables/r3numbers.tex` 读
 （`\res{设定}{语言}{指标}`），这个文件由本仓库的 `scripts/paper_numbers.py` 生成，本仓库保留一份
 `analysis/r3numbers.tex`。**不要改论文正文**：跑完实验、更新 `analysis/`（含 `analysis/r3numbers.tex`）

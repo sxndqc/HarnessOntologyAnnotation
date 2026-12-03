@@ -1,10 +1,10 @@
 """The numbers of the paper: analysis/scores.json (pipeline/score.py) and reflect/ -> analysis/r3numbers.tex.
 
     python3 scripts/paper_numbers.py                     # writes analysis/r3numbers.tex
-    python3 scripts/paper_numbers.py --paper ../../../HarnessOntologyAnnotation-paper
+    python3 scripts/paper_numbers.py --paper ../../../harness-reflect-paper
                                                          # and copies it to <paper>/tables/r3numbers.tex
 
-The paper is its own repository (HarnessOntologyAnnotation-paper, synced with Overleaf); analysis/r3numbers.tex
+The paper is its own repository (harness-reflect-paper, synced with Overleaf); analysis/r3numbers.tex
 is the copy kept here, committed with the scores it comes from.
 
 The paper reads every number with \\res{setting}{group}{metric} (main.tex); a number this file does not define
