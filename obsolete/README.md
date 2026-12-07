@@ -6,10 +6,10 @@
 每个版本的结构和大小、SOTA 重打分、成本（2026-10-10 至 10-13）。`analysis/annoforge.py` 现在从这里读
 （`make` 出 `tables/`、`figures/`，`extract` 也写到这里）；论文已经生成好的表和图不受影响。
 
-## `exp/runs/`：`exp/` 里被后来的结果取代的运行
+## `exp/runs/`：`exp/archive/`（原 `exp/`）里被后来的结果取代的运行
 
-目录结构和 `exp/runs/` 一样：`obsolete/exp/runs/api/<sub>/<label>/`，文件也一样（回答原文、`.umr`、打分、实际发出的
-prompt 和完整对话）。`exp/scripts/report.py` 在“已归档的旧结果”一节里还会读它们作对照。
+目录结构和 `exp/archive/runs/` 一样：`obsolete/exp/runs/api/<sub>/<label>/`，文件也一样（回答原文、`.umr`、打分、实际发出的
+prompt 和完整对话）。`exp/archive/scripts/report.py` 在“已归档的旧结果”一节里还会读它们作对照。
 
 | 标签 | 是什么 | 为什么归档 |
 |---|---|---|

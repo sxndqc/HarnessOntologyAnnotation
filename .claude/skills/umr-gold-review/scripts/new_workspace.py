@@ -7,7 +7,7 @@
 --gold   a folder of gold .umr files (zh-0023.umr, en-0005.umr, chinese_umr-0023.umr, english_umr-0005.umr, ...)
 --run    KEY=DIR, once per parser output: KEY is setting/run (s3/r1; a bare name gets /r1), DIR holds one .umr
          per document, named like the gold files
---toolkit  where the scripts are copied from (default: exp/review-round2 of this repository)
+--toolkit  where the scripts are copied from (default: exp/archive/review-round2 of this repository)
 
 The workspace gets the toolkit's scripts (pipeline/, lib/, tools/, vendor/, the review page's files), a link to
 its resources/, data/gold, data/input (the tokens of the gold, one sentence per line), data/docs.json,
@@ -36,7 +36,7 @@ def main():
     ap.add_argument("--to", required=True)
     ap.add_argument("--gold", required=True)
     ap.add_argument("--run", action="append", default=[], metavar="KEY=DIR")
-    ap.add_argument("--toolkit", default=os.path.join(REPO, "exp", "review-round2"))
+    ap.add_argument("--toolkit", default=os.path.join(REPO, "exp", "archive", "review-round2"))
     a = ap.parse_args()
     tk, to = os.path.abspath(a.toolkit), os.path.abspath(a.to)
     if os.path.exists(to) and os.listdir(to):

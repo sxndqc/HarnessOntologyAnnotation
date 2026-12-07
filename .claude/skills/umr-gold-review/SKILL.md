@@ -7,7 +7,7 @@ description: Compare UMR gold annotations with parser outputs sentence by senten
 
 把一份 UMR gold 和若干份自动标注逐句比较，得到：每个不一致处的判断（谁对）、对 gold 的可机械执行的修改方案、修订版 gold、各系统的正确率和相互一致度、分数，以及一个给人逐条确认用的单文件 HTML 页面。
 
-工具在本仓库的 `exp/review-round2/`（脚本 `pipeline/`、`lib/`、`tools/`，页面 `review/`，资源 `resources/`）。那个目录本身是第二轮审阅的完整结果，可以当例子看：`README.md`、`analysis/SUMMARY.md`、`review/items/`。
+工具在本仓库的 `exp/archive/review-round2/`（脚本 `pipeline/`、`lib/`、`tools/`，页面 `review/`，资源 `resources/`）。那个目录本身是第二轮审阅的完整结果，可以当例子看：`README.md`、`analysis/SUMMARY.md`、`review/items/`。
 
 所有判断来自模型审阅。向用户报告时每次都要说明这一点；修订版 gold 在人工过一遍之前不是定稿。
 
@@ -21,7 +21,7 @@ description: Compare UMR gold annotations with parser outputs sentence by senten
 
 ### 1. 建工作区
 
-新数据不要在 `exp/review-round2/` 里做，另建一个：
+新数据不要在 `exp/archive/review-round2/` 里做，另建一个：
 
 ```bash
 python3 .claude/skills/umr-gold-review/scripts/new_workspace.py --to <工作区> \
@@ -72,7 +72,7 @@ python3 pipeline/items.py check review/items/<doc>.<from>-<to>.json
 
 它检查格式、每个名字是否在每个条目里各出现一次、每个 `grep` 是否真的在所列标注里、每个 fix 能否在 gold 上单独执行以及合并执行。有 errors 就把输出发回给那个子代理改，不要自己猜着改。
 
-全部交回后看一遍有没有系统性的误判（同一类问题各段判法相反）。有就写一份更正说明，派子代理按规则统一重判；改过的条目保留原判断。上一轮的两份更正说明可以当模板：`exp/review-round2/review/UNIT-RULE.md`（按一条规则重判）和 `exp/review-round2/review/S0-EXTENSION.md`（给已有条目补上后来才跑的系统）。
+全部交回后看一遍有没有系统性的误判（同一类问题各段判法相反）。有就写一份更正说明，派子代理按规则统一重判；改过的条目保留原判断。上一轮的两份更正说明可以当模板：`exp/archive/review-round2/review/UNIT-RULE.md`（按一条规则重判）和 `exp/archive/review-round2/review/S0-EXTENSION.md`（给已有条目补上后来才跑的系统）。
 
 ### 6. 合并、修订、打分、统计
 
