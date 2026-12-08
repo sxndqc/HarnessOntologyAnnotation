@@ -192,8 +192,7 @@ Sentence: 本期 新闻 专题 ， 维基 新闻 记者 将 带 您 了解 中�
             :ARG2 (s3c / company
                 :name (s3n3 / name
                     :op1 "维基"
-                    :op2 (s3x11 / 新闻))
-                :wiki "维基-新闻")))
+                    :op2 (s3x11 / 新闻)))))
     :ARG1 (s3x10 / 人
         :refer-person "2nd")
     :ARG2 (s3x5 / 了解-01

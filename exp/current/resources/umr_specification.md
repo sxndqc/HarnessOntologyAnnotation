@@ -224,7 +224,7 @@ Not used: `:location`, `:poss`, `:time` outside `date-entity`, `:modpred`, `:wik
 | `:modal-strength` | event | `full-affirmative`, `partial-affirmative`, `neutral-affirmative`, `neutral-negative`, `partial-negative`, `full-negative`, `unspecified` |
 | `:polarity` | any concept | `-`, `+`, `umr-unknown` |
 | `:mode` | event | `imperative`, `interrogative`, `expressive` |
-| `:refer-person` | `person`, `thing`, entity | `1st`, `2nd`, `3rd`, `non-1st`, `non-3rd`, `inclusive`, `exclusive` |
+| `:refer-person` | `person`, `thing`, entity | `1st`, `2nd`, `3rd`, `non-1st`, `non-3rd`, `incl`, `excl` |
 | `:refer-number` | entity | `singular`, `non-singular`, `dual`, `trial`, `paucal`, `plural`, `greater-plural`, `non-dual-paucal`, `non-trial-paucal` |
 | `:degree` | property | `intensifier`, `downtoner`, `equal` |
 | `:quant` | entity, quantity | a number written in digits, or a concept |

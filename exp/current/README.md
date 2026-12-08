@@ -14,8 +14,9 @@ prompt 一次标完。这个目录自成一套：数据、资源、脚本、打�
 文档级关系及三元组的读法），没有定义、用法和例子。
 
 规格清单有两版。`umr_specification.md` 是现行版：抽象概念、抽象 roleset 和角色三部分按 UMR 标注工具的清单
-（"AC Lists for UMR tool"）核对过；与清单不一致而保留的只有 `:possessor`（清单写 `:poss`）、不用 `:wiki`、
-补上清单里没有的 `:quote`，以及 `:refer-person` 的 `inclusive`、`exclusive` 写全称（清单写 `incl.`、`excl.`）。
+（"AC Lists for UMR tool"）核对过；与清单不一致而保留的只有 `:possessor`（清单写 `:poss`，发布数据里只有 `:possessor`）、不用 `:wiki`、
+补上清单里没有的 `:quote`。`:wiki` 已从 `data/gold`、`resources/training` 和 `resources/fewshot` 里全部删去
+（共 119 处），`analysis/` 的分数是对删去后的 gold 重算的。
 清单五个 tab 都已用上：前三个是三份清单，第四个（frame 文件）和第五个（roleset 论元对照）给出
 “不再使用的名字及其替代”、AMR 兼作具体化的谓词改写成哪个 `-91`、以及 AMR 情态谓词改记为情态强度。
 命名实体类型、属性取值和文档级部分清单里没有，取自修订版 guideline（表 5、体貌格、文档级各节），
