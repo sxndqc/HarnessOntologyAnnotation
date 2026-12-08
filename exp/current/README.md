@@ -4,6 +4,7 @@
 
 - **所有实验共用的**：`resources/`（规格清单、guideline、PropBank、训练数据）、`prompts/`（写进 prompt 的各段文字）、
   脚本、`lib/`、`tools/`、`vendor/`。
+- **完整测试集**：`testset/`（29 篇的原文和 gold，见 `testset/README.md`）。也是共用的，但模型和工具读不到。
 - **某一次实验的**：`experiments/<名字>/`，里面是这次实验的配置、测试文档、按测试文档生成的材料、运行输出、日志和分析结果。
 
 现在只有一次实验 `experiments/trial-sonnet/`：按 12 月 3 日的批注重新设计的条件的试跑，模型 Claude Sonnet 5.5
