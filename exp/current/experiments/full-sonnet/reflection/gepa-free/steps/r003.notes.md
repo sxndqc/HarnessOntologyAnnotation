@@ -1,0 +1,37 @@
+- Classifiers and measure words stay as `:unit` nodes. Gold writes 首次 as `学生 :unit (次 :ord 首)`. Likewise 一份文件 is `:unit 份` with `:quant 1`, 多所学校 is `:unit 所`, and 第一批 is `:unit 批 :ord 第一`. I wrongly used `:mod 首次` or dropped the classifier.
+- Chinese predicates that are real verbs should use `-01` (or `-02`), not `-00`. Gold gives 重创-01, 倾泻-01, 遇-01, 停课-01, 上班-01 and 形容-01/-03. Use `-00` only for clearly unlisted words such as 送院-00 and 停驶-00. Do not invent `:actor`/`:theme` for such verbs. Use ARG0/ARG1.
+- Follow the spec on `:poss` versus `:possessor`. I wrote `:poss` several times, but only `:possessor` is valid.
+- Do not use `:location`, `:time` or `:beneficiary` outside their narrow uses. Use `:place`, `:temporal` and `:affectee`.
+- Relation choices:
+  - Prepositional or temporal words with no predicate sense (随着, 起, 直至, 内, 后, 以来) become a concept node with `:op1`. For example, 随着 X is `:temporal (随着 :op1 X)`.
+  - Reason and cause links use `have-reason-91`, `have-cause-91` or `:cause-of`. Gold often turns a clause pair like "X, so Y" into `X :cause-of Y`.
+  - Organizations use `have-org-role-92`, with ARG2 the organization and ARG3 the title. Gold's data may print -91, but follow the spec.
+  - "Is" equations and appositions (`是`, 为, 相当于) usually become `identity-91`, not `have-mod-91`. A temperature range is `identity-91` with ARG2 a range.
+  - Locative or existential "X is between A and B" and "is a topic/position" use `exist-91`. For ARG1/ARG2, see the spec.
+- Contrast and discourse:
+  - Gold uses `but-91` (ARG1 main clause, ARG2 contrast) for 但 and 不过. I used `and-but`.
+  - `contrast-91` is used for 而, 但...却 and similar.
+  - "及", "和" and sentence-level conjunction use `and`.
+  - A multi-sentence with `:snt` often shows up as `and` in gold. Either is acceptable, but I should not overuse `multi-sentence`.
+- Names: write them as the full word in one `:op1`, such as "广州市" or "天文台". The type matters: 方济各 is `person`, 海葵 is `natural-disaster`, and 天主教 is `religious-organization`. Do not make 梵蒂冈 `country`-less. Gold does give it `country`.
+- Aspect:
+  - Gold uses `habitual` very freely: for generic, ongoing, standing-rule or advisory events, for negated rules (不应 X), and for most events in reported-norm contexts.
+  - It uses `state` for stative, copular and reported "指/表示" predicates where I used `performance`.
+  - `performance` is for concrete past events.
+  - Do not give events an `:aspect` of `activity`/`process` by default. Prefer `performance` or `state`.
+- Modal and temporal output:
+  - Gold's modal list is mostly `(author :full-affirmative X)` for every event, including embedded ones. Negated events get `full-negative`.
+  - Gold seldom nests under the reporting verb. It uses fewer `partial-`/`neutral-` values than I did. Keep the modal list simple. Do not over-apply `partial-affirmative` or `neutral-affirmative` to embedded complements.
+  - Temporal: gold links events to the document-creation-time with `:before` for past reports. Between events it uses `:overlap` and `:after`. It also uses `:depends-on` for nodes inside a time superstructure or complement. Give every event a temporal parent.
+  - Gold has coref only for a few items. Do not produce many coref triples.
+- Add implicit participants. Where an argument is unstated, gold adds an `implicit-argument` node (or `implicit-predicate`). Do this for dropped arguments, for example of 着重 or 提供. Gold also writes `:ARG0-of`, `:ARG1-of` and `:part` with the entity as parent where I used a flat structure.
+- Degree and comparatives:
+  - 最高 uses `have-degree-91` with ARG2 高 and ARG3 最, and the time range is `:range`.
+  - 非常 and 很 map to `have-degree-92` or `:degree intensifier`.
+  - Frequencies like "once in 500 years" use `rate-entity-91` with ARG3 the temporal-quantity and ARG1 1, or just `:frequency (temporal-quantity)`. Do not use ARG2 there.
+- Quotes: for quoted or reported speech, use `:quote` and `quote :content`, both from the spec's `:quote` rule.
+- Quantities and times:
+  - Digit numbers go in `:quant`. Clock times are written like `:time 23h00m`, as gold prints them.
+  - Use `date-entity :day N :month M`. A weekday plus dayperiod goes inside one `date-entity`.
+  - A few Chinese terms (数, 多, 所有) stay as `:quant` words.
+- Keep the structure close to the surface and do not invent extra abstract nodes. Gold does not create `temperature-quantity` or `percentage-entity` for such cases. It uses `degree-entity` or just `:unit`/`:quant`. I should not add `:name`-less typed nodes such as `province` unless a name is present.

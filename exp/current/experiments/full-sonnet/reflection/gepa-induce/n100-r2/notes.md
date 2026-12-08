@@ -1,0 +1,44 @@
+- Output every sentence graph in the spec's format, then the document-level `:temporal`, `:modal` and `:coref` blocks. The gold writes `(root :modal author)` and a modal line for most events.
+- Chinese event concepts take the word plus a PropBank-style sense: `发布-01`, `批准-01`, `指-02`, `要求-02`. Use `-00` only when no sense plausibly exists. The gold sometimes takes `-02` for 要求, 指 and 批准, and `-01` for most others. Give adjectival predicates (`坚定`, `异常`, `严重`, `难`, `大`) `-01` and `:aspect state`. Do not wrap them in `have-mod-91`.
+- Keep the gold's flat surface style. Do not add abstract wrappers (`have-role-91`, `resemble-91`, `instead-of-91`) unless the sentence clearly expresses them.
+- Use `identity-91` for 是-type equation. Also use it for "X, which is Y" appositions and for 以…为 equations. A name followed by its English-style gloss uses `:ARG1-of (identity-91 :ARG2 ...)`.
+- Use `exist-91` for 有/没有 existence or relation: `:ARG1` is the thing, `:ARG2` is what it has. This includes "A has no relation to B" and "A is between B and C". Always put `:polarity -` on the `exist-91`.
+- Titles and offices: the gold uses `have-org-role-92` (or -91 in the gold's own spelling) for a named person with a title. Hang it as `:ARG1-of` on the person, with `:ARG2` the organization and `:ARG3` the title. For a title alone, give `:ARG3` only. I wrote `:mod` for titles, and that is wrong when the title is a role.
+- Name typing:
+  - Do not split a name into `:mod` words. Put an organization's whole name in `:name`.
+  - Use `country` for 梵蒂冈 and similar names. Use `religious-organization` for a church. Use `natural-disaster` for typhoons, storms and heavy rain events.
+  - A name's words are one `:opN` per word. Gold sometimes keeps a generic word such as 市 or 站 inside the name. Either is accepted, but do not duplicate it as a separate node.
+  - For a government body named by place plus function, the gold often writes the function word as a plain concept with `:place` the city.
+- Classifiers and measure words: always `:unit` (个, 份, 所, 批, 次, 年, 小时). A numeral is `:quant`. For "first time", use `:unit 次` with `:ord`, or an `ordinal-entity`, not `:mod 首次`.
+- Indefinite quantifiers (有 "some", 多, 各, 所有, 大部分) are `:quant` on the noun, or `:mod`. 有 "there are some X" is `:quant 有`. Do not turn 多地 into `地 :quant 多` under an invented place. Keep `:quant` for amounts.
+- Temporal and conditional prepositions:
+  - 随着 and 直至 are concepts with `:op1`, attached as `:temporal` on the main event. 以来 is similar.
+  - 面对 is `:condition`, or `:temporal` of the main event. Do not make 面对 the head of the sentence.
+- Causal links: the gold prefers `:cause-of` (the cause is the parent, the effect is a child), `:cause` or `have-reason-91` for explicit causes. For 所以/因为 clauses the gold often uses `have-reason-91`, where `:ARG1` is the effect and `:ARG2` is the reason. I over-used `:cause` and `:purpose`.
+- Contrast:
+  - 但/而/不过 use `but-91` with `:ARG1` the first clause and `:ARG2` the contrasted one. 不过 as a sentence opener makes the whole sentence `:ARG2` of `but-91`.
+  - A pair "X is so, but Y is not" can use `contrast-91`. 而 sometimes gives `and-but`.
+  - Coordination of events is `and`. Use `or` for alternatives. Do not use `multi-sentence` within a sentence. The gold uses `and` with `:snt1/:snt2`, or simply `and`, to join two sentences.
+- Modals (可以, 应, 必须, 能) are mostly written as events with `:ARG0` or `:ARG1`. Use `:mod` for degree adverbs (只能, 仍然, 同样, 也, 又, 通常). Often the gold drops a bare modal word as a mod. Do not invent `:mod 应` etc. for every sentence. Do not push a polarity-bearing modal onto a participant.
+- Reported speech and complements (表示, 指出, 说, 认为, 批准, 宣布, 要求, 建议, 呼吁): the content is `:ARG1` of the verb. `:quote` is used for direct quotation, and only when really quoted. A purpose or following clause after a verb of requesting is `:ARG2` or `:purpose`, not a separate conjunct.
+- Implicit arguments and predicates: use `implicit-argument` for an omitted argument that is not recoverable, and `implicit-predicate` for a missing verb in coordinated noun phrases. Otherwise use a re-entrant variable.
+- Degrees and comparison: 最高 and 新高 use `have-degree-91` (`:ARG2` property, `:ARG3` 最 or the degree word). 非常 on a property is `have-degree-92`. Do not use `:degree intensifier` as a bare value unless that is the intended meaning. Plain adverbs like 非常 go as `:mod` or `:degree`. A measure value ("158 mm per hour") is `:quant` with `:unit` and `:frequency` on the noun, rather than inventing `rate-entity-91` where the gold does not.
+- Dates and times: `date-entity` with `:day`, `:month`, `:year`, `:weekday`, `:dayperiod` and `:time`. Clock times are written like `00h15m`. Time spans use the gold's `range-91` or a `:temporal` link. I over-built `date-interval` and `relative-position`.
+- Aspect, with a bias towards the gold:
+  - Asserted completed events are `performance`.
+  - Stative, copular, and descriptive events (including 位于, 隔, 残留, 影响 in descriptions) are `state`.
+  - Habitual or generic events, rules, and recurring or "should" events are `habitual`.
+  - Use `process` for ongoing events, and for "flooding" and "falling" type events.
+  - Use `activity` rarely. Do not put `aspect` on non-event nodes such as nouns like 通知 or 提醒 used as plain things.
+- Modal block:
+  - Most events are `author :full-affirmative`, and a negated event is `full-negative`.
+  - The gold usually puts reported complement events directly under the author, not under the reporting verb. Do not nest them.
+  - Gold barely uses `partial-affirmative`. Reserve it for clear future events or hedges. I over-used it, and for "should".
+  - The gold uses `neutral-affirmative` for a possibility-type `exist-91` (e.g. "there seems to be no relation"). A sentence-level event such as a cause also gets a line.
+- Temporal block: keep it sparse.
+  - Give the main event a relation to `document-creation-time` (`:before` for past reports).
+  - Link events within a sentence only when order is clear. Cause precedes effect (`:after`), the main event is `:overlap` with simultaneous ones, and `:depends-on` links a verb to its complement event.
+  - A date or time expression is `(date :contained event)`. Do not add links from the date to unrelated events.
+  - In long documents the gold gives explicit links between consecutive sentences' main events with `:after` or `:overlap`. Do not worry about completeness, but keep links that are clear.
+- Coreference: use very little. The gold links clear repeated entities across sentences (a city, a person, a repeated event) and `:subset-of` for member-of relations. Do not chain every mention of an organization or person. Never use a `name` node as an end.
+- If a document is short, the gold's document-level block may contain only the `:modal` block. Do not expect it to be complete. Still produce all three blocks, but keep them minimal.
