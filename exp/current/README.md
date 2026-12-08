@@ -1,12 +1,18 @@
-# exp/current：现在用的实验（以规格清单为底座，Claude Sonnet 5.5）
+# exp/current：现在用的实验（以规格清单为底座）
 
-按 12 月 3 日的批注重新设计的条件。模型 Claude Sonnet 5.5（effort medium），通过订阅的 `claude -p` 调用；整篇文档放进一个
-prompt 一次标完。这个目录自成一套：数据、资源、脚本、打分工具和结果都在里面。之前各轮在 `exp/archive/`。
+这个目录分两层，自成一套，不依赖别的目录；之前各轮在 `exp/archive/`。
+
+- **所有实验共用的**：`resources/`（规格清单、guideline、PropBank、训练数据）、`prompts/`（写进 prompt 的各段文字）、
+  脚本、`lib/`、`tools/`、`vendor/`。
+- **某一次实验的**：`experiments/<名字>/`，里面是这次实验的配置、测试文档、按测试文档生成的材料、运行输出、日志和分析结果。
+
+现在只有一次实验 `experiments/trial-sonnet/`：按 12 月 3 日的批注重新设计的条件的试跑，模型 Claude Sonnet 5.5
+（effort medium），通过订阅的 `claude -p` 调用，整篇文档放进一个 prompt 一次标完。下面“条件”之前的几条都是说它。
 
 - **文档：** 测试文件 zh-0029、zh-0035、en-0005、en-0006，各取前 25 句；gold 是 UMR 2.2 test-gold 的相同句子。
 - **已有的运行：** 一句话基线 10 次（5 种措辞各 2 次，从上一轮拷来，当时叫 `s0-oneline`）；其余 9 个条件各 1 次（`t1`）。
 - **读结果时注意：** 基线 10 次的标准差是 2.2 分（综合分），所以只有 1 次运行的条件之间 3 分以内的差别不能下结论。
-- **结果：** `analysis/scores.md`（分数）、`analysis/search_log.md`（查了什么、查与没查的句子）。
+- **结果：** `experiments/trial-sonnet/analysis/scores.md`（分数）、同目录的 `search_log.md`（查了什么、查与没查的句子）。
 
 ## 条件
 
@@ -15,12 +21,12 @@ prompt 一次标完。这个目录自成一套：数据、资源、脚本、打�
 
 规格清单有两版。`umr_specification.md` 是现行版：抽象概念、抽象 roleset 和角色三部分按 UMR 标注工具的清单
 （"AC Lists for UMR tool"）核对过；与清单不一致而保留的只有 `:possessor`（清单写 `:poss`，发布数据里只有 `:possessor`）、不用 `:wiki`、
-补上清单里没有的 `:quote`。`:wiki` 已从 `data/gold`、`resources/training` 和 `resources/fewshot` 里全部删去
+补上清单里没有的 `:quote`。`:wiki` 已从测试 gold、`resources/training` 和 few-shot 例子里全部删去
 （共 119 处），`analysis/` 的分数是对删去后的 gold 重算的。
 清单五个 tab 都已用上：前三个是三份清单，第四个（frame 文件）和第五个（roleset 论元对照）给出
 “不再使用的名字及其替代”、AMR 兼作具体化的谓词改写成哪个 `-91`、以及 AMR 情态谓词改记为情态强度。
 命名实体类型、属性取值和文档级部分清单里没有，取自修订版 guideline（表 5、体貌格、文档级各节），
-并与训练数据中实际出现的标签逐项核对过。`umr_specification_v1.md` 是第一版，
+并与训练数据中实际出现的标签逐项核对过。`experiments/trial-sonnet/umr_specification_v1.md` 是第一版，
 **`runs/*/t1` 的运行用的都是第一版**；`run.py` 现在读现行版，所以新的运行不要再叫 `t1`。
 
 | 条件 | 规格之外 |
@@ -29,7 +35,7 @@ prompt 一次标完。这个目录自成一套：数据、资源、脚本、打�
 | `g1-spec` | 无 |
 | `g2-full-ctx` | 不用规格，完整 guideline 放进 prompt |
 | `g3-search` | 检索完整 guideline |
-| `g3-search-guide` | 检索，加手写的检索说明和 3 个示例（`resources/search_guide.md`） |
+| `g3-search-guide` | 检索，加手写的检索说明和 3 个示例（`prompts/search_guide.md`） |
 | `g3-oracle` | 直接给出 gold 的标签对应的 guideline 章节（`prepare.py` 的 `ROUTES` 表） |
 | `l1-propbank` | 查 PropBank |
 | `d1-fewshot-fixed` | 10 个训练句（贪心覆盖最多标签）加一段 5 句带文档级关系的例子 |
@@ -42,22 +48,36 @@ gold 例子和检索只用 clean 训练数据，去掉 english_umr-0001、-0003�
 
 ## 文件
 
-- `config.json`：模型、文档、条件、工具说明。`OUTPUT_FORMAT.md`：输出格式。
+共用：
+
+- `resources/`：`umr_specification.md`（规格清单）、`guidelines-revised/`（修订版完整 guideline）、`guidelines/`（一句话
+  guideline）、`propbank/`、`training/`（clean 训练数据）。模型能看到、工具能查到的只有这里的东西。
+- `prompts/`：`system.md`（系统提示）、`instruction.md`（任务指令）、`tools/<工具>.md`（各工具的说明）、
+  `search_guide.md`（检索说明和示例）、`output_format.md`（输出格式）。
 - `run.py`（运行）、`mcp_tools.py`（工具服务）、`prepare.py`（生成 few-shot 例子和 oracle 段落）、
-  `usage_guard.py`（每 3 分钟读一次订阅使用率，到 80% 终止运行并写 `logs/STOPPED`）。
-- `score.py` → `analysis/scores.md`、`scores.json`；`search_log.py` → `analysis/search_log.md`、`search_log.json`。
-- `lib/`：`umrdoc.py`（读写文档、解析回答）、`autoalign.py`（自动对齐）、`scoring.py`（AnCast++ 和 juːmæʧ）。
+  `usage_guard.py`（每 3 分钟读一次订阅使用率，到 80% 终止运行并写该实验的 `logs/STOPPED`）、
+  `score.py`、`search_log.py`。脚本用 `--exp <名字>` 指定实验；只有一个实验时可以不写。
+- `lib/`：`umrdoc.py`（读写文档、解析回答）、`autoalign.py`（自动对齐）、`scoring.py`（AnCast++ 和 juːmæʧ）、
+  `expdir.py`（找实验目录）。`vendor/`：AnCast++ 和 umrtools。
 - `tools/`：检索和 PropBank 查询。`search.py` 相对上一轮修了一处：形如 `` ```habitual```: … `` 的行内代码不再被当成代码围栏。
   原来的写法使约三分之一的章节标题识别不出来（Habitual、Activity、Mode、Participant roles 等并进别的章节）；
   上一轮 Sonnet 的两个检索设定用的是没修的版本，所以没有拷过来。
-- `resources/`：规格清单、检索说明、few-shot 例子、oracle 段落、修订版完整 guideline、一句话 guideline、PropBank、clean 训练数据。
-- `data/input`、`data/gold`：4 篇测试文档的输入和 gold。`vendor/`：AnCast++ 和 umrtools。
+
+每次实验（`experiments/<名字>/`）：
+
+- `config.json`：模型、effort、测试文档、条件。
+- `data/input`、`data/gold`：这次实验的测试文档和 gold。gold 只有打分时读。
+- `prepared/`：`prepare.py` 按这些测试文档生成的 few-shot 例子、oracle 段落和 `prepare.json`。
+  `trial-sonnet` 里保留的是 `t1` 运行实际用的那一份；重新运行 `prepare.py` 会覆盖它（删去 `:wiki` 后选出的中文例子有一条不同）。
 - `runs/<条件>/<运行>/`：每篇的原始回答、`.umr`、`.meta.json`，有工具的条件另有 `.calls.jsonl`。
+- `analysis/`：`scores.md`、`scores.json`、`search_log.md`、`search_log.json`。`logs/`：运行日志和使用率记录。
+
+新开一次实验：建 `experiments/<新名字>/`，放进 `config.json` 和 `data/`，然后
 
 ```bash
 pip install -r requirements.txt
-python3 prepare.py
-python3 usage_guard.py &          # 可选
-python3 run.py --conds all        # 不重跑 g0-oneline
-python3 score.py && python3 search_log.py
+python3 prepare.py --exp <名字>
+python3 usage_guard.py --exp <名字> &          # 可选
+python3 run.py --exp <名字> --conds all        # 不重跑标了 baseline 的条件
+python3 score.py --exp <名字> && python3 search_log.py --exp <名字>
 ```

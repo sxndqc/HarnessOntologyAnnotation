@@ -1,6 +1,6 @@
 """What the model looked up, and how the sentences it looked something up for differ from the others.
 
-    python3 search_log.py    -> analysis/search_log.json, analysis/search_log.md   (after score.py)
+    python3 search_log.py --exp trial-sonnet    -> analysis/search_log.json, analysis/search_log.md   (after score.py)
 
 Per tool condition: lookups per document, the commonest keywords, the guideline sections returned, and the
 sentences the calls were made for (the `sentences` argument). Sentences with and without a lookup are compared
@@ -16,9 +16,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
+import expdir  # noqa: E402
 import umrdoc  # noqa: E402
 
-CONFIG = json.load(open(os.path.join(HERE, "config.json"), encoding="utf-8"))
+EXP = expdir.pick()
+CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
 BASE = "g1-spec"
 
 
@@ -28,14 +30,14 @@ def mean(xs):
 
 
 def main():
-    scores = json.load(open(os.path.join(HERE, "analysis", "scores.json"), encoding="utf-8"))["files"]
-    words = {d: {s["index"]: len(s["words"]) for s in umrdoc.load_blind(os.path.join(HERE, "data", "input", d + ".txt"))["sents"]}
+    scores = json.load(open(os.path.join(EXP, "analysis", "scores.json"), encoding="utf-8"))["files"]
+    words = {d: {s["index"]: len(s["words"]) for s in umrdoc.load_blind(os.path.join(EXP, "data", "input", d + ".txt"))["sents"]}
              for d in CONFIG["docs"]}
     out, md = {}, ["# Lookups of the trial", ""]
     for cond in [c for c in CONFIG["conditions"] if c.get("tools")]:
         name = cond["name"]
         per_doc, keys, heads, rows, no_snt, total = {}, collections.Counter(), collections.Counter(), [], 0, 0
-        for p in sorted(glob.glob(os.path.join(HERE, "runs", name, "*", "*.meta.json"))):
+        for p in sorted(glob.glob(os.path.join(EXP, "runs", name, "*", "*.meta.json"))):
             run, doc = p.split(os.sep)[-2], os.path.basename(p)[:-10]
             if doc not in words:
                 continue
@@ -76,8 +78,8 @@ def main():
         for k, v in cmp_.items():
             md.append("| %s | %d | %s | %s | %s | %s |" % (k.replace("_", " "), v["sentences"], v["words"], v["score_under_%s" % BASE], v["score"], v["change"]))
         md.append("")
-    json.dump(out, open(os.path.join(HERE, "analysis", "search_log.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    open(os.path.join(HERE, "analysis", "search_log.md"), "w", encoding="utf-8").write("\n".join(md))
+    json.dump(out, open(os.path.join(EXP, "analysis", "search_log.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(os.path.join(EXP, "analysis", "search_log.md"), "w", encoding="utf-8").write("\n".join(md))
     print("\n".join(md))
 
 

@@ -1,6 +1,6 @@
-"""Scores of every run under runs/: AnCast++ (document scope and per sentence) and juːmæʧ.
+"""Scores of every run of an experiment (experiments/<name>/runs): AnCast++ (document scope and per sentence) and juːmæʧ.
 
-    python3 score.py    -> analysis/scores.json, analysis/scores.md
+    python3 score.py --exp trial-sonnet    -> analysis/scores.json, analysis/scores.md
 
 A run's score on a group of documents is the mean of the documents' AnCast++ F scores; juːmæʧ sums its counts over
 the documents. A condition's figure is the mean over its runs, with the standard deviation when it has several.
@@ -13,24 +13,26 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
+import expdir  # noqa: E402
 import scoring  # noqa: E402
 
-CONFIG = json.load(open(os.path.join(HERE, "config.json"), encoding="utf-8"))
+EXP = expdir.pick()
+CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
 DOCS = CONFIG["docs"]
 GROUPS = [("all", DOCS), ("zh", [d for d in DOCS if d.startswith("zh")]), ("en", [d for d in DOCS if d.startswith("en")])]
 METRICS = ["comp", "sent", "modal", "temporal", "coref", "jumach"]
 
 
 def gold(d):
-    return os.path.join(HERE, "data", "gold", d + ".umr")
+    return os.path.join(EXP, "data", "gold", d + ".umr")
 
 
 def main():
     pairs = []
-    for c in sorted(os.listdir(os.path.join(HERE, "runs"))):
-        for r in sorted(os.listdir(os.path.join(HERE, "runs", c))):
+    for c in sorted(os.listdir(os.path.join(EXP, "runs"))):
+        for r in sorted(os.listdir(os.path.join(EXP, "runs", c))):
             for d in DOCS:
-                p = os.path.join(HERE, "runs", c, r, d + ".umr")
+                p = os.path.join(EXP, "runs", c, r, d + ".umr")
                 if os.path.exists(p):
                     pairs.append((c, r, d, p))
     with ThreadPoolExecutor(4) as pool:
@@ -65,8 +67,8 @@ def main():
                         if len(xs) > 1:
                             cell[m + "_sd"] = round(st.stdev(xs), 1)
                 table.setdefault(g, {})[c] = cell
-    os.makedirs(os.path.join(HERE, "analysis"), exist_ok=True)
-    json.dump({"table": table, "files": files}, open(os.path.join(HERE, "analysis", "scores.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.makedirs(os.path.join(EXP, "analysis"), exist_ok=True)
+    json.dump({"table": table, "files": files}, open(os.path.join(EXP, "analysis", "scores.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     out = ["# Scores (Claude Sonnet 5.5, effort medium)", "",
            "AnCast++ F (mean over the documents) and juːmæʧ (counts summed); mean over the runs, ± the standard deviation "
            "of the runs where a condition has several.", ""]
@@ -78,7 +80,7 @@ def main():
                 cells = ["%.1f%s" % (v[m], " ± %.1f" % v[m + "_sd"] if m + "_sd" in v else "") if m in v else "" for m in METRICS]
                 out.append("| %s | %d | %s | %.1f |" % (c, v["runs"], " | ".join(cells), v["lookups"]))
         out.append("")
-    open(os.path.join(HERE, "analysis", "scores.md"), "w", encoding="utf-8").write("\n".join(out))
+    open(os.path.join(EXP, "analysis", "scores.md"), "w", encoding="utf-8").write("\n".join(out))
     print("\n".join(out))
 
 

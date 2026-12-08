@@ -1,0 +1,1 @@
+Annotate the whole document under Input in Uniform Meaning Representation (UMR): the sentence-level graph of every sentence, then all the document-level relations (temporal, modal, coreference) of the document, and make the annotation as correct as you can.

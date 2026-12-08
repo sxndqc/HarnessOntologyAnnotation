@@ -1,6 +1,6 @@
-"""Build the per-language and per-document resources of the trial (resources/fewshot, resources/oracle).
+"""Build the per-language and per-document material of an experiment (experiments/<name>/prepared).
 
-    python3 prepare.py
+    python3 prepare.py --exp trial-sonnet
 
 Gold examples come from the clean training data only (resources/training/training-clean),
 without english_umr-0001 and -0003 (the texts of the test files en-0006 and en-0008) and without any sentence
@@ -22,10 +22,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault("SP_RESOURCES", os.path.join(HERE, "resources"))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "lib"))
+import expdir  # noqa: E402
 import umrdoc  # noqa: E402
 from tools import search  # noqa: E402
 
-CONFIG = json.load(open(os.path.join(HERE, "config.json"), encoding="utf-8"))
+EXP = expdir.pick()
+CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
 K, PASSAGE = 10, 5
 TRAIN = os.path.join(HERE, "resources", "training", "training-clean")
 SKIP_DOCS = {"english_umr-0001", "english_umr-0003"}
@@ -39,7 +41,7 @@ def plain(s):
 
 def test_texts():
     out = set()
-    for p in glob.glob(os.path.join(HERE, "data", "input", "*.txt")):
+    for p in glob.glob(os.path.join(EXP, "data", "input", "*.txt")):
         out |= {plain(l) for l in open(p, encoding="utf-8-sig") if l.strip()}
     return out
 
@@ -168,7 +170,7 @@ DISCOURSE = r"^(contrast-91|but-91|unexpected-co-occurrence-91|correlate-91|have
 def oracle(name):
     """The sections of the full guidelines that the labels of the document's gold call for (ROUTES), in the
     guidelines' order. Of the long section on discourse relations, only the passages that name a label of the gold."""
-    gold = umrdoc.load(os.path.join(HERE, "data", "gold", name + ".umr"))
+    gold = umrdoc.load(os.path.join(EXP, "data", "gold", name + ".umr"))
     ls = set()
     for s in gold["sents"]:
         g = s["gold"][umrdoc.SECTIONS[0]]
@@ -200,8 +202,8 @@ def oracle(name):
 
 
 def main():
-    os.makedirs(os.path.join(HERE, "resources", "fewshot"), exist_ok=True)
-    os.makedirs(os.path.join(HERE, "resources", "oracle"), exist_ok=True)
+    os.makedirs(os.path.join(EXP, "prepared", "fewshot"), exist_ok=True)
+    os.makedirs(os.path.join(EXP, "prepared", "oracle"), exist_ok=True)
     report = {}
     for lang in ("zh", "en"):
         docs = training(lang)
@@ -209,22 +211,22 @@ def main():
         pool = [(d["name"], s) for d in docs for s in d["sents"] if not (d["name"] == pname and s["index"] <= PASSAGE)]
         tail = "\n\n### A passage with its document-level relations (%s, sentences 1-%d)\n\n%s\n" % (pname, PASSAGE, ptext)
         fx = fixed(pool)
-        open(os.path.join(HERE, "resources", "fewshot", "fixed-%s.md" % lang), "w", encoding="utf-8").write(
+        open(os.path.join(EXP, "prepared", "fewshot", "fixed-%s.md" % lang), "w", encoding="utf-8").write(
             "\n\n".join("### Example %d (%s, sentence %d)\n\n%s" % (k, d, s["index"], show_sentence(s)) for k, (d, s) in enumerate(fx, 1)) + tail)
         report["fixed-" + lang] = [(d, s["index"]) for d, s in fx]
         for name in CONFIG["docs"]:
             if not name.startswith(lang):
                 continue
-            doc = umrdoc.load_blind(os.path.join(HERE, "data", "input", name + ".txt"))
+            doc = umrdoc.load_blind(os.path.join(EXP, "data", "input", name + ".txt"))
             rt = retrieved(pool, doc, lang)
-            open(os.path.join(HERE, "resources", "fewshot", "retr-%s.md" % name), "w", encoding="utf-8").write(
+            open(os.path.join(EXP, "prepared", "fewshot", "retr-%s.md" % name), "w", encoding="utf-8").write(
                 "\n\n".join("### Example %d (%s, sentence %d)\n\n%s" % (k, d, s["index"], show_sentence(s)) for k, (d, s, _, _) in enumerate(rt, 1)) + tail)
             report["retr-" + name] = [(d, s["index"], round(sim, 2), snt) for d, s, sim, snt in rt]
             body, info = oracle(name)
-            open(os.path.join(HERE, "resources", "oracle", name + ".md"), "w", encoding="utf-8").write(body + "\n")
+            open(os.path.join(EXP, "prepared", "oracle", name + ".md"), "w", encoding="utf-8").write(body + "\n")
             report["oracle-" + name] = info
         report["pool-" + lang] = len(pool)
-    json.dump(report, open(os.path.join(HERE, "resources", "prepare.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(report, open(os.path.join(EXP, "prepared", "prepare.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for k, v in report.items():
         print(k, json.dumps(v, ensure_ascii=False)[:300])
 

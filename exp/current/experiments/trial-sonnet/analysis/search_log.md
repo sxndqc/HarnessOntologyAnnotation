@@ -11,8 +11,8 @@ Sections returned most: Part 3-3-1-5. Endeavor and Performance (1/2) (4); Part 3
 
 | sentences | n | words | AnCast under g1-spec | AnCast here | change |
 |---|---|---|---|---|---|
-| with lookup | 41 | 26.2 | 48.8 | 47.8 | -1.0 |
-| without | 54 | 22.1 | 45.0 | 44.1 | -1.0 |
+| with lookup | 41 | 26.2 | 50.0 | 48.9 | -1.1 |
+| without | 54 | 22.1 | 45.4 | 44.4 | -1.0 |
 
 ## g3-search-guide
 
@@ -25,8 +25,8 @@ Sections returned most: Table of Contents (14); Part 3-3-1-3. State (5); Part 4-
 
 | sentences | n | words | AnCast under g1-spec | AnCast here | change |
 |---|---|---|---|---|---|
-| with lookup | 50 | 27.6 | 48.9 | 49.8 | 0.9 |
-| without | 45 | 19.8 | 44.2 | 41.8 | -2.4 |
+| with lookup | 50 | 27.6 | 50.0 | 50.9 | 0.9 |
+| without | 45 | 19.8 | 44.4 | 42.0 | -2.4 |
 
 ## l1-propbank
 
@@ -37,8 +37,8 @@ Commonest keywords: think (3), balance (3), demonstrate (3), show (3), indicate 
 
 | sentences | n | words | AnCast under g1-spec | AnCast here | change |
 |---|---|---|---|---|---|
-| with lookup | 89 | 25.3 | 46.8 | 44.1 | -2.8 |
-| without | 6 | 2.8 | 43.9 | 63.7 | 19.8 |
+| with lookup | 89 | 25.3 | 47.5 | 44.7 | -2.8 |
+| without | 6 | 2.8 | 45.0 | 64.7 | 19.7 |
 
 ## d3-gold-search
 
@@ -49,5 +49,5 @@ Commonest keywords: date-entity (3), have-org-role-92 (2), :month (2), :day (2),
 
 | sentences | n | words | AnCast under g1-spec | AnCast here | change |
 |---|---|---|---|---|---|
-| with lookup | 32 | 25.4 | 51.2 | 51.3 | 0.1 |
-| without | 63 | 23.2 | 44.3 | 42.1 | -2.2 |
+| with lookup | 32 | 25.4 | 52.6 | 52.6 | 0.0 |
+| without | 63 | 23.2 | 44.7 | 42.5 | -2.2 |

@@ -16,7 +16,7 @@ import tempfile
 import threading
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE = os.path.join(PKG, "analysis", ".cache", "ancast")
+CACHE = os.path.join(PKG, ".cache", "ancast")
 PATTERNS = [("sent", r"Sent Micro:.*?Fscore: ([\d.]+)%"), ("modal", r"Modality:.*?Fscore: ([\d.]+)%"),
             ("temporal", r"Temporal:.*?Fscore: ([\d.]+)%"), ("coref", r"Coref:.*?Fscore: ([\d.]+)%"),
             ("comp", r"Comprehensive Score:\s*([\d.]+)%")]

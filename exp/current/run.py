@@ -1,11 +1,13 @@
-"""Run the trial's conditions (config.json) with the claude CLI: Claude Sonnet 5.5, effort medium, subscription login.
+"""Run the conditions of an experiment (experiments/<name>/config.json) with the claude CLI, subscription login.
 
-    python3 run.py --conds g1-spec,g3-search [--docs zh-0029] [--run t1] [--jobs 6] [--show]
+    python3 run.py --exp trial-sonnet --conds g1-spec,g3-search [--docs zh-0029] [--run t1] [--jobs 6] [--show]
 
 One run = one document in one prompt, instruction, the guideline of
 the condition (the specification sheet or the full guidelines), the condition's extra material (oracle passages,
 gold examples), one paragraph on the tools, the search guide, the output format, the document. The model has no
-built-in tool, no settings, no project files; lookups go through mcp_tools.py. Output:
+built-in tool, no settings, no project files; lookups go through mcp_tools.py. The texts of the prompt are in
+prompts/, the material in resources/ (both shared by all experiments); the documents, the per-document material
+(prepared/) and the output are in the experiment folder. Output:
 runs/<condition>/<run>/<doc>.raw.txt, .umr, .meta.json, .calls.jsonl.
 """
 import argparse
@@ -20,9 +22,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
+import expdir  # noqa: E402
 import umrdoc  # noqa: E402
 
-CONFIG = json.load(open(os.path.join(HERE, "config.json"), encoding="utf-8"))
+EXP = expdir.pick()
+CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
 LANG = {"zh": "Chinese", "en": "English"}
 LOCK = threading.Lock()
 
@@ -37,7 +41,7 @@ def read(*parts):
 
 
 def task(cond, doc):
-    parts = [CONFIG["instruction"]]
+    parts = [read(HERE, "prompts", "instruction.md")]
     if cond["guideline"] == "oneline":
         parts.append("## Guidelines\n\n" + read(HERE, "resources", "guidelines", "umr_guidelines_oneline.md"))
     elif cond["guideline"] == "spec":
@@ -47,18 +51,18 @@ def task(cond, doc):
     extra = cond.get("extra")
     if extra == "oracle":
         parts.append("## Guideline passages\n\nThe sections of the full UMR guidelines that bear on this document. Read them and "
-                     "annotate by what they say.\n\n" + read(HERE, "resources", "oracle", doc["name"] + ".md"))
+                     "annotate by what they say.\n\n" + read(EXP, "prepared", "oracle", doc["name"] + ".md"))
     elif extra in ("fewshot-fixed", "fewshot-retr"):
         f = "fixed-%s.md" % doc["lang"] if extra == "fewshot-fixed" else "retr-%s.md" % doc["name"]
         parts.append("## Examples\n\nGold UMR annotations of other sentences, and of one short passage with its "
-                     "document-level relations. Annotate the document the way they are annotated.\n\n" + read(HERE, "resources", "fewshot", f))
+                     "document-level relations. Annotate the document the way they are annotated.\n\n" + read(EXP, "prepared", "fewshot", f))
     tools = cond.get("tools") or []
     if tools:
-        text = CONFIG["tool_sentences"][",".join(tools)]
+        text = "\n\n".join(read(HERE, "prompts", "tools", t + ".md") for t in tools)
         if cond.get("search_guide"):
-            text += "\n\n" + read(HERE, "resources", "search_guide.md")
+            text += "\n\n" + read(HERE, "prompts", "search_guide.md")
         parts.append("## Tools\n\n" + text)
-    parts.append(read(HERE, "OUTPUT_FORMAT.md"))
+    parts.append(read(HERE, "prompts", "output_format.md"))
     parts.append("## Input\n\nLanguage: %s\nDocument: %s (%d sentences)\n\nThe document, one sentence per line: the sentence "
                  "number, a tab, then its words separated by spaces.\n\n%s" % (
                      LANG[doc["lang"]], doc["name"], len(doc["sents"]), umrdoc.input_lines(doc)))
@@ -80,7 +84,7 @@ def call(prompt, tools, log, doc_path, timeout):
     work = tempfile.mkdtemp(prefix="r4-")
     cmd = ["claude", "-p", "--model", CONFIG["model"], "--effort", CONFIG["effort"], "--tools", "",
            "--strict-mcp-config", "--setting-sources", "", "--output-format", "json",
-           "--system-prompt", "You are an expert annotator of Uniform Meaning Representation (UMR)."]
+           "--system-prompt", read(HERE, "prompts", "system.md")]
     if tools:
         cfg = os.path.join(work, "mcp.json")
         json.dump({"mcpServers": {"umr": {"command": sys.executable, "args": [
@@ -109,14 +113,14 @@ def call(prompt, tools, log, doc_path, timeout):
 
 def one(job):
     cond, run, name, redo = job
-    if os.path.exists(os.path.join(HERE, "logs", "STOPPED")):      # usage_guard.py: the usage limit was reached
+    if os.path.exists(os.path.join(EXP, "logs", "STOPPED")):      # usage_guard.py: the usage limit was reached
         return
-    out_dir = os.path.join(HERE, "runs", cond["name"], run)
+    out_dir = os.path.join(EXP, "runs", cond["name"], run)
     os.makedirs(out_dir, exist_ok=True)
     base = os.path.join(out_dir, name)
     if os.path.exists(base + ".umr") and not redo:
         return
-    doc_path = os.path.join(HERE, "data", "input", name + ".txt")
+    doc_path = os.path.join(EXP, "data", "input", name + ".txt")
     doc = umrdoc.load_blind(doc_path)
     prompt = task(cond, doc)
     tools = cond.get("tools") or []
@@ -159,6 +163,7 @@ def one(job):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--exp", help="the experiment folder under experiments/")
     ap.add_argument("--conds", required=True)
     ap.add_argument("--docs", default="")
     ap.add_argument("--run", default="t1")
@@ -170,9 +175,9 @@ def main():
     conds = [c for c in CONFIG["conditions"] if c["name"] in want or (want == ["all"] and not c.get("baseline"))]
     names = a.docs.split(",") if a.docs else CONFIG["docs"]
     if a.show:
-        print(task(conds[0], umrdoc.load_blind(os.path.join(HERE, "data", "input", names[0] + ".txt"))))
+        print(task(conds[0], umrdoc.load_blind(os.path.join(EXP, "data", "input", names[0] + ".txt"))))
         return
-    if os.path.exists(os.path.join(HERE, "logs", "STOPPED")):
+    if os.path.exists(os.path.join(EXP, "logs", "STOPPED")):
         raise SystemExit("logs/STOPPED exists (usage limit reached): remove it to run again")
     jobs = [(c, a.run, n, a.redo) for c in conds for n in names]
     say("%d runs, %d at a time" % (len(jobs), a.jobs))

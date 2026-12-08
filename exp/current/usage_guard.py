@@ -1,6 +1,6 @@
 """Stop the runs when the subscription's usage reaches a limit.
 
-    python3 usage_guard.py [--limit 0.80] [--every 180]
+    python3 usage_guard.py --exp trial-sonnet [--limit 0.80] [--every 180]
 
 Every --every seconds one minimal claude call is made and the utilization of every rate-limit window it reports
 (rate_limit_event of --output-format stream-json) is read. At --limit or above, or when a window is no longer
@@ -12,11 +12,16 @@ import json
 import os
 import subprocess
 import tempfile
+import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STOP = os.path.join(HERE, "logs", "STOPPED")
-MARK = "You are an expert annotator of Uniform Meaning Representation"
+sys.path.insert(0, os.path.join(HERE, "lib"))
+import expdir  # noqa: E402
+
+EXP = expdir.pick()
+STOP = os.path.join(EXP, "logs", "STOPPED")
+MARK = open(os.path.join(HERE, "prompts", "system.md"), encoding="utf-8").read().strip()[:60]
 
 
 def usage():
@@ -44,10 +49,11 @@ def running():
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--exp", help="the experiment folder under experiments/")
     ap.add_argument("--limit", type=float, default=0.80)
     ap.add_argument("--every", type=int, default=180)
     a = ap.parse_args()
-    log = open(os.path.join(HERE, "logs", "usage.log"), "a")
+    log = open(os.path.join(EXP, "logs", "usage.log"), "a")
     misses = 0
     while True:
         u = usage()

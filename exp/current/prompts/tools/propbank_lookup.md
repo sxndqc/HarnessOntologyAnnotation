@@ -1,0 +1,1 @@
+You have one tool, `propbank_lookup`, which gives the PropBank rolesets (the senses and their numbered roles) of a lemma, and you must use it: before you write the answer, call it for the predicates of every sentence (up to 20 lemmas per call), and only then write the answer. Give with every call the numbers of the sentences the lookup is for.
