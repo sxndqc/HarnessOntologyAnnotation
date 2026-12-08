@@ -1,0 +1,44 @@
+- Names: gold usually splits a Chinese name into several `:opN`, one per word as segmented in the source tokens. The "·" is its own op, e.g. "亚莉安娜" "·" "格兰德", and "戴" "立克" is split the same way. A name already written as one token stays one op, e.g. "海蒂·克隆" in doc 2. Follow the token boundaries of the input. Do not merge tokens, and do not split a single token. Keep show/product titles in one name node with the type `show`, but split by token (e.g. "天桥" "骄子").
+- Person types in gold:
+  - Real people get `individual-person :name`. Use `person` only for pronoun-like or unnamed referents (3rd singular or plural).
+  - A role title is attached with `:ARG1-of (identity-91 :ARG2 title)`, or with `:ARG0-of/:ARG1-of (have-org-role-91 :ARG2 org :ARG3 title)` for officials, company staff, royalty and coaches (部长, 首相, 女王, 总教练, 总监). `have-org-role-91` is used here, not `-92`.
+  - Kin: `父亲 :ARG3-of (have-rel-role-91 :ARG2 other)` or `:ARG4-of`. A parenthetical age goes on the role noun.
+- Entity types in gold:
+  - Sports clubs, 曼联 and 欧洲足球协会 are `sports-organization`. A mosque is `religious-organization`.
+  - A university is `school`. BBC is `company`. 伊斯兰国 is `country`.
+  - A stadium or venue is `sports-facility`. A square or garden is `park`. 大曼彻斯特 is `local-region`. 中东 is `world-region`.
+  - Bands are `social-group`. A tournament or final is `game`. A named concert is `event`. Twitter is `cultural-artifact`. A car is `vehicle`.
+  - 美国 as a place modifier is `:place (country ...)` on the noun, not `:mod`.
+- Deverbal and agent nouns: 袭击者, 受害者, 伤者, 死者, 负责人 and 失踪人口 become `者 :ARG0-of (袭击-01 :aspect performance)`, or `人 :ARG0-of (...)`. Do not use plain nouns here. A name or noun plus a gloss uses `identity-91`.
+- Quotation: inside reported speech (称, 表示, 宣布, 声称, 报道, 指, 声明), every embedded event gets `:quote <reporting event>`. At document level the modal is `(speaker :full-affirmative embedded)`, not `(author ...)`. Gold sentence 33 does this loosely. Saying verbs are often `称-02` or `表示-01`, and the speaker's embedded content is `full-affirmative` under the speaker.
+- Coordination and sequence: gold uses `consecutive` for narrated sequences (加入→变成, 回到→告诉, 暂停→疏散→关闭). It uses `and` for plain lists. It uses `have-reason-91` for 鉴于, 因, 故 and 因为. `:ARG1` is the effect and `:ARG2` is the reason, but ARG0 is also seen for the cognition cause. `but-91` is used for 但, 然而 and 虽然. 其中包括 and 包括 become `包括-01 :ARG0 whole :ARG1 members` (as in doc 3), not `include-91`. Use `include-91` rarely. `:example` is the relation for 等-type lists on a noun.
+- Time:
+  - `date-entity :year :month :day` as before. 22:33 is `:time (h22m33)`.
+  - 当晚 is `:day`. 第二天 is its own concept with `:temporal (晚上)` nested.
+  - 前, 后 and 以来 stay as nodes with `:op1 event`.
+  - For 同时 and 后来, use `:temporal` with a plain concept.
+  - Durations such as 3 天 are `:duration (temporal-quantity)`.
+  - "N 年前" is `前 :op1 (temporal-quantity ...)`.
+- Classifiers and units: 名, 位, 个, 辆, 款, 套, 部, 场, 次, 件 and 季 are `:unit` nodes, even for ordinals. Example: `ordinal-entity :value 1 :unit 次`. A season is `ord ... :unit 季`. 第三季 of a series uses `:ord` on the series.
+- Verb senses: senses vary. Gold uses 称-02, 认定-02, 确认-02, 提供-02, 指定-02, 联系-02, 破-02, 要求-02, 投入-02, 为-02, 作为-02, 指-02, 协助-02, 吸引-02 and 加入-02. `-00` goes on rare compounds (受害 and 罹难 are -01). A new `-00` is not needed if the verb is ordinary. 担任-01 stands as the event with `:ARG0` and `:ARG1`.
+- Money and budget (doc 2):
+  - A budget or time possession is `have-91 :ARG1 possessor :ARG1 (and 预算 时间)`, as gold writes it, with the two parts under `identity-91 :ARG2 quantity`. The `:purpose` (完成 ...) hangs on the `have-91`, not on 时间. I wrote `:ARG2`. Gold wrote a second `:ARG1` (or `:ARG0` for the possessor). Prefer the spec: ARG1 possessor, ARG2 possessum.
+  - 豁免权 is `权 :mod (豁免-01 :ARG1 (淘汰-01 :place 挑战))`.
+  - Give `monetary-quantity :quant N :unit 美元`. The number may also be `:value`.
+- 须 and 要: `须-01 :ARG0 actor :ARG1 (embedded)`. The doc-level modal is `(actor :full-affirmative 须) (须 :unspecified embedded)`. This was correct. Gold's wording is roughly the same, so keep it. 可 makes `可-02 :ARG0 event`.
+- Purposes and means: 以...为灵感 is `为-02`, or `作为-01 :ARG1 material :ARG2 材料 :purpose (设计-01)`. Using `:material` or `:manner` was wrong. `:purpose` takes 设计-01 as a child of the 须 clause. 用作 is `用作-01 :ARG2 purpose-event`. 购买 and 完成 are `:purpose`.
+- Aspect: always give an aspect. Gold uses `state` for 是, 有, 须, 包括, 认为, 告知 and 累计 clauses. It uses `performance` for punctual acts. It uses `activity` or `endeavor` for 继续, 试图, 诱使 and 游说. `habitual` goes on 取景, 拍摄, 工作 and 演出. 爆炸 is `performance`.
+- Event noun nesting: 事发, 爆炸案, 袭击 and 演唱会 can stay plain nouns. Gold often makes 事发-01 an event with `:ARG0 (implicit-argument)`, and 爆炸-01 an event.
+- Constructions to copy:
+  - Gold wraps ellipsis with `implicit-predicate` or `implicit-argument` nodes (e.g. `and :op1 (implicit-predicate)`). Use them when a clause has no predicate.
+  - Gold uses `exist-91` for "存在 X 问题" topic lists.
+  - `have-location-91 :ARG0 theme :ARG1 周围 :op1 ...` is used for 在...周围.
+  - 达 and 多达 are `达-01 :degree intensifier`. 极其 and 相当 are `:degree intensifier`.
+  - `have-degree-91 :ARG2 attr :ARG3 最`.
+  - `have-reason-91 :ARG2 (and ...)` is used for 因...而.
+  - `score-on-scale-91 :ARG1 score :ARG3 max` is used for 评分.
+- Document level:
+  - Gold repeats `(root :modal author)` before each sentence's modal block. A single one is acceptable. Gold's modal triples are listed per event, and with nested speech, the embedded events hang off the speaker.
+  - Temporal: gold almost always starts the main event with `(document-creation-time :before X)` for past narration. For a sequence it uses `:after` with the earlier event as child. Use `:overlap` for descriptions. Events in a `consecutive` get `:before`. A date-entity is linked with `(document-creation-time :before date)` and `(date :overlap event)`.
+  - Coref: link repeated entities across sentences (same name, 集, 戴立克, the 袭击者 and 事件 chains). Link events with `:same-event`. Use `:subset-of` for a member of a group.
+- Do not over-structure: gold keeps compounds like 守夜仪式, 庆祝活动 and 恐怖 as plain concepts with `:mod`. 默哀 is `:manner (默哀-01)`. Gold does not split 反恐 other than `反-01 :ARG1 恐`.
