@@ -39,12 +39,14 @@
 | `g3-search-guide` | 检索，加手写的检索说明和 3 个示例（`prompts/search_guide.md`） |
 | `l1-propbank` | 查 PropBank |
 | `d1-fewshot-fixed` | 10 个训练句（贪心覆盖最多标签）加一段 5 句带文档级关系的例子 |
-| `d2-fewshot-retr` | 10 个和本篇词重合最多的训练句，加同一段例子 |
+| `d2-fewshot-retr` | 10 个用 BM25 检索的训练句（以本篇每一句为查询，每个测试句最多配一个例子，同一句不重复），加同一段例子。`t1` 当时用的是词集合的 Jaccard 相似度 |
 | `d3-gold-search` | 检索全部 clean 训练数据 |
 
 gold 例子和检索只用 clean 训练数据，并去掉与测试句相同的句子。`english_umr-0001`、`-0003` 与测试文件 en-0006、en-0008
 同文，已从 `resources/training` 里删掉（`t1` 运行时它们还在目录里，靠脚本里的名单排除，效果相同）；
-删后英文 clean 训练数据是 2 个文件、143 句、1183 词。测试文件 en-0005 和 en-0007 也是同一文本的两份标注，只能用其中一篇。
+删后英文 clean 训练数据是 2 个文件、143 句、1183 词。
+中文里 `chinese_umr-0020`、`-0019` 分别是 `-0010`、`-0015` 同一文本的另一份标注，也已删掉；删后中文是 18 个文件、527 句，
+文档之间（训练之间、训练与测试之间）再没有相同或近似相同的文本。测试文件 en-0005 和 en-0007 也是同一文本的两份标注，只能用其中一篇。
 工具说明沿用上一轮的"必须先查再写"。每个工具多一个 `sentences` 参数（这次查询是为哪几句），只记录、不影响结果。
 还没有跑：反思轨迹；各条件的重复运行。
 
@@ -74,7 +76,8 @@ gold 例子和检索只用 clean 训练数据，并去掉与测试句相同的�
 - `config.json`：模型、effort、测试文档、条件。
 - `data/input`、`data/gold`：这次实验的测试文档和 gold。gold 只有打分时读。
 - `prepared/`：`prepare.py` 按这些测试文档生成的 few-shot 例子和 `prepare.json`。
-  `trial-sonnet` 里保留的是 `t1` 运行实际用的那一份；重新运行 `prepare.py` 会覆盖它（删去 `:wiki` 后选出的中文例子有一条不同）。
+  `trial-sonnet` 里现在这份是删去 `:wiki` 和重复文件、改用 BM25 之后重新生成的，供下一次运行用；
+  `t1` 运行当时用的那份在 git 历史里（提交 “exp/current: separate what all experiments share…” 及之前）。
 - `runs/<条件>/<运行>/`：每篇的原始回答、`.umr`、`.meta.json`，有工具的条件另有 `.calls.jsonl`。
 - `analysis/`：`scores.md`、`scores.json`、`search_log.md`、`search_log.json`。`logs/`：运行日志和使用率记录。
 

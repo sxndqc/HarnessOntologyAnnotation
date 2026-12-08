@@ -1,222 +1,85 @@
-### Example 1 (chinese_umr-0004, sentence 41)
+### Example 1 (chinese_umr-0001, sentence 42)
 
-Sentence: 这集 的 大部份 镜头 都 在 纽约 取景 ， 其中 包括 中央公园 、 帝国大厦 和 自由 神像 。
+Sentence: 《 人民报 》 、 《 大纪元 时报 》 、 新唐人 电视 引用 报导 ， 在 拿破仑 头骨 上 发现 被 外星人 植入 的 芯片 ， 该 芯片 的 制造 技术 现代人 还 达 不到 ， 只有 外星人 可以 制造 出来 。 于是 引起 轩然大波 。
 
-(s41a / and
-    :op1 (s41x / 取景-01
-        :ARG1 (s41c / city
-            :name (s41n / name
-                :op1 "纽约"))
-        :aspect habitual)
-    :op2 (s41i2 / implicit-predicate
-        :ARG1 (s41x2 / 镜头
-            :quant (s41x3 / 大部份)
-            :part-of (s41x4 / 集
-                :mod (s41x5 / 这))
-            :ARG0-of (s41x6 / 包括-01
-                :ARG1 (s41a2 / and
-                    :op1 (s41p / park
-                        :name (s41n2 / name
-                            :op1 "中央公园"))
-                    :op2 (s41b / building
-                        :name (s41n3 / name
-                            :op1 "帝国大厦"))
-                    :op3 (s41w / work-of-art
-                        :name (s41n4 / name
-                            :op1 "自由"
-                            :op2 "神像")))
-                :aspect state))))
+(s42x / 引用-01
+    :ARG0 (s42a / and
+        :op1 (s42n / newspaper
+            :name (s42n2 / name
+                :op1 "人民报"))
+        :op2 (s42n3 / newspaper
+            :name (s42n4 / name
+                :op1 "大纪元"
+                :op2 "时报"))
+        :op3 (s42n5 / newspaper
+            :name (s42n6 / name
+                :op1 "新唐人"
+                :op2 "电视")))
+    :ARG1 (s42x2 / 报导-01
+        :ARG1 (s42h / have-reason-91
+            :ARG1 (s42x3 / 引起-01
+                :ARG1 (s42x4 / 轩然大波)
+                :aspect performance)
+            :ARG2 (s42a2 / and
+                :op1 (s42x5 / 发现-01
+                    :ARG1 (s42x8 / 芯片
+                        :ARG1-of (s42x9 / 植入-00
+                            :ARG0 (s42x10 / 外星人)
+                            :aspect performance))
+                    :place (s42x11 / 上
+                        :op1 (s42x12 / 头骨
+                            :part (s42i2 / individual-person
+                                :name (s42n7 / name
+                                    :op1 "拿破仑"))))
+                    :aspect performance)
+                :op2 (s42x6 / 达-01
+                    :ARG0 (s42p / person
+                        :temporal (s42x15 / 现代))
+                    :ARG1 (s42x13 / 技术
+                        :manner-of (s42x14 / 制造-01
+                            :ARG1 s42x8
+                            :aspect performance))
+                    :polarity -
+                    :aspect state)
+                :op3 (s42x7 / 制造-01
+                    :ARG0 (s42x17 / 外星人
+                        :mod (s42x16 / 只有))
+                    :aspect performance)))
+        :aspect performance)
+    :aspect performance)
 
-Document-level relations among its own nodes: (document-creation-time :before s41x) (s41x :overlap s41x6) (root :modal author) (author :full-affirmative s41x) (author :full-affirmative s41x6)
+Document-level relations among its own nodes: (document-creation-time :before s42x) (s42x :before s42x2) (root :modal author) (s42a :partial-affirmative s42x8) (author :partial-affirmative s42x3) (author :partial-affirmative s42a) (author :full-negative s42x4) (author :full-negative s42a) (author :neutral-affirmative s42x5) (author :neutral-affirmative s42a) (author :partial-affirmative s42x6) (author :partial-affirmative s42a) (author :full-affirmative s42x2) (author :full-affirmative s42a) (author :full-affirmative s42x) (author :full-affirmative s42a)
 
-### Example 2 (chinese_umr-0001, sentence 23)
+### Example 2 (chinese_umr-0002, sentence 44)
 
-Sentence: 据 其中 数百篇 该刊 新闻 的 作者 马克 · 米勒 所言 ， 这些 新闻 100% 是 虚构 的 。
+Sentence: 女王 伊丽莎白 二世 向 受 这起 “ 可怕 事件 ” 影响 的 人们 表达 她 “ 最 深切 的 同情 ” 。
 
-(s23x / 言-02
-    :ARG0 (s23i2 / individual-person
-        :name (s23n / name
-            :op1 "马克"
-            :op2 "·"
-            :op3 "米勒")
-        :ARG0-of (s23i3 / implicit-predicate
-            :ARG1 (s23x5 / 新闻
-                :part-of (s23x6 / 刊
-                    :mod (s23x7 / 该))
-                :quant (s23x8 / 数
-                    :op1 100)
-                :unit (s23x9 / 篇)
-                :mod (s23x10 / 其中))))
-    :ARG1 (s23x2 / 虚构-01
-        :ARG1 (s23x3 / 新闻
-            :mod (s23x4 / 这些)
-            :refer-number plural)
+(s44x / 表达-01
+    :ARG0 (s44i2 / individual-person
+        :name (s44n / name
+            :op1 "伊丽莎白"
+            :op2 "二世")
+        :ARG1 (s44h / have-org-role-91
+            :ARG3 (s44x9 / 女王)))
+    :ARG1 (s44x2 / 同情-01
+        :ARG0 s44i2
+        :manner (s44x3 / 深切
+            :degree intensifier)
         :aspect state
-        :mod (s23p / percentage-entity
-            :value 100))
-    :aspect state)
-
-Document-level relations among its own nodes: (document-creation-time :before s23x) (s23x :overlap s23x2) (root :modal author) (author :full-affirmative s23x2) (author :full-affirmative s23x)
-
-### Example 3 (chinese_umr-0014, sentence 4)
-
-Sentence: 梵蒂冈 表示 ， 神父 可以 被 允许 在 某些 情况 下 ， 为 同性 伴侣 和 “ 非 传统 ” 伴侣 祝福 ， 但 这 不 应 成为 正式 教堂 仪式 的 一部分 ， 也 不 应 与 民事 结合 或 婚礼 联系 起来 。
-
-(s4x / 表示-01
-    :ARG0 (s4c2 / country
-        :name (s4n / name
-            :op1 (s4x2 / 梵蒂冈)))
-    :ARG1 (s4a / and
-        :op1 (s4x3 / 允许-01
-            :ARG1 (s4x4 / 祝福-01
-                :ARG0 (s4x5 / 神父)
-                :ARG1 (s4a2 / and
-                    :op1 (s4x6 / 伴侣
-                        :mod (s4x7 / 同性))
-                    :op2 (s4x8 / 伴侣
-                        :mod (s4x9 / 非
-                            :mod (s4x10 / 传统))))
-                :condition (s4x11 / 情况
-                    :mod (s4x12 / 某些))
-                :aspect habitual)
-            :aspect habitual)
-        :op2 (s4b / but-91
-            :ARG1 (s4x13 / 成为-01
-                :ARG1 (s4x14 / 部分
-                    :quant 1
-                    :mod (s4x15 / 教堂
-                        :mod (s4x16 / 正式)
-                        :ARG1-of (s4x17 / 仪式-01)))
-                :aspect habitual)
-            :ARG2 (s4c / contact-01
-                :ARG1 (s4a3 / or
-                    :op1 (s4x18 / 结合-01
-                        :ARG1 (s4x19 / 民事)
-                        :aspect habitual)
-                    :op2 (s4x20 / 婚礼))
-                :aspect habitual))))
-
-### Example 4 (chinese_umr-0002, sentence 7)
-
-Sentence: 警方 声称 23 人 在 爆炸 中 身亡 ， 另有 包括 儿童 在内 59 人 受伤 。
-
-(s7x / 声称-01
-    :ARG0 (s7x2 / 警方)
-    :ARG1 (s7a / and
-        :op1 (s7x3 / 身亡-01
-            :ARG0 (s7x4 / 人
-                :quant 23)
-            :reason (s7x5 / 爆炸-01)
-            :aspect performance)
-        :op2 (s7x6 / 受伤-01
-            :ARG0 (s7x7 / 人
-                :quant 59
-                :ARG0-of (s7x8 / 包括-01
-                    :ARG1 (s7x9 / 儿童)
-                    :aspect state))
-            :aspect performance))
+        :quote s44x)
+    :affectee (s44x4 / 人
+        :refer-number plural
+        :ARG1-of (s44x5 / 影响-01
+            :ARG0 (s44x6 / 事件
+                :mod (s44x7 / 可怕)
+                :mod (s44x8 / 这起))
+            :aspect performance
+            :quote s44x))
     :aspect performance)
 
-Document-level relations among its own nodes: (s7x :before s7x3) (s7x3 :before s7x5) (s7x :before s7x6) (s7x6 :overlap s7x8) (root :modal author) (author :full-affirmative s7x3) (author :full-affirmative s7x8) (author :full-affirmative s7x6) (author :full-affirmative s7x)
+Document-level relations among its own nodes: (document-creation-time :before s44x) (s44x :overlap s44x2) (s44x2 :before s44x5) (root :modal author) (s44i2 :full-affirmative s44x2) (author :full-affirmative s44x5) (author :full-affirmative s44i2) (author :full-affirmative s44x) (author :full-affirmative s44i2)
 
-### Example 5 (chinese_umr-0007, sentence 11)
-
-Sentence: 之后 ， 一名 男子 在 图书馆 被 杀 ， 岛上 的 人 都 声称 那个 人 是 岛上 的 掌权者 一之濑 惠一 。
-
-(s11c / consecutive
-    :op1 (s11x / 杀-01
-        :ARG1 (s11x3 / 男子
-            :quant 1
-            :unit (s11x4 / 名))
-        :place (s11x5 / 图书馆)
-        :temporal (s11x6 / 之后)
-        :aspect performance)
-    :op2 (s11x2 / 声称-01
-        :ARG0 (s11x7 / 人
-            :place (s11x8 / 岛上))
-        :ARG1 (s11i2 / identity-91
-            :ARG1 (s11x10 / 人
-                :mod (s11x11 / 那)
-                :unit (s11x12 / 个))
-            :ARG2 (s11i3 / individual-person
-                :name (s11n / name
-                    :op1 "一之濑"
-                    :op2 "惠一")
-                :ARG1-of (s11i4 / identity-91
-                    :ARG2 (s11x13 / 者
-                        :ARG0-of (s11x14 / 掌权-01
-                            :place (s11x15 / 岛上)
-                            :aspect state))
-                    :aspect state))
-            :aspect state)
-        :mod (s11x9 / 都)
-        :aspect state))
-
-Document-level relations among its own nodes: (s11x :after s11x2) (s11x2 :overlap s11i2) (root :modal author) (author :full-affirmative s11x) (author :full-affirmative s11x14) (author :full-affirmative s11i4) (author :full-affirmative s11i2) (author :full-affirmative s11x2)
-
-### Example 6 (chinese_umr-0017, sentence 8)
-
-Sentence: 在 许多 村庄 和 城镇 ， 军政府 的 袭击 导致 数万 人 被 驱逐 。
-
-(s8x / 导致-01
-    :ARG1 (s8x2 / 袭击-01
-        :ARG0 (s8x9 / 军政府)
-        :place (s8a / and
-            :op1 (s8x4 / 村庄)
-            :op2 (s8x5 / 城镇)
-            :quant (s8x3 / 许多))
-        :aspect performance)
-    :ARG2 (s8x6 / 驱逐-01
-        :ARG1 (s8h / have-quant-91
-            :ARG2 (s8x10 / 数万)
-            :unit (s8x11 / 人))
-        :aspect performance)
-    :aspect performance)
-
-Document-level relations among its own nodes: (document-creation-time :before s8x) (document-creation-time :before s8x2) (document-creation-time :before s8x6) (s8x2 :after s8x6) (root :modal author) (author :full-affirmative s8x2) (author :full-affirmative s8x6) (author :full-affirmative s8x)
-
-### Example 7 (chinese_umr-0020, sentence 12)
-
-Sentence: 但 这 一 举措 并 没有 得到 肯定 ， 大部分 网民 在 相关 留言 下方 回复 ， 认为 这 一 举措 系 本末倒置 ， 应当 先 管理 在 民众 中 存在 的 重男轻女 思想 。
-
-(s12c / but-91
-    :ARG1 (s12i2 / implicit-argument)
-    :ARG2 (s12a3 / and
-        :op1 (s12x22 / 得到-01
-            :ARG0 (s12x3 / 举措
-                :quant 1
-                :mod (s12x23 / 这))
-            :ARG1 (s12x4 / 肯定)
-            :polarity -
-            :aspect performance)
-        :op2 (s12x5 / 回复-01
-            :ARG0 (s12x12 / 网民
-                :quant (s12x24 / 大部分))
-            :ARG1 (s12x9 / 举措
-                :mod (s12x10 / 这)
-                :quant 1)
-            :place (s12x6 / 下方
-                :part (s12x7 / 留言
-                    :mod (s12x8 / 相关)))
-            :aspect performance)
-        :op3 (s12a / and
-            :op1 (s12x18 / 认为-02
-                :ARG0 (s12x21 / 网民)
-                :ARG1 (s12x20 / 举措)
-                :ARG2 (s12x19 / 本末倒置))
-            :op2 (s12x2 / 管理-01
-                :ARG1 (s12x13 / 思想
-                    :aspect state
-                    :ARG1-of (s12x14 / 存在-01
-                        :place (s12x15 / 中
-                            :part (s12x16 / 民众)))
-                    :mod (s12x17 / 重男轻女))
-                :aspect performance
-                :temporal (s12x11 / 先)))))
-
-Document-level relations among its own nodes: (s12c :depends-on s12x22) (s12c :depends-on s12x5) (s12c :overlap s12x18) (s12c :overlap s12x2) (root :modal author) (author :full-affirmative s12x5) (author :full-affirmative s12x15) (author :full-affirmative s12x13) (author :full-negative s12x22) (author :full-affirmative s12x2)
-
-### Example 8 (chinese_umr-0010, sentence 12)
+### Example 3 (chinese_umr-0010, sentence 12)
 
 Sentence: 但 这 一 举措 并 没有 得到 肯定 ， 大部分 网民 在 相关 留言 下方 回复 ， 认为 这 一 举措 系 本末倒置 ， 应当 先 管理 在 民众 中 存在 的 重男轻女 思想 。
 
@@ -256,7 +119,116 @@ Sentence: 但 这 一 举措 并 没有 得到 肯定 ， 大部分 网民 在 �
 
 Document-level relations among its own nodes: (s12x5 :overlap s12x13) (s12x :after s12x5) (author :full-negative s12x) (author :neutral-affirmative s12x5) (root :modal author) (author :full-negative s12x) (author :full-affirmative s12x20) (author :full-affirmative s12x5) (author :full-affirmative s12x16) (author :full-affirmative s12x14) (author :full-affirmative s12i2) (author :full-affirmative s12x13) (author :partial-affirmative s12x13)
 
-### Example 9 (chinese_umr-0002, sentence 13)
+### Example 4 (chinese_umr-0002, sentence 7)
+
+Sentence: 警方 声称 23 人 在 爆炸 中 身亡 ， 另有 包括 儿童 在内 59 人 受伤 。
+
+(s7x / 声称-01
+    :ARG0 (s7x2 / 警方)
+    :ARG1 (s7a / and
+        :op1 (s7x3 / 身亡-01
+            :ARG0 (s7x4 / 人
+                :quant 23)
+            :reason (s7x5 / 爆炸-01)
+            :aspect performance)
+        :op2 (s7x6 / 受伤-01
+            :ARG0 (s7x7 / 人
+                :quant 59
+                :ARG0-of (s7x8 / 包括-01
+                    :ARG1 (s7x9 / 儿童)
+                    :aspect state))
+            :aspect performance))
+    :aspect performance)
+
+Document-level relations among its own nodes: (s7x :before s7x3) (s7x3 :before s7x5) (s7x :before s7x6) (s7x6 :overlap s7x8) (root :modal author) (author :full-affirmative s7x3) (author :full-affirmative s7x8) (author :full-affirmative s7x6) (author :full-affirmative s7x)
+
+### Example 5 (chinese_umr-0013, sentence 7)
+
+Sentence: 过去 50 年 间 台湾 共 发生 7 次 规模 达 7.0 以上 的 地震 ， 最近 一次 震级 7.0 以上 的 地震 为 2006 年 恒春 地震 。
+
+(s7a / and
+    :op1 (s7x / 发生-01
+        :ARG1 (s7x2 / 地震
+            :mod (s7s2 / seismic-quantity
+                :quant 7.0
+                :scale (s7x10 / 以上)))
+        :aspect performance
+        :mod (s7f / frequency-quantity
+            :unit (s7x3 / 次)
+            :quant 7)
+        :place (s7r / region
+            :name (s7n2 / name
+                :op1 "台湾"))
+        :temporal (s7x5 / 过去50年间))
+    :op2 (s7i2 / identity-91
+        :ARG1 (s7x4 / 地震
+            :mod (s7x7 / 最近)
+            :unit (s7x8 / 次)
+            :quant (s7x9 / 1)
+            :mod (s7s / seismic-quantity
+                :quant 7.0
+                :scale (s7x12 / 以上)))
+        :ARG2 (s7e / earthquake
+            :name (s7n / name
+                :op1 "恒春"
+                :op2 "地震")
+            :temporal (s7d / date-entity
+                :year 2006))
+        :aspect state))
+
+Document-level relations among its own nodes: (s7x5 :contained s7x) (document-creation-time :before s7x) (root :modal author) (author :full-affirmative s7x) (author :full-affirmative s7i2) (author :full-affirmative s7a)
+
+### Example 6 (chinese_umr-0018, sentence 11)
+
+Sentence: 世界 中央 厨房 是 由 著名 厨师 和 餐馆 老板 何塞 · 安德烈斯 创办 的 人道主义 组织 ， 致力 于 为 世界 各地 受到 自然 灾害 或 武装 冲突 影响 的 灾民 和 难民 提供 食品 援助 。
+
+(s11a2 / and
+    :op1 (s11i2 / identity-91
+        :ARG1 (s11i3 / international-organization
+            :name (s11n2 / name
+                :op1 "世界"
+                :op2 "中央"
+                :op3 "厨房"))
+        :ARG2 (s11x / 组织
+            :ARG1-of (s11x16 / 创办-01
+                :ARG0 (s11p / person
+                    :name (s11n / name
+                        :op1 "何塞"
+                        :op2 "·"
+                        :op3 "安德烈斯")
+                    :ARG1-of (s11h / have-role-91
+                        :ARG3 (s11a / and
+                            :op1 (s11x17 / 厨师)
+                            :op2 (s11x18 / 老板
+                                :possessor (s11x21 / 餐馆))
+                            :mod (s11x22 / 著名))))
+                :aspect performance)
+            :mod (s11x20 / 人道主义))
+        :aspect state)
+    :op2 (s11x2 / 致力于-01
+        :ARG0 s11i3
+        :ARG1 (s11x3 / 提供-01
+            :ARG1 (s11x14 / 援助-01
+                :ARG1 (s11x15 / 食品)
+                :aspect performance)
+            :ARG2 (s11a3 / and
+                :op1 (s11x4 / 难民)
+                :op2 (s11x6 / 灾民)
+                :ARG1-of (s11x5 / 影响-01
+                    :ARG0 (s11a4 / and
+                        :op1 (s11x9 / 灾害
+                            :mod (s11x10 / 自然))
+                        :op2 (s11x7 / 冲突
+                            :mod (s11x8 / 武装)))
+                    :place (s11x11 / 各地
+                        :part (s11x12 / 世界))
+                    :aspect state))
+            :aspect performance)
+        :aspect state))
+
+Document-level relations among its own nodes: (document-creation-time :before s11x16) (s11x16 :after s11x2) (s11x2 :overlap s11x3) (s11x16 :overlap s11x5) (s11x3 :overlap s11x14) (root :modal author) (author :full-affirmative s11x16) (author :full-affirmative s11i2) (author :full-affirmative s11x14) (author :full-affirmative s11x5) (author :full-affirmative s11x3) (author :full-affirmative s11x2) (root :modal author)
+
+### Example 7 (chinese_umr-0002, sentence 13)
 
 Sentence: 但 寺 的 礼拜者 否认 了 这 一 说法 ， 表示 “ 我们 不 知道 他 是 谁 。 我们 都 没见 过 他 。 ”
 
@@ -298,20 +270,86 @@ Sentence: 但 寺 的 礼拜者 否认 了 这 一 说法 ， 表示 “ 我们 
 
 Document-level relations among its own nodes: (s13x :overlap s13x4) (s13x :overlap s13x2) (s13x2 :overlap s13x8) (s13x8 :overlap s13x9) (root :modal author) (s13x3 :full-affirmative s13x4) (author :full-affirmative s13x) (author :full-affirmative s13x3) (author :full-affirmative s13i2) (author :full-affirmative s13x3) (s13x3 :full-negative s13x8) (s13x3 :full-negative s13x9) (author :full-affirmative s13x2) (author :full-affirmative s13x3)
 
-### Example 10 (chinese_umr-0007, sentence 51)
+### Example 8 (chinese_umr-0018, sentence 9)
 
-Sentence: 大部分 游戏 都 是 以 「 侦查 」 的 形式 进行 。
+Sentence: 临时 裁决 中 写道 ： “ 加沙 不 是 正 面临 大饥荒 的 危机 ， 而是 正在 发生 大饥荒 。 ”
 
-(s51x / 进行-04
-    :ARG0 (s51x2 / 游戏
-        :quant (s51x3 / 大部分))
-    :manner (s51x4 / 形式
-        :ARG1-of (s51i2 / identity-91
-            :ARG2 (s51x5 / 侦查-01
-                :aspect process)))
-    :aspect performance)
+(s9x / 写道-01
+    :ARG1 (s9a / and-but
+        :op1 (s9x7 / 面临-01
+            :ARG0 (s9l / local-region
+                :name (s9n / name
+                    :op1 "加沙"))
+            :ARG1 (s9x5 / 危机
+                :ARG1-of (s9i2 / identity-91
+                    :ARG2 (s9x6 / 大饥荒)))
+            :aspect activity)
+        :op2 (s9x4 / 发生-01
+            :ARG0 (s9x8 / 大饥荒)
+            :ARG1 s9l
+            :aspect activity)
+        :quote s9x)
+    :ARG2 (s9x2 / 裁决-01
+        :mod (s9x3 / 临时)
+        :aspect performance)
+    :aspect state)
 
-Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s51x5) (author :full-affirmative s51x)
+Document-level relations among its own nodes: (document-creation-time :before s9x) (s9x :overlap s9x4) (s9x :overlap s9x7) (root :modal author) (author :full-negative s9x7) (author :full-affirmative s9x4) (author :full-affirmative s9x2) (author :full-affirmative s9x) (root :modal author)
+
+### Example 9 (chinese_umr-0007, sentence 65)
+
+Sentence: 在 组织 概念图 中 ， 玩家 需要 在 概念图 中 不同 位置 放置 不同 「 关键词 」 。
+
+(s65x / 需要-02
+    :ARG0 (s65x2 / 玩家)
+    :ARG1 (s65x3 / 放置-01
+        :ARG1 (s65x6 / 词
+            :mod (s65x7 / 关键)
+            :mod (s65x8 / 不同))
+        :place (s65x9 / 位置
+            :mod (s65x10 / 不同)
+            :part (s65x11 / 概念图))
+        :aspect performance)
+    :temporal (s65x4 / 组织-02
+        :ARG0 s65x2
+        :ARG1 (s65x5 / 概念图)
+        :aspect performance)
+    :aspect state)
+
+Document-level relations among its own nodes: (document-creation-time :overlap s65x) (s65x :overlap s65x3) (s65x :overlap s65x4) (root :modal author) (s65x2 :full-affirmative s65x) (s65x :unspecified s65x3) (author :full-affirmative s65x2) (author :full-affirmative s65x2)
+
+### Example 10 (chinese_umr-0003, sentence 15)
+
+Sentence: 罗渣士 当时 计划 将 之 从 有线 电视 台 转型 为 地面 广播 频道 ， 并 加入 11 种 语言 的 电视节目 。
+
+(s15a / and
+    :op1 (s15x / 计划-01
+        :ARG0 (s15c / company
+            :name (s15n / name
+                :op1 "罗渣士"))
+        :ARG1 (s15a2 / and
+            :op1 (s15x7 / 转型-01
+                :ARG0 (s15t / thing
+                    :refer-person 3rd
+                    :refer-number singular)
+                :source (s15x11 / 电视台
+                    :mod (s15x12 / 有线))
+                :end-state (s15x8 / 频道
+                    :mod (s15x9 / 广播
+                        :mod (s15x10 / 地面)))
+                :aspect process)
+            :op2 (s15x2 / 加入-02
+                :ARG0 s15c
+                :ARG2 (s15x3 / 节目
+                    :medium (s15x4 / 语言
+                        :unit (s15x5 / 种)
+                        :quant 11)
+                    :mod (s15x6 / 电视))
+                :aspect process))
+        :aspect endeavor
+        :temporal (s15x13 / 当时)))
+
+Document-level relations among its own nodes: (s15x :overlap s15x7) (s15x :overlap s15x2) (root :modal author) (author :full-affirmative s15x7) (author :full-affirmative s15x2) (author :full-affirmative s15x)
 
 ### A passage with its document-level relations (chinese_umr-0001, sentences 1-5)
 

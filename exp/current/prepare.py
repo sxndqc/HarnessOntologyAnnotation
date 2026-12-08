@@ -7,11 +7,13 @@ without english_umr-0001 and -0003 (the texts of the test files en-0006 and en-0
 whose text is a test sentence.
 
 - fewshot/fixed-<lang>.md: K sentences chosen greedily to cover as many different labels as possible.
-- fewshot/retr-<doc>.md: the K training sentences that share most words with a sentence of the document.
+- fewshot/retr-<doc>.md: K training sentences found by BM25 with the sentences of the document as queries, at most one
+  per sentence of the document.
 - both end with the same passage of PASSAGE consecutive sentences with its document-level relations.
 """
 import glob
 import json
+import math
 import os
 import re
 import sys
@@ -129,17 +131,45 @@ def tokens(words, lang):
     return {w.lower() for w in words if re.search(r"\w", w)}
 
 
+K1, B = 1.5, 0.75
+
+
 def retrieved(pool, doc, lang):
-    best = {}
+    """K training sentences for a document by BM25: each sentence of the document is a query (its different words),
+    each training sentence a candidate. A pair's score is the BM25 score divided by the most the query could get
+    (the sum of its words' weights), so that long and short sentences of the document compare. The K best pairs are
+    kept, with at most one example per sentence of the document and no training sentence twice."""
+    bags = [[w.lower() for w in t["words"] if re.search(r"\w", w)] for _, t in pool]
+    n, avg = len(bags), sum(map(len, bags)) / max(1, len(bags))
+    df = {}
+    for bag in bags:
+        for w in set(bag):
+            df[w] = df.get(w, 0) + 1
+    idf = {w: math.log(1 + (n - c + 0.5) / (c + 0.5)) for w, c in df.items()}
+    pairs = []
     for s in doc["sents"]:
-        a = tokens(s["words"], lang)
-        for k, (d, t) in enumerate(pool):
-            b = tokens(t["words"], lang)
-            sim = len(a & b) / max(1, len(a | b))
-            if sim > best.get(k, (0,))[0]:
-                best[k] = (sim, s["index"])
-    top = sorted(best.items(), key=lambda x: -x[1][0])[:K]
-    return [(pool[k][0], pool[k][1], sim, snt) for k, (sim, snt) in reversed(top)]      # the most similar last
+        q = tokens(s["words"], lang)
+        top = sum(idf.get(w, 0) for w in q) * (K1 + 1)
+        if not top:
+            continue
+        for k, bag in enumerate(bags):
+            score = 0.0
+            for w in q & set(bag):
+                f = bag.count(w)
+                score += idf[w] * f * (K1 + 1) / (f + K1 * (1 - B + B * len(bag) / avg))
+            if score:
+                pairs.append((score / top, s["index"], k))
+    pairs.sort(key=lambda p: -p[0])
+    chosen, used_s, used_k = [], set(), set()
+    for sim, snt, k in pairs:
+        if snt in used_s or k in used_k:
+            continue
+        chosen.append((pool[k][0], pool[k][1], sim, snt))
+        used_s.add(snt)
+        used_k.add(k)
+        if len(chosen) == K:
+            break
+    return chosen[::-1]                                  # the most similar last
 
 
 def main():
@@ -148,7 +178,14 @@ def main():
     for lang in ("zh", "en"):
         docs = training(lang)
         pname, ptext = passage(docs)
-        pool = [(d["name"], s) for d in docs for s in d["sents"] if not (d["name"] == pname and s["index"] <= PASSAGE)]
+        pool, texts = [], set()                      # a sentence text once, also when a document repeats it
+        for d in docs:
+            for s in d["sents"]:
+                key = plain(" ".join(s["words"]))
+                if (d["name"] == pname and s["index"] <= PASSAGE) or key in texts:
+                    continue
+                texts.add(key)
+                pool.append((d["name"], s))
         tail = "\n\n### A passage with its document-level relations (%s, sentences 1-%d)\n\n%s\n" % (pname, PASSAGE, ptext)
         fx = fixed(pool)
         open(os.path.join(EXP, "prepared", "fewshot", "fixed-%s.md" % lang), "w", encoding="utf-8").write(

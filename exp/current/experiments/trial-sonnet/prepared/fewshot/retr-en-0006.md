@@ -1,41 +1,15 @@
-### Example 1 (english_umr-0004, sentence 18)
+### Example 1 (english_umr-0004, sentence 72)
 
-Sentence: and one of the pears drops down to the floor ,
+Sentence: Cross paths.
 
-(s18d / drop-01
-  :ARG1 (s18p / pear
-          :quant 1
-          :ARG2-of (s18i / include-91
-                     :ARG1 (s18p2 / pear
-                             :refer-number plural)))
-  :ARG4 (s18f / floor
-          :refer-number singular)
-  :direction (s18d2 / down)
+(s72c / cross-01
+  :ARG1 (s72p2 / path
+          :refer-number plural)
   :aspect performance)
 
-Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s18d)
+Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s72c)
 
-### Example 2 (english_umr-0004, sentence 10)
-
-Sentence: And you watch him pluck a few pears ,
-
-(s10w / watch-01
-  :ARG0 (s10p / person
-          :refer-person 2nd
-          :refer-number singular)
-  :ARG1 (s10p2 / pluck-01
-          :ARG0 (s10p3 / person
-                  :refer-person 3rd
-                  :refer-number singular)
-          :ARG1 (s10p4 / pear
-                  :quant (s10a / a-few))
-          :aspect activity
-      :modal-strength full-affirmative)
-  :aspect state)
-
-Document-level relations among its own nodes: (s10w :overlap s10p2) (root :modal author) (author :full-affirmative s10w) (s10p :full-affirmative s10w) (s10w :unspecified s10p2) (author :full-affirmative s10p)
-
-### Example 3 (english_umr-0004, sentence 52)
+### Example 2 (english_umr-0004, sentence 52)
 
 Sentence: u--m the movie was in color .
 
@@ -47,7 +21,7 @@ Sentence: u--m the movie was in color .
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s52h)
 
-### Example 4 (english_umr-0004, sentence 37)
+### Example 3 (english_umr-0004, sentence 37)
 
 Sentence: And he's up there in the tree .
 
@@ -63,23 +37,7 @@ Sentence: And he's up there in the tree .
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s37h)
 
-### Example 5 (english_umr-0004, sentence 138)
-
-Sentence: and that's the end of the movie .
-
-(s138i2 / identity-91
-        :ARG0 (s138t / thing
-                :mod (s138t2 / that))
-        :ARG1 (s138t3 / thing
-                :ARG2-of (s138e / end-01
-                        :ARG1 (s138m / movie
-                                :refer-number singular)
-                        :aspect performance))
-        :aspect state)
-
-Document-level relations among its own nodes: (s138t :overlap s138i2) (s138t :overlap s138e) (root :modal author) (author :full-affirmative s138e) (author :full-affirmative s138i2)
-
-### Example 6 (english_umr-0004, sentence 9)
+### Example 4 (english_umr-0004, sentence 9)
 
 Sentence: plucking a pear from the tree .
 
@@ -91,6 +49,47 @@ Sentence: plucking a pear from the tree .
           :refer-number singular)
   :aspect activity
   :modal-strength full-affirmative)
+
+### Example 5 (english_umr-0004, sentence 104)
+
+Sentence: And so one of them whistles .
+
+(s104w / whistle-01
+        :ARG0 (s104p / person
+                :refer-person 3rd
+                :quant 1
+                :ARG1-of (s104i / include-91
+                        :ARG2 (s104p2 / person
+                                :refer-person 3rd
+                                :refer-number plural)))
+        :reason (s104e / event)
+        :aspect endeavor)
+
+Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s104w)
+
+### Example 6 (english_umr-0004, sentence 135)
+
+Sentence: And he sees the kids walking by and eating their pears .
+
+(s135s / see-01
+  :ARG0 (s135p / person
+          :refer-person 3rd
+          :refer-number singular)
+  :ARG1 (s135a / and
+          :op1 (s135w / walk-01
+                 :ARG0 (s135k / kid
+                         :refer-number plural)
+                 :direction (s135b / by)
+                 :aspect activity)
+          :op2 (s135e / eat-01
+                 :ARG0 s135k
+                 :ARG1 (s135p2 / pear
+                         :refer-number plural
+                         :possessor s135k)
+                 :aspect activity))
+  :aspect state)
+
+Document-level relations among its own nodes: (s135w :overlap s135e) (root :modal author) (author :full-affirmative s135s) (s135p :full-affirmative s135s) (s135s :unspecified s135e) (author :full-affirmative s135p)
 
 ### Example 7 (english_umr-0004, sentence 36)
 
@@ -109,56 +108,39 @@ Sentence: ? and then then you're back to the man in the tree .
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s36h)
 
-### Example 8 (english_umr-0004, sentence 22)
+### Example 8 (english_umr-0004, sentence 140)
 
-Sentence: and places it in in the basket which is very full .
+Sentence: . . used ,
 
-(s22p / place-01
-  :ARG0 (s22p2 / person)
-  :ARG1 (s22t / thing
-      :refer-person 3rd
-          :refer-number singular)
-  :ARG2 (s22b / basket
-          :refer-number singular
-          :ARG1-of (s22f / full
-          :ARG2 (s22t2 / thing)
-                  :degree (s22v / very))
-                  :aspect state)
-  :aspect performance)
+(s140u / use-01
+         :ARG1 (s140t / thing)
+         :aspect process
+         :modal-strength full-negative)
 
-Document-level relations among its own nodes: (s22p :overlap s22f) (root :modal author) (author :full-affirmative s22f) (author :full-affirmative s22p)
+### Example 9 (english_umr-0004, sentence 97)
 
-### Example 9 (english_umr-0004, sentence 15)
+Sentence: . . and pour them in .
 
-Sentence: A-nd u-h and then he gets down out of the tree ,
+(s97a / and
+        :op1 (s97e / event)
+        :op2 (s97p / pour-01
+                :ARG0 (s97p2 / person)
+                :ARG1 (s97t / thing
+                        :refer-person 3rd
+                        :refer-number plural)
+                :ARG3 (s97t2 / thing)
+                :aspect performance))
 
-(s15g / get-05
-  :ARG1 (s15p / person
-          :refer-person 3rd
-          :refer-number singular)
-  :ARG2 (s15d / down)
-  :source (s15t / tree
-          :refer-number singular)
-  :temporal (s15t2 / then)
-  :aspect performance)
+Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s97p)
 
-Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s15g)
+### Example 10 (english_umr-0004, sentence 60)
 
-### Example 10 (english_umr-0004, sentence 129)
+Sentence: so u--m the kid on the bicycle ,
 
-Sentence: U-m and he's ge he's getting down out of the tree ,
-
-(s129g / get-05
-  :ARG1 (s129p / person
-          :refer-person 3rd
-          :refer-number singular)
-  :ARG2 (s129d / down)
-  :direction (s129o / out)
-  :source (s129t / tree
-            :refer-number singular)
-  :aspect activity)
-
-Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s129g)
+(s60k / kid
+  :refer-number singular
+  :place (s60b / bicycle
+        :refer-number singular))
 
 ### A passage with its document-level relations (english_umr-0004, sentences 1-5)
 

@@ -182,35 +182,7 @@ Sentence: 每队 设计师 会 有 2500 美元 的 预算 和 两天 的 时间 
 
 Document-level relations among its own nodes: (document-creation-time :before s15h) (s15h :overlap s15x20) (s15h :after s15x7) (s15x7 :overlap s15x10) (s15x10 :overlap s15x11) (root :modal author) (author :full-affirmative s15x14) (author :full-affirmative s15x14) (author :full-affirmative s15x14) (author :full-affirmative s15x14) (s15x14 :full-affirmative s15x10) (s15x10 :unspecified s15x11) (s15x14 :full-affirmative s15x7) (s15x7 :unspecified s15x10) (author :full-affirmative s15x14)
 
-### Example 6 (chinese_umr-0020, sentence 3)
-
-Sentence: 本期 新闻 专题 ， 维基 新闻 记者 将 带 您 了解 中国 彩礼 的 实际 情况 。
-
-(s3x / 带-03
-    :ARG0 (s3x2 / 记者
-        :ARG1-of (s3h / have-org-role-91
-            :ARG2 (s3c / company
-                :name (s3n3 / name
-                    :op1 "维基"
-                    :op2 (s3x11 / 新闻)))))
-    :ARG1 (s3x10 / 人
-        :refer-person "2nd")
-    :ARG2 (s3x5 / 了解-01
-        :ARG0 s3x2
-        :ARG1 (s3x6 / 情况
-            :mod (s3x7 / 实际)
-            :topic (s3x8 / 彩礼
-                :place (s3x9 / 中国)))
-        :aspect performance)
-    :temporal (s3x12 / 专题
-        :mod (s3x13 / 新闻)
-        :unit (s3x15 / 期
-            :quant (s3x16 / 本)))
-    :aspect performance)
-
-Document-level relations among its own nodes: (document-creation-time :depends-on s3x) (s3x :depends-on s3x5) (root :modal author) (author :full-affirmative s3x5) (author :full-affirmative s3x)
-
-### Example 7 (chinese_umr-0002, sentence 55)
+### Example 6 (chinese_umr-0002, sentence 55)
 
 Sentence: 翌日 下午 搭乘 私人 飞机 抵 佛州 的 亚莉安娜 被 媒体 拍 到 神情 憔悴 ， 眼睛 浮肿 。
 
@@ -247,7 +219,7 @@ Sentence: 翌日 下午 搭乘 私人 飞机 抵 佛州 的 亚莉安娜 被 媒
 
 Document-level relations among its own nodes: (document-creation-time :before s55x) (s55x :overlap s55x3) (s55x :after s55x2) (s55x2 :overlap s55h) (s55h :overlap s55h2) (document-creation-time :before s55d) (root :modal author) (author :full-affirmative s55x3) (author :full-affirmative s55x) (author :full-affirmative s55x2) (author :full-affirmative s55h) (author :full-affirmative s55h2)
 
-### Example 8 (chinese_umr-0003, sentence 15)
+### Example 7 (chinese_umr-0003, sentence 15)
 
 Sentence: 罗渣士 当时 计划 将 之 从 有线 电视 台 转型 为 地面 广播 频道 ， 并 加入 11 种 语言 的 电视节目 。
 
@@ -280,71 +252,88 @@ Sentence: 罗渣士 当时 计划 将 之 从 有线 电视 台 转型 为 地�
 
 Document-level relations among its own nodes: (s15x :overlap s15x7) (s15x :overlap s15x2) (root :modal author) (author :full-affirmative s15x7) (author :full-affirmative s15x2) (author :full-affirmative s15x)
 
-### Example 9 (chinese_umr-0011, sentence 15)
+### Example 8 (chinese_umr-0007, sentence 41)
 
-Sentence: 建筑 形式 因应 各 地区 而 略有 不同 ， 但 一般 为 牌楼 形式 ， 少数 则 为 墓碑 形式 。
+Sentence: 在 金田一 结局 中 ， 金田一 知道 了 他们 所在 的 岛屿 就是 日暮 岛 。
 
-(s15c / contrast-01
-    :ARG1 (s15x / 同-01
-        :ARG0 (s15x2 / 形式
-            :mod (s15x3 / 建筑))
-        :reason (s15x4 / 因应-01
-            :ARG1 (s15x5 / 地区
-                :quant (s15x6 / 各))
-            :aspect state)
-        :aspect state
-        :polarity -
-        :mod (s15x15 / 略有))
-    :ARG2 (s15a / and-contrast
-        :ARG1 (s15i2 / identity-91
-            :ARG1 (s15x16 / 一般
-                :mod-of s15x2)
-            :ARG2 (s15x8 / 形式
-                :mod (s15x9 / 牌楼))
-            :aspect state)
-        :ARG2 (s15i3 / identity-91
-            :ARG1 (s15x17 / 少数
-                :mod-of s15x2)
-            :ARG2 (s15x12 / 形式
-                :mod (s15x13 / 墓碑))
-            :aspect state))
+(s41x / 知道-01
+    :ARG0 (s41i2 / individual-person
+        :name (s41n / name
+            :op1 "金田一"))
+    :ARG1 (s41i3 / identity-91
+        :ARG1 (s41x3 / 岛屿
+            :ARG2-of (s41h / have-location-91
+                :ARG1 (s41p / person
+                    :refer-person 3rd
+                    :refer-number plural)))
+        :ARG2 (s41i4 / island
+            :name (s41n2 / name
+                :op1 "日暮"
+                :op2 "岛"))
+        :aspect state)
+    :topic (s41x2 / 结局
+        :topic s41i2)
     :aspect state)
 
-Document-level relations among its own nodes: (document-creation-time :overlap s15x) (document-creation-time :overlap s15i2) (document-creation-time :overlap s15i3) (past-reference :depends-on s15x4) (root :modal author) (author :partial-affirmative s15x) (author :full-affirmative s15i2) (author :full-affirmative s15x4) (author :full-affirmative s15i3) (author :full-affirmative s15c) (author :full-affirmative s15i3) (s15x2 :subset-of s15x8)
+Document-level relations among its own nodes: (document-creation-time :before s41x) (s41x :overlap s41i3) (root :modal author) (author :full-affirmative s41i3) (author :full-affirmative s41x) (s41p :subset-of s41i2)
 
-### Example 10 (chinese_umr-0020, sentence 7)
+### Example 9 (chinese_umr-0002, sentence 44)
 
-Sentence: 但 近年 来 ， 中国 由于 出现 人口 萎缩 现象 ， 且 男女 比例 不 均匀 ， 导致 在 中国 结婚 极为 困难 。
+Sentence: 女王 伊丽莎白 二世 向 受 这起 “ 可怕 事件 ” 影响 的 人们 表达 她 “ 最 深切 的 同情 ” 。
 
-(s7b / but
-    :op1 (s7i2 / implicit-argument)
-    :op2 (s7x / 导致-01
-        :effect (s7x2 / 困难-01
-            :ARG1 (s7x4 / 结婚
-                :place (s7x5 / 国家
-                    :name (s7n / name
-                        :op1 "中国")))
-            :degree (s7x3 / 极为))
-        :cause (s7a / and
-            :op1 (s7x9 / 出现-01
-                :ARG1 (s7x13 / 现象
-                    :mod (s7x14 / 萎缩-01
-                        :ARG1 (s7x15 / 人口)
-                        :aspect habitual))
-                :place (s7x12 / 国家
-                    :name (s7n2 / name
-                        :op1 "中国"))
-                :aspect habitual)
-            :op2 (s7x6 / 均匀-01
-                :ARG1 (s7x7 / 比例
-                    :mod (s7x8 / 男女))
-                :polarity -
-                :aspect habitual))
-        :temporal (s7x10 / 近年
-            :mod (s7x11 / 来))
-        :aspect performance))
+(s44x / 表达-01
+    :ARG0 (s44i2 / individual-person
+        :name (s44n / name
+            :op1 "伊丽莎白"
+            :op2 "二世")
+        :ARG1 (s44h / have-org-role-91
+            :ARG3 (s44x9 / 女王)))
+    :ARG1 (s44x2 / 同情-01
+        :ARG0 s44i2
+        :manner (s44x3 / 深切
+            :degree intensifier)
+        :aspect state
+        :quote s44x)
+    :affectee (s44x4 / 人
+        :refer-number plural
+        :ARG1-of (s44x5 / 影响-01
+            :ARG0 (s44x6 / 事件
+                :mod (s44x7 / 可怕)
+                :mod (s44x8 / 这起))
+            :aspect performance
+            :quote s44x))
+    :aspect performance)
 
-Document-level relations among its own nodes: (document-creation-time :overlap s7b) (s7b :depends-on s7x9) (s7b :depends-on s7x14) (s7b :depends-on s7x6) (s7b :depends-on s7x) (root :modal author) (author :full-affirmative s7x14) (author :full-affirmative s7x9) (author :full-negative s7x6) (author :full-affirmative s7x)
+Document-level relations among its own nodes: (document-creation-time :before s44x) (s44x :overlap s44x2) (s44x2 :before s44x5) (root :modal author) (s44i2 :full-affirmative s44x2) (author :full-affirmative s44x5) (author :full-affirmative s44i2) (author :full-affirmative s44x) (author :full-affirmative s44i2)
+
+### Example 10 (chinese_umr-0001, sentence 28)
+
+Sentence: 不过 2004 年 开始 ， 该刊 开始 加注 警语 ： 「 为了 娱乐 起见 ， 请 读者 暂时 抛开 自己 的 不信任 」 。
+
+(s28x / 开始-01
+    :ARG0 (s28x2 / 刊
+        :mod (s28x3 / 该))
+    :ARG1 (s28x4 / 加注-00
+        :ARG1 (s28x5 / 警语
+            :ARG1-of (s28i2 / identity-91
+                :ARG1-of (s28x6 / 抛开-01
+                    :ARG0 (s28x7 / 者
+                        :ARG0-of (s28x8 / 读-01))
+                    :ARG1 (s28x9 / 信任-01
+                        :ARG0 s28x7
+                        :polarity -
+                        :aspect process)
+                    :temporal (s28x10 / 暂时)
+                    :reason (s28x11 / 娱乐)
+                    :aspect process
+                    :mode imperative)))
+        :aspect habitual)
+    :temporal (s28x12 / 开始
+        :op1 (s28d / date-entity
+            :year 2004))
+    :aspect activity)
+
+Document-level relations among its own nodes: (document-creation-time :before s28d) (s28x :overlap s28x4) (root :modal author) (author :full-affirmative s28x8) (author :full-negative s28x9) (author :partial-affirmative s28x6) (author :full-affirmative s28x4) (author :full-affirmative s28x)
 
 ### A passage with its document-level relations (chinese_umr-0001, sentences 1-5)
 
