@@ -1,0 +1,53 @@
+- Classifiers and measure words stay as `:unit` nodes. 首次 is `学生 :unit (次 :ord 首)`, 一份文件 is `:unit 份` with `:quant 1`, and 多所学校 is `:unit 所`. For an ordinal with a classifier, e.g. 第一辆, gold writes `:ord (ordinal-entity :value 1 :unit 辆)`. Digit numerals go in `:quant` as digits, and Chinese numerals like 二 or 三 may stay as words. 约 N is `:quant (约 :op1 N)`.
+- Use `-01` or `-02` for real Chinese verbs, not `-00`. Gold uses -00 only for rare or compound words, such as 考查-00, 奏请-00, 撰-00, 回放-00, 告吹-00, 相隔-00, 遇袭-00 and 葬-00. Do not write `:actor` or `:theme` for these verbs. Use ARG0 and ARG1.
+- Use `:possessor`, never `:poss`. Gold often writes `X :possessor-of (Y)` or `:part` and `:part-of` instead. The valid relations are `:place`, `:temporal` and `:affectee`. Do not use `:location`, `:time` outside `date-entity`, or `:beneficiary`. Use `:medium` for a language or channel of broadcast, as in `:medium (language :name ...)`. Use `:instrument` for 无人机 and 无线电. Use `:era` for 古代 and 时代. In gold, a date inside `:temporal` or a bare `:year` also appears, so copy the date-entity form.
+- Causal clauses ("because", "so", 由于…所以, 因为…所以, 因此") become `have-cause-91` or `have-reason-91`. ARG1 is the effect event and ARG2 is the cause event. They are not a `:cause` slot, `and`, or `but`. Gold uses this heavily, for example in sentences 2, 3, 4 and 8. Sequenced events use `consecutive` with `:op1/:op2`, or `:ARG1/:ARG2` in some cases. Use this for 然后, 随即 and 后 chains.
+- Discourse relations:
+  - Gold uses `but-91` (with `:ARG1/:ARG2` or `:op1/:op2`) for 但 and 但是.
+  - It uses `contrast-91` or `contrast-01` for 而 and for paired contrasts.
+  - It uses `and-contrast` or `and-but` for 而 with two contrasted items.
+  - 及 and 和 are `and`.
+  - Do not use `and` for a real cause.
+  - 或 is `or`.
+- Equations and appositions ("X is Y", 是, 为, 指, 即) are `identity-91` with ARG1 and ARG2, even for 是 plus a noun phrase. Possession or existence 有 is `have-03` or `exist-91`. For 设有 or 位于, use a plain event with `:ARG1` and `:ARG3` or `:place`.
+- Membership and "among them" use `include-91`: ARG1 is the subset, ARG2 is the superset, and 其中 counts as membership. For examples ("including", 包括), gold uses `have-example-91` with an `implicit-predicate`, or `include-91`. Use `include-91` rather than `:subset-of` at sentence level.
+- Organizations and roles:
+  - A person's role in an organization is `have-org-role-92`, with ARG2 the organization and ARG3 the title. Gold sometimes prints `have-org-role-91` or `have-rel-role-91`; follow the spec.
+  - A role such as 厨师 uses `have-role-91`.
+  - Family or other relations use `have-rel-role-92`.
+- Named entities:
+  - Types are fine-grained. Companies and TV stations are `company` or `international-organization`, not generic `organization`. Armies are `armed-organization`. Regions such as 加沙地带 are `local-region`. Taiwan and Hong Kong are `country-region`. Individuals are `individual-person`. Events are `event` or `war`.
+  - A nationality adjective is `nationality`.
+  - Gold usually splits a multiword name into several `:opN` words, e.g. "世界" "中央" "厨房". Gold is not consistent on this, but it prefers splitting at word boundaries.
+  - Place names with 省 or 市 mostly keep the suffix inside one op, though sometimes they are split. Do not invent typed nodes for non-names.
+- Implicit arguments: where an argument is dropped, add `(x / implicit-argument)` or `implicit-predicate`. Gold also uses them for ellipsis, such as the second and third 空袭 in a list, and for 其中 and 其下 as `:part` of an implicit node. For 总部 and 分部, `设` takes `:ARG1` for the item and `:ARG3` for the place.
+- Aspect:
+  - `performance` is for past bounded events.
+  - `state` is for copulas, 认为, 位于, 来自 and 有限.
+  - `habitual` is for generic or ongoing broadcasting and regular events.
+  - `activity` is for ongoing events such as 提供 援助 or 行驶.
+  - `process` is for incomplete or planned events, such as the complement of 计划 or 申请.
+  - `endeavor` is for 计划 and 协调.
+  - Every event gets an aspect, including those inside names and 启播, but not entities.
+- Modal:
+  - Nearly everything is `(author :full-affirmative X)`. Negated events get `:polarity -` and `full-negative`.
+  - Gold also uses `neutral-affirmative` for modal 可 and 必须 events.
+  - Reported complements often get a nested pair, for example `(author :full-affirmative reporter)` and `(reporter :full-affirmative content)`, or `:unspecified`. I should not nest under 宣布, 表示 or 指出 unless clearly hedged.
+  - Do not invent `partial-affirmative` for 计划 complements.
+  - Include `(root :modal author)` once.
+- Temporal:
+  - Give every event a parent. Use `document-creation-time :before X` for past events, and `:overlap` for present or habitual ones.
+  - Between events use `:after`, `:overlap` and `:before`. 后 gives `:after` to the earlier event.
+  - Dates use `date-entity`, linked with `:contained` and `document-creation-time :before`.
+  - Generic habitual events overlap the DCT.
+- Coref is used liberally in gold. Link repeated mentions of the main entities (the same company, the same event noun, ordinal items) with `:same-entity` and `:same-event`. Use `:subset-of` for a group and its member. For example, link the TV station mentions across sentences, and 空袭 mentions to the event. Both ends must be entity or event nodes, never names.
+- Quote and report: 写道 and similar verbs use `:quote` on the content, with the reporter's event as parent. The relation name is `:quote`, and it points from the content to the reporting event. 根据 X 的说法 uses `have-source-91`, not a `根据-01` predicate. 报道 with a source is `:source`.
+- Degree and quantity:
+  - 最 as in 最大 or 最早 is `have-degree-91` with ARG2 the adjective and ARG3 最.
+  - 非常 is `:degree` with `intensifier`, or a `:mod`.
+  - Frequency like "twice a day" is `rate-entity-91` with ARG1 2 and ARG2 `temporal-quantity :quant 1 :unit 天`. Gold's data used ARG2 here, even though the older notes said ARG3. Follow gold.
+  - Times of day are written like `h19m30`, `h10m00` or `19h30m`, as gold prints.
+  - Ranges "from A to B" are `range :op1 :op2`.
+  - Distances and masses use a quantity concept, or `:quant` with `:unit`.
+- Some Chinese words stay as plain concepts, so do not over-structure. Examples are 事发-01, 前 `:op1`, 后 `:op1` and 中 `:op1` for time anchors, where the `:op1` is an event. A time span like "3 days before" is `temporal-quantity :quant 3 :unit 天 :mod (前 :op1 event)`. Keep the structure close to the surface, with no invented nodes.
+- For negation, either `:polarity -` on the event or `truth-value :polarity-of` for "whether" questions. Gold used `truth-value :polarity-of` for 是否. Gold also writes passive and 遭到 as `遭到-01` with ARG0 the affected thing, so keep the passive event as ARG1 of 遭到.
