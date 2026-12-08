@@ -1,0 +1,70 @@
+- Notes in this round come from the practice document. The guideline search added only a little: the cheat sheet says to give events under a reporting event a `:quote` relation to the reporting verb, and to link reported events to the reporting verb in the temporal group. Each remaining rule below is from comparing against the gold.
+- Sentence structure: a sentence with several clauses is rooted at `and`, with the clauses as `:opN`.
+  - When the sentence has two sentence-like halves (sentence 1, sentence 14), the gold roots at `and` with `:snt1` and `:snt2`, each an `and` of events. In sentence 14 the second half is the 当局 clauses.
+  - The gold sometimes writes `and-91` as the root (sentences 2, 3 and 4), which the spec doesn't list. Prefer plain `and`, and use `and-91` only if sure.
+  - A single-event sentence is rooted at that event. Sentences 7, 9, 10, 12 and 13 are not wrapped in `and`. I wrongly wrapped 7, 9 and 12 in `and`.
+  - Don't split one sentence into extra `identity-91` or `and` structures that the gold folds into one clause.
+  - In sentence 12 the 即 gloss is `have-reason-91` and `have-value-91` hanging off 形容. In sentence 6 `停课` and `上班` hang as `:cause-of (and ...)` on 启动.
+- Entities and parts:
+  - Write part-whole as a child with `:part`: `各区 :part city`, `出入口 :part station`, `站点 :part 港铁`. Don't use `:part-of`.
+  - 位于 is an event: `station :ARG0-of 位于-01 :ARG1 罗湖`.
+  - 隔 and 邻近 are `:ARG0-of` events on the entity, with `:ARG1` the other thing, not `:ARG1-of` or `:ARG2`.
+  - 天文台 is `organization` (sentence 5 adds `:mod 气象`). Don't use `research-institute`.
+  - A named title-holder is `individual-person :name`, with `:ARG1-of (have-org-role-91 :ARG2 org :ARG3 title)`. The gold used -91 here, not `:ARG0-of have-org-role-92`.
+  - 同事 is `:ARG2-of have-rel-role-91 :ARG1 speaker`. 台风 苏拉 is one name with two `:opN`.
+  - 我们 in a report is `person :refer-person 2nd :refer-number plural` where the gold reads it that way, so check the speaker's addressee. 我 is 1st singular.
+  - 港府 and 当局 are `government-organization` and a bare concept. 官员 is a bare concept.
+- Quantities and units:
+  - Don't build `distance-quantity`, `rate-entity-91` or `temporal-quantity` for an ordinary measure on a noun. The gold writes `雨量 :quant 158.1 :unit 毫米`, `降雨量 :duration (小时 :quant 12)` and `每小时` as `:frequency`.
+  - `temporal-quantity :quant 16 :unit 小时` is still used for durations on events (启动 情况 `:duration`). `:quant "数"` and `"多"` are quoted strings.
+  - 一个 重灾区 is `重灾区 :quant 1 :unit 个`. Don't split 重灾区 into 重 + 灾区. 多个 站点 is `站点 :quant "多" :unit 个`.
+  - 多地 is `地 :mod 多` as `:ARG0` of 出现. `:part` is the whole and `:mod 多` is the quantity.
+  - 首次 is `:ord (ordinal-entity :value 1 :unit 次)` on the event. 500年一遇 is `遇-01 :frequency (rate-entity-91 :ARG1 1 :ARG3 (temporal-quantity :quant 500 :unit 年))`.
+  - A number of people is `人 :quant 110`, not `person`. 约 100 is `人 :quant (约 :quant 100)`.
+- Superlative and record:
+  - 最高 and 新高 `以来` are `have-degree-91 :ARG1 the thing :ARG2 高 :ARG3 最 (or 新) :range (以来 :op1 纪录 ...)`. Don't write `高 :degree 最`.
+  - 级别 最 高 is `identity-91 :ARG2 级别 :ARG1-of have-degree-91`. 纪录 since 1884 is `纪录 :ARG1-of (have-start-91 :ARG2 date-entity)`.
+  - Don't make 创下 an event. In sentence 7 the gold folds 创下 into the `have-degree-91` on 雨量, with 录得 as root.
+- Events and lemmas:
+  - 水浸 is `浸-01 :ARG2 水`, aspect process. 山泥 倾泻 stays an event.
+  - Where the gold has a sense number, use it: 形容-03 (sentence 1) or 形容-01 (12), 指-02 (not -01) for 指 reporting, and 准备-02. Use `-00` for 送院 and 停驶.
+  - 服务 is `服务-01`. 提早 is `提早-01 :ARG2 quantity`, used as `:temporal` or `:ARG1-of` on an event, not `:manner` or `:extent`.
+  - Give 出现 `:ARG0 地` and 涌入 `:ARG0 洪水`. A flood is the `:ARG0` of 涌入. 浸泡 is `:ARG1 电梯 :ARG2 洪水`.
+  - 杂物 is `:ARG2-of include-91` with `:ARG1 (and 桌椅 等)`. Don't use `:example`.
+  - 受 and 暴雨 影响 is `:cause 影响-01 :ARG0 云带`. A cloud band is `云带 :ARG0-of 残留-01 :cause natural-disaster`. 风暴 is `identity-91 :ARG2` on the storm's name.
+  - Measures like 起 and 直至 are concepts with `:op1`: `7日 起` is `起 :op1 date-entity`, and `直至 :op1 下午`.
+  - Time of day is `date-entity :time` as a node. 内 and 后 are concepts with `:op1`, or with `:quant` and `:unit`. Write the time as `:time 05h30m`, `00h15m` or `23h00m`, not "05:30".
+  - Weekdays are bare concepts like 星期五, not `friday`. A time range at 23h to midnight is `range-91 :ARG1 .. :ARG2 ..`.
+  - 暴雨 警告 信号 is `信号 :mod 警告 :mod 暴雨 :mod (and ...)`.
+  - 超过 16 小时 is `duration (超过-01 :ARG1 temporal-quantity)`, not `more-than`.
+  - 黑雨 is `natural-disaster :name`.
+  - 非常 on a clause goes in `have-degree-92`, not `:extent`.
+  - 低 程度 `:mod 很`, 程度 `:mod 可预测`, `:possessor` is the rain.
+  - 预告 `:polarity -` has 提早 as `:ARG1-of`, with `:example` the 应对 of 台风. The chain uses `have-reason-91`.
+  - 难 以 提早 应对 is `应对-01 :polarity -` with `:ARG1-of 提早-01 :ARG2 大幅`. Don't make 难 an event.
+  - In sentence 13 the quoted report is `:quote` to 说, and 说 is not `:ARG1` of the report.
+  - 没有 被 使用 is `使用-01 :polarity -`. 搭建 `:manner (使用-01 :ARG1 monetary-quantity)`, with the amount as `"一亿五千万"` quoted.
+  - 紧急 短讯 is `系统 :mod (短讯 :mod 紧急)`. 必要 is `必要-01 :ARG0 告知-01 :polarity -`, `:ARG1-of have-reason-91 :ARG2 知道-01`.
+  - 要求 as an event is `要求-01 :ARG1 停课-01 :ARG0 学校`, with `:ARG0` the government. Don't use `要求-02`, nor `ARG2 停课`.
+  - 但 contrast in sentence 14 is `but-91 :ARG1 要求 :ARG2 呼吁`. Use `呼吁-01 :ARG1 雇主 :ARG2 参考-01 ...`, and `发-01 :ARG1 指引` with `:ARG1-of identity-91`.
+  - 解释 uses `:ARG3 identity-91`. 回应 is `:ARG2 umr-unknown :ARG2-of have-reason-91 :ARG1 作出-01 :polarity -`, with `:manner 正面`.
+- Aspect:
+  - In this gold, reporting or speech verbs are `performance`. 指-02 and 解释 are `state` in sentences 11 and 14 and `performance` in sentence 6.
+  - 遇 and 达到 (a general recurrence) are `habitual`.
+  - 录得, 重创, 淹没, 暂停, 恢复, 发出, 启动 and 宣布 are `performance`. 浸泡, 漂浮 and 困 are `state`.
+  - 排洪 is `activity`. 维持 is `state`. 降 (rain) is `state` and 影响 is `performance`.
+  - 停课 is `performance` or `process`. The gold gives both.
+- Document level: the gold's structure differs from my habit of listing a DCT link for every event.
+  - Don't give every event `(document-creation-time :before X)`. Only the first event of a chain gets that link, or the time expression does.
+  - Link events by chain: `(A :overlap B)`, `(A :after B)`. A reporting verb is after its reported events, and a purpose or complement event is after its governor.
+  - Link a time expression to the events it contains: `(date :contained event)`. Habitual or general states use `(present-reference :overlap X)`.
+  - For modal, give every event `(author :full-affirmative X)`, including events inside reports. Give negated events `:full-negative`. Add `(root :modal author)` once.
+  - A modal event like 可能 gets `neutral-affirmative`. In sentence 11 the gold gives `(author :neutral-affirmative s11e)`.
+  - Reported events in sentence 15 hang under the speaker, as `(s15i3 :full-affirmative X)`.
+  - Coref is very sparse. The gold has only 深圳 across sentences, and 暴雨 and 大雨 as the same event. Don't add a coref for every repeated mention.
+- Carry-over rules that still hold:
+  - 只, 又, 同样, 都 and 另 are `:mod` on the event or noun. 大部分 is `:mod`. 各 is `:mod` on 部门.
+  - 因 and 因为 give `:cause`. 所以 gives `have-reason-91`.
+  - Measure words become `:unit`. Don't use `:quant` for 所有, use `:mod`, except 几乎 所有, which is `所有 :mod 几乎` under `:quant`.
+  - Don't hyphenate compounds. Use `implicit-argument` only when the gold clearly does.
+  - A city is `city :name`, with the name tokens quoted. A quoted name may be a single merged token if the source has it.
