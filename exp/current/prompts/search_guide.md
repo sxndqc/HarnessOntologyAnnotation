@@ -1,8 +1,8 @@
 ### How to search the guidelines
 
-The tool matches your keywords literally against the text of the guidelines and returns the passages that
-contain most of them. So search with the words the guidelines use for a topic, not with words of the document
-and not with a bare label (a label such as `:before` occurs in examples everywhere and brings back whatever
+The tool matches your keywords literally against the text of the guidelines and returns one passage, the one
+that contains most of them; if it is not the one you need, search again (the same keywords give the next one).
+So search with the words the guidelines use for a topic, not with words of the document and not with a bare label (a label such as `:before` occurs in examples everywhere and brings back whatever
 passage happens to contain it). Two or three keywords per call; one call per question.
 
 Go through the document once and note which of the decisions below it calls for. Then search each one, read the

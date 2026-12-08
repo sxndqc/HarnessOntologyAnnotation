@@ -79,31 +79,50 @@ def search_annotations(language: str, keywords: list[str], max_results: int = 3)
     return out
 
 
-def search_guidelines(keywords: list[str], max_results: int = 3) -> dict:
+def search_guidelines(keywords: list[str], exclude=()) -> dict:
     """Look a rule up in the UMR guidelines (umr4nlp/umr-guidelines, guidelines.md).
 
     keywords: terms to look for, e.g. "aspect", "modal strength", "have-rel-role-92", ":quant",
-    "reentrancy". Passages with more of the keywords come first, then those whose heading has
-    them, then those that mention them most.
-    max_results: how many passages to return (at most 10).
+    "reentrancy".
+    exclude: headings of passages not to return again (those already returned in this run).
 
-    Returns {"sections": [{"heading": the passage's place in the guidelines ("Part 3. ... > Part
-    3-3-1. Aspect"), "text": the passage (a section, or a part of a long one)}], "found": how
-    many passages matched}.
+    One passage is returned: the best match. Passages are ranked by how many of the keywords they hold; among
+    those, the passages of a section that the guidelines' own alphabetical index (Part 7) gives for a keyword
+    come first (its principal sections before the others), then those whose heading has the keywords, then
+    those that mention them most outside the examples. The table of contents and the index itself are never returned.
+
+    Returns {"heading": the passage's place in the guidelines ("Part 3. ... > Part 3-3-1. Aspect"), "text": the
+    passage (a section, or a part of a long one), "found": how many passages matched, "note": how to go on}.
     """
     words = _keywords(keywords)
     if not words:
-        return {"sections": [], "error": "give at least one keyword"}
-    n = _count(max_results, 3)
+        return {"found": 0, "error": "give at least one keyword"}
+    index = _guideline_index()
+    wanted = {}                                   # section number -> 2 (principal section of a keyword) or 1
+    for term in set(words) | {" ".join(words)}:
+        for number, weight in index.get(_term(term), {}).items():
+            wanted[number] = max(wanted.get(number, 0), weight)
     found = []
     for path, text, low in _guideline_sections():
+        if low:
+            continue
         hits = _hits(path + "\n" + text, words)
-        if hits[0]:
-            in_head = _hits(path, words)[0]
-            found.append(((hits[0], in_head, hits[1] * 1000 // max(1, len(text))), len(text), path, text, low))
-    # the table of contents and the alphabetical index come after every passage that states a rule
-    found.sort(key=lambda x: (x[4], -x[0][0], -x[0][1], -x[0][2], x[1]))
-    return {"sections": [{"heading": p, "text": t} for _, _, p, t, _ in found[:n]], "found": len(found)}
+        number = _number(path)
+        if not hits[0] and number not in wanted:
+            continue
+        in_head = _hits(path, words)[0]
+        prose = _hits(_prose(text), words)[1]     # mentions outside the examples: where a term is explained, not just used
+        found.append((-hits[0], -wanted.get(number, 0), -in_head, -prose, -(hits[1] * 1000 // max(1, len(text))), len(text), path, text))
+    found.sort()
+    left = [f for f in found if f[6] not in set(exclude)]
+    if not left:
+        return {"found": len(found), "note": "No passage matches these keywords." if not found else
+                "Every passage that matches these keywords has been returned already. Search with other keywords."}
+    more = len(left) - 1
+    note = ("This is the best of %d matching passages. If it does not answer your question, search again: the same "
+            "keywords give the next passage, other keywords (the terms the guidelines use) may find it sooner." % len(left)
+            if more else "This is the only matching passage. If it does not answer your question, search with other keywords.")
+    return {"heading": left[0][6], "text": left[0][7], "found": len(found), "note": note}
 
 
 # ------------------------------------------------------------------ helpers
@@ -235,7 +254,7 @@ def _umr_records(path, doc):
 
 # a fence line is ``` alone (or with a language tag); a line such as "```habitual```: ..." is inline code, not a fence
 FENCE = re.compile(r"^\s*```[\w-]*\s*$")
-LOW = ("Table of Contents", "Alphabetical Index")   # sections that name every term and state no rule: ranked last
+LOW = ("Table of Contents", "Alphabetical Index")   # name every term and state no rule: never returned (the index ranks)
 
 
 def _units(lines):
@@ -290,6 +309,48 @@ def _cut_long(unit, CHUNK):
     if cur:
         parts.append(cur)
     return ["\n".join(["```"] + head + part + ["```"] if fenced else head + part) for part in parts]
+
+
+def _prose(text):
+    """A passage without its fenced examples."""
+    out, fence = [], False
+    for line in text.split("\n"):
+        if FENCE.match(line):
+            fence = not fence
+        elif not fence:
+            out.append(line)
+    return "\n".join(out)
+
+
+def _term(text):
+    """A term as the alphabetical index is looked up by: lower case, without a leading colon or emphasis marks,
+    hyphens and spaces alike."""
+    return re.sub(r"[\s-]+", " ", re.sub(r"[*`_:()]", "", str(text).lower())).strip()
+
+
+def _number(path):
+    """The section number of a passage's heading path: '3-3-1' of '... > Part 3-3-1. Aspect (2/3)'."""
+    m = re.search(r"Part (\d+(?:-\d+)*)\.[^>]*$", path)
+    return m.group(1) if m else None
+
+
+def _guideline_index():
+    """{term: {section number: 2 if the index gives it in bold (a principal section), else 1}} from the rows
+    '| *Term* | Category | 2-1, **3-3-5** |' of Part 7, the alphabetical index of annotation categories."""
+    key = "guideline-index"
+    if key not in _cache:
+        text = _read(os.environ.get("UMR_GUIDELINES", "guidelines-revised/umr_guidelines.md"))
+        start = text.find("Alphabetical Index of UMR Annotation Categories", text.find("## Part 7"))
+        index = {}
+        for line in text[start:].split("\n"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) != 3 or not re.search(r"\d", cells[2]):
+                continue
+            entry = index.setdefault(_term(cells[0]), {})
+            for bold, number in re.findall(r"(\*\*)?(\d+(?:-\d+)*)", cells[2]):
+                entry[number] = max(entry.get(number, 0), 2 if bold else 1)
+        _cache[key] = index
+    return _cache[key]
 
 
 def _guideline_sections():

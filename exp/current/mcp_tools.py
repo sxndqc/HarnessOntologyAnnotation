@@ -21,11 +21,13 @@ from tools import propbank, search  # noqa: E402
 
 SNT = {"type": "array", "items": {"type": "integer"}, "description": "the numbers of the sentences this lookup is for"}
 RETURNED = {}
+SEEN = set()        # headings of the guideline passages already returned in this run: not returned again
 
 
 def guidelines(a):
-    r = search.search_guidelines(a.get("keywords"), a.get("max_results", 3))
-    RETURNED["v"] = [s["heading"] for s in r.get("sections", [])]
+    r = search.search_guidelines(a.get("keywords"), exclude=SEEN)
+    RETURNED["v"] = [r["heading"]] if r.get("heading") else []
+    SEEN.update(RETURNED["v"])
     return json.dumps(r, ensure_ascii=False)
 
 
@@ -42,12 +44,13 @@ def pb(a):
 
 TOOLS = {
     "search_guidelines": {
-        "description": "Search the full UMR guidelines. Returns the passages that contain the keywords, with their "
-                       "headings; passages with more of the keywords come first. Use the terms the guidelines "
-                       "would use, e.g. \"aspect\", \"modal strength\", \"have-rel-role-92\", \":quant\".",
+        "description": "Search the full UMR guidelines. Returns one passage, the best match for the keywords, with its "
+                       "heading (a section of the guidelines, or a part of a long section). If it does not answer "
+                       "your question, search again: a passage is never returned twice, so the same keywords give "
+                       "the next match. Use the terms the guidelines would use, e.g. \"aspect\", \"modal strength\", "
+                       "\"have-rel-role-92\", \":quant\".",
         "inputSchema": {"type": "object", "properties": {
             "keywords": {"type": "array", "items": {"type": "string"}, "description": "terms to look for"},
-            "max_results": {"type": "integer", "description": "how many passages to return, 1-10 (default 3)"},
             "sentences": SNT}, "required": ["keywords"]},
         "run": guidelines},
     "propbank_lookup": {
