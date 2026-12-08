@@ -41,7 +41,7 @@ def read(*parts):
     return open(os.path.join(*parts), encoding="utf-8").read().strip()
 
 
-def task(cond, doc):
+def task(cond, doc, notes=None):
     parts = [read(HERE, "prompts", "instruction.md")]
     if cond["guideline"] == "oneline":
         parts.append("## Guidelines\n\n" + read(HERE, "resources", "guidelines", "umr_guidelines_oneline.md"))
@@ -54,6 +54,12 @@ def task(cond, doc):
         f = "fixed-%s.md" % doc["lang"] if extra == "fewshot-fixed" else "retr-%s.md" % doc["name"]
         parts.append("## Examples\n\nGold UMR annotations of other sentences, and of one short passage with its "
                      "document-level relations. Annotate the document the way they are annotated.\n\n" + read(MAT, "prepared", "fewshot", f))
+    if extra == "notes":
+        if notes is None:                             # a test run: the notes this model wrote (reflect.py)
+            notes = read(EXP, "reflection", *cond["notes"].split("/"), "notes.md")
+        if notes.strip():
+            parts.append("## Your notes\n\nNotes you wrote for yourself while practising on other documents with their gold "
+                         "annotation. Annotate by the specification and by these notes.\n\n" + notes.strip())
     tools = cond.get("tools") or []
     if tools:
         text = "\n\n".join(read(HERE, "prompts", "tools", t + ".md") for t in tools)
@@ -182,7 +188,8 @@ def main():
     ap.add_argument("--show", action="store_true", help="print the first prompt and stop")
     a = ap.parse_args()
     want = a.conds.split(",")
-    conds = [c for c in CONFIG["conditions"] if c["name"] in want or (want == ["all"] and not c.get("baseline"))]
+    conds = [c for c in CONFIG["conditions"] if c["name"] in want or (want == ["all"] and not c.get("baseline") and c.get("extra") != "notes")
+             or (want == ["notes"] and c.get("extra") == "notes")]
     names = a.docs.split(",") if a.docs else CONFIG["docs"]
     if a.show:
         print(task(conds[0], umrdoc.load_blind(os.path.join(MAT, "data", "input", names[0] + ".txt"))))

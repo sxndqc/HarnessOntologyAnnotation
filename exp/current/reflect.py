@@ -1,0 +1,474 @@
+"""Reflection: the model writes notes from practice on training passages with their gold, and the notes are then
+given to it (after the specification) when it annotates the test documents.
+
+    python3 reflect.py --materials full --build                       the practice documents (materials/<name>/reflection)
+    python3 reflect.py --exp full-sonnet --method diff --style free    learn the notes of one variant
+    python3 reflect.py --exp full-sonnet --show diff free              print one reflection prompt and stop
+
+The practice material is whole documents of the clean training data, in stages (STAGES): the first stage has
+about 50 sentences, the second adds about 50 (100 in all), the third about 100 (200), the last the rest (all 527
+Chinese sentences). The notes of a stage start from the notes of the stage before it, and the notes at the end of
+every stage are kept (n050, n100, n200, n527), so the test documents can be annotated with each of them.
+
+Three methods, the same documents for all:
+
+- gepa   the model annotates documents with its current notes and sees its annotation next to the gold; the notes
+         are evolved by DSPy's GEPA (candidates, minibatches, Pareto selection), one GEPA run per stage, started from
+         the notes of the stage before, with as many annotations as the other methods' passes (see GEPA_CALLS).
+- diff   in every stage ROUNDS passes over its documents: the model annotates a document with its current notes, a
+         script lists every difference from the gold, and the model rewrites its notes from that list.
+- read   the same passes, but the model never annotates: it reads the document with its gold and rewrites its notes.
+
+Two styles of notes for each: free (specific mistakes or general rules, as the model sees fit) and induce
+(nothing copied from the passages, only general rules). The notes are a list of bullet points; no length is
+set, the prompt only says that notes are read in full before every annotation and that too long ones may be hard
+to follow. Every reflection call has the guideline search tool (with the search guide when --guide is given).
+
+Output, in experiments/<name>/reflection/<method>-<style>/: n050/notes.md ... n527/notes.md (the notes at the end of
+every stage), steps/ (the notes after every reflection, the prompts, the annotations and their scores), log.jsonl.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "lib"))
+import expdir  # noqa: E402
+import umrdoc  # noqa: E402
+
+ROUNDS = 2
+# whole documents, chosen so that the sentences add up to about 50, 100, 200 and to all of them
+STAGES = {"zh": [("n050", ["0008", "0009", "0010", "0012", "0013"]),                      # 10+10+12+8+13 = 53
+                 ("n100", ["0014", "0015", "0016"]),                                      # +13+18+15 = 99
+                 ("n200", ["0017", "0018", "0011", "0003"]),                              # +16+29+25+31 = 200
+                 ("n527", ["0005", "0006", "0001", "0004", "0002", "0007"])]}             # +40+35+51+59+60+82 = 527
+FILES = {"zh": "chinese/chinese_umr-%s.umr"}
+GEPA_CALLS, GEPA_BATCH = 3, 3      # annotations of a GEPA run: GEPA_CALLS x the documents of the stage (one to score the
+                                   # starting notes on all of them, two passes' worth to improve them)
+PID = r"\b([a-z]+-t\d{4})\b"
+STYLES = {
+    "free": "Write whatever will help you most: a specific mistake you made (with the word or construction it was "
+            "about) or a general rule, as you judge best.",
+    "induce": "Do not copy anything from the practice documents into the notes: no sentence, no word of them, no "
+              "piece of their annotation. Every bullet must be a general rule that would hold for other documents.",
+}
+NO_NOTES = "(no notes yet)"
+
+
+def read(*parts):
+    return open(os.path.join(*parts), encoding="utf-8").read().strip()
+
+
+# ------------------------------------------------------------------ the practice documents (material, shared by all models)
+
+def build(mat):
+    """The documents of STAGES as blind input and as gold, and stages.json."""
+    train = os.path.join(HERE, "resources", "training", "training-clean")
+    out = os.path.join(mat, "reflection")
+    os.makedirs(os.path.join(out, "input"), exist_ok=True)
+    os.makedirs(os.path.join(out, "gold"), exist_ok=True)
+    stages, total = [], 0
+    for lang, plan in STAGES.items():
+        for label, names in plan:
+            docs = []
+            for n in names:
+                pid = "%s-t%s" % (lang, n)
+                text = open(os.path.join(train, FILES[lang] % n), encoding="utf-8-sig").read()
+                blocks = [b for b in re.split(r"^#{20,}\s*$", text, flags=re.M) if re.search(r"^Words:", b, re.M)]
+                open(os.path.join(out, "gold", pid + ".umr"), "w", encoding="utf-8").write(text)
+                open(os.path.join(out, "input", pid + ".txt"), "w", encoding="utf-8").write(
+                    "\n".join(" ".join(re.search(r"^Words:[ \t]*(.*)$", b, re.M).group(1).split()) for b in blocks) + "\n")
+                docs.append({"doc": pid, "sentences": len(blocks)})
+                total += len(blocks)
+            stages.append({"stage": label, "lang": lang, "docs": docs, "sentences_so_far": total})
+    json.dump(stages, open(os.path.join(out, "stages.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    for s in stages:
+        print(s["stage"], s["sentences_so_far"], [d["doc"] for d in s["docs"]])
+
+
+def stages(mat):
+    return [(s["stage"], [d["doc"] for d in s["docs"]]) for s in
+            json.load(open(os.path.join(mat, "reflection", "stages.json"), encoding="utf-8"))]
+
+
+def gold_text(mat, pid):
+    """The gold of a passage in the form the model writes its own answers in."""
+    doc = umrdoc.load(os.path.join(mat, "reflection", "gold", pid + ".umr"))
+    out, triples = [], {"temporal": [], "modal": [], "coref": []}
+    for s in doc["sents"]:
+        out += ["# ::snt %d" % s["index"], "# sentence level graph:", s["gold"][umrdoc.SECTIONS[0]].replace("\t", "    ").strip(), ""]
+        text = s["gold"][umrdoc.SECTIONS[2]]
+        for g in triples:
+            m = re.search(r":%s\s*\(((?:\s*\([^()]*\))*)\s*\)" % g, text)
+            if m:
+                triples[g] += ["(%s :%s %s)" % t for t in umrdoc.DOC_TRIPLE.findall(m.group(1))]
+    out += ["# document level relations:", "(d / document"]
+    for g, ts in triples.items():
+        if ts:
+            out.append("    :%s (%s)" % (g, "\n        ".join(ts)))
+    out[-1] += ")"
+    return "\n".join(out)
+
+
+# ------------------------------------------------------------------ annotate a passage with the notes, and score it
+
+class Runner:
+    """What needs the experiment's settings: annotating with notes, scoring, the reflection call."""
+
+    def __init__(self, exp, variant, guide, system="p1"):
+        import run                                   # reads --exp from the command line, as this script does
+        import scoring
+        self.run, self.scoring = run, scoring
+        self.exp, self.mat = exp, expdir.materials(exp)
+        self.config = expdir.config(exp)
+        self.dir = os.path.join(exp, "reflection", variant)
+        self.guide, self.system = guide, system
+        os.makedirs(os.path.join(self.dir, "steps"), exist_ok=True)
+        self.spec = read(HERE, "resources", "umr_specification.md")
+
+    def log(self, **kw):
+        with open(os.path.join(self.dir, "log.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": time.strftime("%F %T"), **kw}, ensure_ascii=False) + "\n")
+
+    def stopped(self):
+        return os.path.exists(os.path.join(self.exp, "logs", "STOPPED"))
+
+    def claude(self, prompt, tools=(), log=None):
+        """One call of the claude CLI; waits through short rate limits. -> (text, meta)"""
+        for attempt in range(80):
+            if self.stopped():
+                raise SystemExit("logs/STOPPED: the usage limit was reached")
+            text, meta = self.run.call(prompt, list(tools), log or os.devnull, os.devnull, 3600, self.system)
+            if text is not None and text.strip():
+                return text, meta
+            self.log(event="call failed", error=str(meta.get("error"))[:200])
+            limited = any(w in str(meta.get("error")).lower() for w in ("limit", "overloaded", "rate", "429", "529"))
+            if not limited and attempt >= 2:
+                raise RuntimeError("no answer: %s" % meta.get("error"))
+            time.sleep(600 if limited else 30)
+        raise RuntimeError("no answer after waiting")
+
+    def annotate(self, pid, notes, tag):
+        """The model's annotation of a passage with these notes -> (answer text, comp score 0-100, pred path)."""
+        doc = umrdoc.load_blind(os.path.join(self.mat, "reflection", "input", pid + ".txt"))
+        prompt = self.run.task({"name": "practice", "guideline": "spec", "extra": "notes"}, doc, notes=notes)
+        text, meta = self.claude(prompt)
+        umr, report = umrdoc.parse_answer(doc, text)
+        pred = os.path.join(self.dir, "steps", "%s.%s.umr" % (tag, pid))
+        open(pred, "w", encoding="utf-8").write(umr)
+        open(pred[:-4] + ".raw.txt", "w", encoding="utf-8").write(text)
+        try:
+            score = self.scoring.ancast(pred, os.path.join(self.mat, "reflection", "gold", pid + ".umr"))["doc"].get("comp") or 0.0
+        except Exception as e:
+            score = 0.0
+            self.log(event="score failed", passage=pid, error=str(e)[:200])
+        self.log(event="annotate", tag=tag, passage=pid, score=score, minutes=round(meta["seconds"] / 60, 1),
+                 out_tokens=meta["usage"]["output_tokens"], cost=meta.get("list_cost_usd"))
+        return text, score, pred
+
+    def reflect(self, method, style, notes, items, tag):
+        """Rewrite the notes from the practice material. items: [{"passage", "answer"?, "pred"?}] -> new notes"""
+        prompt = reflection_prompt(self, method, style, notes, items)
+        open(os.path.join(self.dir, "steps", tag + ".prompt.md"), "w", encoding="utf-8").write(prompt)
+        calls = os.path.join(self.dir, "steps", tag + ".calls.jsonl")
+        text, meta = self.claude(prompt, tools=["search_guidelines"], log=calls)
+        new = clean_notes(text)
+        if not new:
+            self.log(event="reflection without notes", tag=tag)
+            new = notes
+        open(os.path.join(self.dir, "steps", tag + ".notes.md"), "w", encoding="utf-8").write(new + "\n")
+        lookups = sum(1 for _ in open(calls, encoding="utf-8")) if os.path.exists(calls) else 0
+        self.log(event="reflect", tag=tag, passages=[i["passage"] for i in items], bullets=bullets(new), chars=len(new),
+                 lookups=lookups, minutes=round(meta["seconds"] / 60, 1), out_tokens=meta["usage"]["output_tokens"],
+                 cost=meta.get("list_cost_usd"))
+        return new
+
+
+def clean_notes(text):
+    """The bullet list of an answer: code fences and any lines before the first bullet dropped."""
+    text = re.sub(r"^\s*```\w*\s*$", "", text, flags=re.M).strip()
+    lines = text.split("\n")
+    first = next((k for k, l in enumerate(lines) if re.match(r"^\s*[-*•]\s+", l)), None)
+    return "\n".join(lines[first:]).strip() if first is not None else ""
+
+
+def bullets(notes):
+    return len(re.findall(r"^[-*•]\s+", notes, flags=re.M))
+
+
+# ------------------------------------------------------------------ the differences between an annotation and the gold
+
+def triples(sent):
+    """The relations of a sentence graph with the variables replaced by their concepts: {(parent, role, child)}."""
+    import penman
+    graph = sent["gold"][umrdoc.SECTIONS[0]].strip()
+    if not graph:
+        return None, {}
+    try:
+        g = penman.decode(graph)
+    except Exception:
+        return None, {}
+    concept = {s: t for s, _, t in g.instances()}
+    out = []
+    for s, r, t in g.triples:
+        if r == ":instance":
+            out.append((str(t), "", ""))
+        else:
+            out.append((str(concept.get(s, s)), r, str(concept.get(t, t))))
+    return out, concept
+
+
+def doc_triples(sent, concepts):
+    out = []
+    for a, r, b in umrdoc.DOC_TRIPLE.findall(sent["gold"][umrdoc.SECTIONS[2]]):
+        name = lambda v: "%s(%s)" % (concepts[v], re.match(r"s\d+", v).group(0)) if v in concepts else v
+        out.append((name(a), ":" + r, name(b)))
+    return out
+
+
+def minus(a, b):
+    left = list(a)
+    for x in b:
+        if x in left:
+            left.remove(x)
+    return left
+
+
+def show(t):
+    return t[0] if not t[1] else "%s %s %s" % t
+
+
+def differences(pred_path, gold_path, cap=14):
+    """A list of every difference, sentence by sentence, then for the document-level relations."""
+    pred, gold = umrdoc.load(pred_path), umrdoc.load(gold_path)
+    ps = {s["index"]: s for s in pred["sents"]}
+    lines, pc, gc, pd, gd = [], {}, {}, [], []
+    for g in gold["sents"]:
+        gt, c = triples(g)
+        gc.update(c)
+        p = ps.get(g["index"])
+        pt, c = triples(p) if p else (None, {})
+        pc.update(c)
+        if gt is None:
+            continue
+        if pt is None:
+            lines.append("Sentence %d: your graph is missing or cannot be read." % g["index"])
+            continue
+        miss, extra = minus(gt, pt), minus(pt, gt)
+        if miss or extra:
+            lines.append("Sentence %d (%s)" % (g["index"], " ".join(g["words"])[:80]))
+            for label, xs in (("the gold has, you do not", miss), ("you have, the gold does not", extra)):
+                if xs:
+                    lines.append("  %s: %s%s" % (label, "; ".join(show(t) for t in xs[:cap]),
+                                                 " ... (%d more)" % (len(xs) - cap) if len(xs) > cap else ""))
+    for g in gold["sents"]:
+        gd += doc_triples(g, gc)
+        if g["index"] in ps:
+            pd += doc_triples(ps[g["index"]], pc)
+    miss, extra = minus(gd, pd), minus(pd, gd)
+    if miss or extra:
+        lines.append("Document-level relations (a node is written concept(sentence))")
+        for label, xs in (("the gold has, you do not", miss), ("you have, the gold does not", extra)):
+            if xs:
+                lines.append("  %s: %s%s" % (label, "; ".join("(%s %s %s)" % t for t in xs[:cap * 2]),
+                                             " ... (%d more)" % (len(xs) - cap * 2) if len(xs) > cap * 2 else ""))
+    return "\n".join(lines) if lines else "No difference."
+
+
+# ------------------------------------------------------------------ the reflection prompt
+
+def reflection_prompt(R, method, style, notes, items):
+    what = {"gepa": "documents you annotated, each with your annotation and its gold annotation",
+            "diff": "a document you annotated, with your annotation, its gold annotation and a list of every difference between the two",
+            "read": "a document with its gold annotation"}[method]
+    parts = ["You are learning to annotate documents in Uniform Meaning Representation (UMR) and you keep notes for yourself. "
+             "Below are the specification you annotate by, your current notes, and practice material: %s. Rewrite your notes "
+             "so that your next annotations of other documents come closer to the gold." % what,
+             "## Specification\n\n" + R.spec,
+             "## Your current notes\n\n" + (notes or NO_NOTES)]
+    for k, it in enumerate(items, 1):
+        pid = it["passage"]
+        doc = umrdoc.load_blind(os.path.join(R.mat, "reflection", "input", pid + ".txt"))
+        head = "## Practice document%s" % (" %d" % k if len(items) > 1 else "")
+        block = [head, "The document, one sentence per line: the sentence number, a tab, its words.\n\n" + umrdoc.input_lines(doc)]
+        if method != "read":
+            block.append("### Your annotation (made with your current notes)\n\n" + it["answer"].strip())
+        block.append("### Gold annotation\n\n" + gold_text(R.mat, pid))
+        if method == "diff":
+            block.append("### Differences\n\nRelations are written with concepts in place of variables: `parent :role child`; "
+                         "a concept alone is a node.\n\n" + differences(it["pred"], os.path.join(R.mat, "reflection", "gold", pid + ".umr")))
+        parts.append("\n\n".join(block))
+    tool = ("You have one tool, `search_guidelines`, which searches the full UMR guidelines. Where you do not see why the gold "
+            "is annotated the way it is, look the point up: the guidelines give the rule behind it, and a rule serves you "
+            "better than a guess.")
+    if R.guide:
+        tool += "\n\n" + read(HERE, "prompts", "search_guide.md")
+    parts.append("## Tool\n\n" + tool)
+    how = {"gepa": "Compare your annotations with the gold and work out what you keep getting wrong and what the gold does instead.",
+           "diff": "First go through the differences and sort them: which are the same mistake made several times, which are "
+                   "one-off. Then, for each kind of mistake, decide what would have to stand in your notes for you not to make it "
+                   "again. Then write the notes.",
+           "read": "Study how the gold annotates this document: what it does that the specification alone would not have told you."}[method]
+    parts.append("## How to write the notes\n\n" + how + "\n\n"
+                 "- The notes are a list of bullet points: every line of the list starts with `- ` and makes one point.\n"
+                 "- " + STYLES[style] + "\n"
+                 "- You rewrite the whole list every time: keep what still holds, correct or drop what the gold contradicts, "
+                 "add what is new, merge points that say the same.\n"
+                 "- The notes come after the specification; do not repeat what the specification already says.\n"
+                 "- You will read the notes in full before every annotation. Notes that grow too long may become hard to follow.\n\n"
+                 "Your final message is the new notes and nothing else: the complete list, starting with its first bullet.")
+    return "\n\n".join(parts) + "\n"
+
+
+# ------------------------------------------------------------------ the three methods
+
+def keep(R, label, notes, info):
+    os.makedirs(os.path.join(R.dir, label), exist_ok=True)
+    open(os.path.join(R.dir, label, "notes.md"), "w", encoding="utf-8").write(notes + "\n")
+    json.dump({**info, "bullets": bullets(notes), "chars": len(notes)}, open(os.path.join(R.dir, label, "info.json"), "w"), indent=1)
+
+
+def sequential(R, method, style):
+    """diff and read: in every stage ROUNDS passes over its documents, the notes rewritten after every document."""
+    state = os.path.join(R.dir, "state.json")
+    st = json.load(open(state)) if os.path.exists(state) else {"step": 0, "notes": ""}
+    k = 0
+    for label, ids in stages(R.mat):
+        for r in range(1, ROUNDS + 1):
+            for pid in ids:
+                k += 1
+                if k <= st["step"]:
+                    continue
+                tag = "%03d" % k
+                item = {"passage": pid}
+                if method == "diff":
+                    item["answer"], item["score"], item["pred"] = R.annotate(pid, st["notes"], tag)
+                st["notes"] = R.reflect(method, style, st["notes"], [item], tag)
+                st["step"] = k
+                json.dump(st, open(state, "w"), ensure_ascii=False)
+                print(time.strftime("%H:%M:%S"), os.path.basename(R.dir), label, "round %d" % r, pid, "score %s" % item.get("score"),
+                      "%d bullets, %d chars" % (bullets(st["notes"]), len(st["notes"])), flush=True)
+        if not os.path.exists(os.path.join(R.dir, label, "info.json")):
+            keep(R, label, st["notes"], {"method": method, "style": style, "search_guide": R.guide, "docs": ids, "rounds": ROUNDS})
+    json.dump({"done": True}, open(os.path.join(R.dir, "info.json"), "w"))
+
+
+def gepa(R, style):
+    """The notes evolved by DSPy's GEPA. The student's instruction is the notes; its one predictor is answered by
+    the claude CLI with the experiment's own prompt (specification, notes, output format, passage)."""
+    import dspy
+    from dspy import lm15
+    counter = {"annotate": 0, "reflect": 0}
+    answers = {}
+
+    class Engine:
+        """DSPy's request for the predictor -> the experiment's own annotation call."""
+
+        def complete(self, request):
+            text = "\n".join(p.text for m in request.messages for p in m.parts if hasattr(p, "text"))
+            system = request.system if isinstance(request.system, str) else "\n".join(getattr(p, "text", "") for p in (request.system or ()))
+            pid = re.findall(PID, text)[-1]
+            m = re.search(r"<notes>\n?(.*?)\n?</notes>", system + "\n" + text, re.S)
+            notes = m.group(1).strip() if m else ""
+            notes = "" if notes == NO_NOTES else notes
+            counter["annotate"] += 1
+            answer, score, pred = R.annotate(pid, notes, "g%03d" % counter["annotate"])
+            answers[(pid, answer)] = (score, pred)
+            out = "[[ ## annotation ## ]]\n%s\n\n[[ ## completed ## ]]" % answer
+            return lm15.Response(id=None, model="claude-cli", message=lm15.Message(role="assistant", parts=(lm15.TextPart(text=out),)),
+                                 finish_reason="stop", usage=lm15.Usage())
+
+    lm = dspy.BaseLM(model="claude-cli", cache=False, num_retries=1, engine=Engine())
+    dspy.configure(lm=lm, adapter=dspy.ChatAdapter())
+
+    class Annotate(dspy.Signature):
+        passage: str = dspy.InputField()
+        annotation: str = dspy.OutputField()
+
+    wrap = lambda notes: "<notes>\n%s\n</notes>" % (notes or NO_NOTES)
+
+    def metric(gold, pred, trace=None, pred_name=None, pred_trace=None):
+        score, _ = answers.get((gold.passage, pred.annotation), (0.0, None))
+        return dspy.Prediction(score=score / 100.0, feedback="AnCast++ score against the gold: %.1f" % score)
+
+    def propose(candidate, reflective_dataset, components_to_update):
+        out = {}
+        for name in components_to_update:
+            m = re.search(r"<notes>\n?(.*?)\n?</notes>", candidate[name], re.S)
+            notes = m.group(1).strip() if m else ""
+            notes = "" if notes == NO_NOTES else notes
+            items = []
+            for ex in reflective_dataset[name]:
+                pid = re.findall(PID, json.dumps(ex["Inputs"], ensure_ascii=False))[-1]
+                gen = ex["Generated Outputs"]
+                items.append({"passage": pid, "answer": gen["annotation"] if isinstance(gen, dict) else str(gen)})
+            counter["reflect"] += 1
+            out[name] = wrap(R.reflect("gepa", style, notes, items, "r%03d" % counter["reflect"]))
+        return out
+
+    def unwrap(text):
+        m = re.search(r"<notes>\n?(.*?)\n?</notes>", text, re.S)
+        notes = m.group(1).strip() if m else ""
+        return "" if notes == NO_NOTES else notes
+
+    notes = ""
+    for label, ids in stages(R.mat):
+        done = os.path.join(R.dir, label, "notes.md")
+        if os.path.exists(done):
+            notes = open(done, encoding="utf-8").read().strip()
+            continue
+        before = dict(counter)
+        train = [dspy.Example(passage=p).with_inputs("passage") for p in ids]
+        student = dspy.Predict(Annotate.with_instructions(wrap(notes)))
+        opt = dspy.GEPA(metric=metric, max_metric_calls=GEPA_CALLS * len(ids), reflection_minibatch_size=min(GEPA_BATCH, len(ids)),
+                        instruction_proposer=propose, candidate_selection_strategy="pareto", use_merge=False,
+                        skip_perfect_score=False, num_threads=3, track_stats=True, log_dir=os.path.join(R.dir, "gepa", label), seed=0)
+        best = opt.compile(student, trainset=train, valset=train)
+        notes = unwrap(best.signature.instructions)
+        info = {"method": "gepa", "style": style, "search_guide": R.guide, "docs": ids,
+                "annotations": counter["annotate"] - before["annotate"], "reflections": counter["reflect"] - before["reflect"]}
+        try:
+            res = best.detailed_results
+            info["candidates"] = len(res.candidates)
+            info["scores_on_the_stage"] = [round(100 * s, 1) for s in res.val_aggregate_scores]
+            info["best_candidate"] = res.best_idx
+        except Exception as e:
+            info["stats_error"] = str(e)[:200]
+        keep(R, label, notes, info)
+        print(time.strftime("%H:%M:%S"), os.path.basename(R.dir), label, json.dumps(info)[:300], flush=True)
+    json.dump({"done": True}, open(os.path.join(R.dir, "info.json"), "w"))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--exp")
+    ap.add_argument("--materials")
+    ap.add_argument("--build", action="store_true")
+    ap.add_argument("--method", choices=["gepa", "diff", "read"])
+    ap.add_argument("--style", choices=sorted(STYLES))
+    ap.add_argument("--guide", action="store_true", help="give the search guide with the search tool")
+    ap.add_argument("--show", nargs=2, metavar=("METHOD", "STYLE"))
+    a = ap.parse_args()
+    if a.build:
+        return build(expdir.pick())
+    exp = expdir.pick()
+    if a.show:
+        R = Runner(exp, "show", a.guide)
+        pid = stages(R.mat)[0][1][0]
+        gold = os.path.join(R.mat, "reflection", "gold", pid + ".umr")
+        item = {"passage": pid, "answer": gold_text(R.mat, pid), "pred": gold}
+        print(reflection_prompt(R, a.show[0], a.show[1], "", [item]))
+        return
+    R = Runner(exp, "%s-%s" % (a.method, a.style), a.guide)
+    if os.path.exists(os.path.join(R.dir, "info.json")):
+        return print("done already:", R.dir)
+    (gepa(R, a.style) if a.method == "gepa" else sequential(R, a.method, a.style))
+
+
+if __name__ == "__main__":
+    main()
