@@ -1,7 +1,8 @@
 # UMR specification sheet
 
 The labels and formal rules of Uniform Meaning Representation (UMR), Stage 1, with the names of the UMR 2.2
-release data. It lists what may be written and in which form. It does not define the categories, say when
+release data. Its lists of abstract concepts, abstract rolesets and roles follow the UMR tool's lists
+("AC Lists for UMR tool"). It lists what may be written and in which form. It does not define the categories, say when
 each applies, or give examples: that is in the full guidelines.
 
 ## 1. Form
@@ -19,36 +20,102 @@ A predicate with no PropBank entry: `<word>-00`.
 
 **Other lexical concepts** (entities, properties, modifiers): the word itself (English lemma; Chinese word as written).
 
-**Abstract predicates** and their numbered roles:
+### 2.1 Abstract concepts
 
-| concept | ARG1 | ARG2 | ARG3 | ARG4 |
-|---|---|---|---|---|
-| `have-91` | possessor | possessum | | |
-| `belong-91` | possessum | possessor | | |
-| `exist-91` | location | theme | | |
-| `have-place-91` | theme | location | | |
-| `have-mod-91` | theme | property | | |
-| `have-role-91` | theme | reference point | category | category of ARG2 |
-| `have-org-role-92` | theme | organization | title | job description |
-| `have-rel-role-92` | theme | relative | theme's role | relative's role |
-| `identity-91` | theme | equated referent | | |
-| `have-quant-91` | theme | quantity | | |
-| `have-degree-91` | theme | property | degree | compared-to |
-| `include-91` | subset | superset | | |
-| `rate-entity-91` | quantity | per unit | | |
-| `be-temporally-at-91` | theme | time | | |
-| `have-cause-91`, `have-condition-91`, `have-concession-91`, `have-purpose-91` | the event | its cause / condition / concession / purpose | | |
-| `contrast-91`, `but-91`, `unexpected-co-occurrence-91`, `correlate-91` | first part | second part | | |
+- basic: `person`, `thing`, `place`, `manner`, `event`, `name`, `umr-unknown` (a questioned element),
+  `umr-choice` (`:opN`), `truth-value` (`:polarity-of`), `umr-unintelligible`, `umr-empty`
+- discourse relations, children `:op1`, `:op2`, ...: `and`, `or`, `inclusive-disj`, `exclusive-disj`, `and-but`,
+  `consecutive`, `additive`, `and-unexpected`, `and-contrast`; `multi-sentence` with children `:snt1`, `:snt2`, ...
+- entities: `date-entity` (`:calendar`, `:century`, `:day`, `:dayperiod`, `:decade`, `:era`, `:month`, `:quarter`,
+  `:season`, `:time`, `:timezone`, `:weekday`, `:year`, `:year2`), `ordinal-entity` (`:value`, `:range`,
+  `:range-start`), `string-entity`, `url-entity`, `percentage-entity`, `phone-number-entity`,
+  `email-address-entity` (each `:value`), `score-entity` (`:opN`)
+- intervals and others: `date-interval`, `value-interval`, `slash` (each `:op1`, `:op2`), `between` (`:op1`-`:op3`),
+  `emoticon` (`:value`), `relative-position` (`:op1`, `:quant`, `:direction`)
+- math: `less-than`, `more-than`, `at-least`, `at-most` (each `:op1`); `sum-of`, `product-of`, `ratio-of`,
+  `difference-of`, `quotient-of` (`:opN`); `power-of`, `root-of`, `logarithm-of` (`:op1`, `:op2`)
+- quantities, each with `:quant` and `:unit` (a few with `:scale`): `monetary-quantity`, `distance-quantity`,
+  `area-quantity`, `volume-quantity`, `temporal-quantity`, `frequency-quantity`, `speed-quantity`,
+  `acceleration-quantity`, `mass-quantity`, `force-quantity`, `pressure-quantity`, `energy-quantity`,
+  `power-quantity`, `charge-quantity`, `potential-quantity`, `resistance-quantity`, `inductance-quantity`,
+  `magnetic-field-quantity`, `magnetic-flux-quantity`, `radiation-quantity`, `fuel-consumption-quantity`,
+  `numerical-quantity`, `information-quantity`, `concentration-quantity`, `catalytic-activity-quantity`,
+  `angle-quantity`; with `:quant` and `:scale`: `acidity-quantity`, `seismic-quantity`; `temperature-quantity`
+  (`:quant`, `:unit`, `:scale`)
 
-Any non-participant relation of section 3 can be written as a predicate `have-<relation>-91` (`have-manner-91`,
-`have-reason-91`, ...): ARG1 is the node the relation would start from, ARG2 the node it would point to.
+### 2.2 Abstract rolesets
 
-**Coordination and discourse concepts** (children `:op1`, `:op2`, ...): `and`, `or`, `multi-sentence`.
+Non-verbal clause predicates:
 
-**Entity and quantity concepts**: `person`, `thing`, `name`, `date-entity`, `ordinal-entity`, `rate-entity`,
-`percentage-entity`, `url-entity`, `temporal-quantity`, `monetary-quantity`, `distance-quantity`,
-`area-quantity`, `volume-quantity`, `mass-quantity`, `speed-quantity`, `temperature-quantity`,
-`seismic-quantity`.
+| roleset | ARG1 | ARG2 | ARG3 | ARG4 | ARG5 |
+|---|---|---|---|---|---|
+| `have-91` (thetic possession) | possessor | possessum | | | |
+| `belong-91` (predicative possession) | possessum | possessor | | | |
+| `exist-91` (thetic location) | location | theme | | | |
+| `have-place-91` (predicative location; the tool's list also has `have-location-91` for it) | entity | location | | | |
+| `have-mod-91` (property predication) | event or entity | modifier | | | |
+| `have-role-91` (object predication) | first entity | second entity | category of ARG1 | category of ARG2 | |
+| `have-rel-role-92` (interpersonal relation) | entity A | entity B | role of A | role of B | case or contract |
+| `have-org-role-92` (person and organization) | office holder | organization | role or title | description of responsibility | |
+| `identity-91` (equation) | theme | equated referent | | | |
+
+Discourse-relation rolesets, ARG1 the main clause:
+
+| roleset | ARG2 |
+|---|---|
+| `but-91` | contrastive clause |
+| `contrast-91` | the clause contrasted |
+| `unexpected-co-occurrence-91` | the unexpected clause |
+| `have-condition-91` (`:condition`) | condition |
+| `have-concession-91` (`:concession`) | concession |
+| `have-concessive-condition-91` (`:concessive-condition`) | concessive condition |
+| `have-apprehensive-91` (`:apprehensive`) | apprehensive |
+| `have-pure-addition-91` (`:pure-addition`) | additive |
+| `instead-of-91` (`:substitute`) | ARG1 this, ARG2 instead of that |
+| `subtract-91` (`:subtraction`) | exception |
+
+Reifications of roles, `have-<role>-91` with ARG1 the node the role starts from and ARG2 the node it points to:
+`have-actor-91`, `have-undergoer-91`, `have-theme-91`, `have-experiencer-91`, `have-force-91`, `have-causer-91`,
+`have-stimulus-91`, `have-companion-91`, `have-affectee-91`, `have-recipient-91`, `have-temporal-91`,
+`have-instrument-91`, `have-manner-91`, `have-place-91`, `have-direction-91`, `have-path-91`, `have-goal-91`,
+`have-start-91`, `have-source-91`, `have-extent-91`, `have-frequency-91`, `have-duration-91`, `have-purpose-91`,
+`have-cause-91`, `have-reason-91`, `have-part-91`, `have-group-91`, `have-material-91`, `have-topic-91`,
+`have-vocative-91`, `have-medium-91`, `have-age-91`, `have-example-91`, `have-mod-91`, `have-other-role-91`,
+`have-ord-91`, `have-name-91`, `have-value-91`, `have-unit-91`, `have-polarity-91`, `have-list-item-91`,
+`have-mode-91`. Named differently: `have-91` for the possessor relation, `be-polite-91` for `:polite`,
+`have-degree-92` for `:degree` (ARG1 event, ARG2 intensifier, downtoner or equal), and
+`have-quant-91`: ARG1 event or entity, ARG2 quantity, ARG3 degree mention, ARG4 compared to, ARG5 superlative
+(reference to superset), ARG6 consequence.
+
+Implicit rolesets:
+
+| roleset | roles |
+|---|---|
+| `have-degree-91` (comparative, superlative, sufficiency) | ARG1 entity characterized, ARG2 attribute, ARG3 degree itself, ARG4 compared to, ARG5 superlative (reference to superset), ARG6 threshold of sufficiency |
+| `include-91` | ARG1 subset, ARG2 superset, ARG3 relative size of the subset |
+| `rate-entity-91` | ARG1 quantity (default 1), ARG2 per quantity, ARG3 regular interval between events, ARG4 entity on which the recurring event happens |
+| `correlate-91` (the X-er, the Y-er) | ARG1 first item, ARG2 second item |
+| `resemble-91` | ARG1 the copy, ARG2 the original |
+| `infer-91` | ARG0 inference-maker, ARG1 belief, ARG2 source of belief |
+| `mean-91` | ARG0 agent, ARG1 element containing meaning, ARG2 meaning, ARG3 perceiver |
+| `have-experience-91` | ARG1 experiencer, ARG2 experience, ARG3 stimulus |
+| `weather-91` | ARG1 location, ARG2 environmental condition |
+| `score-on-scale-91` | ARG1 score, ARG2 worst score, ARG3 best score |
+| `byline-91` | ARG1 news organization, ARG2 author, ARG3 photographer or illustrator, ARG4 translator, ARG5 means |
+| `publication-91` | ARG0 author, ARG1 title, ARG2 abstract, ARG3 full text, ARG4 venue, ARG5 volume, ARG6 issue, ARG7 pages, ARG8 id, ARG9 editor |
+| `cite-91` | ARG1 publication, ARG2 citation string |
+| `hyperlink-91` | ARG1 text hyperlinked, ARG3 `url-entity` |
+| `street-address-91` | ARG1 street number, ARG2 street, ARG3 unit, ARG4 city, ARG5 state or province, ARG6 zip code, ARG7 country |
+| `course-91` | ARG1 topic, ARG2 number, ARG3 section, ARG4 institution, ARG5 instructor |
+| `distribution-range-91` | ARG1 center, ARG2 lower bound, ARG3 upper bound, ARG4 radius, ARG5 confidence, ARG6 deviation, ARG7 type of distribution |
+| `statistical-test-91` | ARG1 finding, ARG2 p-value, ARG3 r-squared, ARG4 significance test, ARG5 alternative hypothesis |
+
+Not used (their UMR names in brackets): `have-org-role-91` (`-92`), `have-rel-role-91` (`-92`),
+`be-located-at-91` (`have-place-91`), `be-temporally-at-91` (`have-temporal-91`), `be-from-91` (`have-source-91`,
+`have-start-91`), `be-destined-for-91` (`have-goal-91`, `have-recipient-91`), `have-li-91` (`have-list-item-91`),
+`regardless-91` (`have-concessive-condition-91`).
+
+### 2.3 Named entities
 
 **Named-entity types** (the concept of a node that has `:name`):
 
@@ -78,31 +145,35 @@ Any non-participant relation of section 3 can be written as a predicate `have-<r
 
 A named entity is `(x / <type> :name (n / name :op1 "word" :op2 "word" ...))`, one `:opN` per word of the name.
 
-**Special values**: `umr-unknown` (a questioned element), `-` (negative polarity), `+`.
+**Special values**: `umr-unknown`, `-` (negative polarity), `+`.
 
 ## 3. Relations
 
-**Participant roles**: `:ARG0`, `:ARG1`, `:ARG2`, `:ARG3`, `:ARG4`, `:ARG5`, as numbered in the PropBank
-roleset of the predicate (or in the table of section 2).
-For a predicate that has no roleset, the general roles: `:actor`, `:undergoer`, `:theme`, `:recipient`,
-`:experiencer`, `:stimulus`, `:causer`, `:force`, `:affectee`.
+Any relation can be inverted (section 1): `:actor-of`, `:ARG1-of`, `:part-of`.
 
-**Non-participant relations**:
+**Numbered roles**: `:ARG0` to `:ARG6`, as numbered in the PropBank roleset of the predicate or in section 2.2;
+`:op1` to `:op10`; `:snt1`, `:snt2`, ... under `multi-sentence`.
 
-- modification: `:mod`, `:possessor`, `:part-of` (the part is the parent), `:part` (the whole is the parent),
-  `:topic`, `:medium`, `:group`, `:material`, `:age`, `:example`
-- time and place: `:temporal`, `:place`, `:direction`, `:path`, `:start`, `:goal`, `:source`, `:duration`,
-  `:frequency`
-- circumstance: `:manner`, `:instrument`, `:companion`, `:beneficiary`, `:cause`, `:reason`, `:purpose`,
-  `:condition`, `:concession`, `:concessive-condition`, `:apprehensive`, `:pure-addition`, `:substitute`,
-  `:subtraction`, `:extent`
-- quantity: `:quant`, `:unit`, `:ord`, `:range`, `:scale`, `:value`
-- names and lists: `:name`, `:opN` (`:op1`, `:op2`, ...), `:li`
-- inside `date-entity`: `:calendar`, `:century`, `:day`, `:dayperiod`, `:decade`, `:era`, `:month`,
-  `:quarter`, `:season`, `:time`, `:timezone`, `:weekday`, `:year`, `:year2`
-- other: `:quote`, `:vocative`, `:polite`, `:other-role`
+**Participant roles** (for a predicate that has no roleset, and for what its roleset does not number):
+`:actor`, `:undergoer`, `:theme`, `:recipient`, `:force`, `:causer`, `:experiencer`, `:stimulus`, `:instrument`,
+`:companion`, `:material`, `:source`, `:place`, `:start`, `:goal`, `:affectee`, `:cause`, `:manner`, `:reason`,
+`:purpose`, `:temporal`, `:extent`, `:other-role`.
 
-Not used: `:location`, `:poss`, `:time` outside `date-entity`, `:modpred`, `:wiki`, `:domain`.
+**Non-participant roles**: `:direction`, `:path`, `:quant`, `:duration`, `:frequency`, `:mod`, `:topic`,
+`:vocative`, `:medium`, `:possessor` (the tool's list calls it `:poss`), `:part` (the whole is the parent;
+inverse `:part-of`, the part is the parent), `:group`, `:age`, `:example`, `:name`, `:ord`, `:list-item`,
+`:unit`, `:polite`.
+
+**Discourse-relation roles**: `:apprehensive`, `:condition`, `:pure-addition`, `:substitute`, `:concession`,
+`:concessive-condition`, `:subtraction`.
+
+**Inside entity and quantity concepts**: the `date-entity` relations of section 2.1, `:value`, `:range`,
+`:range-start`, `:scale`.
+
+**Not in the tool's list but in the release data**: `:quote` (from the content of reported speech to the
+reporting event).
+
+Not used: `:location`, `:poss`, `:time` outside `date-entity`, `:modpred`, `:wiki`, `:domain`, `:li`, `:beneficiary`.
 
 ## 4. Attributes and their values
 
@@ -110,10 +181,10 @@ Not used: `:location`, `:poss`, `:time` outside `date-entity`, `:modpred`, `:wik
 |---|---|---|
 | `:aspect` | every event | `state`, `habitual`, `activity`, `endeavor`, `performance`, `process`; finer: `reversible-state`, `irreversible-state`, `inherent-state`, `point-state`, `undirected-activity`, `directed-activity`, `semelfactive`, `undirected-endeavor`, `directed-endeavor`, `incremental-accomplishment`, `nonincremental-accomplishment`, `directed-achievement`, `reversible-directed-achievement`, `irreversible-directed-achievement` |
 | `:modal-strength` | event | `full-affirmative`, `partial-affirmative`, `neutral-affirmative`, `neutral-negative`, `partial-negative`, `full-negative`, `unspecified` |
-| `:polarity` | any concept | `-`, `umr-unknown` |
+| `:polarity` | any concept | `-`, `+`, `umr-unknown` |
 | `:mode` | event | `imperative`, `interrogative`, `expressive` |
-| `:refer-person` | `person`, `thing`, entity | `1st`, `2nd`, `3rd`, `4th`, `inclusive`, `exclusive`, `non-1st`, `non-3rd` |
-| `:refer-number` | entity | `singular`, `non-singular`, `dual`, `paucal`, `plural`, `trial`, `greater-plural`, `non-dual-paucal`, `non-paucal` |
+| `:refer-person` | `person`, `thing`, entity | `1st`, `2nd`, `3rd`, `non-1st`, `non-3rd`, `inclusive`, `exclusive` |
+| `:refer-number` | entity | `singular`, `non-singular`, `dual`, `trial`, `paucal`, `plural`, `greater-plural`, `non-dual-paucal`, `non-trial-paucal` |
 | `:degree` | property | `intensifier`, `downtoner`, `equal` |
 | `:quant` | entity, quantity | a number written in digits, or a concept |
 

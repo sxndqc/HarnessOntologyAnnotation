@@ -13,6 +13,12 @@ prompt 一次标完。这个目录自成一套：数据、资源、脚本、打�
 底座是 `resources/umr_specification.md`：只有标签和形式规则（抽象概念及论元、关系、属性取值、命名实体类型、
 文档级关系及三元组的读法），没有定义、用法和例子。
 
+规格清单有两版。`umr_specification.md` 是现行版：抽象概念、抽象 roleset 和角色三部分按 UMR 标注工具的清单
+（"AC Lists for UMR tool"）核对过；与清单不一致而保留的只有 `:possessor`（清单写 `:poss`）、不用 `:wiki`、
+补上清单里没有的 `:quote`，以及 `:refer-person` 的 `inclusive`、`exclusive` 写全称（清单写 `incl.`、`excl.`）。
+命名实体类型、属性取值和文档级部分清单里没有，仍取自 guideline。`umr_specification_v1.md` 是第一版，
+**`runs/*/t1` 的运行用的都是第一版**；`run.py` 现在读现行版，所以新的运行不要再叫 `t1`。
+
 | 条件 | 规格之外 |
 |---|---|
 | `g0-oneline` | 不用规格，只有一句话的 guideline（`resources/guidelines/umr_guidelines_oneline.md`） |
