@@ -1,15 +1,4 @@
-### Example 1 (english_umr-0004, sentence 72)
-
-Sentence: Cross paths.
-
-(s72c / cross-01
-  :ARG1 (s72p2 / path
-          :refer-number plural)
-  :aspect performance)
-
-Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s72c)
-
-### Example 2 (english_umr-0004, sentence 52)
+### Example 1 (english_umr-0004, sentence 52)
 
 Sentence: u--m the movie was in color .
 
@@ -21,7 +10,7 @@ Sentence: u--m the movie was in color .
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s52h)
 
-### Example 3 (english_umr-0004, sentence 37)
+### Example 2 (english_umr-0004, sentence 37)
 
 Sentence: And he's up there in the tree .
 
@@ -37,7 +26,7 @@ Sentence: And he's up there in the tree .
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s37h)
 
-### Example 4 (english_umr-0004, sentence 9)
+### Example 3 (english_umr-0004, sentence 9)
 
 Sentence: plucking a pear from the tree .
 
@@ -50,7 +39,7 @@ Sentence: plucking a pear from the tree .
   :aspect activity
   :modal-strength full-affirmative)
 
-### Example 5 (english_umr-0004, sentence 104)
+### Example 4 (english_umr-0004, sentence 104)
 
 Sentence: And so one of them whistles .
 
@@ -67,7 +56,7 @@ Sentence: And so one of them whistles .
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s104w)
 
-### Example 6 (english_umr-0004, sentence 135)
+### Example 5 (english_umr-0004, sentence 135)
 
 Sentence: And he sees the kids walking by and eating their pears .
 
@@ -91,7 +80,7 @@ Sentence: And he sees the kids walking by and eating their pears .
 
 Document-level relations among its own nodes: (s135w :overlap s135e) (root :modal author) (author :full-affirmative s135s) (s135p :full-affirmative s135s) (s135s :unspecified s135e) (author :full-affirmative s135p)
 
-### Example 7 (english_umr-0004, sentence 36)
+### Example 6 (english_umr-0004, sentence 36)
 
 Sentence: ? and then then you're back to the man in the tree .
 
@@ -107,6 +96,20 @@ Sentence: ? and then then you're back to the man in the tree .
   :aspect state)
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s36h)
+
+### Example 7 (english_umr-0004, sentence 70)
+
+Sentence: And he's riding on a lane ,
+
+(s70r / ride-01
+  :ARG0 (s70p / person
+          :refer-person 3rd
+          :refer-number singular)
+  :path (s70l / lane
+          :refer-number singular)
+  :aspect activity)
+
+Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s70r)
 
 ### Example 8 (english_umr-0004, sentence 140)
 

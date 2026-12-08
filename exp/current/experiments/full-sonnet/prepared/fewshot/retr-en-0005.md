@@ -1,24 +1,4 @@
-### Example 1 (english_umr-0004, sentence 75)
-
-Sentence: he when he turns around his hat flies off .
-
-(s75f / fly-01
-  :ARG2 (s75h / hat
-          :refer-number singular
-          :possessor (s75p / person
-                  :refer-person 3rd
-                  :refer-number singular))
-  :direction (s75o / off)
-  :temporal (s75t / turn-01
-              :ARG0 s75p
-              :ARG1 s75p
-              :direction (s75a / around)
-              :aspect performance)
-  :aspect performance)
-
-Document-level relations among its own nodes: (s75f :overlap s75t) (root :modal author) (author :full-affirmative s75t) (author :full-affirmative s75f)
-
-### Example 2 (english_umr-0002, sentence 1)
+### Example 1 (english_umr-0002, sentence 1)
 
 Sentence: Lindsay left in order to eat lunch .
 
@@ -33,7 +13,7 @@ Sentence: Lindsay left in order to eat lunch .
 
 Document-level relations among its own nodes: (document-creation-time :before s1l) (s1l :after s1e) (root :modal author) (author :full-affirmative s1l) (author :full-negative s1e)
 
-### Example 3 (english_umr-0004, sentence 133)
+### Example 2 (english_umr-0004, sentence 133)
 
 Sentence: And the other full basket is gone .
 
@@ -46,7 +26,7 @@ Sentence: And the other full basket is gone .
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s133g)
 
-### Example 4 (english_umr-0004, sentence 27)
+### Example 3 (english_umr-0004, sentence 27)
 
 Sentence: let's see is it while he's up in the ladder ?
 
@@ -76,7 +56,7 @@ Sentence: let's see is it while he's up in the ladder ?
 
 Document-level relations among its own nodes: (root :modal author) (author :neutral-affirmative s27h2) (author :neutral-affirmative s27u2) (author :partial-affirmative s27s)
 
-### Example 5 (english_umr-0004, sentence 99)
+### Example 4 (english_umr-0004, sentence 99)
 
 Sentence: and one kid takes the rock that he tripped on and he throws it off to the side of the roa—d ,
 
@@ -104,7 +84,7 @@ Sentence: and one kid takes the rock that he tripped on and he throws it off to 
 
 Document-level relations among its own nodes: (s99t :after s99t3) (s99t :before s99t2) (root :modal author) (author :full-affirmative s99t2) (author :full-affirmative s99t) (author :full-affirmative s99t3)
 
-### Example 6 (english_umr-0004, sentence 87)
+### Example 5 (english_umr-0004, sentence 87)
 
 Sentence: I don't know .
 
@@ -118,7 +98,7 @@ Sentence: I don't know .
 
 Document-level relations among its own nodes: (root :modal author) (author :full-negative s87k)
 
-### Example 7 (english_umr-0004, sentence 106)
+### Example 6 (english_umr-0004, sentence 106)
 
 Sentence: and then he brings his hat to him ,
 
@@ -137,7 +117,7 @@ Sentence: and then he brings his hat to him ,
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s106b)
 
-### Example 8 (english_umr-0004, sentence 37)
+### Example 7 (english_umr-0004, sentence 37)
 
 Sentence: And he's up there in the tree .
 
@@ -153,7 +133,7 @@ Sentence: And he's up there in the tree .
 
 Document-level relations among its own nodes: (root :modal author) (author :full-affirmative s37h)
 
-### Example 9 (english_umr-0004, sentence 43)
+### Example 8 (english_umr-0004, sentence 43)
 
 Sentence: I'm giving you all these details .
 
@@ -171,6 +151,32 @@ Sentence: I'm giving you all these details .
   :aspect activity)
 
 Document-level relations among its own nodes: (present-reference :overlap s43g) (root :modal author) (author :full-affirmative s43g)
+
+### Example 9 (english_umr-0004, sentence 45)
+
+Sentence: U—m the . . the reason I'm giving you the details is cause I don't know what the point of the movie was.
+
+(s45h / have-reason-91
+  :ARG1 (s45g / give-01
+          :ARG0 (s45p / person
+                  :refer-person 1st
+                  :refer-number singular)
+          :ARG1 (s45d / detail
+                  :refer-number plural)
+          :ARG2 (s45p2 / person
+                  :refer-person 2nd
+                  :refer-number singular)
+          :aspect activity)
+  :ARG2 (s45k / know-01
+          :ARG0 s45p
+          :ARG1 (s45p3 / point
+          :refer-number singular
+          :purpose-of (s45m / movie
+              :refer-number singular))
+      :polarity -
+          :aspect state))
+
+Document-level relations among its own nodes: (s45g :overlap s45h) (s45h :overlap s45k) (root :modal author) (author :full-affirmative s45g) (s45g :full-affirmative s45k) (author :full-negative s45g) (author :full-affirmative s45g)
 
 ### Example 10 (english_umr-0004, sentence 7)
 
