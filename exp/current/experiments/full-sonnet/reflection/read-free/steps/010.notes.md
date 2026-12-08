@@ -1,0 +1,55 @@
+- Chinese predicates in the gold have no PropBank sense. The word is written as is, usually with `-01` (发布-01, 禁止-01, 开考-01, 访问-01, 表示-01, 造成-01, 罹难-01, 贴出-01, 批评-01). Reporting "称" is `称-02`. Unknown predicates sometimes get `-00` (染疫-00, 一心-00). Some verbs stay bare (发生-01 is the usual form, but 观测 and 勒索 appear bare). Never use English PropBank senses. Nouns, adjectives and adverbs stay bare (地震, 灾情, 严重, 临时). Do not chase the inconsistency.
+- Measure words and classifiers (万元, 种, 个, 位, 场, 件, 则, 次, 度, 级, 强) are bare `:unit` concepts, and the number goes in `:quant`. Use `monetary-quantity :quant 5.6 :unit 万元`. Write the unit as a concept, not a string. A counted noun is `人 :quant 17`. Percentages use `percentage-entity :value`.
+- Earthquake magnitude is `seismic-quantity :quant 7.2 :unit 级`. The guidelines put `:scale` on the Richter-type scale, as in `:scale richter`. The gold also puts 以上 in `:scale`. Coordinates are `location :direction 北 :unit 度 :quant 23.77`. Depth and distance use `distance-quantity :unit 千米`.
+- Prices: "定价 3,499 美元" is `:ARG1-of (have-value-91 :ARG2 monetary-quantity)` on the product, or `:value monetary-quantity` on the event. Use one form consistently. A total like "共 5.6 万元" can attach as `:ARG1-of (identity-91 :ARG2 monetary-quantity)`.
+- Names take one `:opN` per word, and the whole name is split by word. The gold often takes shortcuts, and multiword strings are sometimes kept whole. It sometimes wrongly puts a title or an organization part inside the name (台湾 民众 党 立法 委员). Prefer a clean name plus a role. Type examples from the gold:
+  - 县 is `county`.
+  - 全台 is `region`.
+  - 台铁 北回线 is `railway-line`.
+  - 中横公路 is `road`.
+  - 地震 names are `earthquake` (恒春 地震).
+  - Facebook is `platform`.
+  - Organizations are `government-organization` or `political-party`.
+  - 新北市 is `city`.
+  - Persons are `person` or `individual-person`.
+  - Newspapers are `newspaper`, universities are `university`, and festivals are `festival`.
+  - Names never go in `:coref`.
+- Roles of persons:
+  - Offices are `:ARG1-of (have-org-role-92 :ARG2 organization :ARG3 title)`. The spec says to use -92, even though the gold writes -91.
+  - Spouse and kin are `:ARG1-of (have-rel-role-92 :ARG2 other :ARG4 妻子)`. ARG4 is the role of the second entity.
+  - Copular naming and equation use `identity-91`. For "X is Y", write `identity-91 :ARG1 X :ARG2 Y`, with `:aspect state`.
+- Clause linking:
+  - Coordination uses `and :op1…`, and the gold uses it heavily for whole sentences. Sequences use `consecutive`, for example 批评 → 移除 → 表示 in s10. Coordinated predicates that share an object share the variable (`:ARG1 s4x13`).
+  - 但 ("but") is `but-91`, but the spec says it is probably not used in English. Prefer `and-contrast` or `but-91`.
+  - 造成 ("cause") is a predicate `造成-01`, with ARG0 the cause, ARG1 the result, and ARG2 a further result. Elsewhere use `:cause`. A 因 clause is `:cause` on the main event (s5, s6). 因 is not a reification.
+  - Purposes use `:purpose`. Reasons use `:reason` or `:cause`. Means use `:manner`.
+  - Conditions (只有 X 才 Y) use `have-condition-91`. The gold also uses `have-cause-91` for X 则 Y.
+- Reporting verbs (表示, 称, 直言, 显示):
+  - Use `:ARG0` for the speaker and `:ARG1` for the content. 显示 takes the source (资料) as ARG0. Use `:ARG2` for the addressee.
+  - `:quote` is not reliably used in the gold. Prefer `:ARG1`.
+- Temporal expressions:
+  - Words like 时, 后, 前, 期间, 以来 and 截至 are concepts under `:temporal`, with `:op1` as the related event or time (期间 :op1 地震).
+  - Dates are `date-entity :year :month :day`. A clock time goes as `:time` inside the `date-entity`, with the gold using ad-hoc strings (7h58m09s). Use `:temporal` for the date on the event. The gold often puts `:time` directly on the event, but the guidelines say `:temporal` unless it is inside a `date-entity`.
+  - 一度 and 均 are `:mod`. A frequency like "7 次" is `frequency-quantity :quant 7 :unit 次` or `:frequency`.
+  - Durations use `:duration` with `temporal-quantity`.
+- Aspect:
+  - Every event gets `:aspect`. Use `performance` for completed events (发生, 发布, 造成, 受伤, 倒塌, 宣布, 批评).
+  - Use `state` for 显示, 达到, 是, copulas, 有, 一心 and `identity-91`.
+  - Use `habitual` for generic statements and `process` for ongoing events (捐出, 造, 祸延).
+  - `activity` appears for light events (接受, 访问, 发生 as a time clause).
+  - The gold is inconsistent, so take the best guess. Put `:aspect` on nested events too, but not on non-events.
+- Negation puts `:polarity -` on the event (没, 又没). It has `full-negative` at the document level. A rhetorical question or quote of someone else's speech is still modelled under the speaker.
+- Adverbs and modifiers are `:mod` (只, 均, 全面, 后续, 临时, 最近, 不同). Degree words (最为, 更) use `:degree`, or `have-degree-92` as in the gold's s4. Intensifier on 离谱 is `:degree intensifier`.
+- Possessive relations use `:possessor`. Part-whole uses `:part` or `:part-of`. A place is `:place`. A person who has a role in a group can be `:example` of a counted set (28 位 议员 :example X).
+- Pronouns (他, 其, 我们) are persons with `:refer-person` and `:refer-number`. Do not make them names. Reuse the same variable within a sentence for the shared agent.
+- A fragment or heading (争议 ：) is a bare concept with no aspect.
+- Document level:
+  - Write `(root :modal author)` once. Add `(author :full-affirmative X)` for each affirmed event, including those nested under reported speech. Use `:full-negative` for negated events.
+  - Hedged, future, desired or conditional content gets `:partial-affirmative`.
+  - Past events get `(document-creation-time :before X)`.
+  - Link events in sequence with `:after` or `:before`. Coordinated events use `:overlap`. A time word contains its event, as in `(s3x8 :contained s3x)`. A date entity overlaps its event.
+  - The gold has many duplicates, flipped directions and wrong modal values. Do not copy them. Write each triple once.
+- Coreference:
+  - The gold links the same person across sentences, but it has almost no `:coref` in this document. Add cross-sentence `:same-entity` for the protagonist and clear repeats, and never link names.
+  - A concept repeated within a sentence is a re-entrancy, not a `:coref` triple.
+- The gold is noisy. It has stray nodes, malformed arguments, `:time` misuse and `-91` forms that the spec replaces. Keep graphs well-formed per the spec, and do not imitate these oddities.

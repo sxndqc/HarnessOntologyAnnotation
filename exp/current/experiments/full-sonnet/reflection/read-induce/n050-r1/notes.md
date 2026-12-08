@@ -1,0 +1,44 @@
+- In Chinese, a predicate that has a PropBank entry gets `<word>-NN`. Gold usually writes Chinese verbs and adjectives as `<word>-01`, and `-02` sometimes (称-02, 批评-02). It writes `-00` for unknown verbs, and some predicates stay bare. Nouns, classifiers, adverbs and function words stay bare and are not translated. Function words such as 将, 要, 先, 也, 只, 仍然, 不得不, 无法, 均 and 都 are kept as `:mod` bare words. Degree adverbs such as 十分, 更, 最为 and 一点 go on `:degree` or `:mod`. When a verb is a noun-like event (地震, 灾情, 发言), gold may still treat it as a bare noun or as `<word>-01`. It is inconsistent, so do not worry about this.
+- A classifier or unit word (则, 次, 元, 万元, 度, 级, 千米, 日, 月) is kept as `:unit`, and its number goes on `:quant`. Digits are written bare, without thousands commas (1,155 becomes 1155).
+  - A quantity word such as 所有, 大量, 多家 or 每个 goes on `:quant` or `:mod`.
+  - A measured quantity uses the typed quantity concept: `seismic-quantity` for magnitude or intensity, `distance-quantity`, `monetary-quantity`, and `frequency-quantity` for 次 counts.
+  - 以上 can be `:scale`.
+  - Coordinates use `location` with `:direction`, `:unit` and `:quant`.
+- Dates and times:
+  - A date uses `date-entity` with `:year`, `:month`, `:day` and `:time`. Clock times are written as a compact string such as "7h58m09s", or as a loose concept. Gold is sloppy here.
+  - The date is attached with `:time` on the event, or with `:temporal` under a time word (截至, 期间, 后, 时, 以来) that takes `:op1`.
+  - A time word with part of a day (上午) can be `:mod`.
+  - A duration phrase may be a single bare node.
+  - A bare date such as "6日" is `:day 6`.
+- Sentence-level discourse structure:
+  - Several clauses or items are joined by `and`, and `and` can nest. Sequential events can use `consecutive`.
+  - A condition or "only if" clause uses `have-condition-91`.
+  - Cause is `:cause` or `:cause-of`, and can also be `have-cause-91`. A reason is `:reason`. A purpose clause is `:purpose`. A manner is `:manner`.
+  - A fragment such as a heading can be a bare single concept.
+  - Gold also uses `have-degree-92` and `have-place-91`.
+  - Position or location relations use `have-place-91` with ARG1 and ARG2. `:place` is used for locations.
+- Reported speech:
+  - The reporting verb (表示, 称) is the head, with `:ARG0` as the speaker and `:ARG1` as the content.
+  - The addressee goes on `:ARG2`.
+  - A quote's inner clauses are annotated as ordinary events, with hedged ones getting weaker modal strength.
+  - A reporting verb gets `:aspect performance` or `state`.
+- Named entities:
+  - A named entity has a type and a `:name` node, with one `:opN` per word. Gold often keeps a title or suffix inside the name (县, 乡, 地震), and often splits a name into several `:opN`.
+  - Types used by gold are `person`, `individual-person`, `university`, `newspaper`, `country`, `city`, `county`, `region`, `road`, `railway-line`, `earthquake`, `political-party`, `political-organization`, `government-organization`, `festival`, `product` and `platform`.
+  - A person's office or role is `:ARG1-of` a `have-org-role-91` node. A spouse relation is `have-rel-role-91` with `:ARG2` and `:ARG4`. Gold uses the old -91 numbering in practice, even though the spec says -92.
+  - Pronouns (他, 其, 我们) are bare, or a `person` with a name, and carry `:refer-person` and `:refer-number`. Gold may even put a pronoun into `:name`.
+- Non-verbal clauses use `identity-91` (ARG1 and ARG2) for copulas and for "reaching or being a value". Also use `have-91`. A negated possession is `have-91` with `:polarity -`.
+- Negation is `:polarity -` on the event.
+- Temporal words and clauses (后, 前, 时, 初, 期间) are a bare node with `:op1` on the event, or are attached with `:temporal`. Zero pronouns reuse the earlier variable.
+- Aspect goes on every event: `performance` for completed events, `state` for stative and reporting events, `habitual` for repeated or generic events, `process` or `activity` for ongoing events, and `imperfective` for some modal or imperative events. Prefer the coarse values.
+- Imperative or hortative clauses get `:mode imperative`.
+- Document-level temporal triples:
+  - Past events are `(document-creation-time :before X)`.
+  - Within a sentence, chain coordinated events with `:overlap`, and sequential events with `:before` or `:after`. A `:temporal` time-word node is `:contained` or `:before` the main event.
+  - Every event needs a temporal parent. Gold is noisy and repeats triples, so completeness matters more than precision.
+- Document-level modal triples:
+  - Each sentence has `(root :modal author)`.
+  - `(author :full-affirmative E)` for every event, including nested ones. Use `full-negative` for negated events, and weaker values for hedged ones.
+  - Gold repeats triples freely.
+- Coreference: gold gives almost no `:coref` triples. Use re-entrancy within a sentence.
+- Be complete. Gold annotates every clause, so do not drop subordinate clauses or modifiers.
