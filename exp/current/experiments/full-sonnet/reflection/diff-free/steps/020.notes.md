@@ -1,0 +1,41 @@
+- Source documents so far: Chinese texts (Myanmar civil war, World Central Kitchen strike, 贞节牌坊 encyclopedia, and the 城市电视 Canadian TV station history). The gold varies a lot and is inconsistent. Aim for the common patterns and don't over-build.
+- Overall style of the gold:
+  - It stays close to the surface words. Every verb-like word is an event with an `:aspect`, including nominalised ones (空袭-01, 袭击-01, 援助-01, 申请-01, 批-01).
+  - Use `-00` for words with no sense (遇袭-00, 诉-00, 建坊-00, 告吹-00). Use `-02` where a sense fits (作为-02, 追溯-02, 加入-02, 限制-02, 属-02). Use `-03` for 有 meaning "have".
+  - Don't invent extra events.
+  - In sentences with 启播, 设, 批 or 售, the gold often splits a verb-complement compound into separate events: 启-01 with `:ARG1 播-01`, 批-01 and 予-01, 售-01. It also keeps 获批 as 批-01 and 设于 as 设-01 `:ARG3 place`. Still, many compounds stay whole (迁至-01, 限于-01/02, 介乎-01, 改为-01, 调往-01, 购自-01). When a compound has a clear single-verb head (设于, 获批, 售予), prefer the head verb (设-01, 批-01, 售-01).
+  - Most words stay as bare concept nodes. Don't over-split names. Count words and units are separate nodes: `:quant 2 :unit 条`. In this document the gold wrote digits for numbers in `:quant` (2, 3, 1, 0.5), so prefer digits over 两/三/一.
+  - 该 is a `:mod` on 台. The gold keeps 该台 as 台 with `:mod 该`, or as the single node 该台.
+- Entities, which was the biggest source of difference in the TV-station document:
+  - A named TV station, broadcaster or company is `company :name`, not `电视台 :name` and not `organization`. Use `company` for 城市电视, 世界电视, 新时代电视, 新时代集团 and 亚洲电视.
+  - CRTC and other regulators or government bodies are `government-organization :name`.
+  - Language names are `language :name (name :op1 "普通话")`. They hang on `:medium` (not `:manner` or `:mod`) of 广播, 播放, 节目, 电视台, 服务, 时段 and 频道. They are `:medium` even when they modify a noun: 节目 `:medium language`.
+  - Hong Kong, Taiwan, 加西 and 加东 are `country-region`. 中国 is `country`. The gold is often loose with these types. 温哥华 is `city`. A road is `road`. A building (时代坊商场) is `building`. A named TV programme (《...》, Talentvision II, 城市2高清台) is `broadcast-program`, `show` or `product`.
+  - A place that anchors an entity is `:place` (总部 `:place city`, a station `:place country-region`). The gold uses `:place` or `:part-of` between nested places (city `:part-of` local-region `:part-of` province). 地区 is a `local-region` that is the parent of the city.
+  - A possessor of a thing runs from the owner: `X :possessor Y` puts the possessor on the possessum, and the spec's `:possessor` runs from the possessum to the owner. For example, 频道 `:possessor` company, 牌照 `:possessor` company, and 总部 `:possessor` 该台. Don't use `:possessor-of`. The earlier note saying `:possessor-of` runs from the owner was wrong, so prefer plain `:possessor` on the possessum. 子公司 and 姊妹台 are `identity-91` or `:part`/`:part-of` to the company.
+  - Kinship is `have-rel-role-91 :ARG2 person :ARG3 父` (the gold used -91, not -92).
+  - Offices such as 股东 use `:ARG2-of have-org-role-91 :ARG1 台`.
+  - Superlatives use `have-degree-91 :ARG2 大 :ARG3 最`.
+  - Dates are `:temporal (date-entity :year 1982 :month 5 :day 23)`. The gold in this document used `date-entity` under `:temporal` each time. A `:year` directly on the event was the older pattern, so use `:temporal date-entity` for years, months and days. Seasons use `:season`. Clock times are `:time`, written like `h19m30`. The gold treats 同年 as a shared date node. 每晚 7:30 is `rate-entity-91 :ARG2 date-entity`.
+  - Time ranges (介乎 A 和 B) are `range :op1 date-entity :op2 date-entity`, not `between`.
+  - Money: `monetary-quantity :quant N :unit 加元`.
+- Clause structure:
+  - Contrast (但) is `but-91 :ARG1 :ARG2` in this document (9, 13, 23). Don't use `and-but`. Plain sequences or parallel facts are `and` with `:op1`... In 12 the gold used a flat `and` (batch of 4 `:op`), not `consecutive`.
+  - Cause and reason relations are `have-reason-91` with `:ARG1` the result and `:ARG2` the reason (10, 16, 17). I used `have-cause-91`, which was wrong. The gold nests the result under ARG1 even when the sentence puts the reason first (有见于 in 17).
+  - X 是 Y is `identity-91`. A "分别是" list becomes `ARG1-of identity-91 :ARG2 and` inside the 频道 node.
+  - A `purpose` clause (以…, 为…) stays as `:purpose`. 除了 X 外 Y 亦 is `subtract-91 :ARG1 main :ARG2 excluded` (27). It is not `:pure-addition`.
+  - 包括 is an event: `节目 :ARG0-of (包括-01 :ARG1 and (...))`. It is not `have-example-91`. Use `include-91 :ARG1 members` (via `:ARG2-of`) for 以 A、B 等 语言 (7).
+  - A negated clause is `:polarity -` on the event (设-01 :polarity - for 不设, 允许-01 :polarity -). In 4 the gold uses 不同-01 with `:ARG0 and(...)`, not 同 `:polarity -`. Keep 同/不同 as the gold wrote it for each case.
+  - 后 (as in 改组后) is `:temporal (后 :op1 改组-01)`, so it can also be a parent. Both forms occur.
+  - 开始 is `开始-01 :ARG0 X :ARG1 (播放-01 :ARG0 X)`. 继续 is similar. 计划/表示/认为 take the event as `:ARG1`.
+  - 曾, 亦, 也, 遂, 再度, 重新 and 一直 are `:mod`. The same goes for 随后 (`:temporal`) and 分别 (`:mod`).
+- Events and aspect:
+  - `habitual` for recurring broadcasting (播放, 广播, 服务, 接收, 制作, 回放, 担任 in this text), and for nominalised events such as 播-01 in 启播. `state` for 设, 限于, 来自, 处于, 介乎, 属, 有, 讲, 操, 允许, 见 and 顶替? (no, 顶替 is `performance`). `performance` for 创办, 获, 批, 申请, 迁至, 采用, 改革, 转型, 转移, 改组, 取消, 宣布, 收购 and 引入. `process` or `endeavor` for 计划 (`endeavor` in 14 and 15) and 加入, 售, 放弃. The gold is inconsistent, so use the dominant pattern for each verb.
+  - Put the `:aspect` on every event, including 播-01, 启-01 and 来自-01.
+  - 自制 is an event: 自制-01 with `:ARG0 company :ARG1 节目`. 购入 and 购自 are events with their own senses (`购自-01 :ARG1 电视剧 :ARG2 source`).
+- Measure and frequency: 每天 播放 two times is `:frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit 天))`. 大部分 and 一些 are `:mod`/`:quant` on the noun.
+- Document level:
+  - The gold's temporal triples are mostly event-to-event `:overlap` chains within a sentence (A `:overlap` B), with `(document-creation-time :before X)` for past events and `:overlap` for present ones. It adds `:before` or `:after` only where the sentence orders events. It adds few DCT links, and it links date-entity nodes to their events (`date :overlap event`).
+  - Modal: `(root :modal author)` is repeated once per sentence. Then `(author :full-affirmative X)` for every event, `:full-negative` for negated events, `:neutral-affirmative` for 可 (接收), 追溯 and 申请 purposes, and `:partial-negative` for 难以. A conceiver-embedded event is `(X :unspecified Y)`, as for 启-01 to 播-01 or 无意 to 放弃. Embedded events under 计划, 申请 and 表示 get modal edges from the agent.
+  - Coref: chain successive mentions of the same station (`s1c :same-entity s2x3`, `s2x3 :same-entity s3x3`, ...). The gold chains mentions as one earlier-to-next link instead of one link back to s1. Link repeated companies, governments and place mentions the same way. Use `:same-event` for 申请-申请 across sentences. Don't use `:subset-of` for programme lists.
+- Carry-over rules: don't hyphenate compounds. `:quote` is not needed when the content is `:ARG1` of the reporting verb. Don't turn 现时 or 当年 into events, since they are `:temporal` nodes.
