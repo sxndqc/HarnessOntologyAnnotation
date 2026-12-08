@@ -110,38 +110,79 @@ Implicit rolesets:
 | `distribution-range-91` | ARG1 center, ARG2 lower bound, ARG3 upper bound, ARG4 radius, ARG5 confidence, ARG6 deviation, ARG7 type of distribution |
 | `statistical-test-91` | ARG1 finding, ARG2 p-value, ARG3 r-squared, ARG4 significance test, ARG5 alternative hypothesis |
 
-Not used (their UMR names in brackets): `have-org-role-91` (`-92`), `have-rel-role-91` (`-92`),
-`be-located-at-91` (`have-place-91`), `be-temporally-at-91` (`have-temporal-91`), `be-from-91` (`have-source-91`,
-`have-start-91`), `be-destined-for-91` (`have-goal-91`, `have-recipient-91`), `have-li-91` (`have-list-item-91`),
-`regardless-91` (`have-concessive-condition-91`).
+**Names of AMR and of earlier UMR versions that are not used**, with what is written instead:
+
+| not used | written instead |
+|---|---|
+| `have-org-role-91` (ARG0-ARG3) | `have-org-role-92`, each argument one number higher (ARG1-ARG4) |
+| `have-rel-role-91` (ARG0-ARG4) | `have-rel-role-92`, each argument one number higher (ARG1-ARG5) |
+| `be-located-at-91` | `have-place-91` (`have-location-91`), same arguments |
+| `be-temporally-at-91` | `have-temporal-91`, same arguments |
+| `be-from-91` | `have-start-91` or `have-source-91` |
+| `be-destined-for-91` | `have-goal-91` or `have-recipient-91` |
+| `have-li-91` | `have-list-item-91` |
+| `regardless-91` | `have-concessive-condition-91` |
+| `have-degree-of-resemblance-91` | `resemble-91` or `have-degree-91` |
+| `have-subevent-91`, `request-confirmation-91`, `request-response-91`, `have-range-91` | nothing: no UMR form |
+
+A predicate that AMR used both for a word and as the reification of a role is, as a reification, replaced
+by the `-91` roleset. The PropBank sense stays in use where the word itself is the predicate of the sentence.
+
+| AMR reification | UMR roleset | arguments |
+|---|---|---|
+| `cause-01` | `have-cause-91` or `have-reason-91` | old ARG1 (the event) is ARG1, old ARG0 (cause, reason) is ARG2 |
+| `accompany-01` | `have-companion-91` | old ARG0 (companion) is ARG2 |
+| `benefit-01` | `have-affectee-91` | old ARG1 (benefactive) is ARG2, the event is ARG1 |
+| `last-01` | `have-duration-91` | same numbers |
+| `concern-02` | `have-topic-91` | old ARG0 is ARG1, old ARG1 (topic) is ARG2 |
+| `age-01` | `have-age-91` | same numbers (ARG1 entity, ARG2 age) |
+| `exemplify-01` | `have-example-91` | old ARG0 (example) is ARG2, old ARG1 is ARG1 |
+| `have-03` | `have-91` | old ARG0 (possessor) is ARG1, old ARG1 (possessum) is ARG2 |
+| `except-01` | `subtract-91` | old ARG2 (main clause) is ARG1, old ARG1 (exception) is ARG2 |
+| `exist-01` | `exist-91` | ARG1 location, ARG2 theme |
+
+**Modal predicates of AMR** are not concepts when no word of the sentence expresses them: the event that was
+their argument carries the modal strength instead.
+
+| AMR predicate | its argument now has |
+|---|---|
+| `possible-01` (ARG1), `permit-01` (ARG1), `recommend-01` (ARG1) | `neutral-affirmative` |
+| `probable-01` (ARG1), `likely-01` (ARG1), `obligate-01` (ARG2), `infer-01` (ARG1) | `partial-affirmative` |
+| `wish-01` (ARG1) | not fixed in the tool's list |
+
+The tool's list marks `but-91` as probably not to be used in English.
 
 ### 2.3 Named entities
 
 **Named-entity types** (the concept of a node that has `:name`):
 
 - `person`, `individual-person`, `animal`, `plant`, `language`, `nationality`
-- social group: `family`, `ethnic-group`, `regional-group`, `religious-group`, `clan`, `organization`,
+- `social-group`: `family`, `ethnic-group`, `regional-group`, `religious-group`, `clan`, `organization`,
   `international-organization`, `business`, `company`, `government-organization`, `political-organization`,
   `political-party`, `criminal-organization`, `armed-organization`, `military`, `academic-organization`,
   `school`, `university`, `research-institute`, `association`, `sports-organization`, `team`, `league`,
   `religious-organization`
-- geographic entity: `ocean`, `sea`, `lake`, `river`, `gulf`, `bay`, `strait`, `peninsula`, `mountain`,
+- `geographic-entity`: `ocean`, `sea`, `lake`, `river`, `gulf`, `bay`, `strait`, `peninsula`, `mountain`,
   `volcano`, `valley`, `canyon`, `island`, `desert`, `forest`, `location`
-- celestial body: `moon`, `planet`, `star`, `constellation`
-- region: `local-region`, `country-region`, `world-region`, `continent`
-- geo-political entity: `city`, `city-district`, `county`, `state`, `province`, `territory`, `country`,
+- `celestial-body`: `moon`, `planet`, `star`, `constellation`
+- `region`: `local-region`, `country-region`, `world-region`, `continent`
+- `geo-political-entity`: `city`, `city-district`, `county`, `state`, `province`, `territory`, `country`,
   `human-settlement`, `country-partition`
-- facility: `airport`, `station`, `port`, `tunnel`, `bridge`, `road`, `railway-line`, `canal`, `building`,
+- `facility`: `airport`, `station`, `port`, `tunnel`, `bridge`, `road`, `railway-line`, `canal`, `building`,
   `theater`, `museum`, `palace`, `hotel`, `worship-place`, `market`, `sports-facility`, `park`, `zoo`,
   `amusement-park`
 - vehicle and product: `vehicle`, `ship`, `aircraft`, `aircraft-type`, `spaceship`, `car-make`, `product`
-- cultural artifact: `work-of-art`, `picture`, `music`, `literature`, `dance`, `show`, `broadcast-program`,
+- `cultural-artifact`: `work-of-art`, `picture`, `music`, `literature`, `dance`, `show`, `broadcast-program`,
   `publication`, `book`, `newspaper`, `magazine`, `journal`, `cultural-activity`
 - event: `event`, `incident`, `natural-disaster`, `earthquake`, `war`, `conference`, `game`, `festival`,
   `ceremony`
-- other: `law`, `court-decision`, `treaty`, `award`, `food-dish`, `writing-script`, `music-key`,
-  `musical-note`, `variable`, `computer-program`, `disease`, `medical-condition`, `gene`, `protein`,
-  `cell`, `species`, `taxon`
+- other: `law`, `court-decision`, `treaty`, `award`, `food-dish`, `notational-system`, `writing-script`, `music-key`,
+  `musical-note`, `variable`, `computer-program`
+- `biomedical-entity`: `molecular-physical-entity`, `small-molecule`, `protein`, `protein-family`,
+  `protein-segment`, `amino-acid`, `macro-molecular-complex`, `enzyme`, `nucleic-acid`, `pathway`, `gene`,
+  `dna-sequence`, `cell`, `cell-line`, `species`, `taxon`, `disease`, `medical-condition`
+
+The name before a colon is the general type, usable when no narrower one fits.
 
 A named entity is `(x / <type> :name (n / name :op1 "word" :op2 "word" ...))`, one `:opN` per word of the name.
 
@@ -179,7 +220,7 @@ Not used: `:location`, `:poss`, `:time` outside `date-entity`, `:modpred`, `:wik
 
 | attribute | on | values |
 |---|---|---|
-| `:aspect` | every event | `state`, `habitual`, `activity`, `endeavor`, `performance`, `process`; finer: `reversible-state`, `irreversible-state`, `inherent-state`, `point-state`, `undirected-activity`, `directed-activity`, `semelfactive`, `undirected-endeavor`, `directed-endeavor`, `incremental-accomplishment`, `nonincremental-accomplishment`, `directed-achievement`, `reversible-directed-achievement`, `irreversible-directed-achievement` |
+| `:aspect` | every event | `state`, `habitual`, `activity`, `endeavor`, `performance`, `process`, `imperfective`, `perfective`, `atelic-process`; finer: `reversible-state`, `irreversible-state`, `inherent-state`, `point-state`, `undirected-activity`, `directed-activity`, `semelfactive`, `undirected-endeavor`, `directed-endeavor`, `incremental-accomplishment`, `nonincremental-accomplishment`, `directed-achievement`, `reversible-directed-achievement`, `irreversible-directed-achievement` |
 | `:modal-strength` | event | `full-affirmative`, `partial-affirmative`, `neutral-affirmative`, `neutral-negative`, `partial-negative`, `full-negative`, `unspecified` |
 | `:polarity` | any concept | `-`, `+`, `umr-unknown` |
 | `:mode` | event | `imperative`, `interrogative`, `expressive` |

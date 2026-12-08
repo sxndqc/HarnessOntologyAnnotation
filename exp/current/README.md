@@ -16,7 +16,10 @@ prompt 一次标完。这个目录自成一套：数据、资源、脚本、打�
 规格清单有两版。`umr_specification.md` 是现行版：抽象概念、抽象 roleset 和角色三部分按 UMR 标注工具的清单
 （"AC Lists for UMR tool"）核对过；与清单不一致而保留的只有 `:possessor`（清单写 `:poss`）、不用 `:wiki`、
 补上清单里没有的 `:quote`，以及 `:refer-person` 的 `inclusive`、`exclusive` 写全称（清单写 `incl.`、`excl.`）。
-命名实体类型、属性取值和文档级部分清单里没有，仍取自 guideline。`umr_specification_v1.md` 是第一版，
+清单五个 tab 都已用上：前三个是三份清单，第四个（frame 文件）和第五个（roleset 论元对照）给出
+“不再使用的名字及其替代”、AMR 兼作具体化的谓词改写成哪个 `-91`、以及 AMR 情态谓词改记为情态强度。
+命名实体类型、属性取值和文档级部分清单里没有，取自修订版 guideline（表 5、体貌格、文档级各节），
+并与训练数据中实际出现的标签逐项核对过。`umr_specification_v1.md` 是第一版，
 **`runs/*/t1` 的运行用的都是第一版**；`run.py` 现在读现行版，所以新的运行不要再叫 `t1`。
 
 | 条件 | 规格之外 |
