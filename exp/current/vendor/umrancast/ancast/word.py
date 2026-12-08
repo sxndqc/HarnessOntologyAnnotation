@@ -186,7 +186,9 @@ class Word:
         for rs in self.relations.values():
             for r in rs:
                 if r.tags <= ALLOWED_TAGS:
-                    rel_set.add(r.solidate())
+                    solid = r.solidate()
+                    if solid is not None:             # a relation without a readable target: left out, not a crash
+                        rel_set.add(solid)
 
         return rel_set
 

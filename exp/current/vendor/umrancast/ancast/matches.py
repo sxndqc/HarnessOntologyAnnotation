@@ -69,9 +69,6 @@ class Match:
         for node in vlist1.values():
             set1 = set1 | node.get_relations()
 
-        set0.discard(None)        # a malformed relation (no target) in an annotation: left out, not a crash
-        set1.discard(None)
-
         if use_smatch_top:
             set0.add(("TOP", "TOP", self.var2idx[0][0]))
             set1.add(("TOP", "TOP", self.var2idx[1][0]))
