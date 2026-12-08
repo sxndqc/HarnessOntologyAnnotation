@@ -303,17 +303,21 @@ def reflection_prompt(R, method, style, notes, items):
             block.append("### Differences\n\nRelations are written with concepts in place of variables: `parent :role child`; "
                          "a concept alone is a node.\n\n" + differences(it["pred"], os.path.join(R.mat, "reflection", "gold", pid + ".umr")))
         parts.append("\n\n".join(block))
-    tool = ("You have one tool, `search_guidelines`, which searches the full UMR guidelines. Where you do not see why the gold "
-            "is annotated the way it is, look the point up: the guidelines give the rule behind it, and a rule serves you "
-            "better than a guess.")
+    tool = ("You have one tool, `search_guidelines`, which searches the full UMR guidelines. The gold was annotated by "
+            "these guidelines, and the specification above is only a short extract of them. Before you write the notes, look "
+            "up the points where the gold does something you did not expect or cannot explain from the specification: the "
+            "guidelines give the rule behind it, and a rule you have read serves you better than one you guess from a single "
+            "document.")
     if R.guide:
         tool += "\n\n" + read(HERE, "prompts", "search_guide.md")
     parts.append("## Tool\n\n" + tool)
-    how = {"gepa": "Compare your annotations with the gold and work out what you keep getting wrong and what the gold does instead.",
-           "diff": "First go through the differences and sort them: which are the same mistake made several times, which are "
-                   "one-off. Then, for each kind of mistake, decide what would have to stand in your notes for you not to make it "
-                   "again. Then write the notes.",
-           "read": "Study how the gold annotates this document: what it does that the specification alone would not have told you."}[method]
+    first = {"gepa": "Compare your annotations with the gold and work out what you keep getting wrong and what the gold does instead.",
+             "diff": "Go through the differences and sort them: which are the same mistake made several times, which are one-off. "
+                     "For each kind of mistake, decide what would have to stand in your notes for you not to make it again.",
+             "read": "Study how the gold annotates this document: what it does that the specification alone would not have told you."}[method]
+    how = ("Work in three steps.\n\n1. " + first + "\n2. Call `search_guidelines` for the points you found, one search per "
+           "point, and read what the guidelines say about them. Do this before you write: do not skip this step.\n"
+           "3. Write the notes.")
     parts.append("## How to write the notes\n\n" + how + "\n\n"
                  "- The notes are a list of bullet points: every line of the list starts with `- ` and makes one point.\n"
                  "- " + STYLES[style] + "\n"
@@ -350,11 +354,12 @@ def sequential(R, method, style):
                     item["answer"], item["score"], item["pred"] = R.annotate(pid, st["notes"], tag)
                 st["notes"] = R.reflect(method, style, st["notes"], [item], tag)
                 st["step"] = k
+                if pid == ids[-1]:                    # the notes as they stand after this round
+                    keep(R, "%s-r%d" % (label, r), st["notes"], {"method": method, "style": style, "search_guide": R.guide,
+                                                                 "stage": label, "round": r, "docs": ids})
                 json.dump(st, open(state, "w"), ensure_ascii=False)
                 print(time.strftime("%H:%M:%S"), os.path.basename(R.dir), label, "round %d" % r, pid, "score %s" % item.get("score"),
                       "%d bullets, %d chars" % (bullets(st["notes"]), len(st["notes"])), flush=True)
-        if not os.path.exists(os.path.join(R.dir, label, "info.json")):
-            keep(R, label, st["notes"], {"method": method, "style": style, "search_guide": R.guide, "docs": ids, "rounds": ROUNDS})
     json.dump({"done": True}, open(os.path.join(R.dir, "info.json"), "w"))
 
 
@@ -417,20 +422,23 @@ def gepa(R, style):
         return "" if notes == NO_NOTES else notes
 
     notes = ""
-    for label, ids in stages(R.mat):
+    for stage, ids in stages(R.mat):
+      for r in range(1, ROUNDS + 1):                  # one round = one GEPA iteration: a reflection on a minibatch, then the check
+        label = "%s-r%d" % (stage, r)
         done = os.path.join(R.dir, label, "notes.md")
         if os.path.exists(done):
             notes = open(done, encoding="utf-8").read().strip()
             continue
         before = dict(counter)
+        batch = min(GEPA_BATCH, len(ids))
         train = [dspy.Example(passage=p).with_inputs("passage") for p in ids]
         student = dspy.Predict(Annotate.with_instructions(wrap(notes)))
-        opt = dspy.GEPA(metric=metric, max_metric_calls=GEPA_CALLS * len(ids), reflection_minibatch_size=min(GEPA_BATCH, len(ids)),
+        opt = dspy.GEPA(metric=metric, max_metric_calls=len(ids) + 2 * batch, reflection_minibatch_size=batch,
                         instruction_proposer=propose, candidate_selection_strategy="pareto", use_merge=False,
-                        skip_perfect_score=False, num_threads=3, track_stats=True, log_dir=os.path.join(R.dir, "gepa", label), seed=0)
+                        skip_perfect_score=False, num_threads=3, track_stats=True, log_dir=os.path.join(R.dir, "gepa", label), seed=r)
         best = opt.compile(student, trainset=train, valset=train)
         notes = unwrap(best.signature.instructions)
-        info = {"method": "gepa", "style": style, "search_guide": R.guide, "docs": ids,
+        info = {"method": "gepa", "style": style, "search_guide": R.guide, "stage": stage, "round": r, "docs": ids,
                 "annotations": counter["annotate"] - before["annotate"], "reflections": counter["reflect"] - before["reflect"]}
         try:
             res = best.detailed_results
@@ -444,6 +452,31 @@ def gepa(R, style):
     json.dump({"done": True}, open(os.path.join(R.dir, "info.json"), "w"))
 
 
+def on_training(R, jobs=4):
+    """Every kept set of notes used on all the practice documents seen up to its stage -> <label>/train.json.
+    The variant "none" is the specification without notes on all the practice documents."""
+    from concurrent.futures import ThreadPoolExecutor
+    seen, plan = [], []
+    for stage, ids in stages(R.mat):
+        seen = seen + ids
+        for r in range(1, ROUNDS + 1):
+            plan.append(("%s-r%d" % (stage, r), list(seen)))
+    if os.path.basename(R.dir) == "none":
+        plan = [("all", list(seen))]
+    for label, ids in plan:
+        out = os.path.join(R.dir, label, "train.json")
+        path = os.path.join(R.dir, label, "notes.md")
+        if os.path.exists(out) or (label != "all" and not os.path.exists(path)):
+            continue
+        notes = open(path, encoding="utf-8").read().strip() if label != "all" else ""
+        os.makedirs(os.path.join(R.dir, label), exist_ok=True)
+        with ThreadPoolExecutor(jobs) as ex:
+            res = list(ex.map(lambda p: R.annotate(p, notes, "train-" + label), ids))
+        scores = {p: round(x[1], 1) for p, x in zip(ids, res)}
+        json.dump({"docs": scores, "mean": round(sum(scores.values()) / len(scores), 1)}, open(out, "w"), indent=1)
+        print(time.strftime("%H:%M:%S"), os.path.basename(R.dir), label, "on its training documents:", json.load(open(out))["mean"], flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exp")
@@ -452,6 +485,7 @@ def main():
     ap.add_argument("--method", choices=["gepa", "diff", "read"])
     ap.add_argument("--style", choices=sorted(STYLES))
     ap.add_argument("--guide", action="store_true", help="give the search guide with the search tool")
+    ap.add_argument("--train", metavar="VARIANT", help="use the kept notes of a variant (or 'none') on their training documents")
     ap.add_argument("--show", nargs=2, metavar=("METHOD", "STYLE"))
     a = ap.parse_args()
     if a.build:
@@ -464,6 +498,8 @@ def main():
         item = {"passage": pid, "answer": gold_text(R.mat, pid), "pred": gold}
         print(reflection_prompt(R, a.show[0], a.show[1], "", [item]))
         return
+    if a.train:
+        return on_training(Runner(exp, a.train, a.guide))
     R = Runner(exp, "%s-%s" % (a.method, a.style), a.guide)
     if os.path.exists(os.path.join(R.dir, "info.json")):
         return print("done already:", R.dir)
