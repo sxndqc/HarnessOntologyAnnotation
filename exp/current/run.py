@@ -3,8 +3,7 @@
     python3 run.py --exp trial-sonnet --conds g1-spec,g3-search [--docs zh-0029] [--run t1] [--jobs 6] [--show]
 
 One run = one document in one prompt, instruction, the guideline of
-the condition (the specification sheet or the full guidelines), the condition's extra material (oracle passages,
-gold examples), one paragraph on the tools, the search guide, the output format, the document. The model has no
+the condition (the specification sheet or the full guidelines), the condition's extra material (gold examples), one paragraph on the tools, the search guide, the output format, the document. The model has no
 built-in tool, no settings, no project files; lookups go through mcp_tools.py. The texts of the prompt are in
 prompts/, the material in resources/ (both shared by all experiments); the documents, the per-document material
 (prepared/) and the output are in the experiment folder. Output:
@@ -49,10 +48,7 @@ def task(cond, doc):
     else:
         parts.append("## Guidelines\n\n" + read(HERE, "resources", "guidelines-revised", "umr_guidelines.md"))
     extra = cond.get("extra")
-    if extra == "oracle":
-        parts.append("## Guideline passages\n\nThe sections of the full UMR guidelines that bear on this document. Read them and "
-                     "annotate by what they say.\n\n" + read(EXP, "prepared", "oracle", doc["name"] + ".md"))
-    elif extra in ("fewshot-fixed", "fewshot-retr"):
+    if extra in ("fewshot-fixed", "fewshot-retr"):
         f = "fixed-%s.md" % doc["lang"] if extra == "fewshot-fixed" else "retr-%s.md" % doc["name"]
         parts.append("## Examples\n\nGold UMR annotations of other sentences, and of one short passage with its "
                      "document-level relations. Annotate the document the way they are annotated.\n\n" + read(EXP, "prepared", "fewshot", f))

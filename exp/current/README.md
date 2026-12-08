@@ -11,7 +11,7 @@
 （effort medium），通过订阅的 `claude -p` 调用，整篇文档放进一个 prompt 一次标完。下面“条件”之前的几条都是说它。
 
 - **文档：** 测试文件 zh-0029、zh-0035、en-0005、en-0006，各取前 25 句；gold 是 UMR 2.2 test-gold 的相同句子。
-- **已有的运行：** 一句话基线 10 次（5 种措辞各 2 次，从上一轮拷来，当时叫 `s0-oneline`）；其余 9 个条件各 1 次（`t1`）。
+- **已有的运行：** 一句话基线 10 次（5 种措辞各 2 次，从上一轮拷来，当时叫 `s0-oneline`）；其余 8 个条件各 1 次（`t1`）。
 - **读结果时注意：** 基线 10 次的标准差是 2.2 分（综合分），所以只有 1 次运行的条件之间 3 分以内的差别不能下结论。
 - **结果：** `experiments/trial-sonnet/analysis/scores.md`（分数）、同目录的 `search_log.md`（查了什么、查与没查的句子）。
 
@@ -37,7 +37,6 @@
 | `g2-full-ctx` | 不用规格，完整 guideline 放进 prompt |
 | `g3-search` | 检索完整 guideline |
 | `g3-search-guide` | 检索，加手写的检索说明和 3 个示例（`prompts/search_guide.md`） |
-| `g3-oracle` | 直接给出 gold 的标签对应的 guideline 章节（`prepare.py` 的 `ROUTES` 表） |
 | `l1-propbank` | 查 PropBank |
 | `d1-fewshot-fixed` | 10 个训练句（贪心覆盖最多标签）加一段 5 句带文档级关系的例子 |
 | `d2-fewshot-retr` | 10 个和本篇词重合最多的训练句，加同一段例子 |
@@ -57,7 +56,7 @@ gold 例子和检索只用 clean 训练数据，并去掉与测试句相同的�
   guideline）、`propbank/`、`training/`（clean 训练数据）。模型能看到、工具能查到的只有这里的东西。
 - `prompts/`：`system.md`（系统提示）、`instruction.md`（任务指令）、`tools/<工具>.md`（各工具的说明）、
   `search_guide.md`（检索说明和示例）、`output_format.md`（输出格式）。
-- `run.py`（运行）、`mcp_tools.py`（工具服务）、`prepare.py`（生成 few-shot 例子和 oracle 段落）、
+- `run.py`（运行）、`mcp_tools.py`（工具服务）、`prepare.py`（生成 few-shot 例子）、
   `usage_guard.py`（每 3 分钟读一次订阅使用率，到 80% 终止运行并写该实验的 `logs/STOPPED`）、
   `score.py`、`search_log.py`。脚本用 `--exp <名字>` 指定实验；只有一个实验时可以不写。
 - `lib/`：`umrdoc.py`（读写文档、解析回答）、`autoalign.py`（自动对齐）、`scoring.py`（AnCast++ 和 juːmæʧ）、
@@ -74,7 +73,7 @@ gold 例子和检索只用 clean 训练数据，并去掉与测试句相同的�
 
 - `config.json`：模型、effort、测试文档、条件。
 - `data/input`、`data/gold`：这次实验的测试文档和 gold。gold 只有打分时读。
-- `prepared/`：`prepare.py` 按这些测试文档生成的 few-shot 例子、oracle 段落和 `prepare.json`。
+- `prepared/`：`prepare.py` 按这些测试文档生成的 few-shot 例子和 `prepare.json`。
   `trial-sonnet` 里保留的是 `t1` 运行实际用的那一份；重新运行 `prepare.py` 会覆盖它（删去 `:wiki` 后选出的中文例子有一条不同）。
 - `runs/<条件>/<运行>/`：每篇的原始回答、`.umr`、`.meta.json`，有工具的条件另有 `.calls.jsonl`。
 - `analysis/`：`scores.md`、`scores.json`、`search_log.md`、`search_log.json`。`logs/`：运行日志和使用率记录。

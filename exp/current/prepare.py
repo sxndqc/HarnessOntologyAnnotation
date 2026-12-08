@@ -9,8 +9,6 @@ whose text is a test sentence.
 - fewshot/fixed-<lang>.md: K sentences chosen greedily to cover as many different labels as possible.
 - fewshot/retr-<doc>.md: the K training sentences that share most words with a sentence of the document.
 - both end with the same passage of PASSAGE consecutive sentences with its document-level relations.
-- oracle/<doc>.md: the sections of the full guidelines that the labels of the document's gold call for, by the
-  hand-written table ROUTES (label -> section numbers).
 """
 import glob
 import json
@@ -47,7 +45,7 @@ def test_texts():
 
 
 def labels(graph, doc_level=""):
-    """The labels of an annotation, for coverage and for the oracle."""
+    """The labels of an annotation, for coverage."""
     out = set()
     for rel in re.findall(r"(?<=\s)(:[A-Za-z][\w-]*)", graph):
         rel = re.sub(r"-of$", "", rel)
@@ -144,66 +142,8 @@ def retrieved(pool, doc, lang):
     return [(pool[k][0], pool[k][1], sim, snt) for k, (sim, snt) in reversed(top)]      # the most similar last
 
 
-# Which sections of the full guidelines a label of the gold calls for: (test on the label, section numbers).
-# A section number names the passage(s) whose heading starts with "Part <number>." (all parts of a long section).
-ALWAYS = ["3-1-1", "3-3-1", "4-1-1", "4-2", "4-2-1-1", "4-2-1-2", "4-2-2-1", "4-3", "4-3-1", "4-3-1-1", "4-3-1-6"]
-ROUTES = [
-    (r"^aspect state$", ["3-3-1-3", "3-1-1-3"]), (r"^aspect habitual$", ["3-3-1-2"]), (r"^aspect activity$", ["3-3-1-4"]),
-    (r"^aspect (endeavor|performance)$", ["3-3-1-5"]), (r"^aspect process$", ["3-3-1-1", "3-1-1-2"]),
-    (r"^(have|belong|exist|identity)-[a-z-]*9[12]$|^(have|belong|exist|identity)-91$", ["3-2-1-1-1", "3-1-3-6"]),
-    (r"^named-entity$", ["3-1-2", "3-2-2-4"]),
-    (r"^:quote$", ["4-3-1-3"]), (r"^:purpose$", ["4-3-1-4"]), (r"^:(condition|concessive-condition)$", ["4-3-1-5"]),
-    (r"^:(neutral|partial)-(affirmative|negative)$|^:unspecified$", ["4-3-1-2", "4-3-1-1-1", "4-3-1-1-3"]),
-    (r"^:full-negative$|^polarity", ["3-3-3", "4-3-1-1-1"]),
-    (r"^:same-event$", ["4-1-2"]), (r"^:(contained|contains|overlap)$", ["4-2-2-2"]), (r"^:(before|after)$", ["4-2-2-1-1"]),
-    (r"^:(mod|possessor|part|topic|medium|group|material|age)$", ["3-2-2-2"]),
-    (r"^:(temporal|place|duration|frequency|direction|path|goal|source|start)$", ["3-2-2-3"]),
-    (r"^date-entity$|^:(year|month|day|weekday|dayperiod|season|decade|century|era|time)$", ["3-2-2-1"]),
-    (r"^:(quant|unit|ord|range|scale|value)$|-quantity$|^(ordinal|percentage|rate)-entity$", ["3-2-2-5", "3-3-4"]),
-    (r"^:(example|polite|li|other-role)$", ["3-2-2-6"]),
-    (r"^mode ", ["3-3-2"]), (r"^refer-", ["3-3-5"]), (r"^:?degree", ["3-3-6"]),
-    (r"^inverse-role$", ["3-2-1-3"]),
-]
-DISCOURSE = r"^(contrast-91|but-91|unexpected-co-occurrence-91|correlate-91|have-condition-91|have-concession-91|:concession|:cause|:reason|:manner|:apprehensive|:pure-addition|:substitute|:subtraction)$"
-
-
-def oracle(name):
-    """The sections of the full guidelines that the labels of the document's gold call for (ROUTES), in the
-    guidelines' order. Of the long section on discourse relations, only the passages that name a label of the gold."""
-    gold = umrdoc.load(os.path.join(EXP, "data", "gold", name + ".umr"))
-    ls = set()
-    for s in gold["sents"]:
-        g = s["gold"][umrdoc.SECTIONS[0]]
-        ls |= labels(g, s["gold"][umrdoc.SECTIONS[2]])
-        if ":name" in g:
-            ls.add("named-entity")
-        if re.search(r":ARG\d-of", g):
-            ls.add("inverse-role")
-    want = {n: ["(every document)"] for n in ALWAYS}
-    for lab in sorted(ls):
-        for pat, nums in ROUTES:
-            if re.search(pat, lab):
-                for n in nums:
-                    want.setdefault(n, []).append(lab)
-    chosen = []
-    for head, text, low in search._guideline_sections():
-        last = head.split(" > ")[-1]
-        m = re.match(r"Part ([\d-]+)\.", last)
-        if head.startswith("Conventions"):
-            chosen.append((head, text, ["(every document)"]))
-        elif m and m.group(1) in want:
-            chosen.append((head, text, want[m.group(1)]))
-        elif m and m.group(1) == "3-1-6":
-            hit = sorted(l for l in ls if re.search(DISCOURSE, l) and re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(l), text))
-            if hit:
-                chosen.append((head, text, hit))
-    body = "\n\n".join("### %s\n\n%s" % (h, x) for h, x, _ in chosen)
-    return body, {"labels": sorted(ls), "passages": [(h.split(" > ")[-1], l) for h, _, l in chosen], "chars": len(body)}
-
-
 def main():
     os.makedirs(os.path.join(EXP, "prepared", "fewshot"), exist_ok=True)
-    os.makedirs(os.path.join(EXP, "prepared", "oracle"), exist_ok=True)
     report = {}
     for lang in ("zh", "en"):
         docs = training(lang)
@@ -222,9 +162,6 @@ def main():
             open(os.path.join(EXP, "prepared", "fewshot", "retr-%s.md" % name), "w", encoding="utf-8").write(
                 "\n\n".join("### Example %d (%s, sentence %d)\n\n%s" % (k, d, s["index"], show_sentence(s)) for k, (d, s, _, _) in enumerate(rt, 1)) + tail)
             report["retr-" + name] = [(d, s["index"], round(sim, 2), snt) for d, s, sim, snt in rt]
-            body, info = oracle(name)
-            open(os.path.join(EXP, "prepared", "oracle", name + ".md"), "w", encoding="utf-8").write(body + "\n")
-            report["oracle-" + name] = info
         report["pool-" + lang] = len(pool)
     json.dump(report, open(os.path.join(EXP, "prepared", "prepare.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for k, v in report.items():
