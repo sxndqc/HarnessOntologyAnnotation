@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEPA Candidate Tree</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; width: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f9fa; display: flex; flex-direction: column; }
+  #header { background: #fff; border-bottom: 1px solid #dee2e6; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+  #header h1 { font-size: 18px; font-weight: 600; color: #212529; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: #495057; }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #adb5bd; }
+  #graph-container { flex: 1 1 auto; width: 100%; overflow: auto; padding: 20px; text-align: center; }
+  #graph-container svg { width: 100%; height: 100%; }
+  #tooltip {
+    display: none; position: fixed; background: #fff; border: 1px solid #dee2e6;
+    border-radius: 8px; padding: 14px 16px; max-width: 560px; max-height: 70vh; overflow-y: auto;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18); z-index: 1000; font-size: 13px; line-height: 1.5;
+  }
+  #tooltip .tt-header { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #212529; }
+  #tooltip .tt-meta { color: #6c757d; margin-bottom: 4px; }
+  #tooltip .tt-hint { color: #adb5bd; font-size: 11px; font-style: italic; margin-bottom: 10px; }
+  #tooltip .tt-comp-name { font-weight: 600; color: #495057; margin-top: 10px; border-bottom: 1px solid #e9ecef; padding-bottom: 2px; }
+  #tooltip .tt-comp-text {
+    white-space: pre-wrap; word-break: break-word; background: #f8f9fa;
+    border: 1px solid #e9ecef; border-radius: 4px; padding: 8px 10px; margin-top: 4px;
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+    max-height: 200px; overflow-y: auto;
+  }
+  .role-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .role-best { background: #00e5ff33; color: #006064; }
+  .role-pareto { background: #ff980033; color: #e65100; }
+  .role-seed { background: #e0e0e0; color: #424242; }
+</style>
+</head>
+<body>
+<div id="header">
+  <h1>GEPA Candidate Tree</h1>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:cyan"></div> Best</div>
+    <div class="legend-item"><div class="legend-dot" style="background:orange"></div> Pareto Front</div>
+    <div class="legend-item"><div class="legend-dot" style="background:lightgray"></div> Other</div>
+  </div>
+</div>
+<div id="graph-container"><p>Loading graph&hellip;</p></div>
+<div id="tooltip"></div>
+
+<script type="module">
+const NODES = [{"idx": 0, "score": 0.3165, "parents": "seed", "role": "Pareto Front", "components": {"self": "<notes>\n- Classifiers and measure words stay as `:unit` nodes. Gold writes \u9996\u6b21 as `\u5b66\u751f :unit (\u6b21 :ord \u9996)`. Likewise \u4e00\u4efd\u6587\u4ef6 is `:unit \u4efd` with `:quant 1`, \u591a\u6240\u5b66\u6821 is `:unit \u6240`, and \u7b2c\u4e00\u6279 is `:unit \u6279 :ord \u7b2c\u4e00`. I wrongly used `:mod \u9996\u6b21` or dropped the classifier.\n- Chinese predicates that are real verbs should use `-01` (or `-02`), not `-00`. Gold gives \u91cd\u521b-01, \u503e\u6cfb-01, \u9047-01, \u505c\u8bfe-01, \u4e0a\u73ed-01 and \u5f62\u5bb9-01/-03. Use `-00` only for clearly unlisted words such as \u9001\u9662-00 and \u505c\u9a76-00. Do not invent `:actor`/`:theme` for such verbs. Use ARG0/ARG1.\n- Follow the spec on `:poss` versus `:possessor`. I wrote `:poss` several times, but only `:possessor` is valid.\n- Do not use `:location`, `:time` or `:beneficiary` outside their narrow uses. Use `:place`, `:temporal` and `:affectee`.\n- Relation choices:\n  - Prepositional or temporal words with no predicate sense (\u968f\u7740, \u8d77, \u76f4\u81f3, \u5185, \u540e, \u4ee5\u6765) become a concept node with `:op1`. For example, \u968f\u7740 X is `:temporal (\u968f\u7740 :op1 X)`.\n  - Reason and cause links use `have-reason-91`, `have-cause-91` or `:cause-of`. Gold often turns a clause pair like \"X, so Y\" into `X :cause-of Y`.\n  - Organizations use `have-org-role-92`, with ARG2 the organization and ARG3 the title. Gold's data may print -91, but follow the spec.\n  - \"Is\" equations and appositions (`\u662f`, \u4e3a, \u76f8\u5f53\u4e8e) usually become `identity-91`, not `have-mod-91`. A temperature range is `identity-91` with ARG2 a range.\n  - Locative or existential \"X is between A and B\" and \"is a topic/position\" use `exist-91`. For ARG1/ARG2, see the spec.\n- Contrast and discourse:\n  - Gold uses `but-91` (ARG1 main clause, ARG2 contrast) for \u4f46 and \u4e0d\u8fc7. I used `and-but`.\n  - `contrast-91` is used for \u800c, \u4f46...\u5374 and similar.\n  - \"\u53ca\", \"\u548c\" and sentence-level conjunction use `and`.\n  - A multi-sentence with `:snt` often shows up as `and` in gold. Either is acceptable, but I should not overuse `multi-sentence`.\n- Names: write them as the full word in one `:op1`, such as \"\u5e7f\u5dde\u5e02\" or \"\u5929\u6587\u53f0\". The type matters: \u65b9\u6d4e\u5404 is `person`, \u6d77\u8475 is `natural-disaster`, and \u5929\u4e3b\u6559 is `religious-organization`. Do not make \u68b5\u8482\u5188 `country`-less. Gold does give it `country`.\n- Aspect:\n  - Gold uses `habitual` very freely: for generic, ongoing, standing-rule or advisory events, for negated rules (\u4e0d\u5e94 X), and for most events in reported-norm contexts.\n  - It uses `state` for stative, copular and reported \"\u6307/\u8868\u793a\" predicates where I used `performance`.\n  - `performance` is for concrete past events.\n  - Do not give events an `:aspect` of `activity`/`process` by default. Prefer `performance` or `state`.\n- Modal and temporal output:\n  - Gold's modal list is mostly `(author :full-affirmative X)` for every event, including embedded ones. Negated events get `full-negative`.\n  - Gold seldom nests under the reporting verb. It uses fewer `partial-`/`neutral-` values than I did. Keep the modal list simple. Do not over-apply `partial-affirmative` or `neutral-affirmative` to embedded complements.\n  - Temporal: gold links events to the document-creation-time with `:before` for past reports. Between events it uses `:overlap` and `:after`. It also uses `:depends-on` for nodes inside a time superstructure or complement. Give every event a temporal parent.\n  - Gold has coref only for a few items. Do not produce many coref triples.\n- Add implicit participants. Where an argument is unstated, gold adds an `implicit-argument` node (or `implicit-predicate`). Do this for dropped arguments, for example of \u7740\u91cd or \u63d0\u4f9b. Gold also writes `:ARG0-of`, `:ARG1-of` and `:part` with the entity as parent where I used a flat structure.\n- Degree and comparatives:\n  - \u6700\u9ad8 uses `have-degree-91` with ARG2 \u9ad8 and ARG3 \u6700, and the time range is `:range`.\n  - \u975e\u5e38 and \u5f88 map to `have-degree-92` or `:degree intensifier`.\n  - Frequencies like \"once in 500 years\" use `rate-entity-91` with ARG3 the temporal-quantity and ARG1 1, or just `:frequency (temporal-quantity)`. Do not use ARG2 there.\n- Quotes: for quoted or reported speech, use `:quote` and `quote :content`, both from the spec's `:quote` rule.\n- Quantities and times:\n  - Digit numbers go in `:quant`. Clock times are written like `:time 23h00m`, as gold prints them.\n  - Use `date-entity :day N :month M`. A weekday plus dayperiod goes inside one `date-entity`.\n  - A few Chinese terms (\u6570, \u591a, \u6240\u6709) stay as `:quant` words.\n- Keep the structure close to the surface and do not invent extra abstract nodes. Gold does not create `temperature-quantity` or `percentage-entity` for such cases. It uses `degree-entity` or just `:unit`/`:quant`. I should not add `:name`-less typed nodes such as `province` unless a name is present.\n</notes>"}},
+{"idx": 1, "score": 0.3543, "parents": "0", "role": "Best", "components": {"self": "<notes>\n- Classifiers and measure words stay as `:unit` nodes. \u9996\u6b21 is `\u5b66\u751f :unit (\u6b21 :ord \u9996)`, \u4e00\u4efd\u6587\u4ef6 is `:unit \u4efd` with `:quant 1`, and \u591a\u6240\u5b66\u6821 is `:unit \u6240`. For an ordinal with a classifier, e.g. \u7b2c\u4e00\u8f86, gold writes `:ord (ordinal-entity :value 1 :unit \u8f86)`. Digit numerals go in `:quant` as digits, and Chinese numerals like \u4e8c or \u4e09 may stay as words. \u7ea6 N is `:quant (\u7ea6 :op1 N)`.\n- Use `-01` or `-02` for real Chinese verbs, not `-00`. Gold uses -00 only for rare or compound words, such as \u8003\u67e5-00, \u594f\u8bf7-00, \u64b0-00, \u56de\u653e-00, \u544a\u5439-00, \u76f8\u9694-00, \u9047\u88ad-00 and \u846c-00. Do not write `:actor` or `:theme` for these verbs. Use ARG0 and ARG1.\n- Use `:possessor`, never `:poss`. Gold often writes `X :possessor-of (Y)` or `:part` and `:part-of` instead. The valid relations are `:place`, `:temporal` and `:affectee`. Do not use `:location`, `:time` outside `date-entity`, or `:beneficiary`. Use `:medium` for a language or channel of broadcast, as in `:medium (language :name ...)`. Use `:instrument` for \u65e0\u4eba\u673a and \u65e0\u7ebf\u7535. Use `:era` for \u53e4\u4ee3 and \u65f6\u4ee3. In gold, a date inside `:temporal` or a bare `:year` also appears, so copy the date-entity form.\n- Causal clauses (\"because\", \"so\", \u7531\u4e8e\u2026\u6240\u4ee5, \u56e0\u4e3a\u2026\u6240\u4ee5, \u56e0\u6b64\") become `have-cause-91` or `have-reason-91`. ARG1 is the effect event and ARG2 is the cause event. They are not a `:cause` slot, `and`, or `but`. Gold uses this heavily, for example in sentences 2, 3, 4 and 8. Sequenced events use `consecutive` with `:op1/:op2`, or `:ARG1/:ARG2` in some cases. Use this for \u7136\u540e, \u968f\u5373 and \u540e chains.\n- Discourse relations:\n  - Gold uses `but-91` (with `:ARG1/:ARG2` or `:op1/:op2`) for \u4f46 and \u4f46\u662f.\n  - It uses `contrast-91` or `contrast-01` for \u800c and for paired contrasts.\n  - It uses `and-contrast` or `and-but` for \u800c with two contrasted items.\n  - \u53ca and \u548c are `and`.\n  - Do not use `and` for a real cause.\n  - \u6216 is `or`.\n- Equations and appositions (\"X is Y\", \u662f, \u4e3a, \u6307, \u5373) are `identity-91` with ARG1 and ARG2, even for \u662f plus a noun phrase. Possession or existence \u6709 is `have-03` or `exist-91`. For \u8bbe\u6709 or \u4f4d\u4e8e, use a plain event with `:ARG1` and `:ARG3` or `:place`.\n- Membership and \"among them\" use `include-91`: ARG1 is the subset, ARG2 is the superset, and \u5176\u4e2d counts as membership. For examples (\"including\", \u5305\u62ec), gold uses `have-example-91` with an `implicit-predicate`, or `include-91`. Use `include-91` rather than `:subset-of` at sentence level.\n- Organizations and roles:\n  - A person's role in an organization is `have-org-role-92`, with ARG2 the organization and ARG3 the title. Gold sometimes prints `have-org-role-91` or `have-rel-role-91`; follow the spec.\n  - A role such as \u53a8\u5e08 uses `have-role-91`.\n  - Family or other relations use `have-rel-role-92`.\n- Named entities:\n  - Types are fine-grained. Companies and TV stations are `company` or `international-organization`, not generic `organization`. Armies are `armed-organization`. Regions such as \u52a0\u6c99\u5730\u5e26 are `local-region`. Taiwan and Hong Kong are `country-region`. Individuals are `individual-person`. Events are `event` or `war`.\n  - A nationality adjective is `nationality`.\n  - Gold usually splits a multiword name into several `:opN` words, e.g. \"\u4e16\u754c\" \"\u4e2d\u592e\" \"\u53a8\u623f\". Gold is not consistent on this, but it prefers splitting at word boundaries.\n  - Place names with \u7701 or \u5e02 mostly keep the suffix inside one op, though sometimes they are split. Do not invent typed nodes for non-names.\n- Implicit arguments: where an argument is dropped, add `(x / implicit-argument)` or `implicit-predicate`. Gold also uses them for ellipsis, such as the second and third \u7a7a\u88ad in a list, and for \u5176\u4e2d and \u5176\u4e0b as `:part` of an implicit node. For \u603b\u90e8 and \u5206\u90e8, `\u8bbe` takes `:ARG1` for the item and `:ARG3` for the place.\n- Aspect:\n  - `performance` is for past bounded events.\n  - `state` is for copulas, \u8ba4\u4e3a, \u4f4d\u4e8e, \u6765\u81ea and \u6709\u9650.\n  - `habitual` is for generic or ongoing broadcasting and regular events.\n  - `activity` is for ongoing events such as \u63d0\u4f9b \u63f4\u52a9 or \u884c\u9a76.\n  - `process` is for incomplete or planned events, such as the complement of \u8ba1\u5212 or \u7533\u8bf7.\n  - `endeavor` is for \u8ba1\u5212 and \u534f\u8c03.\n  - Every event gets an aspect, including those inside names and \u542f\u64ad, but not entities.\n- Modal:\n  - Nearly everything is `(author :full-affirmative X)`. Negated events get `:polarity -` and `full-negative`.\n  - Gold also uses `neutral-affirmative` for modal \u53ef and \u5fc5\u987b events.\n  - Reported complements often get a nested pair, for example `(author :full-affirmative reporter)` and `(reporter :full-affirmative content)`, or `:unspecified`. I should not nest under \u5ba3\u5e03, \u8868\u793a or \u6307\u51fa unless clearly hedged.\n  - Do not invent `partial-affirmative` for \u8ba1\u5212 complements.\n  - Include `(root :modal author)` once.\n- Temporal:\n  - Give every event a parent. Use `document-creation-time :before X` for past events, and `:overlap` for present or habitual ones.\n  - Between events use `:after`, `:overlap` and `:before`. \u540e gives `:after` to the earlier event.\n  - Dates use `date-entity`, linked with `:contained` and `document-creation-time :before`.\n  - Generic habitual events overlap the DCT.\n- Coref is used liberally in gold. Link repeated mentions of the main entities (the same company, the same event noun, ordinal items) with `:same-entity` and `:same-event`. Use `:subset-of` for a group and its member. For example, link the TV station mentions across sentences, and \u7a7a\u88ad mentions to the event. Both ends must be entity or event nodes, never names.\n- Quote and report: \u5199\u9053 and similar verbs use `:quote` on the content, with the reporter's event as parent. The relation name is `:quote`, and it points from the content to the reporting event. \u6839\u636e X \u7684\u8bf4\u6cd5 uses `have-source-91`, not a `\u6839\u636e-01` predicate. \u62a5\u9053 with a source is `:source`.\n- Degree and quantity:\n  - \u6700 as in \u6700\u5927 or \u6700\u65e9 is `have-degree-91` with ARG2 the adjective and ARG3 \u6700.\n  - \u975e\u5e38 is `:degree` with `intensifier`, or a `:mod`.\n  - Frequency like \"twice a day\" is `rate-entity-91` with ARG1 2 and ARG2 `temporal-quantity :quant 1 :unit \u5929`. Gold's data used ARG2 here, even though the older notes said ARG3. Follow gold.\n  - Times of day are written like `h19m30`, `h10m00` or `19h30m`, as gold prints.\n  - Ranges \"from A to B\" are `range :op1 :op2`.\n  - Distances and masses use a quantity concept, or `:quant` with `:unit`.\n- Some Chinese words stay as plain concepts, so do not over-structure. Examples are \u4e8b\u53d1-01, \u524d `:op1`, \u540e `:op1` and \u4e2d `:op1` for time anchors, where the `:op1` is an event. A time span like \"3 days before\" is `temporal-quantity :quant 3 :unit \u5929 :mod (\u524d :op1 event)`. Keep the structure close to the surface, with no invented nodes.\n- For negation, either `:polarity -` on the event or `truth-value :polarity-of` for \"whether\" questions. Gold used `truth-value :polarity-of` for \u662f\u5426. Gold also writes passive and \u906d\u5230 as `\u906d\u5230-01` with ARG0 the affected thing, so keep the passive event as ARG1 of \u906d\u5230.\n</notes>"}}];
+const DOT = `digraph G {
+    rankdir=TB;
+    node [style=filled, shape=circle, fontsize=14, width=0.6, height=0.6];
+    0 [label="0\\n(0.32)", fillcolor=orange, tooltip=" "];
+    1 [label="1\\n(0.35)", fillcolor=cyan, tooltip=" "];
+    0 -> 1;
+}`;
+
+const nodeMap = {};
+NODES.forEach(n => { nodeMap[n.idx] = n; });
+
+let pinnedIdx = null;   // non-null when tooltip is click-pinned (scrollable)
+let hoverIdx = null;    // non-null when hovering over a node
+
+function renderTooltip(idx) {
+  const n = nodeMap[idx];
+  if (!n) return "";
+  let roleBadge = "";
+  if (n.role === "Best") roleBadge = '<span class="role-badge role-best">BEST</span>';
+  else if (n.role === "Pareto Front") roleBadge = '<span class="role-badge role-pareto">PARETO</span>';
+  else if (n.role === "Seed") roleBadge = '<span class="role-badge role-seed">SEED</span>';
+
+  let comps = "";
+  for (const [name, text] of Object.entries(n.components)) {
+    const escaped = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    comps += '<div class="tt-comp-name">' + name + '</div><div class="tt-comp-text">' + escaped + '</div>';
+  }
+
+  return '<div class="tt-header">Candidate ' + n.idx + roleBadge + '</div>' +
+    '<div class="tt-meta">Score: <strong>' + n.score + '</strong>&nbsp;&nbsp;|&nbsp;&nbsp;Parent(s): ' + n.parents +
+    '</div><div class="tt-hint">' + (pinnedIdx === idx ? 'Click node again to dismiss' : 'Click to pin &amp; scroll') + '</div>' +
+    comps;
+}
+
+function positionTooltip(x, y) {
+  const tt = document.getElementById("tooltip");
+  let tx = x + 16, ty = y + 16;
+  const r = tt.getBoundingClientRect();
+  if (tx + r.width > window.innerWidth - 8) tx = x - r.width - 16;
+  if (ty + r.height > window.innerHeight - 8) ty = y - r.height - 16;
+  if (tx < 8) tx = 8;
+  if (ty < 8) ty = 8;
+  tt.style.left = tx + "px";
+  tt.style.top = ty + "px";
+}
+
+function showTooltip(idx, x, y) {
+  const tt = document.getElementById("tooltip");
+  tt.innerHTML = renderTooltip(idx);
+  tt.style.display = "block";
+  positionTooltip(x, y);
+}
+
+function hideTooltip() {
+  pinnedIdx = null;
+  hoverIdx = null;
+  document.getElementById("tooltip").style.display = "none";
+}
+
+// Click outside tooltip and outside nodes dismisses pinned tooltip
+document.addEventListener("mousedown", function(e) {
+  const tt = document.getElementById("tooltip");
+  if (pinnedIdx !== null && tt.style.display === "block"
+      && !tt.contains(e.target) && !e.target.closest(".node")) {
+    hideTooltip();
+  }
+});
+
+async function render() {
+  const { instance } = await import("https://cdn.jsdelivr.net/npm/@viz-js/viz@3.11.0/lib/viz-standalone.mjs");
+  const viz = await instance();
+  const svg = viz.renderSVGElement(DOT);
+  const container = document.getElementById("graph-container");
+  container.innerHTML = "";
+  container.appendChild(svg);
+
+  // Attach hover listeners and strip native <title> tooltips to avoid double tooltips
+  svg.querySelectorAll(".node").forEach(node => {
+    const title = node.querySelector("title");
+    if (!title) return;
+    const idx = parseInt(title.textContent, 10);
+    if (isNaN(idx)) return;
+    title.remove();  // remove native SVG tooltip
+    node.style.cursor = "pointer";
+    // Hover: show tooltip following the mouse (non-interactive)
+    node.addEventListener("mouseenter", e => {
+      if (pinnedIdx !== null) return;  // don't override a pinned tooltip
+      hoverIdx = idx;
+      showTooltip(idx, e.clientX, e.clientY);
+    });
+    node.addEventListener("mousemove", e => {
+      if (pinnedIdx !== null || hoverIdx !== idx) return;
+      positionTooltip(e.clientX, e.clientY);
+    });
+    node.addEventListener("mouseleave", () => {
+      if (pinnedIdx !== null) return;
+      hoverIdx = null;
+      document.getElementById("tooltip").style.display = "none";
+    });
+    // Click: pin the tooltip so user can scroll it
+    node.addEventListener("click", e => {
+      e.stopPropagation();
+      if (pinnedIdx === idx) { hideTooltip(); return; }
+      pinnedIdx = idx;
+      showTooltip(idx, e.clientX, e.clientY);
+    });
+  });
+  // Also strip <title> from edges and the graph itself
+  svg.querySelectorAll(".edge title").forEach(t => t.remove());
+  const graphTitle = svg.querySelector(":scope > title");
+  if (graphTitle) graphTitle.remove();
+}
+
+render().catch(err => {
+  document.getElementById("graph-container").innerHTML =
+    "<p style='color:red'>Failed to render graph: " + err.message + "</p>" +
+    "<pre>" + DOT.replace(/</g,"&lt;") + "</pre>";
+});
+</script>
+</body>
+</html>
