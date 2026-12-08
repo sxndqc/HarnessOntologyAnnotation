@@ -1,0 +1,38 @@
+- Chinese names: gold often keeps a whole Chinese personal name or title in one `:op1` (e.g. "海蒂·克隆", "日冲龙平", "提姆·冈恩", "七濑美雪", "夕闇岛"). Doc 1 splits some names and keeps the "·" as its own op. Do not insert my own splits. Book and show titles go in one name node: `show`, `game`, `product`, `magazine`. Do not use `broadcast-program`, `work-of-art` or `publication` for these.
+- Named-entity types in gold:
+  - A fictional or ethnic group like 戴立克 is `ethnic-group :name`, or `人 :mod (ethnic-group ...)`.
+  - Hoover Village and other villages are `city-district`.
+  - Earth is `planet`.
+  - The Statue of Liberty is `work-of-art`.
+  - Team names such as 梦之队 are `organization`.
+  - A company is `company`.
+  - Platform names like 任天堂DS are `product` attached by `:medium`.
+  - Tarantula-type ships like TARDIS are `ship`.
+- Bare role titles such as 博士 and 剑持 can stay plain concepts in gold. I over-built `individual-person`. Use `individual-person :name` only for real personal names.
+- "X is a Y" appositions and 即 glosses use `X :ARG1-of (identity-91 :ARG2 Y :aspect state)`. Gold also uses this to attach a role or description to a person, e.g. 掌权者, 真凶, 母亲, 记者. This replaces my `have-org-role-92` and `:mod`.
+- Kin roles: gold prints `have-rel-role-91` or `-92`, with ARG2 the other person and ARG3 the role, placed under `:ARG1-of` on the person.
+- Titles like 掌权者 and 者 are `者 :ARG0-of (掌权-01 :aspect state)`. 最高 is `have-degree-91` with ARG2 高 and ARG3 最. 第六高 is `have-degree-91` with `:ARG3 (ordinal-entity :value 6)`.
+- Deverbal agents: gold writes 抄袭者 as `者 :ARG0-of (抄袭-01)`. It writes 可疑 as `事物 :ARG0-of (可疑-01 :aspect state)`. It writes 重 as `:ARG0-of (重-02)`. This makes more events, each needing an aspect. A modifier like 特殊 can also become `:ARG0-of (特殊-01 :aspect state)`.
+- Classifiers: 款, 个, 名, 位, 部, 套, 辆 and 场 are `:unit` nodes, as in the notes. Gold also writes `ordinal-entity :value N :unit 季` for 第十一季 (the season is the unit). Large numbers are written as digits, e.g. 6970000.
+- Sentence connectives are mostly `:mod`, not events: 同样, 却, 并, 都, 均, 还, 亦, 就, 便, 则, 才, 已, 更, 其实, 之后, 随即, 最终, 成功, 接连, 幸好. 之后 and 最终 are sometimes `:temporal`. Do not make `and-contrast` or `but-91` out of 却 or 则.
+- Gold uses `but-91` for 但, 但是, 可是 and 然而. It often has only `:ARG2` or only `:ARG1`, with the second argument left implicit. For 然而 in sentence 6 it wraps the clause in `but-91 :ARG2`.
+- Causal "so" and "because" use `have-reason-91` more than `have-cause-91`. The usual form is ARG1 = effect and ARG2 = cause. In 鉴于, 因, 由于 and 为了, ARG2 is the reason. Gold sometimes puts the reason as ARG0 and the effect as ARG1, so either is accepted. Without a connective, 来...因...邀请 becomes `:reason`. Simple 为了 clauses are `:purpose`.
+- Sequences of events in a narrative (遇上, 并决定, 之后) are `consecutive`. I used `and` too often. Plain coordinated events in a description use `and`.
+- Verb senses: gold often uses `-02`, `-04` or `-05` where I used `-01`: 协助-02, 声称-01, 阻止-02, 吸引-02, 作为-02, 称-02, 认为-02, 进行-04, 让-02, 需要-02, 发展-05, 抢-04, 加入-02, 结合-02, 赞扬-02, 表示-02, 指-02. `-00` is for rare or compound words: 神隐-00, 通信-00, 动手脚-00, 失忆-00, 相救-00, 制伏-00, 改掉-00, 扣减-00, 诱使-00, 展示-00, 晋身-00, 拍摄-00, 得分-00, 舍身取命-00, 投选-00. I can't verify senses, so prefer `-01` for ordinary verbs and `-02` when the verb is clearly a different sense.
+- Modal verbs: 须 is its own event, `须-01 :ARG0 actor :ARG1 (embedded event)`. The doc-level modal is `(actor :full-affirmative 须) (须 :unspecified embedded)`. Gold uses the same pattern for 让 (permission), 需要, 决定 and 打算. Use `neutral-affirmative` only for author-level 可, 让 and 获得 events. 可 is its own event `可-02` with ARG0 the embedded event. Gold does this only sometimes.
+- Do not make author-level `partial-affirmative` for 计划 or 打算. Put the embedded event under the main event with `:unspecified`, or `partial-affirmative` for 要 or 须 when it is an obligation.
+- Aspect:
+  - Gold marks 是, 有, equations and non-verbal clauses as `state`.
+  - Reports and cognition verbs (认为, 声称, 知道, 表示, 表明 and sometimes 来到) are often `state`.
+  - Generic descriptions of games or actions are `performance` or `process`, rarely `habitual` (except 取景, 拍摄 and 工作).
+  - Every event needs an aspect, including events nested inside names.
+- Do not use `:poss`. `:possessor` and `:part-of` are fine. Gold writes `:medium` for a means or platform. It writes `:topic` for 关于 or 有关 and for a game type, e.g. `游戏 :topic 足球`. It writes `:place-of` for 胜地 and 取景. It uses `:manner` for 方式 and 形式. It uses `:reason` instead of `:cause` for 因.
+- Possession and "have" in gold: `have-91` takes `:ARG0` for the possessor in some places (the spec says ARG1), and `:ARG1` for the possessum. I will keep to the spec, but a `have-91` with 时间 and 预算 uses `:ARG1-of (identity-91 :ARG2 quantity)` and `:purpose` for the 完成 clause.
+- 其中包括 and 包括 are `include-91 :ARG1 subset :ARG2 superset`, or `:ARG2-of (include-91 :ARG1 members)` hanging on the superset. Also use `包括-01` as `:ARG0-of` on the whole. 等 stays as a separate `等` node under the `and`, not dropped. Use `and :op1 X :op2 等` after listing examples. 等人 follows the same form.
+- Quantities in gold: `monetary-quantity :quant N :unit 美元` with the unit as its own node. 约 and 左右 stay as a node, so I should not use `more-than` for 逾. Gold writes 逾 as `逾-01 :ARG1 (thing)`. 25年前 is `前 :op1 (temporal-quantity :quant 25 :unit 年)`.
+- 什么 or 为何 questions use `umr-unknown`. 不解 takes `:ARG1 (umr-unknown :reason-of event)`.
+- Document level:
+  - Gold repeats `(root :modal author)` per sentence. One is enough for me.
+  - Temporal: events inside one sentence mostly `:overlap`. A narrated sequence uses `:after` in the pairing A after B (earlier event as child). Descriptions of games and the like use `document-creation-time :overlap` on the main event.
+  - Coref: gold links repeated persons, places and entities liberally, e.g. 游戏 across sentences, and 戴立克 and 金田一 mentions. It uses `:subset-of` for a group member such as `s4p` and `s3x8`.
+- Do not over-structure fine descriptions: 旅游胜地, 一行人, 剧集 and 电视剧 are mostly plain concepts, with `:mod`, `:topic` or `:unit`.
