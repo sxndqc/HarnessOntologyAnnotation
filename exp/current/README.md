@@ -12,7 +12,7 @@
 - `experiments/trial-sonnet/`：新设计的试跑（4 篇、每篇前 25 句、每个条件 1 次），已结束。它当时用的规格、例子、prompt 和
   检索工具存在它自己的 `as_run/` 里，见它的 README。
 - `experiments/full-sonnet/`：全量运行（中文 15 篇、英文 1 篇、捷克语 4 篇、Arapaho 2 篇、Navajo 1 篇，整篇；
-  每个条件在 3 个系统提示下各跑一次），还没有跑。见它的 README。
+  每个条件在 3 个系统提示下各跑两次），还没有跑。见它的 README。
 
 模型都是 Claude Sonnet 5.5（effort medium），通过订阅的 `claude -p` 调用，整篇文档放进一个 prompt 一次标完。
 
