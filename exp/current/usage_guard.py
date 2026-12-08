@@ -31,20 +31,20 @@ def usage():
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=tempfile.gettempdir()).stdout
     except subprocess.TimeoutExpired:
         return None
-    worst, bad = None, False
+    worst, bad = None, False                     # worst: the utilization of the weekly window
     for line in out.splitlines():
         if '"rate_limit_event"' not in line:
             continue
         info = json.loads(line).get("rate_limit_info", {})
         bad = bad or info.get("status") not in (None, "allowed", "allowed_warning") or info.get("isUsingOverage")
-        for w in (info.get("unifiedWindows") or {}).values():
-            if w.get("utilization") is not None:
+        for k, w in (info.get("unifiedWindows") or {}).items():
+            if w.get("utilization") is not None and (k == "seven_day" or len(info["unifiedWindows"]) == 1):
                 worst = max(worst or 0.0, w["utilization"])
-    return (1.0 if bad else worst)
+    return worst, bad
 
 
 def running():
-    return subprocess.run(["pgrep", "-f", "python3 run.py"], capture_output=True, text=True).stdout.split()
+    return subprocess.run(["pgrep", "-f", "python3 (run|reflect).py"], capture_output=True, text=True).stdout.split()
 
 
 def main():
@@ -52,21 +52,23 @@ def main():
     ap.add_argument("--exp", help="the experiment folder under experiments/")
     ap.add_argument("--limit", type=float, default=0.80)
     ap.add_argument("--every", type=int, default=180)
+    ap.add_argument("--keep", action="store_true", help="go on when no run.py is running (a series of runs)")
     a = ap.parse_args()
     log = open(os.path.join(EXP, "logs", "usage.log"), "a")
     misses = 0
     while True:
-        u = usage()
-        log.write("%s %s\n" % (time.strftime("%H:%M:%S"), u))
+        got = usage()
+        u, limited = got if got else (None, False)      # limited: a shorter window is used up; run.py waits by itself
+        log.write("%s %s%s\n" % (time.strftime("%H:%M:%S"), u, " (a window is limited)" if limited else ""))
         log.flush()
         misses = misses + 1 if u is None else 0
-        if (u is not None and u >= a.limit) or misses >= 3:          # three unreadable checks in a row: stop to be safe
+        if (u is not None and u >= a.limit) or misses >= 10:         # ten unreadable checks in a row: stop to be safe
             open(STOP, "w").write("%s usage %s\n" % (time.strftime("%F %T"), u))
-            subprocess.run(["pkill", "-f", "python3 run.py"])
+            subprocess.run(["pkill", "-f", "python3 (run|reflect).py"])
             subprocess.run(["pkill", "-f", MARK])
             log.write("STOPPED\n")
             return
-        if not running():
+        if not running() and not a.keep:
             return
         time.sleep(a.every)
 

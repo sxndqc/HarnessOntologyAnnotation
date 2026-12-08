@@ -26,7 +26,8 @@ import expdir  # noqa: E402
 import umrdoc  # noqa: E402
 
 EXP = expdir.pick()
-CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
+CONFIG = expdir.config(EXP)
+MAT = expdir.materials(EXP)          # the documents and the prepared examples
 LANG = {"zh": "Chinese", "en": "English", "cs": "Czech", "arp": "Arapaho", "nv": "Navajo"}
 LOCK = threading.Lock()
 
@@ -52,7 +53,7 @@ def task(cond, doc):
     if extra in ("fewshot-fixed", "fewshot-retr"):
         f = "fixed-%s.md" % doc["lang"] if extra == "fewshot-fixed" else "retr-%s.md" % doc["name"]
         parts.append("## Examples\n\nGold UMR annotations of other sentences, and of one short passage with its "
-                     "document-level relations. Annotate the document the way they are annotated.\n\n" + read(EXP, "prepared", "fewshot", f))
+                     "document-level relations. Annotate the document the way they are annotated.\n\n" + read(MAT, "prepared", "fewshot", f))
     tools = cond.get("tools") or []
     if tools:
         text = "\n\n".join(read(HERE, "prompts", "tools", t + ".md") for t in tools)
@@ -117,13 +118,17 @@ def one(job):
     base = os.path.join(out_dir, name)
     if os.path.exists(base + ".umr") and not redo:
         return
-    doc_path = os.path.join(EXP, "data", "input", name + ".txt")
+    doc_path = os.path.join(MAT, "data", "input", name + ".txt")
     doc = umrdoc.load_blind(doc_path)
     prompt = task(cond, doc)
     tools = cond.get("tools") or []
     log = base + ".calls.jsonl"
     attempts, best = [], None
-    for attempt in range(3):
+    attempt, waits = 0, 0
+    while attempt < 3:
+        attempt += 1
+        if os.path.exists(os.path.join(EXP, "logs", "STOPPED")):
+            break
         if os.path.exists(log):
             os.remove(log)
         text, meta = call(prompt, tools, log, doc_path, 3600, system)
@@ -135,9 +140,15 @@ def one(job):
             best = (text, meta, problem)
         if problem is None:
             break
-        say("%s %s %s attempt %d: %s" % (cond["name"], run, name, attempt + 1, problem))
+        say("%s %s %s attempt %d: %s" % (cond["name"], run, name, attempt, problem))
         if meta.get("error") and any(w in str(meta["error"]).lower() for w in ("limit", "overloaded", "rate", "429", "529")):
-            time.sleep(300)
+            # a rate limit of a short window, or an overloaded service: wait and try again without using up an attempt
+            # (for up to twelve hours); usage_guard.py decides when the weekly limit of the experiment is reached
+            waits += 1
+            if waits <= 72:
+                attempt -= 1
+                attempts.pop()
+            time.sleep(600)
     if best is None:
         json.dump({"doc": name, "attempts": attempts}, open(base + ".failed.json", "w"), ensure_ascii=False, indent=1)
         say("%s %s %s: NO ANSWER" % (cond["name"], run, name))
@@ -174,7 +185,7 @@ def main():
     conds = [c for c in CONFIG["conditions"] if c["name"] in want or (want == ["all"] and not c.get("baseline"))]
     names = a.docs.split(",") if a.docs else CONFIG["docs"]
     if a.show:
-        print(task(conds[0], umrdoc.load_blind(os.path.join(EXP, "data", "input", names[0] + ".txt"))))
+        print(task(conds[0], umrdoc.load_blind(os.path.join(MAT, "data", "input", names[0] + ".txt"))))
         return
     if os.path.exists(os.path.join(EXP, "logs", "STOPPED")):
         raise SystemExit("logs/STOPPED exists (usage limit reached): remove it to run again")

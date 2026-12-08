@@ -1,6 +1,6 @@
-"""Build the per-language and per-document material of an experiment (experiments/<name>/prepared).
+"""Build the per-language and per-document examples of a material set (materials/<name>/prepared).
 
-    python3 prepare.py --exp trial-sonnet
+    python3 prepare.py --materials full
 
 Gold examples come from the clean training data only (resources/training/training-clean),
 without english_umr-0001 and -0003 (the texts of the test files en-0006 and en-0008) and without any sentence
@@ -27,7 +27,8 @@ import umrdoc  # noqa: E402
 from tools import search  # noqa: E402
 
 EXP = expdir.pick()
-CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
+CONFIG = json.load(open(os.path.join(EXP, "design.json" if os.path.exists(os.path.join(EXP, "design.json")) else "config.json"), encoding="utf-8"))
+MAT = EXP
 K, PASSAGE = 10, 5
 TRAIN = os.path.join(HERE, "resources", "training", "training-clean")
 SKIP_DOCS = {"english_umr-0001", "english_umr-0003"}
@@ -41,7 +42,7 @@ def plain(s):
 
 def test_texts():
     out = set()
-    for p in glob.glob(os.path.join(EXP, "data", "input", "*.txt")):
+    for p in glob.glob(os.path.join(MAT, "data", "input", "*.txt")):
         out |= {plain(l) for l in open(p, encoding="utf-8-sig") if l.strip()}
     return out
 
@@ -173,7 +174,7 @@ def retrieved(pool, doc, lang):
 
 
 def main():
-    os.makedirs(os.path.join(EXP, "prepared", "fewshot"), exist_ok=True)
+    os.makedirs(os.path.join(MAT, "prepared", "fewshot"), exist_ok=True)
     report = {}
     for lang in [l for l in DIRS if any(n.split("-")[0] == l for n in CONFIG["docs"])]:
         docs = training(lang)
@@ -188,19 +189,19 @@ def main():
                 pool.append((d["name"], s))
         tail = "\n\n### A passage with its document-level relations (%s, sentences 1-%d)\n\n%s\n" % (pname, PASSAGE, ptext)
         fx = fixed(pool)
-        open(os.path.join(EXP, "prepared", "fewshot", "fixed-%s.md" % lang), "w", encoding="utf-8").write(
+        open(os.path.join(MAT, "prepared", "fewshot", "fixed-%s.md" % lang), "w", encoding="utf-8").write(
             "\n\n".join("### Example %d (%s, sentence %d)\n\n%s" % (k, d, s["index"], show_sentence(s)) for k, (d, s) in enumerate(fx, 1)) + tail)
         report["fixed-" + lang] = [(d, s["index"]) for d, s in fx]
         for name in CONFIG["docs"]:
             if name.split("-")[0] != lang:
                 continue
-            doc = umrdoc.load_blind(os.path.join(EXP, "data", "input", name + ".txt"))
+            doc = umrdoc.load_blind(os.path.join(MAT, "data", "input", name + ".txt"))
             rt = retrieved(pool, doc, lang)
-            open(os.path.join(EXP, "prepared", "fewshot", "retr-%s.md" % name), "w", encoding="utf-8").write(
+            open(os.path.join(MAT, "prepared", "fewshot", "retr-%s.md" % name), "w", encoding="utf-8").write(
                 "\n\n".join("### Example %d (%s, sentence %d)\n\n%s" % (k, d, s["index"], show_sentence(s)) for k, (d, s, _, _) in enumerate(rt, 1)) + tail)
             report["retr-" + name] = [(d, s["index"], round(sim, 2), snt) for d, s, sim, snt in rt]
         report["pool-" + lang] = len(pool)
-    json.dump(report, open(os.path.join(EXP, "prepared", "prepare.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(report, open(os.path.join(MAT, "prepared", "prepare.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for k, v in report.items():
         print(k, json.dumps(v, ensure_ascii=False)[:300])
 

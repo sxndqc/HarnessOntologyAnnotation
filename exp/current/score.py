@@ -17,7 +17,8 @@ import expdir  # noqa: E402
 import scoring  # noqa: E402
 
 EXP = expdir.pick()
-CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
+CONFIG = expdir.config(EXP)
+MAT = expdir.materials(EXP)          # the documents and the prepared examples
 DOCS = CONFIG["docs"]
 LANGS = list(dict.fromkeys(d.split("-")[0] for d in DOCS))
 GROUPS = [("all", DOCS)] + [(l, [d for d in DOCS if d.split("-")[0] == l]) for l in LANGS]
@@ -25,7 +26,7 @@ METRICS = ["comp", "sent", "modal", "temporal", "coref", "jumach"]
 
 
 def gold(d):
-    return os.path.join(EXP, "data", "gold", d + ".umr")
+    return os.path.join(MAT, "data", "gold", d + ".umr")
 
 
 def main():

@@ -20,7 +20,8 @@ import expdir  # noqa: E402
 import umrdoc  # noqa: E402
 
 EXP = expdir.pick()
-CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
+CONFIG = expdir.config(EXP)
+MAT = expdir.materials(EXP)          # the documents and the prepared examples
 BASE = "g1-spec"
 
 
@@ -31,7 +32,7 @@ def mean(xs):
 
 def main():
     scores = json.load(open(os.path.join(EXP, "analysis", "scores.json"), encoding="utf-8"))["files"]
-    words = {d: {s["index"]: len(s["words"]) for s in umrdoc.load_blind(os.path.join(EXP, "data", "input", d + ".txt"))["sents"]}
+    words = {d: {s["index"]: len(s["words"]) for s in umrdoc.load_blind(os.path.join(MAT, "data", "input", d + ".txt"))["sents"]}
              for d in CONFIG["docs"]}
     out, md = {}, ["# Lookups of the trial", ""]
     for cond in [c for c in CONFIG["conditions"] if c.get("tools")]:
