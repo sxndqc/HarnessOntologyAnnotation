@@ -1,0 +1,76 @@
+- Gold writes Chinese verbs and adjectives that have a PropBank entry as `<word>-01`, sometimes `-02` or `-03`, and `-00` for unknown verbs. Some predicates stay bare. Nouns, classifiers, adverbs and function words stay bare and are not translated. Gold also puts `-01` on nouns that name events, such as 返校 and 通知, and leaves the same words bare elsewhere. This is inconsistent, so do not worry about it.
+  - Function words such as 将, 要, 先, 也, 只, 仍然, 不得不, 无法, 均, 都, 又, 同样, 相继, 一并, 正如, 另, 再也, 只能, 特别, 陆续, 刚, 各, 就, 全部, 难得, 有时, 一度, 全面, 后续, 一直, 已, 临时, 普遍, 如此 and 很 are kept as bare words. They sit on `:mod`, `:manner`, `:temporal` or `:quant`. 同时 and 一直 can be a bare `:temporal` node.
+  - Modal auxiliaries such as 应, 应该, 不能, 会, 要 and 必须 are usually dropped. The event then carries `:polarity -` or a modal strength. Gold occasionally keeps 可以, 宜 or 需要 as an event (`可以-01`, `宜-01`, `需要-01`) with the main event as `:ARG0` or `:ARG1`. A kept modal can also be a bare `:mod` such as 可能. In a "need not" construction, 必 can be `必-01 :polarity -` under 可以-01. 无需 X or "no necessity to X" is the X event with `:polarity -`, or `必要-01 :polarity -` with the event as `:ARG0`.
+  - Degree adverbs such as 十分, 更, 最为, 非常, 最 and 一点 go on `:degree` or `:mod`. For "highest", "lowest" or "new record high", gold often writes `have-degree-91` (`:ARG2` the adjective, `:ARG3` the bare 最 or 新), usually as `:ARG1-of` on the measured noun, or puts the adjective on `:mod` with `:degree (最)`. A "since records began" range hangs on it as `:range (以来 :op1 (纪录 ...))`. The record can carry `:ARG1-of (have-start-91 :ARG2 date-entity)` for the starting year, or `:ARG2-of (exist-91 :ARG1 place)`. 非常 on a noun can be `:ARG1-of (have-degree-92 :ARG2 非常)`. Gold sometimes writes `:degree intensifier` or `equal` as a bare value on an `and`. This is odd, so do not rely on it.
+  - A multi-word idiom is one concept, for example 下定决心, 生命-至上 or 行之有效-01. It may sit on `:mod` of the event, or inside `have-manner-91`.
+  - Discontinuous words of one concept, or a prefix plus its noun, are joined with a hyphen, as in 帮-忙-01, 在-下, 教义-部 or 总-主教. A 的 can be attached to an adjective.
+  - Compound nouns are often split into nested bare `:mod` chains, with no concern for word-internal structure. A modifier noun before a head (扶手 电梯, 气象 机构, 教育 部门, 保暖 服, 暴雨 警告 信号) goes on `:mod`. A modifier like 同性, 民事, 道德 or 天主 is a bare `:mod`. A compound such as 严寒 can be 寒 with `:extent 严`.
+  - Prepositional or relational words such as 关于, 之间, 随着, 面对, 直至 or 以来 can be a bare node with `:ARG1` or `:op1`. 随着 + clause is a bare `随着` with `:op1` the event, on `:temporal` of the main event. 直至 + time is a bare `直至 :op1 time` on `:temporal`. 面对 + noun is `面对-01 :ARG1 noun`. For "between A and B", 之间 takes `:op1` an `and` of the two, often under `exist-91` as `:ARG1`. A document title or source line can be `identity-91` between the document noun and that node.
+  - A passive 被 plus 称为 is `:ARG1-of (称为-01 :ARG2 ...)`. A passive "be allowed to" is an `允许-01` head with the allowed event on `:ARG1`. A "be required to" or "be asked to" is `要求-02` with `:ARG1` the person and `:ARG2` the demanded events. A passive 被 淹没 or 被 困 is just the event with `:ARG1` the patient and no agent.
+  - A repeated or "again" adverb such as 重新 can be a bare `-01` node under `:ARG0-of`. A repeat count can be `:frequency N`. A "once in N years" phrase (遇) is a bare `遇-01` with `:aspect habitual` and `:frequency` either a `temporal-quantity` or a `rate-entity-91` (`:ARG1 1`, `:ARG3` the interval). Gold sometimes writes `rate-entity` without -91.
+  - Where gold cannot attach an elided or quoted clause, it uses `implicit-predicate` with `:ARG0` and `:ARG1`. Elided arguments can be `implicit-argument`, or the same variable as another node. Do not rely on this.
+  - Gold may attach a relative or modifier clause as `:ARG0-of` or `:ARG1-of` of the noun (邻近-01, 位于-01, 开往-01, 隔-01, 残留-01, 搭建-01). A noun phrase before 的 containing a verb is usually this.
+  - Gold often uses `:cause-of` from an event to a consequence event, or to an `and` of consequences. A `:cause` can point to an influencing event (影响-01 with `:ARG0` the cause). Chains of reason are `have-reason-91` nested: `:ARG1` the effect and `:ARG2` the reason, with `:ARG2-of` / `:ARG1-of` used to nest.
+  - Gold sometimes uses the old AMR `:beneficiary`, `:content` and `have-li-91`. Do not copy this.
+  - "X etc." (等) with listed items: an `include-91` on the category noun (`:ARG2-of`) with `:ARG1` an `and` of the items and a bare 等 as one of the items.
+- A classifier or unit word (则, 次, 元, 美元, 万元, 枚, 种, 年, 度, 级, 千米, 日, 月, 个, 面, 吋, 位, 件, 场, 科, 份, 批, 所, 地, 小时, 毫米, 港元) is kept as `:unit`, and its number goes on `:quant`. Digits are written bare, without commas. A Chinese numeral string can be a quoted string on `:quant`. 数 or 多 can be a quoted string on `:quant`. A "N people" phrase is 人 with `:quant N`.
+  - An ordinal on a classifier ("first time", "first batch") is `:ord (ordinal-entity :value 1 :unit 次)` or `:unit (批 :ord (首))`. 
+  - A quantity word such as 所有, 大量, 多, 许多, 部分, 大部分, 一些, 某些, 有 ("some"), 各 or 每个 goes on `:quant` or `:mod`. 几乎 is `:mod` of 所有. A plural-of-places 多地 can be `地 :mod 多` under a noun.
+  - A demonstrative such as 这, 这些, 该, 此, 这场 or 那些 is `:mod` or `:quant`, and its classifier is `:unit` or `:quant 1`. "Another one" is `:mod 另`, `:quant 1`, `:unit 个`.
+  - A price or amount is `monetary-quantity` with the bare unit word (港元) and `:quant`. It can sit as `:manner` of a "built with" event.
+  - A measured quantity (rainfall) is often just `:quant N` and `:unit 毫米` on the noun, with `:frequency` for "per hour" and `:duration (小时 :quant 12)` for the period. `temporal-quantity` with `:quant` and `:unit` is used for durations ("16 hours", "500 years", "3 hours later" under 后), with 数 as a quoted `:quant`. "Within N hours" is 内 with `:quant` and `:unit`, on `:temporal`. A duration beyond a threshold ("over 16 hours") is `超过-01 :ARG1 temporal-quantity`.
+  - A temperature is often a bare `度` with `:quant`. A percentage is `percentage-entity` with `:value`. A fraction like 千分之二 can be a bare `:ARG1` of `rate-entity-91`. "About 100" is `:quant (约 :quant 100)`.
+  - A year range "from X to Y" can be a bare 至-01. A time range "from T1 to T2" is `range-91` with `:ARG1` and `:ARG2` date-entities, on `:duration` of the event.
+- Dates and times:
+  - A date uses `date-entity` with `:year`, `:month`, `:day`, `:weekday`, `:dayperiod` (午夜, 下午, 晚, 早上, 清晨) and `:time`. A bare "8日" is `date-entity :day N` on `:temporal`. A weekday plus part of day is one date-entity. Clock times are a compact string such as "23h44m" or "00h15m", under `:time`; 许 can wrap it as `许 :op1 time`. "Since the 7th" is `起 :op1 (date-entity :day 7)` on `:temporal`. A day plus clock time can be one date-entity.
+  - A date range is `date-interval` with `:op1` and `:op2`.
+  - A time word (截至, 直至, 期间, 后, 时, 以来, 初, 来, 前, 内, 起) takes `:op1` with the event or time and goes on `:temporal` of the main event. "N hours later" is 后 with `:op1` a temporal-quantity.
+  - Words like 今后, 目前, 当日, 同时, 最后, 过往, 事先, 去年, 今年, 近期, 过去, 暴雨 (as the circumstance), 冬至 are bare `:temporal` nodes.
+- Sentence-level discourse structure:
+  - Clauses and items are joined by `and`, which can nest. Gold also writes `and-91` as the top node for two or more clauses, with plain `and` for lists of items. A line with two sentences is an `and` (or `multi-sentence`) with `:snt1` and `:snt2`; each can itself be an `and`. Sequential events can be `consecutive`. "A or B" is `or`. Coordinated clauses with the same subject share the variable. 不是 X 而是 Y is `and-but`.
+  - A mid-sentence 但 or 不过 is `but-91`, with `:ARG1` and `:ARG2`. `contrast-91` is for a pure contrast.
+  - "For example, …" is `have-example-91` as the top node.
+  - 导致 is the head, with `:cause` and `:effect`. 造成 takes `:ARG0` and `:ARG1`. A reason for an action is `:reason`. An effect can be `:ARG1-of (have-reason-91 :ARG2 ...)`. 令 is `令-01` with `:ARG1` person and `:ARG2` resulting event. An umr-unknown "why" is `umr-unknown :ARG2-of have-reason-91`.
+  - A condition uses `have-condition-91` or `:condition`. Gold itself rarely does the document-level condition triples. An exception is `:subtraction`.
+  - A purpose clause (以, 以便, 为了) is `:purpose`. A manner is `:manner`.
+  - Quotation marks around a term are mostly omitted; a quoted label may be a compound noun with `:mod`.
+  - `:place` is common (for 地区, 底层, an area where something happens, a weather circumstance). `:part` and `:part-of` link a place to its whole: a station `:part` of a rail operator or city, 各区 `:part` of a city, a station-inside `站内 :part station`. A noun "X of the whole (港)" can be `:possessor-of`.
+  - A bare 出现 ("there appears …") is a normal event with `:ARG1` the thing and `:place` or `:ARG0` a generic place noun with `:part` linking to the items.
+  - A coordinated predicate with a shared subject or object uses the same variable (re-entrancy). A passive consequence chain (flooded → people trapped → trains stopped) is `:cause-of` an `and`.
+- Non-verbal and copular clauses:
+  - `identity-91` is used for copulas, "X is a kind of Y", "X is Z, as described", a product or storm name given to a generic noun (`:ARG1-of (identity-91 :ARG2 storm)`), a named organization identified with a generic noun, and "X is a level Y" inside a noun phrase. 称/形容 "describe X as Y" can be `形容-01` or `-03` with `:ARG0`, `:ARG1`, `:ARG2`; a 形容 clause may add the probability reason as `:ARG1-of (have-reason-91 ...)`. "A (named) building is another disaster area" is `identity-91` with a classifier-quantified `:ARG2`. `have-value-91` can express a probability value with `rate-entity-91`.
+  - `have-91` is used for possession and "there are versions"; negated with `:polarity -`.
+  - `exist-91` is used for "there is a difference between A and B", "there is no direct relation" (with `:polarity -`, `:ARG1` the items, `:ARG2` the relation noun), and records existing in a place. Gold may give such a hedged event `neutral-affirmative`.
+  - A property predicate such as 少, 大, 低, 严重, 突然 or 容易 is `<word>-01` with `:ARG0` and `:aspect state`. 位于 and 邻近 are `-01` state predicates.
+  - Possession by a person, group or place is `:possessor` or `:possessor-of` (雨势 of a city, 情况 of 4 people).
+  - A husband, wife or colleague link is `have-rel-role-91` with `:ARG1` the other person and `:ARG2-of` on the noun.
+- Reported speech and opinion:
+  - The reporting or opinion verb (表示, 称, 说, 指, 指出, 认为, 形容, 回应, 解释, 预告, 宣布, 呼吁, 提及, 要求, 重申, 批准, 强调, 提醒, 建议, 发出, 指引) is the head. `:ARG0` is the speaker and `:ARG1` the content (for 回应 and 解释 content can go on `:ARG2` or `:ARG3`). 称 and 指 are often `-02`. 发出 + 指引 can be 发 with `:ARG1 指引 :ARG1-of identity-91 ...`. Gold sometimes puts `:quote` from the content to the reporting event. The speaker as government body (港府, 医管局) is `government-organization` with a name; a plain 政府 or 当局 is a bare noun. A person speaker with a post is `individual-person` with a name and `:ARG1-of (have-org-role-91 :ARG2 org :ARG3 title)`.
+  - A reporting verb gets `:aspect performance` (sometimes `state`). A direct quote with several clauses gives `and` under `:ARG1`. A nested 认为 under 说 uses a 1st-person `person`.
+  - A negated "did not respond directly" is `:polarity -` with `:manner 正面`.
+  - A reported event may be listed at the document level under its reporter (`(speaker :full-affirmative E)`), as well as under author.
+- Named entities:
+  - A named entity has a type and a `:name` node, one `:op` per word. A city is `city`; a province `province`; a station `station` (name may split `:op2 站`); a district `city-district`; a building `building`. A storm or rain-warning name is `natural-disaster`. An observatory is `organization` with a name (and `:mod` of its type). Government bodies are `government-organization`. Gold sometimes leaves a city name as a bare concept.
+  - A person's name is a quoted string; persons are `individual-person` or `person`.
+  - Companies are `company`, brands `product`, news outlets `newspaper`, document titles `literature`.
+  - An office of a person is `:ARG1-of` a `have-org-role-91` node. Gold uses the old numbering: `:ARG2` the organization, `:ARG3` the title.
+  - Pronouns are bare or `person` with `:refer-person` and `:refer-number`. 我 is `person` 1st singular; "we" for a government is 2nd plural.
+- Negation is `:polarity -` on the event. Negative events get `full-negative`.
+- Aspect goes on every event:
+  - `performance` for completed events, including most reporting verbs.
+  - `state` for stative events, including copulas, adjectival predicates, 邻近, 需要 and also negated or modal events.
+  - `habitual` for repeated or generic events (遇, customs, general rules).
+  - `process` for ongoing events like flooding (浸, 倾泻); `activity` for a scheduled drainage or arrangement; `endeavor` for using or trying.
+  - Prefer the coarse values. Gold sometimes omits `:aspect` on a nominal event or bare noun.
+- Imperative or hortative clauses get `:mode imperative`.
+- Document-level temporal triples:
+  - Past events are `(document-creation-time :before X)`, usually on the first event of the sentence. Gold writes `:after` loosely in either direction, and uses `:depends-on` loosely. Gold's chains are noisy.
+  - Within a sentence, chain coordinated events with `:overlap`, and sequential events with `:before` or `:after`.
+  - A date-entity or time word `:contained` its event (e.g. `(date :contained event)`).
+  - Generic or present states use `(present-reference :overlap X)`.
+  - Every event needs a temporal parent. Completeness matters more than precision.
+- Document-level modal triples:
+  - Each sentence has `(root :modal author)`. Write them all.
+  - `(author :full-affirmative E)` for every event, including nested ones. Use `full-negative` for negated events. A hedged event may get `neutral-affirmative`. Events inside a quote are mostly still author triples; a quoted speaker's statement can be `(speaker :full-affirmative E)`. The same event may be listed twice with two strengths.
+- Coreference: gold gives few `:coref` triples. When present, they link a later mention to an earlier one (`:same-entity` for a repeated city across sentences, `:same-event` for a repeated weather event). Use re-entrancy within a sentence. Do not rely on this.
+- Be complete. Gold annotates every clause, so do not drop subordinate clauses or modifiers.

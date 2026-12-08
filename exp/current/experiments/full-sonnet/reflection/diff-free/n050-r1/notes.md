@@ -1,0 +1,63 @@
+- 先 Treat the gold as a guide to conventions, not a template. It is often idiosyncratic and inconsistent. It uses `and-91`, `:time` on events and `money-quantity`. It writes some modal triples twice, with sloppy temporal triples. Follow the spec, keep the graph close to the surface words, and use a verb-centered root.
+- Contrast 但 is `but-91` (ARG1 first clause, ARG2 contrasted clause). Use `contrast-91` only for explicit pure contrast with no 但. Sentence-initial 但 that denies the preceding claim is `but-91 :ARG1 (negated clause) :ARG2 (and ...)`.
+- Reported speech: for a direct quote in 「」 or “”, put a `:quote` child on the reporting verb. In practice the gold often uses `:ARG1` for the content of 称/表示 (news-style Chinese, document 3). Either is acceptable. Do not use `quote :content`.
+- Pronouns:
+  - 他 and 其 are written as the pronoun concept itself with `:refer-person 3rd :refer-number singular`. They are not `person :name`.
+  - Reuse the variable for later mentions in the same sentence.
+  - Coref: link the 他 mentions and the examinee to the name. Do not chain every sentence's protagonist. A few `:same-entity` triples are enough. Do not chain 地震 across sentences unless it is clearly the same mention.
+- Do not invent roles for simple modifiers:
+  - 作为…的他 is a head with `:ARG0 他 :mod X`.
+  - 无法 and 只能 are `:mod`.
+  - 最后 is `:temporal`.
+  - 十分, 更 and 一点 are `:degree`.
+  - 重新 is a `:mod`.
+  - Keep adverbs (陆续, 就, 先, 将, 要, 甚至, 也, 仍然, 只, 不得不, 均, 共, 一度, 全面, 后续, 临时) as `:mod` on the event. Do not make abstract nodes for them.
+- Verb choices from the earlier interview document:
+  - 发挥失常 is `发挥-01 :manner 失常`.
+  - 退学 with 重考 is `退学 :purpose 重考`.
+  - 痛苦 takes `:ARG0` experiencer.
+  - 感到 is its own event, `感到-01 :ARG0 .. :ARG1 ..`.
+  - 完成 gets `:manner 成功`.
+  - Non-verbal 错愕, 不解, 鼓励 and 支持 can be bare concepts.
+  - 导致 is `导致-01 :cause .. :effect ..`.
+- Names and entities:
+  - A named entity is `type :name (name :op1 ..)`. The gold often puts the whole string in one name or in a few ops (花莲县 as `county :op1 "花莲" :op2 "县"`). Do not nest 国家 or 县 with `:part-of` inside a name.
+  - Chinese places such as 台湾 or 全台 are `region :name`. Do not use `country`.
+  - Named persons: the gold uses `individual-person :name`, with the title as `have-org-role-91 :ARG2 title`. I used `person` with `:ARG0-of 立法委员`. Prefer `individual-person` plus `have-org-role-92` (spec form).
+  - Spouse relations use `have-rel-role-92`, with the other person as ARG2 and `妻子` as the role (ARG4 in the old numbering, ARG3/4 in the new).
+  - Earthquake names are `earthquake :name`, for example `恒春 地震`.
+  - Facebook is `platform :name`.
+  - Exam names are plain concepts with a name. Holidays are `festival :name`. 美国 is `country :name`. Products are `product :name`. Newspapers are `newspaper :name`. Governments and agencies are `government-organization :name`. 您 is `person :name .. :refer-person 2nd`.
+  - A counted noun takes `:quant` and `:unit`. A bare number like 一 or 28 can go straight on the noun.
+- Dates, times and units:
+  - `date-entity` has `:year :month :day :time`. The gold writes the clock time as a `:time` string and puts the date on the event with `:time` (the gold's habit) or `:temporal`. I used `:dayperiod`. Instead, leave 上午 as a `:mod` on the event and do not add `:dayperiod` to the date-entity.
+  - 今日 is a `:temporal` node with `:time (date-entity ..)`.
+  - 4月初 is a `month` node with `:part 初`.
+  - 前 and 后 are `前/后 :op1 event` under `:temporal`. 期间, 时 and 截至 work the same way (`期间 :op1 event`).
+  - Only the date is a date-entity. A bare clock time may go in a date-entity `:time` (two `date-entity` under an `and`).
+  - 过去50年间 can stay as one temporal concept.
+- Measurements:
+  - Earthquake magnitude and intensity are `seismic-quantity :quant 7.2 :unit 级`. For 7.0以上, use `:quant 7.0 :scale 以上`. Do not use `at-least` or a plain `级`.
+  - Coordinates (北纬 23.77 度) are `location :direction 北 :quant 23.77 :unit 度`. A depth or distance is `distance-quantity`.
+  - A frequency count like 7次 is a `frequency-quantity :quant 7 :unit 次` as `:mod` on the event.
+  - Prices are `:ARG1-of (have-value-91 :ARG2 (monetary-quantity ..))`. The gold also uses `identity-91 :ARG2 monetary-quantity`. Keep 万元 numbers as written. A percentage is `percentage-entity :value`.
+- Clause predicates:
+  - Location (震中位于…) is `have-place-91 :ARG1 .. :ARG2 ..`, not `位于-01`.
+  - Equation (深度为…, 为恒春地震) is `identity-91`.
+  - 严重 in a comparative or superlative is `have-degree-92` (or `have-degree-91`) with 最为 as `:mod` of the property.
+  - 适逢 takes ARG1 time. 时 is `:temporal` on it.
+  - 造成 takes `:ARG1 and (casualties)` and `:ARG2 and (damage)`. The casualty person is `:ARG1` of 罹难/受伤. Do not use `:ARG0`.
+  - 显示 and 观测 headlines: the top node may be `and` joining the 显示 clause and the 观测 clause, as `op1` and `op2`. Both are clauses.
+  - 批评, 称 and 表示 with a long quote: use `称-02` for 称 where 称 means "say". Name the quoted clause as `:ARG1` or `:quote`.
+  - 因… ，… with a cause is `:cause` on the result event. The gold puts it at the top level of the `and`.
+  - 视频发布后 … 移除 … 表示 is `consecutive` in the gold. It is an option for a chain of events with 随后.
+  - 外宿 with a reason uses `:reason` for the preceding clause.
+  - 争议 alone (heading) is a bare concept with no sense or aspect.
+- Aspect and modal:
+  - 表示 and 直言 as main reporting verbs are `performance`. Habitual or generic recurring events are `habitual`. Clause-level events from past news reports are `performance`.
+  - A condition or general maxim (惜福 …才能息灾) is `have-condition-91` with `:aspect habitual`. Imperative advice has `:mode imperative`. Causal generics use `have-cause-91`.
+  - Negated or unfulfilled events are `full-negative`.
+  - The gold modal tree is flat: mostly `(author :full-affirmative e)`. Write `(root :modal author)` once per sentence.
+  - The gold temporal tree is sparse. Link `document-creation-time :before` the main event. Add `:overlap` for date-entity or co-occurring events, and a few `:after` links. Do not add `:contained` for a date or a plain `:overlap`.
+- Skip structures the gold doesn't use: no `multi-sentence`, and no `:place 台` with `:mod 全`.
+- 有 for a custom is `have-91`. Use `habitual` for custom statements. 没有 … 问题 is `have-91 :polarity -`. 一心 with no sense is `一心-00`.

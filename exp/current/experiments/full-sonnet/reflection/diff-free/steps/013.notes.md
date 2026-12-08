@@ -1,0 +1,77 @@
+- In 在 … 情况 下 (under some circumstances), use `:condition (情况 :mod 某些)` on the event when 情况 means "under certain conditions". Keep `:temporal` for general circumstances. In the gold, 面对 … is often `:condition` or `:temporal` on the main event, not `:manner`. Give 面对 only `:ARG1`, never an `:ARG0` of the main subject.
+- Clause-level modals (可以, 应, 将) do not get a `:mod` word. The modal triples carry them. Use `:mod` for words such as 只, 仍然, 一直, 同样, 也, 都, 又 and 另.
+- The gold is idiosyncratic. It uses `have-rel-role-91`, `have-org-role-91`, `and-91`, `range-91`, `rate-entity` and `:possessor-of`. Follow the spec for these labels, but stay close to the surface words and use verb-centered roots.
+- Time circumstantials use `:temporal`. `:time` is only for clock time inside `date-entity`. 直至 X and 起 and 内 and 以来 are `:temporal (直至 :op1 X)`. The gold writes the time as `00h15m` or `23h44m` (no quotes). I used "00:15".
+- Sentence-level structure:
+  - Do NOT use `multi-sentence` for the sentences of the practice documents. The gold roots each sentence at `and` (or the main event) and puts a second sentence in the same line as another `and`, with `:snt1` and `:snt2` as the children. Never put `:snt` under `multi-sentence`.
+  - A single event with an explicit cause chain may use `:cause-of` with an `and` child (启动 :cause-of (and 停课 上班), 遭遇 水浸 :cause-of (and 困 停驶)). Prefer this to a flat `and` when the later clauses are results.
+  - Do not write a first draft and then a second graph. Write each sentence graph exactly once.
+  - 随着 gives `:temporal` on the main event. Do not use `:cause` for it.
+  - 但 or 不过 contrast is `but-91` with `:ARG1` the main clause and `:ARG2` the contrast clause. Put the `but-91` as an `:opN` in the sentence's `and` when other events precede it.
+  - 而是 is `and-but`. 或 is `or`. A sentence-initial 而 gives no `and`.
+  - 因 / 因为 gives `:cause` on the main event. 所以 gives `have-reason-91` (see below).
+- Do not split a compound word into two concepts. Each word is its own concept: 水浸 is `浸-01 :ARG2 水`, 山泥倾泻 is `倾泻-01 :ARG1 山泥`. Use `and` over the two events. Write 多地 as `地 :mod 多` (the gold uses `:mod`, and I used `:quant`). The gold makes 地 the `:ARG0` of 出现.
+- Superlative and comparative "highest ever" (最高, 新高, 以来): use `have-degree-91 :ARG1 <thing measured> :ARG2 高 :ARG3 最 (or 新) :range (以来 :op1 (纪录 :ARG1-of (have-start-91 :ARG2 (date-entity :year 1884))))` as `:ARG1-of` on the measured noun (雨量). Do not make the `创下` a separate event. Do not give `最` a `:degree`. The same pattern fits 最 高 级别: `黑色 :ARG1-of (identity-91 :ARG2 (级别 :ARG1-of (have-degree-91 ...)))`.
+- Numbers and quantities:
+  - A measured value such as 158.1 毫米 is `雨量 :quant 158.1 :unit 毫米`. Do not wrap it in `distance-quantity`.
+  - 12 小时 降雨量 is `降雨量 :duration (小时 :quant 12)`. A duration may be written `temporal-quantity` or bare `小时 :quant N`. Keep the number as written when it is a word, for example `:quant "数"`.
+  - 每 小时 is `:frequency 每小时`.
+  - A bare 约 100 is `人 :quant (约 :quant 100)`.
+  - A measure word such as 个 is `:unit 个`, in the gold, on the counted noun (重灾区 :quant 1 :unit 个; 站点 :unit 个). 首次 is `:ord (ordinal-entity :unit 次 :value 1)`.
+  - 另 一个 is `:mod 另`, with the 一 as `:quant 1`. 各 and 全 are `:mod`.
+  - A counted noun takes `:quant N`. Earthquake magnitude is `seismic-quantity :quant N :unit 级`. 万元 is `monetary-quantity`. Keep a Chinese-numeral amount as a string, for example `"一亿五千万"`, with `:unit 港元` (the gold has it under `搭建 :manner 使用-01`).
+- Names and organizations:
+  - Name tokens are split per word: `"黄大仙" "站"`, `"黄大仙" "中心"`.
+  - 港府 is `government-organization :name "港府"`. 政务司 is `government-organization :name`. A person with a title is `individual-person :name` with `:ARG1-of (have-org-role-91 :ARG2 org :ARG3 title)`. The gold uses -91 here, but follow the spec with `-92` and `:ARG0-of` on the person, because the spec says -91 is not used. The gold writes the title as a bare `:ARG3`.
+  - 天文台 is `organization :name` with `:mod 气象`. Don't make 机构 a separate concept.
+  - 海葵 and 苏拉 are typhoons. Use `natural-disaster :name`, and 台风 苏拉 is `:op1 "台风" :op2 "苏拉"`. 黑雨 is `natural-disaster :name`.
+  - 教育 部门 is `部门 :mod 教育`. Never hyphenate words into one concept. Make `外套 :mod 校服`.
+  - 香港 各区 is `各区 :part (city :name)`. Use `:part`, not `:part-of`, with the whole as the child.
+  - 站点 :part 港铁. A place part is `:part`.
+- Discourse and reported speech:
+  - 表示, 称, 指, 说, 强调 and 呼吁 take the source as `:ARG0` and the content as `:ARG1`. For 指, the gold uses `指-02`.
+  - 说 content that is a long quote has `:quote` pointing back to the 说 event (`:quote s13x` on the `and`). Add it.
+  - A time of saying (星期五 午夜 表示) is `:temporal date-entity :weekday :dayperiod` on the 表示 event.
+  - 呼吁 X 参考 Y is `呼吁-01 :ARG1 雇主 :ARG2 (参考-01 ...)`.
+  - 发 指引 is `发-01 :ARG1 (指引 :ARG1-of (identity-91 :ARG1 (要求-02 ...)))`. 要求-02 has `:ARG1` the person and `:ARG2` the demanded event.
+  - 回应 为何 is `回应-01 :ARG2 (umr-unknown :ARG2-of (have-reason-91 :ARG1 event))`, with `:manner` for 正面 and `:polarity -` on 回应.
+  - 解释 指引 是 补充 资料 uses `解释-01 :ARG3 (identity-91 ...)`.
+  - 所以 / 因为 causal chains and 难 以 are `have-reason-91` (`ARG1-of` / `ARG2-of`), not `:cause` and not `难-01`. 难以 提早 应对 is `应对-01 :polarity -` with `:ARG1-of (提早-01 :ARG2 大幅)`.
+  - 形容 (a description or characterisation) is `形容-01` (the gold also uses `-03`) with `:aspect state` or `performance`. 遇 in 五百 年 一 遇 is `遇-01 :aspect habitual :frequency (rate-entity-91 :ARG1 1 :ARG3 (temporal-quantity ...))`. Use `:ARG3` for the interval, not `:ARG2`.
+- Entities and pronouns:
+  - A named place such as 香港 or 深圳 is `city :name`. Reuse the variable in one sentence. Within a sentence, `:ARG0 s1c` is the gold's re-entrancy.
+  - 他 / 我 is `person :refer-person 1st :refer-number singular`. 我们 / 你们 is `person` with `:refer-number plural`, not a bare word.
+  - A person modifier is `:ARG0-of`. 同事 of the speaker is `同事 :ARG2-of (have-rel-role-91 :ARG1 speaker)`.
+  - 雨势 :possessor-of 大雨. For possession, use `:possessor` or `:possessor-of` as the gold does.
+  - 邻近 is `邻近-01` with `:ARG0` the thing that is near and `:ARG1` the neighbour. 位于 is `位于-01 :ARG1 place`.
+  - Coref is sparse. The gold has only a few `:coref` triples (the same city across sentences, or the same event 雨势 / 大雨). Don't write many `:coref` triples, and none for a bare 港府 or 政府 mention.
+- Predicates:
+  - A location statement is `have-place-91`. 隔 (一河之隔) is `隔-01 :ARG0 city :ARG1 河 :quant 1`.
+  - 浸泡 is `浸泡-01 :ARG1 thing-soaked :ARG2 洪水`. 洪水 is the `:ARG2`, not the `:ARG0`. 涌入 is `涌入-01 :ARG0 洪水 :ARG1 place`, with the places in `and :part 站`.
+  - 漂浮 杂物 is `漂浮-01 :ARG0 杂物`, with `杂物 :ARG2-of (include-91 :ARG1 (and 桌椅 等))`. Use `include-91` for 等-type examples, not `:example`.
+  - 受 X 影响 with X as cause: `降-01 :cause (影响-01 :ARG0 云带 ...)`. 云带 :ARG0-of 残留-01. Do not use `:ARG1 city` on 影响.
+  - 暴雨 重创 is `重创-01 :ARG0 暴雨 :ARG1 (and city city)`.
+  - 服务 is `服务-01`. 暂停 数 小时 is `:duration`. 都 is `:mod 都`. 直至 下午 is `:temporal (直至 :op1 下午)`.
+  - 送院 is `送院-00`. 停驶 is `停驶-00`.
+  - 启动 极端 情况 is `启动-01 :ARG1 (情况 :mod 极端)`, with 极端 情况 not made one concept. 排洪 is `排洪-01`. Do not add `开始-01` for 开始 排洪. Put the time on `排洪-01` (`:aspect activity`, with `:temporal date-entity`). 加大 排洪 流量 is `加大-01 :ARG1 (流量 :mod 排洪-01)`.
+  - 关系 没有 is `exist-91 :ARG1 (and 浸-01 排洪-01) :ARG2 (关系 :mod 直接) :polarity -`, not `关系-00`. 似乎 gives `neutral-affirmative` on that event.
+  - 必要 没有 is `必要-01 :polarity - :ARG0 (the event)`. The event is the ARG0, with `:ARG1-of (have-reason-91 :ARG2 知道-01 ...)`. Do not use `:cause`.
+  - 下 暴雨 is `下-05 :ARG0 暴雨`. 告知 市民 is `告知-01 :ARG1 情况 :ARG2 市民`.
+  - 搭建 系统 uses `搭建-01 :manner (使用-01 :ARG1 money)`. 认为 is `state`.
+  - 以 X 为 首要 任务 is `identity-91` under `have-manner-91`.
+- Aspect:
+  - Reported past events are `performance`. 形容, 指, 解释 and 回应 vary, so use `performance` for 回应 and `state` for 指 / 解释.
+  - A state of affairs (邻近, 是, 需要, 隔, 困 in the result position) is `state`.
+  - 浸, 倾泻 and 准备 are `process`. 排洪 is `activity`. 遇 and 提早 are `habitual` or `state`. Policy and general practices are `habitual`.
+  - Do not over-use `process`: 降, 影响 and 残留 are often `state` / `performance`, so check each.
+- Modal tree:
+  - Write `(root :modal author)` once (the gold repeats it per sentence, but once is fine). Write `(author :full-affirmative e)` for each asserted event. Negated events are `full-negative`.
+  - Events under 说 or 表示 go under `author`. The gold's exception is a quoted speaker: `(speaker :full-affirmative content-event)`, such as `(s15i3 :full-affirmative s15x11)` and `(s15i3 :full-negative s15x28)`. Use this for first-person opinion (认为) in a quote.
+  - I over-generated `partial-affirmative` and `partial-negative` for plans (会) and for 难 / 似乎. The gold mostly uses `full-affirmative` for plans, and `neutral-affirmative` only for 似乎 / 呼吁 参考.
+  - Do not add `(表示 :full-affirmative e)` triples.
+- Temporal tree (the gold is richer than mine):
+  - Link each event to its date or time expression and each sequence by `:after`, `:overlap` or `:contained`. For example, `(date-entity :contained event)`, `(时间 :contained 发出-01)`, `(e1 :overlap e2)` for coordinated simultaneous events, and `(main :after 启动)` for a result.
+  - Reporting events are the parent of their content (`(说 :overlap 大-01)`, `(说 :before 提及)`).
+  - Use `present-reference` for generic or habitual statements (遇-01, 位于-01, 隔-01). Use `document-creation-time :before X` for the first past event of a passage.
+  - Don't write `dct :before` for every event. It is redundant, because the gold links later events to an earlier event or time. Only the first event of a sentence gets a dct link, and only when it has no other parent.
+  - For a result or cause chain, write `(cause-event :after effect)`. A purpose clause is `(main :after purpose-event)`.

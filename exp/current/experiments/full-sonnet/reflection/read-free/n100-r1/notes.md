@@ -1,0 +1,27 @@
+- Chinese predicates in the gold have no PropBank sense number from English. The word is written as is, usually with `-01` (重创-01, 启动-01, 录得-01, 发出-01, 说-01, 表示-01). Sometimes the sense is `-02`, `-03` or `-05` (指-02, 形容-03, 下-05). Unknown predicates get `-00` (送院-00, 停驶-00). Nouns, adjectives and adverbs stay bare. Never use English PropBank senses. Do not chase the inconsistency.
+- Measure words and classifiers (份, 个, 次, 小时, 年, 毫米, 港元) are bare `:unit` concepts, with the number in `:quant`. "First time" is `:ord (ordinal-entity :value 1 :unit 次)`. Durations use `temporal-quantity :unit 小时 :quant 16`. A rainfall amount is `雨量 :quant 158.1 :unit 毫米`. Money is `monetary-quantity :unit 港元 :quant …`.
+- Clock times are `date-entity :time 23h44m` (written 05h30m, 00h15m). Dayperiods go in `:dayperiod` (午夜, 下午, 早上, 清晨). Weekdays go in `:weekday`. "On the 7th" is `date-entity :day 7`. Time-from-to uses `range-91` or a similar form; prefer a clean form.
+- Words like 后, 内, 以来, 直至, 起 are concepts under `:temporal` with `:op1` as the event or quantity. Time spans use `:duration`.
+- Names take one `:opN` per word, and the gold often splits the suffix (黄大仙 + 站, 深圳 + 火车站). Types are: 香港 and 深圳 `city`, 罗湖 `city-district`, 港府 `government-organization`, 医管局 `government-organization`, 政务司 `government-organization`, 天文台 `organization`, a typhoon or 黑雨 `natural-disaster`, a building such as 黄大仙中心 `building`, a station `station`. Names never go in `:coref`.
+- Persons with offices: `individual-person :name … :ARG1-of (have-org-role-92 :ARG2 org :ARG3 title)`. The gold writes -91, but use -92. "Colleague" is `have-rel-role-92`. "I" is `person :refer-person 1st :refer-number singular`. "We" or "you" are `person` with `:refer-person` and `:refer-number plural`.
+- Appositive or "X is Y" identity uses `identity-91` (医管局 `:ARG1-of identity-91 :ARG2 机构`). A copular sentence is `identity-91 :aspect state`. Negated existence or relation ("没有直接关系") is `exist-91 :ARG1 theme :ARG2 关系 :polarity -`. "那里" uses `exist-91 :ARG1 当地` as a place.
+- Degree and superlative: "highest on record" is `have-degree-91 :ARG2 高 :ARG3 最` (or `新` for 新高), with `:range 以来 :op1 纪录`. 最高级别 is `级别 :ARG1-of have-degree-91`. Intensifier 非常 is `have-degree-92 :ARG2 非常`. 几乎 is `:mod` on 所有.
+- "Once in 500 years" is `遇-01 :aspect habitual :frequency (rate-entity-91 :ARG1 1 :ARG3 (temporal-quantity :quant 500 :unit 年))`. A probability of 0.2% is `have-value-91` or `rate-entity-91`.
+- Clause linking:
+  - Sentences with several clauses are `and`, and the gold sometimes writes `and-91` (not valid; use `and`). Sentences in a pair are joined by `multi-sentence` or `and` with `:snt1` and `:snt2`.
+  - A result clause is `:cause-of` on the cause event (启动 :cause-of (停课 and 上班)). 所以 gives `have-reason-91 :ARG1 result :ARG2 reason`, and 因 gives `:ARG2-of have-reason-91`.
+  - 但 gives `but-91 :ARG1 :ARG2`. 又 and 同样 are `:mod`. 又 in a list can also join `and`. 即 is explained as a clause.
+  - A sequence of events can be `consecutive` (受伤 then 送院).
+- Reporting verbs (说, 表示, 指-02, 形容, 宣布, 呼吁, 解释, 回应, 认为) take ARG0 as the speaker and ARG1 as the content. 回应 and 解释 can use ARG2 or ARG3. `:quote` appears only occasionally (in s13). The speech event is `:aspect performance` (sometimes `state`). Content events are mostly `process`, `performance`, `state` or `habitual`.
+- Passives and causes: 受 X 影响 (affected by) is `影响-01 :ARG0 X :ARG1 the affected`. 受暴雨重创 is `重创-01 :ARG0 暴雨 :ARG1 victims`. 被淹没 is `淹没-01 :ARG1 patient`. A cause under a weather event can be `:cause`.
+- Modals: 需要, 应, 无法, 无需 are not separate concepts. The gold uses `需要-01 :ARG1 event` as a predicate in places, but prefer a modal-strength value. Negation is `:polarity -` (上班-01 :polarity -).
+- Existential or "multiple" quantifiers: 多 and 数 are `:quant` or `:mod` (the gold writes `:quant "多"`). 多地 is `地 :mod 多`.
+- Aspect: the gold puts `:aspect` on every event (performance, process, state, activity, habitual). Weather and flooding events like 浸 and 倾泻 are `process`. A state is 邻近, 位于, 隔, 浸泡 and 漂浮.
+- Noun phrase relations: `:mod` for compounds (扶手 电梯 is `电梯 :mod 扶手`). The whole-part link is `:part` (各区 `:part` city, 站点 `:part` 港铁). The gold uses `:possessor-of` in places. Use `:possessor`.
+- "X etc." (桌椅 等 杂物) is `include-91`, with `:ARG2-of include-91 :ARG1 (and …)`. Fine to simplify.
+- Reuse the variable for a shared agent (ARG0 s1c). A dropped agent is a re-entrant variable.
+- Document level:
+  - Temporal triples are `(document-creation-time :before main-event)`. Time expressions hang under `document-creation-time` (`(s14d :contained s14x)`). Embedded events use `:overlap`, `:after` or `:before` against the main event. Ongoing or generic content uses `(present-reference :overlap e)`.
+  - Modal triples: `(root :modal author)`, then `(author :full-affirmative e)` for each event. Negated events get `:full-negative`. Content of a speaker can hang under `(speaker :full-affirmative e)`. The gold's list is noisy and repetitive. Write each triple once.
+  - Coref is very sparse (2 triples in 15 sentences). Do a few, such as the same city across sentences (`:same-entity`) or the same event type.
+- The gold is noisy: it has stray nodes, `and-91`, `range-91`, `rate-entity`, `-91` where the spec says -92, and quoted `:quant "数"`. Keep graphs well-formed and do not imitate these.

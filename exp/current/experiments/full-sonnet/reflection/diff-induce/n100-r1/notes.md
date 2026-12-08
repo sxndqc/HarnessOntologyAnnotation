@@ -1,0 +1,37 @@
+- Chinese sentence graphs should stay fairly shallow, and I shouldn't invent structure the gold doesn't use. The gold usually has ONE root per sentence. When a sentence has several clauses, the root is `and`, or `and-91` (this is common in news). Clauses are joined by `and`, `and-91`, `but-91` or `consecutive`, with `:cause-of` or `:cause` where causation is clear.
+  - Do not use `multi-sentence` with `:snt1...` for a single input sentence, or for the short sentences within one numbered line. The gold uses `and` or `and-91` there. Writing `:snt` under an `and` also happens, but it is rare.
+  - When the sentence has one main predicate, it is the root. When clauses share a topic, the gold often chains them, with a result clause as `:cause-of` of the first. Examples are a closure or cancellation that follows a launch or flood, and people trapped and trains stopped after a flood.
+  - Segmentation: the gold splits compounds into head and `:mod`. Examples are 警告 and 暴雨 as `:mod` of 信号, 紧急 as `:mod` of 短讯, 极端 as `:mod` of 情况, and 扶手 as `:mod` of 电梯. Do not glue words together, such as 极端情况, 扶手电梯 or 地下底层. Keep verbs whole.
+  - Several event nouns are expanded into events: 水浸 becomes 浸-01 with `:ARG2 水`, and 山泥倾泻 becomes 倾泻-01 with `:ARG1 山泥`. 重灾区 stays as a noun.
+  - Where I have no sense for a verb, `-01` is usually right. Verbs the gold marks `-00` when they have no PropBank entry are 送院 and 停驶. Others seen are 形容-03 or 形容-01, 指-02, 要求-02, 准备-02, 下-05 and 解释-01. Don't agonize.
+  - Adverbs and modal-like words (同样, 又, 都, 几乎, 相继) are `:mod` on the event, with 相继 or 普遍 as `:manner`. Don't use `:extent` for 普遍. Numbered roles follow the roleset. Don't add arguments the sentence doesn't state.
+  - 位于, 邻近 and 隔 are verbs with the entity as `:ARG0-of` or with `:ARG1` for the location. Use `:ARG0-of (邻近-01 :ARG1 X)`, not `identity` or `:mod`. Example: `city :ARG0-of (隔-01 :ARG1 (河 :quant 1))`.
+  - Gold treats 随着 and 面对 as the event's `:temporal` or `:condition`. A sentence-initial 面对 or 随着 phrase is not a main-clause argument.
+  - Causal sentences use `:cause-of` or `have-reason-91`. A reason or consequence that the sentence marks with 所以 or 因此 is `have-reason-91` (ARG1 = consequence, ARG2 = reason), not `and`.
+  - Reported speech uses `说-01`, `表示-01`, `指-02`, `形容-01`, `解释-01`, `回应-01` and similar. The content is ARG1 (ARG2 for 回应). Add `:quote` on the content for direct quotes in "X said, '...'" sentences. The 回应 content is `umr-unknown` with `:ARG2-of have-reason-91` for 为何.
+  - Counted-event phrases use `:ord (ordinal-entity :value 1 :unit 次)` directly under the event, not under a `:temporal` 次 node.
+  - 有 "some" becomes `:quant` on the noun. 部分 and 大部分 are `:mod`. A measure word is `:unit` (个, 次) with `:quant 1`.
+  - A numeral with a measure word under a noun is `:quant N :unit 个`. Don't put a `:quant` on a unit noun; the number goes on the head noun: `雨量 :quant 158.1 :unit 毫米`.
+  - A duration is `:duration (temporal-quantity :quant N :unit 小时)`, and the same node is used for 年 and 分钟. Don't write `小时 :quant N` directly. The `temporal-quantity` form is the guideline form, so use it. For "N hours within", use `:temporal (内 :quant 2 :unit 小时)`. A frequency like "once in 500 years" is `:frequency (rate-entity-91 :ARG1 1 :ARG3 (temporal-quantity ...))` on 遇-01 (`:aspect habitual`).
+  - Superlatives and records ("highest since records began") use `have-degree-91` as `:ARG1-of` the entity. Its `:ARG2` is 高, `:ARG3` is 最 or 新, and `:range (以来 :op1 纪录 ...)`. Don't use `:degree 最` on 高. "Highest level" is `identity-91` with `have-degree-91`. Intensifiers like 非常 use `:ARG1-of (have-degree-92 :ARG2 非常)`, and 很 can be `:mod`.
+  - Clock times are written as a time string such as 05h30m, 23h44m or 00h15m, not "5:30". Time ranges "from X to Y" use `range-91` with date-entity `:time` as ARG1 and ARG2.
+  - Equation and copula (是, 等于) use `identity-91`. A "plus the event" modifier, as in 又 or 即, is `:mod`. 位于 is a verb with its own `:ARG0`.
+  - 或 between clauses is `or` with `:op1`/`:op2`. 而 and 但 between clauses use `but-91` (ARG1 first, ARG2 second) inside `and`. "Don't X but Y" is `and-but`.
+  - A listing "A, B etc." with 等 uses `include-91`. Here the set A, B is ARG1 (subset) and the whole category is ARG2 (superset).
+  - Exceptions use the `:subtraction` role on the thing excepted from. Use 外 to mark the exception.
+- Named entities:
+  - A city is `city :name`, with the whole name as `:op1`. Gold uses `government-organization :name` for 港府 or 政务司, and `organization :name` for 天文台 (with 气象 as `:mod`). Don't leave a named body as a bare common noun. Natural disasters (storms, typhoons, 黑雨) are `natural-disaster :name`. For a name with a descriptive word (海葵 or a typhoon name), use the word as the `:opN`.
+  - A person with a title uses `individual-person :name`, with `:ARG1-of (have-org-role-91 :ARG2 org :ARG3 title)`. The gold uses `-91` here, so follow it even though the spec says `-92`. The org is `government-organization :name`.
+  - A station is `station :name`, with `:part` for sub-places (大堂, 月台, 出入口). 港铁 is `:part` too. Possessed or located nouns use `:possessor-of` or `:part`, not `:place` or `:part-of`.
+  - Pronouns 我 and 我们 are `person :refer-person 1st :refer-number singular/plural`. 你 or 你们 is 2nd. Don't write them as bare words.
+  - Don't make a `:place` of 香港 as a bare noun for a whole-region clause. Use `:place` for a region and `:part` for the division, like 各区.
+- Aspect and modality:
+  - Aspect is on every event. Reports and completed acts are `performance`. States, identities and negated events are `state`. Ongoing floods, discharges (排洪) and the like are `process` or `activity`. Generic and habitual norms are `habitual`.
+  - Don't put `:modal-strength` in the graph, since it goes in the document-level part.
+  - Negative events (没有, 不, 无需) use `:polarity -`, for example 无需上班 as 上班-01 with `:polarity -`, rather than a 无需 predicate. Use `:full-negative` for them.
+  - Apparent hedged events (似乎 and the like) can be `neutral-affirmative` on `exist-91`.
+- Document level. The gold is dense:
+  - `(root :modal author)` appears often. Give `(author :full-affirmative X)` for nearly every event, including nested ones and `identity-91` events. Embedded events use their speaker as conceiver, e.g. `(speaker :full-affirmative X)`. Negated events get `:full-negative`.
+  - Temporal triples use the date or time node as the reference: `(date :contained event)` or `(date :overlap event)`. `(document-creation-time :before X)` is for past events. `(present-reference :overlap X)` is for generic or ongoing states and habitual events, such as "once in 500 years". Sequenced events use `:after` or `:before`, with the consequence `:after` its cause (gold writes `(result :after cause)`). The same-time parts of one event use `:overlap`. Reporting events do not use `:depends-on`; they use `:overlap` or `:after` with the content. Link nested parts with `:overlap`.
+  - `:coref` is much sparser in the gold than what I wrote. Only link clear repeats across sentences, like `(city :same-entity city)` or the same event. Use the gold's pattern, which links only a few. Never link name nodes.
+- Do not mix abstract rolesets from the AMR family. Use `-91` or `-92` as in the specification, except as noted above for titles.

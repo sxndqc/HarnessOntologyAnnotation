@@ -1,0 +1,56 @@
+- Chinese predicates have no English PropBank sense number. Write the word as is, usually with `-01`, and sometimes `-02`. Examples are 要求-02, 穿-01, 指-02, 追溯-02, 有-03, 控制-02, 加入-02, 属-02, 限于-01 or -02, 启-01 or -02. Unknown predicates get `-00` (送院-00, 停驶-00, 告吹-00, 回放-00, 相隔-00, 同-00). Nouns, adjectives and adverbs stay bare. The gold often keeps compounds and names as one bare concept. It also keeps adverbs, time words and particles bare (立刻, 事先, 最终, 当时, 当年, 现时, 后来, 随后, 一直, 曾, 遂, 亦, 也, 重新, 再次, 再度, 全面, 逐渐, 同时, 分别). Put these under `:mod`, `:manner` or `:temporal`. 当年, 现时, 当时, 后来 and 随后 go under `:temporal`. 亦, 也, 曾, 一直, 遂, 重新, 再次, 再度, 全面 and 分别 go under `:mod`. 逐渐 goes under `:manner`. 这/该/此/各/每 usually go `:mod`, or `:quant`. 该台 is often one bare concept (`:possessor 该台`), or 台 with `:mod 该`.
+- Measure words and classifiers (次, 批, 所, 份, 个, 名, 辆, 场, 群, 座, 种, 任, 代, 条, 间, 套, 件, 项, 小时, 天, 年, 港元, 加元) are bare concepts. They go under `:unit`, with the number in `:quant`. Examples are `电视台 :quant 1 :unit 间`, `频道 :quant 2 :unit 条` and `电视剧 :quant 3 :unit 套`. Other forms:
+  - "About 100" is `:quant (约 :op1 100)`.
+  - A duration or a quantity of time is `temporal-quantity :quant … :unit …`. Half an hour is `:quant 0.5 :unit 小时`.
+  - Money is `monetary-quantity :unit 加元 :quant 9250000`. 万 is expanded to digits.
+  - "Twice a day" is `:frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit 天))`. 每天 can be `:frequency 每天`.
+  - A clock-time frequency is `rate-entity-91 :ARG2 (date-entity :time h19m30)`.
+  - "At least" is `:mod 至少`.
+  - "Nth" is `:ord (ordinal-entity :value N)`.
+  - "Some" is `:quant 一些`. "A small part" is `部分 :mod 小`.
+- Counts of people use `have-quant-91` or a plain `person :quant N`. "X of Y" uses `include-91`. A ratio like 三分之二 is `:quant 三分之二`. A percentage is `percentage-entity :value 40`. "More than" is `:mod 超过` or `more-than`.
+- Dates:
+  - Clock times are `date-entity :time h19m30` (also h10m00, h23m40). Add `:weekday` when given.
+  - A year is `:temporal (date-entity :year 1982)`.
+  - Year plus month plus day is a single `date-entity`. "同年" ("the same year") can reuse the same date variable (`:temporal s6d`).
+  - "Autumn of 2001" is `date-entity :year 2001 :season 秋季`.
+  - "October and December of 1993" is `and` of two date-entities.
+  - Dynasty and period words are bare concepts, under `:era` or `:temporal`.
+  - A time range is `range :op1 (date-entity :time …) :op2 (…)` as the ARG1 of 介乎-01. `range-91` also appears. A two-ended interval is otherwise best written as `date-interval`.
+- Temporal prepositions and postpositions (截至, 至, 之前, 前, 后, 以来, 初期, 内, 以内) are concepts under `:temporal`, with the event under `:op1`. Examples are `后 :op1 (改组-01)`, `初期 :op1 …` and `内 :op1 (temporal-quantity …)`. The gold sometimes uses `:range` for 内. 以内 takes the place as `:op1`.
+- Names take one `:opN` per word, but the gold often keeps long names whole or splits them (城市 电视; 新 时代 传媒 集团; 加拿大 视讯 委员会). Parenthetical abbreviations are `:ARG1-of (identity-91 :ARG2 (organization :name CRTC))`, or `:ARG1-of (简称-01 :ARG2 (name …))`. TV stations and corporations are `company`. CRTC is `government-organization`. Named TV shows are `broadcast-program` (or `show`), with 《 and 》 as extra `:opN` in the gold. Languages (普通话, 粤语, 韩语, 国语) are `language :name`. They attach as `:medium`, not `:manner`, to the broadcast or program. Place types: 列治文, 温哥华 and 香港 are `city` (the gold also types 香港 and 台湾 as `country-region`). 中国 is `country`, and 中国大陆 is `country-region`. 卑诗省 and 安大略省 are `province`. 大温哥华地区 is `local-region`. 甘比街 and 百老汇西街 are `road`. A mall or 时代坊 is `building`. People are `individual-person`. Names never go in `:coref`.
+- Persons with offices use `have-org-role-92`. The gold writes -91 and does not follow the spec; keep -92. A shareholder is `股东 :ARG2-of (have-org-role-91 :ARG1 org)`. Kin is `have-rel-role-92` (the gold writes -91 with `:ARG3 父`).
+- Copular "X is Y" uses `identity-91 :aspect state`. Apposition, "a subsidiary of Z" and "is the A and B" all use it. A "C 是 X 频道" list is `identity-91 :ARG2 (and …)`. Property predicates use a bare concept or `have-mod-91`. "Have a headquarters at place" is `设-01 :ARG1 总部 :ARG3 place`. `设有-01` takes `:ARG0` and `:ARG1`. Negation (不设) is `:polarity -` on the event. 位于 and 介乎 are `-01` events with `:aspect state`.
+- Superlatives: "largest shareholder" is `股东 :ARG1-of (have-degree-91 :ARG2 大 :ARG3 最)`.
+- "Besides / except for X, also Y" (除了 X 外, 亦 Y) is `subtract-91 :ARG1 main-clause :ARG2 excepted-event` in the gold, as sentence 27 shows. Per the spec, ARG2 is the exception, not the added item.
+- "For example / including" (包括) is `X :ARG0-of (包括-01 :ARG1 (and …))`. 等 ("etc.") is an `and` member. "Languages such as…" is `语言 :ARG2-of (include-91 :ARG1 (and … 等))`.
+- Reason and cause:
+  - A full cause sentence (有见于…, 因此…) gives `have-reason-91 :ARG1 result :ARG2 reason`. 因此 and 令 chains nest it: result in ARG1, reason in ARG2.
+  - 有见于 is `见-01`. 认为 is `认为-01 :ARG0 当局 :ARG1 content`, `:aspect state`. 表示 is `performance`.
+  - Purpose (以, 为配合) is `:purpose` on the main event. Two purposes give two `:purpose` entries.
+  - 以…的名义 is `:mod 名义 :name`. It is messy in the gold; simplify it as `:manner`.
+- Clause linking: several clauses make an `and` with `:op1..`. 但 is `but-91 :ARG1 :ARG2`, which the gold uses freely in English-style sentences too. Contrast of two events within a sentence can sit as an op of `and`. 并 and 而 are just `and`. 分别 as a listing is `:mod 分别`. A list is `and`. Choices use `or`.
+- Aspect:
+  - Broadcasting and regular activity (广播, 播放, 接收, 服务, 回放, 担任, 转型, 讲 as a state) are `habitual`.
+  - Founding, applying, approving, announcing, moving, acquiring and reorganizing (创办, 申请, 批, 启, 迁至, 采用, 改组, 取消, 宣布, 收购) are `performance`.
+  - Plans and intentions (计划) are `endeavor`. Subordinate proposed events under 计划 and 申请 can be `process`.
+  - States are `state`: 追溯, identity-91, 设 of headquarters, 限于, 来自, 位于, 告吹, 属-02, 允许, 无意.
+  - 维持 is `activity`. 竞争 is `endeavor`.
+  - A noun like 申请 referred back to is a bare concept, or `申请-01`.
+- Structures:
+  - 启播 is `启-01 :ARG1 (播-01 :aspect habitual)`.
+  - 获-01 takes `:ARG0` as the getter and `:ARG1` as the thing. A passive agent goes in `:ARG0` of an embedded event: `牌照 :ARG1-of (发放-01 :ARG0 CRTC)`.
+  - 改组为 / 转型为 / 改为 use `:end-state`, and `:source` for the origin.
+  - 购自 is `购自-01 :ARG2 source`. 调往 is `调往-01 :ARG1 thing :ARG2 destination`.
+  - 来自 is `来自-01 :ARG0 thing :ARG1 source`.
+  - Possession is `:possessor` on the possessum (节目 :possessor company), including 旗下.
+  - Place and medium: `:place 全国`, `:medium 讯号`, `:instrument 技术`.
+  - 同一, 唯一 and 主要 are `:mod`. 主 is `:mod`.
+  - 以…播放 for a language or format uses `:medium` or `:manner`.
+  - The gold sometimes writes `:ARG0-of (播放-01 …)` on the channel noun instead of a head event.
+- Modals and polarity: negation is `:polarity -` on the event. Ability and possibility modals (可, 难以) are folded into the event; 难以 is `partial-negative`. 可追溯 gets `neutral-affirmative`.
+- Document level:
+  - Temporal. Past events (founding, approvals, with dates) get `(document-creation-time :before e)` on the first event of each sentence, or `(date-entity-var :overlap event)` plus `(document-creation-time :before date)`. Present descriptive and state sentences (城市电视 is…, 总部 locations, 设 of headquarters) get `(document-creation-time :overlap e)`. Events of a sentence chain with `:overlap` to each other. `:after` is used for sequence (后, 随后), and for the 不被允许 → 取消 order. Embedded events (启 → 播) are `:overlap`. 现时 is `(document-creation-time :depends-on s25x4)` (the time word as an event).
+  - Modal. Write `(root :modal author)` once per sentence, then `(author :full-affirmative e)` for each event. Negated events get `:full-negative` (不设, 不被允许, 未能启播). Embedded or complement events under a planning or applying verb can hang from the agent or the parent event with `:unspecified` (`(s17x9 :unspecified s17x20)`). Hedged events get `:neutral-affirmative` or `:partial-negative`. The gold repeats triples; write each once.
+  - Coref. It is heavy for the topic company: chain `:same-entity` along 城市电视 → 该台 → 城市电视 → … across all sentences. Also chain the same government body (CRTC), the same province, 新时代 and 中文电视. Use `:same-event` for a later noun mention of an earlier event (申请 → 申请, 改组 → 改组, 限制 → 取消). Use `:subset-of` for a subset (the two deals → the two stations). Never use names. In the gold, coref nodes are the company-typed nodes, not the `name` nodes.
+- The gold is noisy: stray nodes, `-91` for -92, `implicit-*`, duplicated triples, `date-entity` for non-dates, odd type labels (`district`, `military`), and `part-of` chains. Keep graphs well-formed and do not imitate these.

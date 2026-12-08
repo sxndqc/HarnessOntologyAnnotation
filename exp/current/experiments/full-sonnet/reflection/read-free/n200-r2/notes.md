@@ -1,0 +1,47 @@
+- Chinese predicates have no English PropBank sense number. Write the word as is, usually with `-01`, and sometimes `-02`. Examples are 要求, 穿, 指-02, 追溯-02, 加入-02, 属-02, 限于-01 or -02, 启-01 or -02 and 获-01. Unknown predicates get `-00` (回放-00, 告吹-00, 送院-00, 停驶-00). Verb-like compounds (设有, 迁至, 购自, 调往, 介乎, 斥资, 创办, 申请, 批, 自制, 包括) are `-01` events.
+- Nouns, adjectives, adverbs, time words and particles stay bare and Chinese. This includes 现时, 当年, 当时, 随后, 后来, 亦, 也, 曾, 一直, 重新, 再次, 遂, 分别, 逐渐, 主要, 全面, 同一 and 该/此. Quantity words such as 一些 and 大部分 are also bare.
+  - Time words (现时, 当年, 当时, 随后, 后来) go under `:temporal`.
+  - 亦, 也, 曾, 一直, 重新, 再次, 分别, 主要 and 全面 go under `:mod`. The gold sometimes puts 轮流, 逐渐 and 集中 under `:manner`.
+  - 该/此/同 go under `:mod`.
+  - 后 after an event: `:temporal (后 :op1 event)`.
+- Measure words and classifiers (间, 条, 个, 项, 套, 种, 年, 小时, 天) are bare concepts under `:unit`, with the number in `:quant`.
+  - Durations are `temporal-quantity :quant N :unit 小时`. Half an hour is `:quant 0.5`.
+  - "Twice a day" is `rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit 天)` under `:frequency`.
+  - 每天 is a bare `:frequency`.
+  - Money is expanded to digits (925万 becomes 9250000).
+- Dates and times:
+  - Year, month and day go in one `date-entity`, under `:temporal`. Seasons use `:season`. 同年 can reuse the earlier date node.
+  - A clock time is `date-entity :time (h19m30)`. For example, 7:30 pm becomes `h19m30`, using 24-hour time.
+  - A weekday goes in `:weekday`.
+  - A time range is `range :op1 date :op2 date` (介乎 A 和 B).
+- Names take one `:opN` per word.
+  - A company, broadcaster or organization is `company` or `organization`.
+  - A government body such as CRTC is `government-organization`.
+  - 城市电视 and similar are `company`. A named show or program is `broadcast-program` or `show`.
+  - Languages are `language`, countries `country`, cities `city` and provinces `province`. 台湾, 香港 and 加西 are `country-region`. A named person is `individual-person`.
+  - A place chain can be split with `:part-of`: city, then local-region, then province. A 街 or road is `road`, a 商场 or building is `building`.
+  - Abbreviations go under `:ARG1-of (identity-91 :ARG2 (organization :name …))` or `简称-01`.
+- Copula, apposition and "X is Y" use `identity-91` with `:aspect state`. A noun gloss is `:ARG1-of (identity-91 :ARG2 …)`. A list of items (A 和 B) is `and`. A list of examples after 包括 is `:ARG0-of (包括-01 :ARG1 (and …))`. Choices are `or`. A language list "A, B etc." is `语言 :ARG2-of (include-91 :ARG1 (and … 等))`.
+- 除了 X 外, Y 亦 … is `subtract-91 :ARG1 main :ARG2 exception`.
+- Roles:
+  - Role nouns (股东) take `:ARG2-of (have-org-role-91 …)`. Per the spec, write -92 and the arguments in the spec's order.
+  - Family relations use `have-rel-role-92` with `:ARG3` for the role (父).
+  - 子公司 is a company with `:mod 子` and `:part` the parent. Possession is `:possessor`.
+- Reasons and discourse:
+  - 因此 and 有见于 are `have-reason-91 :ARG1 result :ARG2 reason`. Do the same for 由于 and 因为.
+  - 但 gives `but-91 :ARG1 :ARG2`. Sequences and many clauses are `and`.
+  - 为了 and 以 + verb go under `:purpose`.
+  - 表示, 认为 and 见 take `:ARG0` as source and `:ARG1` as content.
+  - Negation is `:polarity -` (不, 未, 并不, 不设), with `full-negative`.
+- Aspect:
+  - Performance covers completed events (创办, 批, 申请, 宣布, 取消, 改组, 迁至, 采用, 启, 转型).
+  - State covers identity, 限于, 来自, 位于, 追溯, 介乎, 属 and 不同.
+  - Habitual covers ongoing or recurring broadcasting (播放, 广播, 服务, 接收). Habitual also covers 播 under 启播.
+  - Process or endeavor covers plans and ongoing attempts (计划 is endeavor).
+  - 设-01 and 设有 can be state or performance.
+  - Aspect is on every event, including embedded ones.
+- Document level:
+  - Temporal. Past events get `(document-creation-time :before e)`. Present states and habitual events get `:overlap`. Chain the events inside a sentence with `:overlap`, or `:before` and `:after` when they are ordered. Date nodes `:overlap` their events.
+  - Modal. Write `(root :modal author)` per sentence and `(author :full-affirmative e)` for every event. Negated events get `:full-negative`. A complement event under 表示 or 计划 is `:unspecified` or sits under the conceiver. 可 (can) is `neutral-affirmative`.
+  - Coref. The gold chains the recurring entity (城市电视, 该台) across sentences with `:same-entity`, earlier mention to later. It links a repeated event with `:same-event`, and a subset with `:subset-of`. Never use name nodes.
+- The gold is noisy: it has duplicate triples, `:end-state`, `range`, `h19m30` and `talentvision-ii` as concepts, `:name` on non-name nodes, -91 for -92, and `:place` on adjectives. Do not imitate these. Keep graphs well-formed.

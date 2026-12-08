@@ -1,0 +1,34 @@
+- Chinese sentence graphs: keep them shallow and don't invent structure the gold doesn't use. The main predicate is the root, unless clauses are joined by a discourse relation (see Discourse).
+  - Segmentation is mixed. Many compounds are split into head and modifier, and a noun compound becomes `head :mod modifier`. Keep a verb whole. For verbs I have no sense for, `-01` is more often right than `-00`. Gold does use `-00` for some idioms, such as 一心.
+  - Verbal predicates take `:ARG0`, `:ARG1` and `:ARG2` as the roleset numbers them. Where a verb has a result or complement clause, it is often `:ARG2` of that verb (造成 takes the casualty group as ARG1 and the damage group as ARG2). Use participant roles only where no numbered role fits.
+  - Don't add an ARG0 or `:ARG1` the sentence doesn't state. Copular 是, 为 and 等于 give `identity-91`, with ARG1 as the theme and ARG2 as the equated item. A "no X" 没有 clause can be `have-91`. A bare modal or adverb word (均, 一度, 全面, 临时, 后续, 只好, 上午) is a `:mod` on the event. A sentence-level time-of-day word such as 上午 can also be `:mod`.
+  - Don't hang a modifier clause on a noun unless the gold would. Adjectives are plain `:mod`.
+  - Where the gold has a non-verbal word as a predicate, such as 观测 or 疏运 with no `-01`, it still gets `:aspect`.
+  - 严重 "more serious" or 最为 constructions can be `have-degree-92`, with ARG1 the entity and ARG2 the property, or the degree word can be `:mod`. A degree adverb on a verb is `:degree intensifier`, or a `:mod`.
+  - A pair of events such as 倒塌 and 半倒 that share a patient is `and`, with the patient shared by one variable.
+- Named entities:
+  - A place name in Chinese is one `name` with all words as `:opN`, such as an administrative chain (province, county, village). Do not nest it as a country with a county `:mod`. Taiwan alone is `region :name`. 全台 is `region :name (全, 台)`, and it can be ARG0 of an event that issues something or a `:place` of an earthquake. Don't make it a plain word node.
+  - A named road is `road :name`, and a rail line is `railway-line :name`. A named earthquake is `earthquake :name`. Facebook is `platform :name`. A city is `city :name`. A party or council is `political-party` or `political-organization :name`, and a government body is `government-organization :name`. Don't use `product` or `organization`.
+  - A person with a post, party or office uses the org-role construction `have-org-role-91` (gold writes -91, not -92). ARG1 is the person, ARG2 is the office (as a node with `:place`, `:mod`, or `:part-of` for the organization) and ARG3 is the title. The person's own `:name` stays on the person node. Wife or husband uses `have-rel-role-91` with ARG2 the other person and ARG4 the role word. Don't put titles as `:mod` of the person.
+  - A bare person name is `individual-person :name` or `person :name`. A pronoun can be `person :name (name :op1 "其")` with `:refer-person` and `:refer-number`. A first-person plural can be `person :refer-person 1st :refer-number plural`, and 咱 is `incl`. A coreferent person in the same sentence reuses one variable.
+  - A festival is `festival :name`. An exam with a full title is `考试 :name`, otherwise `test :name`. A title-named document is `literature :name`.
+- Quantities (use typed quantity concepts, not a bare unit noun):
+  - Richter or seismic magnitude, and intensity levels like 6强 or 8度, are `seismic-quantity :quant N`, with `:unit 级` or `:scale`. 以上 is `:scale` or a more-than. Depth, distance and length are `distance-quantity :quant :unit`. Money is `monetary-quantity`. Counts like 7次 of events are `frequency-quantity :quant 7 :unit 次`, as `:mod` on the event. Counted things take `:quant N` and `:unit 则/位/份/次`. Don't put 位 or 个 under `:mod`.
+  - Coordinates are `location :direction 北 :quant 23.77 :unit 度`, joined by `and`. Don't use `北纬` as a concept.
+  - 位于 or "located at" is `have-place-91` (ARG1 entity, ARG2 location), not `位于-01`.
+  - A time of day is `date-entity :time` with a compact string such as "7h58m09s", with no `:dayperiod`. Several times in a list are an `and` of `date-entity`.
+  - Date-entity on an event is `:time`. Use `:temporal` for 截至, 期间, 后 and 时, which are word nodes with `:op1` of the event or date. 前, 后 and 时 clauses are `:temporal (时 :op1 event)`.
+  - A month with a quantity (一个月) is `月 :quant 1`, or `:quant 一 :unit 月`. `一日 薪资` is `薪资 :quant 1 :unit 日`.
+  - A year-range span like 过去50年间 can stay one temporal word.
+- Reported speech: the gold uses `称-02` or `表示-01` with `:ARG1` for the content, even with quotation marks, and does not use `:quote`. With multiple speakers join them as an `and` under ARG0. A condition inside the reported content is `have-condition-91`, a cause is `have-cause-91`, and each of these takes ARG1 and ARG2. A "while doing X" circumstance is `:temporal (时 :op1 X)`. A conceiver event in the content that is a norm can be `:aspect habitual` or `imperfective`.
+- Causes: 因…, 受…影响而… and similar are `:cause` on the main event, but a cause that is a whole clause can sit on the top `and` when it explains both conjuncts. 适逢 is a predicate with ARG1 (the period) and a `:temporal` for 时.
+- Discourse relations:
+  - Use `and`, `consecutive` (sequence in time, 随后, 并) or `but-91`. A sentence-initial 另外 is not a node, and it does not get its own `:temporal`.
+  - A list-like clause chain by one subject is `and`. Use `consecutive` where the time order is stated.
+  - A heading word like 争议 is a bare concept, with no `-01` and no aspect.
+- Aspect: every event gets `:aspect`. `performance` for completed events and reports, `state` for states, identity and quotations, `process` for generic ongoing acts, `activity` for ongoing activities (时 clauses, 遇到), and `habitual` for customs and repeated acts. Don't put `:modal-strength` in the graph.
+- Document level:
+  - Every sentence gets `(root :modal author)`. Give `(author :full-affirmative X)` for each event, `:full-negative` for negated ones, `:neutral-affirmative` for potentials and `:partial-affirmative` for the content of claims. The gold usually puts all events directly under the author, including content inside a report.
+  - Temporal: `(document-creation-time :before X)` for past main events. Link the date to the event with `:overlap`, using the event as parent: `(event :overlap date)` is reversed in the gold, so write `(date :overlap event)`. `(X :after Y)` means Y is after X. Link within a sentence via `:contained` for 期间 or 时 phrases, and via `:overlap` between listed events in a coordination. Don't over-link across sentences.
+  - Coreference: keep it sparse and between entity nodes with variables, never from a name node. The gold often has none.
+- Do not mix abstract rolesets from the AMR family. The gold nevertheless writes `-91` for the org-role and rel-role predicates.

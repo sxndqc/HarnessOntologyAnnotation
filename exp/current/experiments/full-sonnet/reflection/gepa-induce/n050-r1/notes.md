@@ -1,0 +1,37 @@
+- Output every sentence graph in the format the spec gives, then the document-level `:temporal`, `:modal` and `:coref` blocks. The gold also emits `(root :modal author)` and a `:modal` line for each event.
+- Event concepts in Chinese use the word plus a sense number: `发布-01`, `表示-01`, `完成-01`. Use `-00` only when no sense plausibly exists. The gold usually gives a sense number to common verbs (`痛苦-01`, `坚定-01`, `感兴趣-01`, `喜欢-01`, `重考-01`). Avoid `-00` for ordinary verbs and adjectival predicates.
+- Chinese adjectival predicates (`一样`, `均匀`, `困难`, `坚定`, `痛苦`) are events. Give them `-01` and `:aspect state`. Do not wrap them in `have-mod-91`, and do not use `identity-91` unless the sentence has an equational copula (`是`, `为`) joining two nominals.
+- Keep a name's words as written: one `:opN` per word. When a name has an English type word, drop the generic word that the type already expresses. For example, "政府" in "中国政府" can be `government-organization` with `:name "政府"`, and the country goes in a separate `country` node.
+- Choose named-entity types by what the thing is: `newspaper` for 维基新闻, `company` for firms, `festival` for holidays, `university`, `country`, `product`. Do not use `organization` or `event` as a generic type when a narrower type from the list fits.
+- Quantities with a classifier or measure word:
+  - The numeral goes in `:quant` and the classifier goes in `:unit` (个, 面, 位, 件, 场, 吋).
+  - Give monetary amounts as `monetary-quantity` with `:quant` and `:unit`. Split 万 out of the number (14万元 becomes `:quant 14` with unit 万元), rather than writing 140000.
+  - Percentages use `percentage-entity :value`.
+  - Do not invent `at-least` or similar wrappers when the gold does not use them.
+- Pronouns (他, 其, 您) are written as the pronoun word as a concept, or as `person` with `:refer-person` and `:refer-number`. Do not drop them. Write a coreferent subject pronoun as a re-entrant variable.
+- Keep it flat and close to the surface. Chinese modifiers and function words (`也`, `将`, `只`, `仍然`, `陆续`, `先`, `各`, `首次`) go as `:mod` on the event, or in a fitting relation (`:degree`, `:temporal`, `:manner`). Do not drop them and do not turn them into participants.
+- Possession and part-whole:
+  - 的 phrases use `:possessor` or `:possessor-of`.
+  - Part-whole uses `:part` or `:part-of`.
+  - Location uses `:place`.
+  - Static having or equipping (配有, 有) takes the `have-91` pattern with `:ARG1` the possessor and `:ARG2` the possessum.
+  - Avoid inventing `exist-91` and `have-role-91` structures where the gold uses simple predicates.
+- Do not use `:time` for a plain date node unless the date is a `date-entity`. A `date-entity` normally attaches with `:temporal` or `:time`. A bare time word such as 今日, 此前, 当日 or 目前 is a plain concept node. Put it under `:temporal`, and put a date-entity under it if one is given.
+- Discourse structure:
+  - Use `and` for coordination. Use `consecutive` for events in sequence.
+  - For contrast with "但" or "而", gold prefers `but-91` (ARG1 and ARG2) or `contrast-91`, rather than `and-contrast`.
+  - Conditions (只有…才…) use `have-condition-91`. Reasons use `:cause` and `:reason`, or the `cause-of` inverse.
+  - Do not use `multi-sentence` inside a sentence for a quoted or list text. Just coordinate the pieces with `and`.
+- Reported speech: the reported content is attached to the saying verb as a normal argument (`:ARG1`), or via `:quote`. Do not invent `:quote-of` or `:topic` links to the speech verb. In the modal block, the reporting event is under the author and the reported event is under the reporting event.
+- Aspect: every event, including inside modifiers, gets `:aspect`. The gold's habit:
+  - `performance` for completed or punctual events, `state` for copular or stative predicates, `habitual` for customs and generic statements.
+  - `process` for ongoing changes and durative actions. Use `activity` less often than I did.
+  - I over-use `activity` and `endeavor`. Check whether the event is bounded before choosing.
+- Modal block: it is usually `author :full-affirmative event` for each asserted event. It uses `full-negative` for events under `polarity -`. Use `neutral-affirmative` for abilities, possibilities and "can". Use `partial-affirmative` for expected or future events and "will". Nested events under saying or desire verbs go under the verb event. Do not over-nest every complement under its governing verb. The gold often attaches them to the author.
+- Temporal block: the gold is sparse.
+  - Give the main event a relation to document-creation-time (`:before` for past, `:overlap` for present or states).
+  - Link events within a sentence only where the order is clear (`:after`, `:overlap`, `:contained`).
+  - A time expression is linked as `(time :contained event)`, and `:depends-on` is used for times relative to the document creation time or present-reference.
+  - I produce too many links, so cut those that are not clearly supported.
+- Coreference: gold uses very little `:coref`, only for clear repeated entities across sentences. Do not chain every mention of the same company or person. Never use a `name` node as an end.
+- Prefer a faithful surface structure. Do not insert abstract concepts (`have-role-91`, `have-org-role-92`, `resemble-91`, `instead-of-91`, `identity-91`) unless the sentence clearly expresses that relation. For a job title or apposition, a simple `:mod` or `:ARG0-of` with the noun is often enough. Where such a concept is used for 是-type equation, `identity-91` with `:ARG1-of` on the thing is fine.

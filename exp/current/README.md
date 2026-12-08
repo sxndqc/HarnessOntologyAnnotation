@@ -5,14 +5,16 @@
 - **所有实验共用的**：`resources/`（规格清单、guideline、PropBank、训练数据）、`prompts/`（写进 prompt 的各段文字）、
   脚本、`lib/`、`tools/`、`vendor/`。
 - **完整测试集**：`testset/`（29 篇的原文和 gold，见 `testset/README.md`）。也是共用的，但模型和工具读不到。
-- **某一次实验的**：`experiments/<名字>/`，里面是这次实验的配置、测试文档、按测试文档生成的材料、运行输出、日志和分析结果。
+- **实验素材**：`materials/<名字>/`，一套实验设计：用哪些测试文档、哪些条件（`design.json`）、测试文档的原文和 gold（`data/`）、
+  按这些文档生成的 few-shot 例子（`prepared/`）、反思用的练习文档（`reflection/`）。与模型无关，Sonnet、Codex、Gemini 共用同一套。
+- **某个模型的一次实验**：`experiments/<名字>/`，只有 `config.json`（用哪套素材、哪个模型）、运行输出、该模型写的笔记、
+  日志和分析结果。换模型就新建一个这样的目录，素材和 prompt 不动。
 
 现有的实验：
 
 - `experiments/trial-sonnet/`：新设计的试跑（4 篇、每篇前 25 句、每个条件 1 次），已结束。它当时用的规格、例子、prompt 和
   检索工具存在它自己的 `as_run/` 里，见它的 README。
-- `experiments/full-sonnet/`：全量运行（中文 15 篇、英文 1 篇、捷克语 4 篇、Arapaho 2 篇、Navajo 1 篇，整篇；
-  每个条件在 3 个系统提示下各跑两次），还没有跑。见它的 README。
+- `experiments/full-sonnet/`：素材 `materials/full` 在 Claude Sonnet 5.5 上的全量运行，进行中。见它的 README。
 
 模型都是 Claude Sonnet 5.5（effort medium），通过订阅的 `claude -p` 调用，整篇文档放进一个 prompt 一次标完。
 
@@ -47,7 +49,23 @@ gold 例子和检索只用 clean 训练数据，并去掉与测试句相同的�
 中文里 `chinese_umr-0020`、`-0019` 分别是 `-0010`、`-0015` 同一文本的另一份标注，也已删掉；删后中文是 18 个文件、527 句，
 文档之间（训练之间、训练与测试之间）再没有相同或近似相同的文本。测试文件 en-0005 和 en-0007 也是同一文本的两份标注，只能用其中一篇。
 工具说明沿用上一轮的"必须先查再写"。每个工具多一个 `sentences` 参数（这次查询是为哪几句），只记录、不影响结果。
-还没有做：反思轨迹。
+
+## 反思（笔记）
+
+模型在练习文档（训练数据，带 gold）上给自己写笔记，测试时把笔记放在规格之后（`reflect.py`）。只做中文。
+
+- **训练量**：四个阶段，按整篇文档累计 53、99、200、527 句（`n050`、`n100`、`n200`、`n527`）；后一阶段只看新增的文档，
+  在前一阶段的笔记上改。每个阶段两轮，每轮结束存一份笔记（`<阶段>-r1`、`-r2`）。
+- **三种做法**：`gepa`（A：对照自己的标注和 gold 自己总结，用 DSPy 的 GEPA，一轮是一次 GEPA 迭代：在 3 篇上反思一次，
+  再在该阶段全部文档上验收，分数不降才采用）；`diff`（B：先标一遍，程序列出与 gold 的全部差异，模型先归类差异再改笔记，
+  每篇文档改一次）；`read`（C：不标注，只读 gold，每篇文档改一次）。
+- **两种写法**：`free`（可以记具体错误点，也可以总结规则）；`induce`（不许抄例子，只能归纳）。
+- 笔记都是 bullet point；不限长度，只说“太长可能不好跟”。反思时都有 guideline 检索工具，并且“先查再写”是反思的一步
+  （只提供工具而不要求时，模型一次也不查）。不给检索说明：给与不给查询次数相同，命中看不出差别。
+- **评测**：每份笔记（6 个变体 × 4 阶段 × 2 轮 = 48 份）在它见过的全部练习文档上标一遍（`train.json`，看欠拟合），
+  在测试文档上作为条件 `d4-gepa-…`、`d5-diff-…`、`d6-read-…` 跑（看过拟合）。`reflection/none/all/train.json` 是没有笔记时
+  练习文档上的分数。
+
 
 ## 文件
 
@@ -60,7 +78,8 @@ gold 例子和检索只用 clean 训练数据，并去掉与测试句相同的�
   `search_guide.md`（检索说明和示例）、`output_format.md`（输出格式）。
 - `run.py`（运行）、`mcp_tools.py`（工具服务）、`prepare.py`（生成 few-shot 例子）、
   `usage_guard.py`（每 3 分钟读一次订阅使用率，到 80% 终止运行并写该实验的 `logs/STOPPED`）、
-  `score.py`、`search_log.py`。脚本用 `--exp <名字>` 指定实验；只有一个实验时可以不写。
+  `score.py`、`score_fine.py`（`judges/umrjudge` 的细粒度检查，改过的版本：不含粒度、wiki、重入）、`search_log.py`、
+  `reflect.py`（反思）。脚本用 `--exp <名字>` 指定实验；只有一个实验时可以不写。
 - `lib/`：`umrdoc.py`（读写文档、解析回答）、`autoalign.py`（自动对齐）、`scoring.py`（AnCast++ 和 juːmæʧ）、
   `expdir.py`（找实验目录）。`vendor/`：AnCast++ 和 umrtools。
 - `tools/`：检索和 PropBank 查询。guideline 检索每次只返回一段（最匹配的一节，过长的节按段落再切，每段不超过 8000 字符），
@@ -71,20 +90,13 @@ gold 例子和检索只用 clean 训练数据，并去掉与测试句相同的�
   原来的写法使约三分之一的章节标题识别不出来（Habitual、Activity、Mode、Participant roles 等并进别的章节）；
   上一轮 Sonnet 的两个检索设定用的是没修的版本，所以没有拷过来。
 
+素材（`materials/<名字>/`）：`design.json`（文档、条件、系统提示、每个系统提示跑几次）、`data/input`、`data/gold`（gold 只有打分时读）、
+`prepared/`（few-shot 例子和 `prepare.json`）、`reflection/`（练习文档 `input`、`gold` 和 `stages.json`）。
+
 每次实验（`experiments/<名字>/`）：
 
-- `README.md`：这次实验是什么、状态如何。`config.json`：模型、effort、测试文档、条件。
-- `data/input`、`data/gold`：这次实验的测试文档和 gold。gold 只有打分时读。
-- `prepared/`：`prepare.py` 按这些测试文档生成的 few-shot 例子和 `prepare.json`。
+- `README.md`、`config.json`（素材、模型、effort）。
 - `runs/<条件>/<运行>/`：每篇的原始回答、`.umr`、`.meta.json`，有工具的条件另有 `.calls.jsonl`。
-- `analysis/`：`scores.md`、`scores.json`、`search_log.md`、`search_log.json`。`logs/`：运行日志和使用率记录。
-
-新开一次实验：建 `experiments/<新名字>/`，放进 `config.json` 和 `data/`，然后
-
-```bash
-pip install -r requirements.txt
-python3 prepare.py --exp <名字>
-python3 usage_guard.py --exp <名字> &          # 可选
-python3 run.py --exp <名字> --system p1 --conds all   # 每个系统提示跑一遍；不重跑标了 baseline 的条件
-python3 score.py --exp <名字> && python3 search_log.py --exp <名字>
-```
+- `reflection/<做法>-<写法>/`：`<阶段>-r<轮>/notes.md`、`info.json`、`train.json`；`steps/` 是每一步的 prompt、笔记、
+  标注和查询记录；`log.jsonl`。
+- `analysis/`：`scores.md`、`scores.json`、`fine.md`、`fine.json`、`search_log.md`、`search_log.json`。`logs/`：运行日志和使用率记录。

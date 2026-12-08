@@ -1,0 +1,40 @@
+- Chinese sentence graphs should stay fairly shallow. Don't invent structure the gold doesn't use. Prefer the main predicate as root.
+  - A sentence with several clauses of equal rank has `and` as root. `and-91` also occurs in gold for these, but plain `and` is fine. For alternatives use `or`. Contrast pairs use `but-91` or `contrast-91`, with ARG1 the first clause and ARG2 the contrasted clause.
+  - Don't use `multi-sentence` for one input sentence. A long sentence with two groups of clauses can be an `and` of sub-`and`s (`:snt1`, `:snt2`). Don't restructure a subordinate or causal chain into a flat `and`.
+  - Causal links between clauses are `:cause-of` or `:cause` on the event, or `have-reason-91` (ARG1 effect, ARG2 reason). "Therefore" chains in quotes use `have-reason-91`. A cause or result clause is not a plain `and` operand.
+  - A sentence-initial 受...影响 clause is a `:cause` of the main event. Don't make it a separate `and` operand.
+  - Reported speech and cognition (说, 表示, 指, 形容, 认为, 解释, 回应, 呼吁) take the content as `:ARG1`. A single event goes directly as ARG1, without an `and` wrapper. Use `指-02` for 指 "state/point out". 形容 may be `-01` or `-03`. 回应 takes the content as ARG2.
+  - Direct quotation: the content gets `:quote` pointing to the speech event, and the speech event is the root. Don't flatten the speech event into an `and` operand beside its content.
+  - Don't put a reporting verb inside an `and` with its own content. The speaker is `:ARG0`, the content `:ARG1`.
+- Concepts and segmentation:
+  - Split compounds into head and `:mod`. Nominalised phrases such as 水浸 or 山泥倾泻 become events (浸-01 with ARG2 水, 倾泻-01 with ARG1 山泥). 暴雨 stays whole.
+  - Classifiers and measure words (个, 次) are `:unit` of the noun, and the number is `:quant`. Don't put `:ord` directly on the event. Gold writes 首次 as `:ord (ordinal-entity :value 1 :unit 次)`, so use that form.
+  - Quantities need an abstract concept. Durations and ages use `temporal-quantity` with `:quant` and `:unit`. Money uses `monetary-quantity`. Measures like 毫米 are `:unit` on the measured noun, with `:quant` directly on that noun. Don't make the unit a node with `:quant`. Don't write 小时 as a node with `:quant` directly under an event.
+  - "Every N years" and "once in 500 years" use `rate-entity-91` with ARG1 1 and ARG3 a `temporal-quantity`. Don't use `:frequency 五百年`. Write `:aspect habitual` for 遇.
+  - Dates and clock times use `date-entity`. Use `:day`, `:weekday`, `:dayperiod`, and `:time` with forms like `07h00m`. A date or time attached to an event is `:temporal`. Time ranges can use `range-91`. `:duration` also appears for time ranges.
+  - Superlatives and comparatives ("highest on record", "new high") use `have-degree-91` as `:ARG1-of` the entity. ARG2 is the attribute, ARG3 the degree (最 or 新), and `:range` takes 以来. A record "since year" uses `have-start-91`. Don't write 最 as a plain `:degree`.
+  - Intensifiers such as 非常 use `have-degree-92` (ARG2 the intensifier) or `:mod`. Don't nest 非常 inside 非常.
+  - Quantified places and sets: 多地 is a 地 with `:mod 多`. Gold puts it as `:ARG0` of the event, not `:place`. 各区 is a single node, `:part` of the city. "etc." lists use `include-91` (ARG2-of the whole).
+  - Gold uses `:possessor-of` instead of `:poss` or `:possessor` for 的 relations. Don't use `:poss`.
+  - Time words like 之前, 起 and 直至 are nodes with `:op1` under `:temporal`.
+  - Verbs with no sense get `-01`. Gold uses `-00` for verbs with no PropBank entry, such as 送院 and 停驶. Use `-02` for 要求 "ask that". Adverbs (同样, 都, 又) are `:mod` on the event. 相继 is `:manner`.
+  - Modal words (可以, 容易, 必) are predicates with the modalised event under them. 必要 can be `必要-01` with `:ARG0` the event, `:polarity -`. For 无需 use `:polarity -` on the event itself (gold had 上班 with `:polarity -`).
+  - Property predicates (严重, 大, 低) are events with ARG0 or ARG1 the thing described, aspect `state`. Gold often uses ARG0 for them.
+- Non-verbal clauses:
+  - "X is Y" uses `identity-91`. A noun in apposition or a role description is `:ARG1-of (identity-91 :ARG2 ...)`, and a colour-grade appositive uses the same form.
+  - "There is no relation between X and Y" is `exist-91` with ARG1 the pair and ARG2 the 关系, `:polarity -`. Gold puts `:neutral-affirmative` on the exist-91 in the modal list.
+  - 位于 and 邻近 are events: the 位于 location is ARG1, the entity is ARG0. A noun adjoined by 隔 is likewise an event with ARG0.
+  - Reasons use `have-reason-91`. Examples ("like X") use `:example`. Exceptions ("except X") use `:subtraction`. Reasons for a negative "no need" use `have-reason-91` with the reason as ARG2.
+- Named entities:
+  - Names: gold splits a name into one `:opN` per word, and keeps a facility's type word as an extra op (`"黄大仙" "站"`). Typed names: 天文台 is an `organization :name`, 港府 and 政务司 are `government-organization :name`. A natural disaster or storm gets `natural-disaster :name`. A building is `building`, a district is `city-district`, a station is `station`.
+  - A city name is `city :name (name :op1 "...")`. 深圳 as a bare destination can be a plain noun.
+  - People with titles: gold uses `individual-person :name` with `:ARG1-of have-org-role-91` (ARG2 the organization, ARG3 the title). Titles with 副 are a single `副司长` token. Colleagues use `have-rel-role-91`.
+  - 我 / 我们 are `person :refer-person 1st :refer-number singular/plural`. Note that 我们 in a quote can be `2nd` in gold for an implied hearer. Reuse via a variable alone (`s13s / s13p`).
+- Aspect and modality:
+  - Every event has `:aspect`. Reports and completed acts are `performance`. States, identities, property predicates, 影响 and 浸泡 are `state`. Habitual is for norms, repeated acts and 遇. Programs of work (排洪, 开始) are `activity` or `process`. Don't put `:modal-strength` in the graph.
+  - Negative events get `:polarity -`.
+- Document level:
+  - Write `(root :modal author)` once per sentence, repeating it for each sentence, as gold does. Add `(author :full-affirmative X)` for each event, and `:full-negative` for negated ones. Reported content goes under the speaker: `(speaker :full-affirmative X)`. Use `:partial-affirmative` for 需要 and for modal-like content. Use `:neutral-affirmative` for the exist-91 negation.
+  - Temporal: use `(document-creation-time :before X)` for the main past event. Use `:overlap` between co-occurring events (clauses of one `and`, a state and its cause) and `:after` or `:before` where order is clear. A date or time node is the reference: `(date :contained event)`. Use `present-reference :overlap` for timeless or general states. Avoid `:depends-on`. Don't write `(document-creation-time :after X)`.
+  - Coref: write few, clear `:coref` triples, `:same-entity` or `:same-event` across sentences. Don't link name nodes or conflate different nodes. Coreference within a sentence is a re-entrancy.
+- Don't mix abstract rolesets from the AMR family. Use the `-91` or `-92` forms of the specification, except that the gold uses `have-org-role-91` and `have-rel-role-91` for titles and relations.

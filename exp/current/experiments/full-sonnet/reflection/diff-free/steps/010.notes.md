@@ -1,0 +1,60 @@
+- Treat the gold as a guide to conventions, not a template. It is often idiosyncratic and inconsistent. It uses `have-rel-role-91`, `have-org-role-91`, `:time` on events, and a bare `:degree intensifier`. It repeats modal triples (`(root :modal author)` many times). Its temporal triples are sloppy. Follow the spec, but stay close to the surface words and use a verb-centered root. `:temporal` is the normal role for time circumstantials. `:time` is only for clock time inside `date-entity`.
+- Sentence structure:
+  - Do not wrap a single event in `and`. Use `and` only for clearly coordinated clauses. Do not use `multi-sentence`. Do not make abstract nodes for adverbs.
+  - Keep a long list of clauses in one sentence as one flat `and`. Keep each verb as its own event.
+  - Do not use an `or` for 倒塌 或 半倒. The gold uses `and` for them.
+  - In 造成 sentences, the gold puts the second group of consequences (房屋 倒塌/半倒, 损毁) under `造成-01 :ARG2 (and ...)`. It does not make them siblings of 造成 under a top-level `and`. A `截至` date is `:temporal (截至 :op1 date-entity)` on 造成.
+  - A 因 … clause at the end of a sentence is `:cause` on the top `and`, not on one of the conjuncts. 适逢 gets `:ARG1 时段` and `:temporal (时 :op1 发生-01)`.
+  - A 对比/进行 clause is `:purpose` of the event it serves.
+  - A sentence-initial 另外 or 同时 is not a node.
+  - Temporal sequence is `consecutive`. 视频 发布 后 批评 → 移除 → 表示 is `consecutive`. 后 is `:temporal (后 :op1 event)`.
+  - A causal 痛苦 clause is `痛苦-01 :ARG0 他 :cause <event>`. Do not use 让-01.
+  - 这 是 一个 决定 is `identity-91`. 是 … 心意 is also `是-01` or `identity-91`.
+  - 因为/只有 … 才 gives `have-condition-91`, with ARG1 the main event and ARG2 the condition.
+  - For cause–effect, the gold is `导致-01 :cause .. :effect ..`. A result clause is `have-cause-91 :ARG1 cause-event :ARG2 effect`, as in 造 口业 → 祸延 子孙.
+- Discourse relations:
+  - Contrast 但 or 虽然…但 is `but-91`, with a whole clause on each side. A pure contrast with no 但 is `contrast-91`.
+  - 除开 X 外 is `:condition (除开-01 :ARG1 X)`.
+  - 在 … 下 (a circumstance) goes under `:temporal` or `:purpose`. Do not use `:condition`.
+  - A reason clause like 屋中 物品 散落 is `:reason` of 外宿. It is not a coordinate `and` sibling.
+- Reported speech and attitudes:
+  - 表示, 称 and 指 take the content as `:ARG1` and the source as `:ARG0`. The gold uses 称-02 for "say/claim". `aspect performance`. A time of the saying (于 6 日 接受 访问 时) is `:time date-entity :day 6` plus `:temporal (时 :op1 event)`.
+  - 质疑 on a statement is `质疑-01 :ARG1 (identity-91 :ARG1 发言 :ARG2 勒索)`.
+  - 认为 is `state`. Modal words (可, 能够, 会, 将, 无法, 只能) are `:mod` words, with modal strength carrying the meaning. Negated events are `full-negative`.
+  - Imperatives or exhortations (我们 要 惜福) get `:mode imperative` and `aspect imperfective`.
+- Entities and pronouns:
+  - A person with a name is `person :name ..`. The gold also uses `individual-person`. In `:name`, one `:opN` per word. The gold sometimes puts a whole place hierarchy (台湾 花莲 县) in one name with several ops. It does not make a `country` parent.
+  - A place name written as a chain, such as 花莲县 秀林乡 和平村, is one name node with many ops, on one `county` node.
+  - 全 台 is `region :name (全 台)`. It is the ARG0 of 发布, or a `:place` of the earthquake in 造成. Do not make it `台 :quant 全`.
+  - 国家级 is one word concept, not `级 :mod 国家`.
+  - Titles: 立法委员 is `委员 :mod 立法`. The gold uses `have-org-role-91` with `:ARG2` as the title node. I should use `have-org-role-92`, but should not stuff the title into `:ARG3` as a combined word. A 妻子 relation is `have-rel-role-92 :ARG2 spouse :ARG4 妻子`, with the role as ARG4 in the gold.
+  - 他 and 其 are written `:refer-person 3rd :refer-number singular`. The gold uses `individual-person :name "其"` or `person`. 我们 is `person :refer-person 1st :refer-number plural`. 咱 台湾人 is `person :mod 台湾 :refer-person incl`.
+  - Platforms such as Facebook are `platform :name`. The gold uses `platform`, not `product`.
+  - 维基新闻 is `newspaper :name`.
+  - Universities are `university :name` with a single op.
+  - Coref is sparse. Do not write `:coref` between a node and itself. Do not link events across sentences with `:same-event` unless clearly the same event. Within a sentence, reuse the variable.
+  - Do not use `:possessor` for 者/官 from a government agency. In 中央气象署 的 观测 资料, the gold writes `资料 :mod (观测 :possessor government-organization)`.
+- Numbers and quantities:
+  - A counted noun takes `:quant` and `:unit`. The gold uses `:quant 1` for 一, and `:unit` for 个/份/则/次/位.
+  - Earthquake magnitude (7.2 级, 7.0 以上, 6 强, 8 度) is `seismic-quantity :quant N :unit 级`. 以上 is `:scale` or `at-least`. Do not write `级 :mod ML`. Intensity is also `seismic-quantity`.
+  - An event count 发生 7 次 is `:mod (frequency-quantity :quant 7 :unit 次)`.
+  - A coordinate is `location :direction 北 :quant 23.77 :unit 度`. Do not use 北纬 as a concept.
+  - 万元 is `monetary-quantity :quant 5.6 :unit 万元`. A price on an entity (薪资 2000 元) is `薪资 :quant 2000 :unit 元`, with a total as `:ARG1-of (identity-91 :ARG2 monetary-quantity)`.
+  - 每人 is a `:manner` of 捐出.
+  - A time span like 过去 50 年 间 stays a single word concept `:temporal`.
+  - 共 and 均 are `:mod` words. Keep 均 on the event (I forgot it).
+- Predicates:
+  - A location statement (震中 位于 X) is `have-place-91 :ARG1 震中 :ARG2 location`. It is not `位于-01`.
+  - 观测 as the main verb is a bare event concept, not `观测-01`. Gold: 观测 has `:ARG1` as the thing observed and `:place`.
+  - The gold is `and` of 显示 (whose ARG1 is the three measurement clauses) and 观测. Do not nest 观测 under 显示's `and`.
+  - 达到 has `:ARG0` as the 震级 and `:ARG1` as the quantity (not `:ARG1`/`:ARG2`).
+  - Superlative or degree on an event with 严重 is `have-degree-92`, with `:ARG1 灾情 :ARG2 严重 :mod 最为`, as `:ARG3-of` on 损毁 in the gold.
+  - Do not make 地震 a bare noun as `发生-01 :ARG1 地震` if 地震-01 is plausible. The gold uses `地震-01 :mod 逆冲`.
+  - 上午 is a `:mod` on the event in the gold. I should use `:dayperiod morning` in the `date-entity` and a clock value in `:time`.
+  - 争议 alone is a bare noun with no `:aspect`.
+  - 一心 is `一心-00 :ARG0 person`.
+  - 没有 多少 的 问题 is `have-91 :ARG1 问题` with `full-negative`.
+- Aspect and modal:
+  - Past news events are `performance`. Habitual or generic events are `habitual`. Descriptive states are `state`. Policy-text process events are `process`. 称 is `performance`.
+  - Modal tree: write `(root :modal author)` once per sentence. Write `(author :full-affirmative e)` for each asserted event. Events under 表示 or 称 are often put under `author` in the gold, so put them under `author` too. Future or ability events get `partial-affirmative` or `neutral-affirmative`.
+  - Temporal tree: past events are `(document-creation-time :before e)`. Ongoing states are `(document-creation-time :overlap e)`. Do not add a separate dct triple to a `date-entity`. Link each event with its date as `(date-entity :overlap event)`. Link members of a coordinated list with `:overlap`.
