@@ -1,0 +1,63 @@
+- Chinese sentence graphs stay fairly shallow. Don't invent structure the gold doesn't use. Keep one graph per sentence even if the source has two sentences, and join the clauses under `and`.
+  - Never leave a single child under `and`.
+  - Use `consecutive` for narrative event chains, including 发现 followed by 声称, and 困 followed by 救出. Use `and` for parallel items.
+  - Add an `implicit-predicate` or `implicit-argument` for an elided predicate or argument, or when a noun phrase hangs without a verb. Examples are 证词 of a person, and an elided co-participant in 对峙.
+  - A time clause ("when X", "after X", "during X") is `:temporal (后/期间/时 :op1 event)` on the main event. It is not an `and` operand.
+  - A result clause can be `:cause-of` on the event.
+- **Connectives.**
+  - Sentence-initial 但/但是/可是/然而 gives `but-91`. The default is `:ARG1` for the clause, even with a single clause. Use `:ARG1` plus `:ARG2` only when two clauses are stated. The lone-`:ARG2` habit is wrong in most cases.
+  - 却 and 仍 stay `:mod`.
+  - 因为, 因此 and 因 give `have-reason-91` with the result as ARG1 and the reason as ARG2. For a bare 因此 inside a clause, use `:reason (thing :refer-person 3rd :refer-number singular)`. Don't use a bare `此`.
+  - 若 gives `have-condition-91` with ARG1 the main clause and ARG2 the condition. Don't use `:condition` directly.
+  - A purpose clause is `:purpose`. A manner such as 连手 or 合作 is `:manner` of the event, with the shared participants in an `and` as ARG0.
+- **Complements of cognition, discovery and saying (发现, 揭露, 知道, 声称, 表明, 宣布).**
+  - The complement "X is Y" is an inner `identity-91`: ARG1 is the category noun, or the entity being identified, and ARG2 is the identity. No aspect goes on the inner node except `state`.
+  - Example: 发现 真凶 是 N gives `发现 :ARG1 (identity-91 :ARG1 真凶 :ARG2 person)`. 声称 X 是 Y gives `identity-91 :ARG1 X :ARG2 Y`. 知道 / 宣布 ... 是 NP gives the same.
+  - 找出 X 为 Y is different. It is `找出 :ARG1 category-noun`, with the noun carrying `:ARG1-of (identity-91 :ARG2 person)`.
+  - Reporting verbs such as 声称 and 表明 often get `:aspect state` in the gold. A topic or "in the X ending" frame is `:topic`, not `:place 中`.
+  - 发现 and 声称 of an unreliable claim: no `:quote` was needed here.
+- **Event nouns, agent nouns, and adjectives.**
+  - Agent nouns are `者`/`人` with `:ARG0-of (event-01)`. Examples: 掌权者 is `者 :ARG0-of 掌权-01 :aspect state` with `:place` on 掌权. 抄袭者 is `者 :ARG0-of 抄袭-01`. 记者 is `identity-91 :ARG2 记者`, with the investigating event under it.
+  - Don't use `have-org-role-91` for 掌权者.
+  - 真凶 stays a plain noun.
+  - Predicative or modifying adjectives and states are events with `:aspect state`: 奇怪-01, 废弃-01, 可疑-01, 不错-01, 特别-01, 真实-01, 所谓-01, 看似-01, 所在-01 (`:ARG1` place, `:ARG0` located entity), 失忆. Use `X :ARG0-of 可疑-01` or `:ARG1-of 废弃-01`. Don't use `:mod adj`, `have-mod-91` or `have-location-91` for these.
+  - A named-person title or occupation is `:ARG1-of (identity-91 :ARG2 noun)`.
+  - Kin are `:ARG1-of (have-rel-role-91 :ARG2 other :ARG3 role-noun)`, or `母亲 :ARG3-of (have-rel-role-91 :ARG2 other)`.
+  - 等 (and others) after a list is `:op N 等` in the `and`. The group noun (一行人, 人) takes `:ARG2-of (include-91 :ARG1 and-list)`. A list of examples inside a general noun also uses `include-91`: `事件 :ARG2-of (include-91 :ARG1 .. :ARG2 .. :ARG3 .. :ARG4 等)`.
+  - Don't write `:mod 等人`.
+  - Existence ("there are two X") is `exist-91 :ARG1 whole :ARG2 thing`. Use it for 游戏 有 N 结局, and for 事件 有 N 犯人. A specification of kinds, with 分别, is `:ARG1-of (identity-91 :ARG2 and ...)`.
+- **Verb senses.**
+  - Default to `-01` for ordinary verbs: 侦破, 掳走, 破案, 指使, 对峙, 抄袭, 交替, 邀请, 通信 as a verb.
+  - Use `-00` only for words unlikely to be in PropBank: 神隐, 失忆, 扣减, 通信, 看似 in some cases.
+  - Known non-01 senses: 作为-02, 协助-02, 需要-02, 下跌-02, 通过-02, 抢-04, 进行-04, 发展-05, 让-02, 结合-02, 组织-02 (organise in a sub-clause).
+  - 来到 and 回到 take the destination as `:ARG1` (来到) or `:ARG1`/`:ARG2` (带到, 回到). Don't use `:ARG2` for 来到.
+  - 让/使 ("let the player X") is `让-02 :ARG0 enabler :ARG1 person :ARG2 event`, and the person is ARG0 of the inner event. The command noun carries `:purpose (event-01 :aspect process)` for its type (对话指令), not `:mod`.
+- **Games and "X 游戏".** The type is `游戏 :topic X`: 足球游戏, 滑板游戏, 拆除游戏. Don't use `:mod`. 调查 types use `:instrument` for the means (俯视图调查) or `:mod` for 3D. Platforms (任天堂DS, NDS) are `:medium (product :name ...)`. A game title is `game :name` with every token, quote marks included. A comparative "N-th highest sales" is `have-degree-91 :ARG1 销量 :ARG2 高 :ARG3 (ordinal-entity :value N)`. A rank is `ordinal-entity :value N`. Don't use `:ord` on 销量, and use `ordinal-entity` for 第二个星期.
+- **Time.**
+  - "N 年前" is `前 :op1 (temporal-quantity :quant N :unit 年)`.
+  - 最终, 最后, 之后, 随即, 当晚, 其实 and 终于 are `:temporal`, but 其实 and 终于 are sometimes `:mod`. Treat 还, 亦, 更, 均, 便, 则, 都 and 共 as `:mod`, and always write them. 均 and 大量 may be `:quant`.
+  - "a week" is `星期 :quant 1 :unit 个`. For "within a time", use `:temporal (内 :op1 时间)`, not `:duration`.
+  - A dated release or announcement puts the `date-entity` on the event, `:temporal`.
+  - 截至 date is `:temporal (截至 :op1 date)`. Don't drop 已.
+  - A number that follows 逾 is `逾-01 :ARG1 noun :quant N`, with `:aspect state`.
+  - Copy numbers exactly from the source.
+- **Names and entities.**
+  - Use `individual-person` for named people. Use the surname-plus-given-name split into two ops when the source separates them. Use the form as written in the source, and don't expand.
+  - `island`, `company` and `country` types work. A compound like 日冲龙平 given as one token stays one op.
+  - 巡警 after a name is part of the name in the gold, not an identity.
+  - Money is `monetary-quantity :value N :unit 円`, with tax as `:ARG2-of (include-91 :ARG1 税)`.
+  - Locatives with a position word, such as 海滩上 or 岛屿上, are `上 :op1 place` under `:place`. 岛上 is a bare `:place`.
+  - A "N 年" pair in a work's description is a `temporal-quantity`.
+  - Unknown possessors: use a bare `thing :refer-person 3rd :refer-number singular`.
+- **Aspect.**
+  - `performance` for completed events, `state` for identity, existence, have, include, knowing and 让.
+  - `process` for 进行 as an event in a description, 解决 phase, 对话 as a type, and 拆除/解除 as a type under `:topic`.
+  - `activity` for 寻找, 调查 and 破解 (investigating or solving). The sub-event after a purpose is `performance`.
+  - Every event needs `:aspect`, including those in modifiers and nested contents.
+  - The gold writes `state` for 声称, 来到 in some contexts, and 作为. Don't over-think it.
+- **Document level.**
+  - Modal: write `(root :modal author)` once per sentence block. Use `author :full-affirmative` for events, including identity events and the head noun events.
+  - For complements of 决定, 协助, 让, 需要 and 能: `(person :full-affirmative modal-event)` and `(modal-event :unspecified complement)`. Don't use `neutral-affirmative` or `partial-affirmative` in these cases. Keep `author :neutral-affirmative` on the command or enabler event.
+  - Temporal: events are placed by narrative order, with `:after` going backward to the previous sentence's main event, and `:overlap` between a main event and its sub-events or states. Use `(document-creation-time :overlap X)` only for present descriptions. Past narrative events hang on a previous event or `document-creation-time :before`. Date nodes are `:before document-creation-time`, with the event `:overlap` the date.
+  - Coref: chain the same person, place, thing or event across sentences with `:same-entity` or `:same-event`. Use `:same-event` for the same atrocity or investigation, and `:subset-of` for members of a group. Chain a recurring noun like 游戏. Don't link names or nodes in a way the graph can't support.
+  - Keep the document level concise: avoid duplicates and contradictory pairs.
