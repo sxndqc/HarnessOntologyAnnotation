@@ -21,7 +21,7 @@ import expdir  # noqa: E402
 
 EXP = expdir.pick()
 STOP = os.path.join(EXP, "logs", "STOPPED")
-MARK = open(os.path.join(HERE, "prompts", "system.md"), encoding="utf-8").read().strip()[:60]
+MARK = "--system-prompt"          # every claude call of run.py has it; the guard's own call does not
 
 
 def usage():

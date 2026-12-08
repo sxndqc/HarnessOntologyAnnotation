@@ -31,7 +31,7 @@ CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
 K, PASSAGE = 10, 5
 TRAIN = os.path.join(HERE, "resources", "training", "training-clean")
 SKIP_DOCS = {"english_umr-0001", "english_umr-0003"}
-DIRS = {"zh": "chinese", "en": "english"}
+DIRS = {"zh": "chinese", "en": "english", "cs": "czech", "arp": "arapaho", "nv": "navajo"}
 COMMON = {":ARG0", ":ARG1", ":ARG2", ":ARG3", ":ARG4", ":ARG5", ":name", ":aspect", ":temporal", ":modal", ":coref"}
 
 
@@ -175,7 +175,7 @@ def retrieved(pool, doc, lang):
 def main():
     os.makedirs(os.path.join(EXP, "prepared", "fewshot"), exist_ok=True)
     report = {}
-    for lang in ("zh", "en"):
+    for lang in [l for l in DIRS if any(n.split("-")[0] == l for n in CONFIG["docs"])]:
         docs = training(lang)
         pname, ptext = passage(docs)
         pool, texts = [], set()                      # a sentence text once, also when a document repeats it
@@ -192,7 +192,7 @@ def main():
             "\n\n".join("### Example %d (%s, sentence %d)\n\n%s" % (k, d, s["index"], show_sentence(s)) for k, (d, s) in enumerate(fx, 1)) + tail)
         report["fixed-" + lang] = [(d, s["index"]) for d, s in fx]
         for name in CONFIG["docs"]:
-            if not name.startswith(lang):
+            if name.split("-")[0] != lang:
                 continue
             doc = umrdoc.load_blind(os.path.join(EXP, "data", "input", name + ".txt"))
             rt = retrieved(pool, doc, lang)

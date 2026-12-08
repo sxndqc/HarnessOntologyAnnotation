@@ -1,8 +1,9 @@
 """Run the conditions of an experiment (experiments/<name>/config.json) with the claude CLI, subscription login.
 
-    python3 run.py --exp trial-sonnet --conds g1-spec,g3-search [--docs zh-0029] [--run t1] [--jobs 6] [--show]
+    python3 run.py --exp full-sonnet --system p1 --conds g1-spec,g3-search [--docs zh-0029] [--run name] [--jobs 6] [--show]
 
-One run = one document in one prompt, instruction, the guideline of
+The system prompt is one of prompts/system/ (p1, p2, p3: three different wordings; everything after it is the same
+in all runs). One run = one document in one prompt, instruction, the guideline of
 the condition (the specification sheet or the full guidelines), the condition's extra material (gold examples), one paragraph on the tools, the search guide, the output format, the document. The model has no
 built-in tool, no settings, no project files; lookups go through mcp_tools.py. The texts of the prompt are in
 prompts/, the material in resources/ (both shared by all experiments); the documents, the per-document material
@@ -26,7 +27,7 @@ import umrdoc  # noqa: E402
 
 EXP = expdir.pick()
 CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
-LANG = {"zh": "Chinese", "en": "English"}
+LANG = {"zh": "Chinese", "en": "English", "cs": "Czech", "arp": "Arapaho", "nv": "Navajo"}
 LOCK = threading.Lock()
 
 
@@ -76,11 +77,11 @@ def check(doc, text):
     return None, report
 
 
-def call(prompt, tools, log, doc_path, timeout):
+def call(prompt, tools, log, doc_path, timeout, system):
     work = tempfile.mkdtemp(prefix="r4-")
     cmd = ["claude", "-p", "--model", CONFIG["model"], "--effort", CONFIG["effort"], "--tools", "",
            "--strict-mcp-config", "--setting-sources", "", "--output-format", "json",
-           "--system-prompt", read(HERE, "prompts", "system.md")]
+           "--system-prompt", read(HERE, "prompts", "system", system + ".md")]
     if tools:
         cfg = os.path.join(work, "mcp.json")
         json.dump({"mcpServers": {"umr": {"command": sys.executable, "args": [
@@ -108,7 +109,7 @@ def call(prompt, tools, log, doc_path, timeout):
 
 
 def one(job):
-    cond, run, name, redo = job
+    cond, run, name, redo, system = job
     if os.path.exists(os.path.join(EXP, "logs", "STOPPED")):      # usage_guard.py: the usage limit was reached
         return
     out_dir = os.path.join(EXP, "runs", cond["name"], run)
@@ -125,7 +126,7 @@ def one(job):
     for attempt in range(3):
         if os.path.exists(log):
             os.remove(log)
-        text, meta = call(prompt, tools, log, doc_path, 3600)
+        text, meta = call(prompt, tools, log, doc_path, 3600, system)
         problem = meta.get("error")
         if text is not None:
             problem, report = check(doc, text)
@@ -147,7 +148,7 @@ def one(job):
     open(base + ".umr", "w", encoding="utf-8").write(umr)
     calls = [json.loads(l) for l in open(log, encoding="utf-8")] if os.path.exists(log) else []
     json.dump({"doc": name, "condition": cond["name"], "run": run, "model": CONFIG["model"], "effort": CONFIG["effort"],
-               "harness": "claude -p", "prompt_chars": len(prompt), "problem": problem, "lookups": len(calls),
+               "harness": "claude -p", "system_prompt": system, "prompt_chars": len(prompt), "problem": problem, "lookups": len(calls),
                "parse": {k: report[k] for k in ("sentences", "sentences_found", "relations")}, "parse_problems": report["problems"],
                "attempts": len(attempts), **meta}, open(base + ".meta.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if os.path.exists(base + ".failed.json"):
@@ -162,7 +163,9 @@ def main():
     ap.add_argument("--exp", help="the experiment folder under experiments/")
     ap.add_argument("--conds", required=True)
     ap.add_argument("--docs", default="")
-    ap.add_argument("--run", default="t1")
+    ap.add_argument("--system", required=True, choices=sorted(f[:-3] for f in os.listdir(os.path.join(HERE, "prompts", "system"))),
+                    help="which system prompt of prompts/system/; the run is named after it unless --run is given")
+    ap.add_argument("--run", default="")
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--redo", action="store_true")
     ap.add_argument("--show", action="store_true", help="print the first prompt and stop")
@@ -175,7 +178,8 @@ def main():
         return
     if os.path.exists(os.path.join(EXP, "logs", "STOPPED")):
         raise SystemExit("logs/STOPPED exists (usage limit reached): remove it to run again")
-    jobs = [(c, a.run, n, a.redo) for c in conds for n in names]
+    jobs = [(c, a.run or a.system, n, a.redo, a.system) for c in conds for n in names
+            if n.split("-")[0] in c.get("langs", LANG)]          # a condition may be limited to some languages
     say("%d runs, %d at a time" % (len(jobs), a.jobs))
     with ThreadPoolExecutor(a.jobs) as pool:
         list(pool.map(one, jobs))

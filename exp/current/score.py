@@ -19,7 +19,8 @@ import scoring  # noqa: E402
 EXP = expdir.pick()
 CONFIG = json.load(open(os.path.join(EXP, "config.json"), encoding="utf-8"))
 DOCS = CONFIG["docs"]
-GROUPS = [("all", DOCS), ("zh", [d for d in DOCS if d.startswith("zh")]), ("en", [d for d in DOCS if d.startswith("en")])]
+LANGS = list(dict.fromkeys(d.split("-")[0] for d in DOCS))
+GROUPS = [("all", DOCS)] + [(l, [d for d in DOCS if d.split("-")[0] == l]) for l in LANGS]
 METRICS = ["comp", "sent", "modal", "temporal", "coref", "jumach"]
 
 

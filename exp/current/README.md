@@ -11,7 +11,8 @@
 
 - `experiments/trial-sonnet/`：新设计的试跑（4 篇、每篇前 25 句、每个条件 1 次），已结束。它当时用的规格、例子、prompt 和
   检索工具存在它自己的 `as_run/` 里，见它的 README。
-- `experiments/full-sonnet/`：全量运行的草稿（中文 15 篇、英文 4 篇，整篇），还没有跑。
+- `experiments/full-sonnet/`：全量运行（中文 15 篇、英文 1 篇、捷克语 4 篇、Arapaho 2 篇、Navajo 1 篇，整篇；
+  每个条件在 3 个系统提示下各跑一次），还没有跑。见它的 README。
 
 模型都是 Claude Sonnet 5.5（effort medium），通过订阅的 `claude -p` 调用，整篇文档放进一个 prompt 一次标完。
 
@@ -54,7 +55,8 @@ gold 例子和检索只用 clean 训练数据，并去掉与测试句相同的�
 
 - `resources/`：`umr_specification.md`（规格清单）、`guidelines-revised/`（修订版完整 guideline）、`guidelines/`（一句话
   guideline）、`propbank/`、`training/`（clean 训练数据）。模型能看到、工具能查到的只有这里的东西。
-- `prompts/`：`system.md`（系统提示）、`instruction.md`（任务指令）、`tools/<工具>.md`（各工具的说明）、
+- `prompts/`：`system/p1.md`、`p2.md`、`p3.md`（三个写法很不一样的系统提示，`run.py --system` 选一个；
+  p1 一句话的身份，p2 一段有经验的语言学家的工作方式，p3 流水线式的操作规则，都不含任何标注规则）、`instruction.md`（任务指令）、`tools/<工具>.md`（各工具的说明）、
   `search_guide.md`（检索说明和示例）、`output_format.md`（输出格式）。
 - `run.py`（运行）、`mcp_tools.py`（工具服务）、`prepare.py`（生成 few-shot 例子）、
   `usage_guard.py`（每 3 分钟读一次订阅使用率，到 80% 终止运行并写该实验的 `logs/STOPPED`）、
@@ -83,6 +85,6 @@ gold 例子和检索只用 clean 训练数据，并去掉与测试句相同的�
 pip install -r requirements.txt
 python3 prepare.py --exp <名字>
 python3 usage_guard.py --exp <名字> &          # 可选
-python3 run.py --exp <名字> --conds all        # 不重跑标了 baseline 的条件
+python3 run.py --exp <名字> --system p1 --conds all   # 每个系统提示跑一遍；不重跑标了 baseline 的条件
 python3 score.py --exp <名字> && python3 search_log.py --exp <名字>
 ```

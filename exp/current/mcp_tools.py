@@ -65,9 +65,9 @@ TOOLS = {
                        "sentence-level graph, alignment, document-level relations) that contain the keywords; sentences "
                        "with more of the keywords come first. Keywords can be words of the text, concepts "
                        "(\"identity-91\"), roles (\":ARG1-of\", \":manner\") or attribute values (\":aspect state\"). "
-                       "language is \"zh\" or \"en\".",
+                       "language is the language of the document: \"zh\", \"en\", \"cs\", \"arp\" or \"nv\".",
         "inputSchema": {"type": "object", "properties": {
-            "language": {"type": "string", "enum": ["zh", "en"]},
+            "language": {"type": "string", "enum": ["zh", "en", "cs", "arp", "nv"]},
             "keywords": {"type": "array", "items": {"type": "string"}, "description": "what to look for"},
             "max_results": {"type": "integer", "description": "how many sentences to return, 1-10 (default 3)"},
             "sentences": SNT}, "required": ["language", "keywords"]},
