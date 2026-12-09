@@ -1,0 +1,50 @@
+- Concepts in Chinese text: write words exactly as segmented. A predicated verb or adjective is `词-01`, using the PropBank sense if one exists, otherwise `词-00` or `词-01`, e.g. `别具一格-01`, `不治身亡-01`, `遇袭-00`. Nouns, modifiers and classifiers are the bare word (`金币`, `人道`, `辆`). Keep multi-character idioms as one concept.
+- Useful PropBank senses: `设计-01` (ARG0 designer, ARG1 thing). `发行-01` (ARG0 issuer, ARG1 thing). `要求-01` (ARG1 thing asked for, ARG2 who is asked). `要求-02` (ARG1 the person asked, ARG2 the requested action). `称-02` (ARG0 claimer, ARG1 claim). For other senses, check `propbank_lookup`.
+- Variable names: Chinese-word nodes get `s<N>x`, `s<N>x2`, `s<N>x3`… Abstract or English concepts get their first letter: `s<N>n` for name, `s<N>d` for date-entity, `s<N>h` for have-…, `s<N>i2` for identity-91, `s<N>a` for and, `s<N>c` for country.
+- Numbers with classifiers or units go directly on the noun: `(金币 :quant 3 :unit (美元))`, `(工作者 :quant 7 :unit (名))`, `(货车 :quant 1 :unit (辆))`. Ordinals ("第一辆车", "第三次") are `:ord (ordinal-entity :value 3 :unit (辆))`. "约 100" is `:quant (约 :op1 100)`. Vague quantities such as 多种, 许多, 部分 go under `:quant (多种)` or `:mod (部分)`.
+- Measured amounts use quantity concepts: distance → `distance-quantity :quant 1.6 :unit (公里)`. Earthquake magnitude → `seismic-quantity :quant 7.2`. Durations ("两天", "一小时") → `temporal-quantity :quant 2 :unit (天)`.
+- Relative-time words are concepts with `:op1` and hang under `:temporal`: `(后 :op1 event)`, `(时 :op1 event)`, `(期间 :op1 …)`, `(截至 :op1 date-entity)`, `(至 :op1 …)`.
+  - "事发前3天" → `:temporal (temporal-quantity :quant 3 :unit (天) :mod (前 :op1 (事发-01)))`.
+  - Plain time adverbs (今后, 当时, 立刻, 事先, 次年) are `:temporal (词)`.
+- Dates: `(date-entity :year 2024 :month 4 :day 1)`. Add `:dayperiod (晚)` and clock time `:time "7h58m09s"` inside it. Attach the date with `:temporal`.
+- Copula 是 linking two referents (X 是 Y) → `identity-91` with `:ARG1` X and `:ARG2` Y. Also use `identity-91` for appositions and alternate names: "英语：three-dollar piece" or "简称 UNRWA" → `:ARG1-of (identity-91 :ARG2 (unrwa))`, with the foreign name as a lowercase hyphenated concept.
+- 有 / 存在: when it means "there is" or presents something new, use `exist-91` (ARG1 location, ARG2 theme). Possession is `have-91` (ARG1 possessor, ARG2 possessum). "X 的 Y" is `(Y :possessor X)`. For part–whole relations ("车队的工作者", "加沙南部"), use `:part` or `:part-of`.
+- Clause linking:
+  - 并 / 和 / 及 / "不但…而且" → `and`.
+  - A sequence of events (随后, 然后, 后续, "X…，Y 随即…") → `consecutive`, with `:op1`, `:op2`, ….
+  - 但 / 虽然…但 → `but-91`: the first clause is ARG1 (op1), the 但 clause is ARG2 (op2).
+  - 而 / 则 between two parallel subjects → `contrast-91`.
+- Cause and purpose:
+  - 因 / 由于 / 因为 → `:cause` or `:reason` on the main event.
+  - 致使 / 导致 used as the main verb: `导致-01`, or `have-cause-91` (ARG1 effect, ARG2 cause).
+  - 为了 / 以便 / 用以 → `:purpose`.
+  - 用 X / 以 X → `:instrument` or `:manner`.
+- Named entities: put one `:opN` per segmented token, dropping the separator "·": `(person :name (name :op1 "詹姆斯" :op2 "巴顿" :op3 "朗埃克"))`, `(international-organization :name (name :op1 "世界" :op2 "中央" :op3 "厨房"))`.
+  - Types: 美国 / 以色列 → `country`; 国会 / 铸币局 → `government-organization`; 国防军 / 哈马斯 → `armed-organization`; 加沙 / 加沙地带 → `local-region`; 东部 → `country-region`; 联合国 bodies → `international-organization`; 中横公路 → `road`.
+  - A modifier country goes inside: `(铸币局… :possessor (country 美国))`.
+- People in roles: party or office titles use `have-org-role-92` (ARG1 holder, ARG2 organization, ARG3 title), e.g. `(法官 :ARG3-of (have-org-role-92 :ARG2 (国际法院…)))`. Family relations such as 妻子 use `have-rel-role-92` (ARG3/ARG4 role words). Never write the -91 versions.
+- Pronouns are `person` (or `thing`) with `:refer-person` / `:refer-number`: 我们 → `(person :refer-person 1st :refer-number plural)`. 他 / 其 → `3rd singular`. 咱…大家 → `incl`.
+- Negation: 不 / 没 / 未 give `:polarity -` on the event, and that event gets `full-negative` in the modal list. 难得 / 很少 → `partial-negative`. "再也没有出现过" → full-negative.
+- Degree words:
+  - 非常 / 很 / 最 / 太 / 最为 → `:degree intensifier` on the property (or keep the word as `:mod (最为)`).
+  - Manner adverbs (清楚, 精确, 直接) → `:manner`.
+  - 一致, 全面, 一度, 均 → `:mod`.
+- Aspect:
+  - Completed past single events (宣布, 发生, 身亡, 命中, 通过) → `performance`.
+  - Ongoing actions (正在…, background "提供…援助" during an attack) → `activity`.
+  - Attempted or unfinished actions (计划 … 供应, 继续逃命) → `endeavor`.
+  - Permanent properties, 是 / 有 / 位于 / 来自 / 负责 → `state`.
+  - Generic or repeated actions → `habitual`.
+  - Give every eventive node an aspect, including nested ones (`武装-01`, `救援-01`).
+- Modal list:
+  - Start each sentence with `(root :modal author)`.
+  - Then give every event `(author :full-affirmative e)`, or full-negative / partial-negative as described above. Embedded events of quoted speech or reports (指出, 称, 报告, 表示) are also given under author full-affirmative, unless they are negated.
+  - Hedged belief verbs such as 认为 / 以为: the belief content may be partial-affirmative.
+- Temporal list; reading `(A :before B)` = B before A:
+  - Past events: `(document-creation-time :before e)` for the main event of each sentence.
+  - Timeless descriptions, e.g. what a coin shows or someone's nationality: `(present-reference :overlap e)`.
+  - Explicit date: `(date :contained e)`.
+  - Inside a sentence, link the main event to its subordinate events with `:after`, `:before` or `:overlap`, following the real order: "X 后 Y" means Y is after X; a 时 clause overlaps.
+- Coreference across sentences: when an entity or event is mentioned again (the same coin, organization, attack, or "事件" = the earlier "空袭"), add `(earlier :same-entity later)` or `:same-event`. For "the first/second attack" against "this attack (all three)", use `(part :subset-of whole)`.
+- Quoted speech: the quoted clause is ARG1 of the speech verb (表示-01, 称-02, 写道-01), and its top node may carry `:quote` pointing to the speech event.
+- Headings or fragments of a single noun (e.g. "争议：") are just `(s8x / 争议)`.

@@ -1,0 +1,41 @@
+- Concepts in Chinese text are the words as segmented (`牌坊`, `贞孝节烈`, `银两`). Do not translate them into English. Write a predicate as `<word>-NN` and check the sense with propbank_lookup. A predicate with no PropBank entry is `<word>-00`, e.g. `考查-00`, `染疫-00`, `送院-00`, `温书-00`, `撰-00`.
+- Senses that came up: `认为-01` (ARG0 thinker, ARG1 belief); `表示-01` (ARG0 speaker, ARG1 message, ARG2 hearer, e.g. 对维基新闻 = ARG2); `指-02` (claim, point out); `说-01`; `发现-01`; `影响-01` (ARG0 thing causing the effect, ARG1 thing affected). Use the sense with your annotation's actual arguments in mind.
+- Noun copula 是 / 为 ("X 是 Y"): use `identity-91` with ARG1 = X and ARG2 = Y, even when Y is a category ("X 是 中国古代的文化产物"). "X 为 Y 的一种" is also `identity-91`. Give identity-91 `:aspect state` and a temporal parent, usually `(document-creation-time :overlap ...)`.
+- Thetic 有 / 存在 ("place 有 N"): use `exist-91` with ARG1 = location and ARG2 = theme. Possession 有: use `have-91` with ARG1 = possessor and ARG2 = possessum.
+- 位于 is an event `位于-01` (ARG0 thing, ARG1 place), `:aspect state`. When it modifies a noun, write it inverse: `(牌坊 :ARG0-of (位于-01 :ARG1 (county :name ...)))`.
+- 因为/由于 X，所以 Y: `(have-cause-91 :ARG1 Y :ARG2 X)`, with the whole construction as root. "因 X 而 Y": put `:cause X` on Y.
+- 虽然 X，但 Y and 但(是) between clauses: `but-91` (or `and-contrast`) with the main/contrastive clause as the second argument. Clause-initial 但 with no first clause: `but-91` with only ARG2.
+- Coordinated clauses (，并，又，而，lists of events): `and` with `:op1`, `:op2`, .... Sequences (然后，于是，最后): `consecutive`. Use `:snt1`/`:snt2` under `multi-sentence` only when one line holds two sentences joined by 。.
+- Numeral + classifier: `:quant` is the number and `:unit` is the classifier concept, e.g. `(牌坊 :quant 1 :unit (座))`, `(人 :quant 1 :unit (位))`, `(事 :quant (此) )`. Always keep the classifier as `:unit`. Write Arabic numbers as digits (`:quant 10`).
+- Durations are `temporal-quantity` with `:quant` and `:unit` (小时/年/分钟). Measurements: `(雨量 :quant 158.1 :unit (毫米))`. Money: `monetary-quantity`.
+- Dates: `(date-entity :day 7)`, `(date-entity :weekday (星期五) :dayperiod (下午))`, clock times as `:time` inside date-entity (e.g. 23h44m). A plain year can go directly on the event as `:year 2015`. Era words (清代，明代，古代，封建时代) are `:temporal (清代)`.
+- "X 后 / X 前 / 直至 X" as time clauses: `:temporal (后 :op1 X-event)` or `:temporal (X-event :mod (后))`.
+- "每…/ N 年一遇": `rate-entity-91` (ARG1 quantity, ARG3 interval as a temporal-quantity), or `:frequency`.
+- Superlative 最高: `(X :ARG1-of (have-degree-91 :ARG2 (高) :ARG3 (最)))`. Add `:range`/ARG5 for "以来" or the reference set.
+- Degree adverbs 非常, 十分, 很, 更 and 略: `:degree (非常)` on the predicate. Other adverbs (亦，仍，已经，均，还，同样，又，都，其实) are `:mod (word)`.
+- Negation 不/没(有)/未/无需: `:polarity -` on the event, and full-negative in the modal list (author :full-negative event). 无法 (cannot) also makes the event full-negative.
+- Modal adverbs (可能，似乎，可): give the event neutral-affirmative. 必须/需要/要 (deontic): also mark the event's modal strength.
+- Named entities: country 中国; city 香港/深圳/成都/台北市; province 湖南省; county 金门县; city-district 罗湖; university 中大/城大/香港中文大学; station 黄大仙站; building 黄大仙中心; newspaper 维基新闻/厦门晚报; festival 圣诞/元旦; natural-disaster 台风苏拉; government-organization 港府/医管局/礼部; individual-person or person for personal names (阿耀，徐世昌). Give each segmented word of the name its own `:opN`.
+- Titles: `(person :name ... :ARG1-of (have-org-role-92 :ARG2 (organization/government-organization) :ARG3 (司长)))`. Use 92, never 91. Kin and colleague words (家属，同乡，同事): `have-rel-role-92` (ARG1 = the anchor person, ARG2 = this person, ARG4 = the relation word).
+- Pronouns 他/其/我/我们: write the pronoun as a concept (`他`) or `person`, with `:refer-person` and `:refer-number` (`3rd`, `singular`). If the antecedent is in the same sentence, reuse its variable. If it is in an earlier sentence, add `:same-entity` in the coref list.
+- Reported speech: under 表示/说/直言/指, the content is ARG1. For direct quotes in “…”, you may link it with `:quote`. The speaker becomes the conceiver: `(author :full-affirmative speaker-event)` and `(speaker-person :full-affirmative quoted-event)`. Do the same for 认为: the thinker is the conceiver of the belief.
+- Possession 的 (妇女的贞操, 女子的自由): use `:possessor`, e.g. `(自由 :possessor (女子))`. Purpose 用于/为了/用以: `:purpose`. Beneficiary 为 X 建: `:affectee X`. 在 place: `:place`. Parts: 中国各地 is `(各地 :part-of (country 中国))`.
+- 等 after a list: put the items under `and`. Optionally wrap them as `(X :ARG2-of (include-91 :ARG1 (and ...)))`.
+- 如 / 例如 at the start of an example sentence: `have-example-91` (ARG2 = the example event).
+- Aspect:
+  - `performance`: completed single events (建，发现，废除，访问，启动).
+  - `state`: 认为，是，有，位于，看重，喜欢 and negated states.
+  - `habitual`: repeated or generic events (常用，"五百年一遇").
+  - `activity`: ongoing events (实行，排洪).
+  - `process`: events still in progress or not yet bounded.
+  - Every event node needs `:aspect`, including events nested in modifiers (`表扬-01`, `拨发-01` inside a noun phrase).
+- Temporal list:
+  - Every event needs one triple. For past events in narrative or history write `(document-creation-time :before e)`. For general truths and current states write `(document-creation-time :overlap e)`.
+  - Order events within a sentence with `(e1 :after e2)` / `(e1 :before e2)` (B is after/before A).
+  - If the sentence has a date or time node, anchor the event to it: `(s7r :contained s7x)`, and give the date its own parent `(document-creation-time :before s9d)`.
+  - Generic habitual events: `(present-reference :overlap e)`.
+- Modal list: write `(root :modal author)` once per sentence. Then write `(author :full-affirmative e)` for every event the author asserts, including events nested inside noun phrases.
+- Coref list:
+  - The same thing repeated across sentences (贞孝节烈牌坊 again and again, 阿耀 / 他, the same county): `(first-mention :same-entity later)`.
+  - A more specific or partial group: `(member :subset-of set)`.
+  - The same event mentioned again: `:same-event`.

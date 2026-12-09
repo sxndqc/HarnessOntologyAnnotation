@@ -1,0 +1,40 @@
+- The notes below come from gold annotations of Chinese Wikipedia and news texts. Where the gold differs from the specification on a form, follow the specification (for example `have-org-role-92` and `:part-of`), but keep the gold's way of structuring the graph.
+- **Concepts.** Use the Chinese word exactly as written, without translating it: `(s1x / 电视台)`, `(s3x2 / 现时)`. Look verbs up with propbank_lookup (zh). Many common verbs have senses: 设-01 (ARG1 the thing set up, ARG3 its location: 总部设于X), 播放-01 (ARG0 the broadcaster, ARG1 the programme), 表示-01 (ARG0 speaker, ARG1 message, ARG2 the party told: 对X表示), 认为-01, 申请-01 (ARG0 applicant, ARG1 what is applied for, ARG2 the body applied to: 向X申请), 控制-01, 批-01. A verb with no entry gets `-00` (告吹-00, 回放-00, 考查-00).
+- **Function words.** Adverbs such as 亦, 也, 又, 仍, 再次, 重新, 一直, 曾, 已经 and 主要 are kept as `:mod` nodes carrying their word. A determiner such as 该, 此 or 这 is a `:mod` of its noun: 该台 → `(x / 台 :mod (y / 该))`.
+- **Numbers and classifiers.** For numeral + classifier + noun, put the number as `:quant` (in digits) and the classifier as `:unit`: 一间收费电视台 → `(x / 电视台 :quant 1 :unit (u / 间) ...)`; 两条频道 → `:quant 2 :unit (u / 条)`. Convert Chinese numbers to digits: 925万加元 → `(m / monetary-quantity :quant 9250000 :unit (u / 加元))`; 半小时 → `:quant 0.5`. A vague quantity (一些, 数千, 几, 大部分, 所有) is a concept under `:quant`.
+- **Copula 是/为.** "X 是/为 Y" is usually `identity-91` (ARG1 X, ARG2 Y, `:aspect state`). The gold also uses it for apposition and for "简称/即" equations: `X :ARG1-of (identity-91 :ARG2 Y)`. A person's title or job (商人, 编者) can be given the same way.
+- **Clause chains.** When clauses are joined only by commas or 并/并且/而, the root is `and` with `:op1`, `:op2`, … A shared subject is the same variable re-used in each clause.
+- **Contrast 但/但是/然而.** Use `but-91` (ARG1 the first clause, ARG2 the 但 clause); the gold uses it in Chinese even though the tool's list discourages it for English.
+- **Cause and reason.** 因为/由于/有见于…所以/因此 → `have-reason-91` or `have-cause-91`, with ARG1 the result clause and ARG2 the cause.
+- **Concession and exception.** 尽管/虽然 → `have-concession-91`, or `:concession` on the main event. 除了X外, Y → `subtract-91` (ARG1 Y, ARG2 X).
+- **Purpose.** 以/为了/用以 VP → `:purpose` on the main event.
+- **Time words.** 后/以后/之前/内/起/初期 take the event or date as `:op1`: 改组后 → `:temporal (x / 后 :op1 (y / 改组-01))`; 截至2024年2月 → `:temporal (x / 截至 :op1 (d / date-entity :year 2024 :month 2))`.
+- **Dates.** A date is `(d / date-entity :year 1982)`, plus `:month`, `:day`, `:season`, `:weekday` and `:time`. 同年 re-uses the variable of the earlier date in the sentence. Relative time words (当年, 当时, 现时, 后来, 随后, 同时) are lexical concepts under `:temporal`.
+- **Frequency.** 每天 alone → `:frequency (x / 每天)`. 每天两次 → `:frequency (r / rate-entity-91 :ARG1 2 :ARG2 (t / temporal-quantity :quant 1 :unit (u / 天)))`.
+- **的-phrases.** A possessive X的Y → `Y :possessor X`. A descriptive X的Y → `Y :mod X`. A relative clause [VP]的Y → `Y :ARG0-of/ARG1-of (VP-event ...)`: 由章建国创办的公司 → `(c / company :ARG1-of (x / 创办-01 :ARG0 (p / individual-person ...)))`.
+- **Medium and place.** 以普通话/以卫星技术 → `:medium` (a language is `(l / language :name (n / name :op1 "普通话"))`). Nested places use `:part-of`: 卑诗省大温哥华地区的列治文 → `(city :name 列治文 :part-of (local-region ... :part-of (province ...)))`. Other locations of events and entities use `:place`.
+- **Named entities.** The name's `:opN` follow the word segmentation, one per token: "新" "时代" "传媒" "集团". Use these types:
+  - TV stations and companies: `company`.
+  - Regulators and government bodies (CRTC, 礼部): `government-organization`.
+  - Armies: `military`.
+  - 中国 → `country`; 香港 and 台湾 → `country-region` (香港 sometimes `city`); 卑诗省 → `province`; streets → `road`; malls → `building`.
+  - Programmes and channels: `broadcast-program` or `show`; festivals: `festival`; named operations: `war`; people: `individual-person` or `person`.
+  
+  A full name and its abbreviation in parentheses are two nodes linked by `identity-91`.
+- **Roles.**
+  - An office or title is `have-org-role-92`: `(person :ARG1-of (have-org-role-92 :ARG2 org :ARG3 (r / 主席)))`.
+  - A kinship or personal relation is `have-rel-role-92`: 章建国（章小蕙之父）→ `(p / individual-person :ARG1-of (h / have-rel-role-92 :ARG2 (p2 ...) :ARG3 (r / 父)))`.
+- **Superlatives.** 最大/最高 → `(x :ARG1-of (h / have-degree-91 :ARG2 (y / 大) :ARG3 (z / 最)))`. An intensifier word such as 非常, 十分 or 很 is kept as a lexical `:degree` node.
+- **Lists ending in 等.** X、Y等语言 → `(x / 语言 :ARG2-of (i / include-91 :ARG1 (a / and :op1 X :op2 Y :op3 (z / 等))))`. Lists introduced by 包括 or 例如 can use `:example`.
+- **Pronouns.** 他, 其 and 之 are `(p / person :refer-person 3rd :refer-number singular)`, or `thing` for a non-human referent. 我们 is `person :refer-person 1st :refer-number plural`.
+- **Aspect.**
+  - `habitual`: regular or ongoing activities such as broadcasting, serving or airing programmes.
+  - `state`: stative predicates, copulas, 是/有/限于/不同, perception and belief (认为, 见).
+  - `performance`: completed single events (创办, 获, 申请, 批准, 宣布, 收购, 迁至, 启播).
+  - `endeavor`: plans (计划).
+  - `process`: an unrealized event embedded under 计划/申请/允许 (售, 收购, 创办).
+  - `activity`: ongoing undirected events (维持, 控制 as an ongoing state).
+- **Temporal triples.** Anchor the main event of each sentence to `document-creation-time`. Past events use `(document-creation-time :before X)`; present states (现时, 设有, 是) use `(document-creation-time :overlap X)`. When a sentence has a date-entity, also write `(date :overlap event)`. Chain the other events of the sentence to the main one with `:overlap`, `:before` or `:after`.
+- **Modal triples.** Give every sentence `(root :modal author)` and `(author :full-affirmative X)` for each asserted event. A negated event takes `full-negative`. 可/可能/可以 → `neutral-affirmative` (接收 "可于全国接收"; 追溯 "历史可追溯至"). 难以/无法/不能 → `partial-negative` or `full-negative`.
+- **Coreference.** Keep a full chain of `:same-entity` links for the main recurring entity across sentences: each mention links to the previous one (城市电视 ← 该台 ← 城市电视 …). Do the same for recurring organizations (CRTC, 当局) and places. A repeated event (申请 → 申请获批) is linked with `:same-event`. When a set later covers earlier members (两项交易, 两台), link each earlier member with `(member :subset-of set)`.
+- **Quoted speech.** The content of reported speech goes under the speech verb as ARG1, or as `:quote` for a direct quotation.

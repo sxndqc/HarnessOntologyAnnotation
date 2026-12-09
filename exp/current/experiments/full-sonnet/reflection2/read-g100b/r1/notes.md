@@ -1,0 +1,66 @@
+- Concepts are the Chinese words as segmented in the input. Verbs take `词-NN` from the zh PropBank: look the sense up, e.g. 通过-03 "pass a test", 通过-01 "pass a law", 表示-01 "say". If the verb has no entry, write `词-00`. Nouns, adjectives and adverbs are bare words (时装, 重大, 曾, 也, 都, 才, 同样). Keep these adverbs as `:mod` nodes on their event.
+- Pronouns. 他/她 is `(x / individual-person :refer-number singular :refer-person 3rd)`. 我们 is `(person :refer-person 1st :refer-number plural)`. 咱/大家 (inclusive) is `:refer-person incl`. Do not give a pronoun a `:name`.
+- Named persons are `individual-person`. A transliterated foreign name joined by "·" is one `:op1` ("海蒂·克隆"). Other names get one `:opN` per segmented token: 中国 人民 解放军 军乐团 gives "中国" "人民" "解放军" "军乐团".
+- Entity types the gold uses:
+  - 解放军/军乐团: `armed-organization`
+  - 全国政协, 全国人大常委会: `political-organization` or `government-organization`
+  - 国务院, 中央气象署: `government-organization`
+  - companies (惠普公司, 欧莱雅): `company`
+  - other types: 美丽佳人 `magazine`, 中国艺术报 `newspaper`, 国歌法 `law`, a TV show `show`, festivals `festival`, awards `award`, roads `road`, 梵蒂冈 `country`, 花莲县 `county`, 台湾 `region`.
+- Dropped subject (pro-drop): if a clause has no overt subject but the actor is clear, add `(sNi / implicit-argument)` as the ARG0/ARG1. Reuse that variable inside the sentence, and corefer it to the earlier mention at document level.
+- Office or title held in an organization: hang it on the title noun as `(title-noun :ARG3-of (h / have-org-role-92 :ARG2 org))`. Examples: 委员, 团长, 主席, 总监 :ARG3-of … :ARG2 (political-organization :name 全国政协). If several titles share one organization, reuse the same have-org-role node. The verb 任/担任/出任/当选 takes the title noun as ARG1 and the person as ARG0. 任 means holding an office: `:aspect state`.
+- Appositives and lists of descriptions about a person (于海，山东日照人，指挥家，…) are an `and` with one `identity-91` per description: ARG1 the person (re-entrant), ARG2 the description, `:aspect state`. 是/为 "X is Y" is also `identity-91`.
+- Place of origin, "山东 日照 人": `(人 :place (city :name 日照 :place (province :name 山东)))`.
+- 有:
+  - possession (每队有预算) is `have-91`: ARG1 possessor, ARG2 possessum, `:aspect state`.
+  - existence or location ("高密只有8个名额", "国歌中有…") is `exist-91`: ARG1 location, ARG2 theme.
+  - purpose "有…时间完成作品": `:purpose (完成-01 …)`.
+- Quantity and classifier. 8 个 名额 is `(名额 :quant 8 :unit (个))`. Classifiers 位, 名, 款, 个, 辆, 份, 所, 次 are always a `:unit` node, and 一 + classifier is `:quant 1 :unit …`. Vague quantifiers are concept nodes: `:quant (一些)`, `(许多)`, `(所有)`, `(几十)`.
+- Money is `(monetary-quantity :quant 50000 :unit (美元))`. Convert 五万 to digits. Durations: `(temporal-quantity :quant 10 :unit (年))`. Age, "13岁的于海": `:age (temporal-quantity :quant 13 :unit (岁))`.
+- Ordinals. 第十一届/第29次 is `:ord (ordinal-entity :value 11 :unit (届))`. 第一 is `:ord (ordinal-entity :value 1)`.
+- Dates are `(date-entity :year 2013 :month 1 :day 24)` under `:temporal`. Clock time goes inside the date-entity as `:time`.
+- Relative-time words (之后, 当时, 从小, 事先, 翌年, 近年来, 早前, 最后) are bare `:temporal` nodes.
+- Clausal time words: "X后", "X之前", "X时", "X期间" are `:temporal (后 :op1 X-event)`, where 后/之前/时/期间 is the concept and the event is its `:op1`.
+- Spans, "1990 年 至 2011 年 7 月 间": `:duration (between :op1 date :op2 date)`.
+- Noun modifiers:
+  - possessive 的 is `:possessor`.
+  - attributive nouns and adjectives are `:mod`.
+  - topic nouns are `:topic` (语录歌: `(歌 :topic (语录))`; 音乐比赛: `(比赛 :topic (音乐))`).
+  - relative clauses attach the verb to the head noun with `:ARG0-of`/`:ARG1-of`, e.g. 由惠普公司提供的科技: `(科技 :ARG1-of (提供-01 :ARG0 company))`.
+- Lists ending in 等 and examples: write `:example (and :op1 A :op2 B :op3 (等))` on the general noun, e.g. 民族乐器 (竹笛、口琴、二胡等). Keep 等 as its own last `:opN`.
+- Clause linking:
+  - plain coordination (、, 并, 及, 和 between clauses) is `and`.
+  - temporal succession (先…后, 之后, 结果, 从此, "…，并…") is `consecutive`.
+  - 但/但是/却/不过/虽然…但 is `but-91`: ARG1 the first (concessive) clause, ARG2 the 但-clause.
+  - 因/因为/由于/鉴于…(而) is `have-reason-91`: ARG1 the result, ARG2 the reason. Or put `:reason` on the main event.
+  - 凭借 X gives `:reason (凭借-01 :ARG1 X)`.
+  - 为了/用作 gives `:purpose`.
+- Negation. 不/未/没/没有/非 is `:polarity -` on the event. At document level that event gets `(author :full-negative e)`. If the reason clause is also negated, it is full-negative too.
+- Modal verbs.
+  - 须/必须/要 (obligation) is a node `须-01`: ARG0 the obliged person, ARG1 the event. At document level the gold writes `(author :full-affirmative person)`, `(person :full-affirmative 须-node)` and `(须-node :unspecified event)`.
+  - 可/可以/能 (possibility or permission): no node. Mark the event `(author :neutral-affirmative e)`.
+  - 希望 (hope): the hoping event is neutral-affirmative.
+  - 会 (future/habitual): no node.
+- Aspect choices:
+  - `state`: identity/have/exist-91, 喜欢, 知名, 享受, 任/担任 an office, 须-01, 认为, 希望.
+  - `performance`: completed single events (毕业, 考入, 出生, 获得, 宣布, 表示, 提出, 批准).
+  - `habitual`: repeated or regular events (连续十年提出, 经常).
+  - `process`: nominalized ongoing activity (立法, 淘汰, 豁免 inside a noun phrase).
+  - `activity`/`endeavor`: rare in the gold.
+- Document-level temporal:
+  - Each sentence's main event: `(document-creation-time :before main)` for narrated past. Use `:overlap` for present states, e.g. a description of a TV show or "现任".
+  - If the sentence has a date: `(date :overlap event)`.
+  - Every other event gets placed against the main event or its neighbor: `:overlap` (same time), `:before`/`:after`. Remember B is the event placed against A: `(A :before B)` means B is before A.
+  - "X后 Y": `(X-后-node :overlap Y)` or `(Y :after X)`.
+- Document-level modal: for each sentence, `(root :modal author)` once. Then `(author :full-affirmative e)` for every event, including events inside relative clauses and identity/have/exist-91. Use the negative or neutral values per the rules above.
+- Coref:
+  - chain each re-mention of the protagonist to its previous mention: `(s1i3 :same-entity s2i2)`, `(s2i2 :same-entity s3i3)`, …
+  - also corefer repeated places, organizations, magazines and groups, e.g. 设计师 across sentences, or 评审们.
+  - a pronoun or 此 referring to an earlier event, e.g. 为此 → `:reason (thing :refer-person 3rd :refer-number singular)`, is `:same-event` with that event.
+- Small cases:
+  - 毕业于 X is `毕业-01 :ARG1 X`.
+  - 出生于 is `出生-01`, with the place as `:place` and the date as `:temporal`.
+  - 在…会上 is `:place (会上)` or `:place (上 :op1 (会))`.
+  - In the passive 被 X 评/聘/授予 Y, X is ARG0 and the patient is ARG1/ARG2.
+  - Reported speech 表示/称/认为: the content clause is ARG1.
+  - A headline-like fragment, e.g. "争议：", is a single concept node.
