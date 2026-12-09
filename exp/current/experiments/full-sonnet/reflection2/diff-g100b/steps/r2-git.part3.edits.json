@@ -1,0 +1,122 @@
+[
+ {
+  "op": "modify",
+  "why": "Runs used individual-person + refer attributes in news doc; gold person",
+  "old": "- A named person is `person` or `individual-person` with `:name`. The biographies used `individual-person`, and the news document used `person`.",
+  "new": "- A named person is `person` or `individual-person` with `:name`. Biographies use `individual-person`. News documents (the 梵蒂冈 / 方济各 news) use `person`: both runs wrote individual-person there and lost every match. Never put `:refer-person`/`:refer-number` on a named person.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Runs created a new pronoun node instead of re-entrancy",
+  "old": "",
+  "new": "- A pronoun (他/她/其) that refers to someone mentioned earlier in the SAME sentence is that person's variable again, not a new node: 方济各于2013年当选教宗，他一直试图… → `试图-01 :ARG0 s12p`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Runs used ARG1 person / ARG2 event and :place; gold ARG1 event and :condition",
+  "old": "",
+  "new": "- 允许 + event: `允许-01 :ARG1 EVENT` (the permitted event; the person allowed is the agent inside it): 神父被允许为伴侣祝福 → `(允许-01 :ARG1 (祝福-01 :ARG0 神父 :ARG1 伴侣))`. 在某些情况下 → `:condition (情况 :mod (某些))`, never `:place`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Gold used 结合-01 ARG1 伴侣 where runs used bare 结合 :mod",
+  "old": "- Nouns with no roleset stay bare nouns: 考究, 分析, 缓和, 祝福 (as a modifier: `仪式 :mod (祝福)`), 结合 (民事结合 → `(结合 :mod (民事))`).",
+  "new": "- Nouns with no roleset stay bare nouns: 考究, 分析, 缓和, 祝福 (as a modifier: `仪式 :mod (祝福)`), 结合 in 民事结合 → `(结合 :mod (民事))`. But 同性伴侣结合 (the couple unite) → `(结合-01 :ARG1 (伴侣 :mod (同性)))`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Runs used :mod/:place where gold used :topic",
+  "old": "",
+  "new": "- More `:topic` cases from the news gold: 道德考究 → `(考究 :topic (道德))`. 在X方面 → `:topic X` (新声明在…教义方面仍然坚定 → `(坚定-01 :ARG1 (声明 :mod (新)) :topic (教义 …))`, with no 方面 node and ARG1, not ARG0). 在这个问题上的立场 → `(立场 :topic (问题 :mod (这个)))`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Gold kept 非 and 一 as nodes",
+  "old": "",
+  "new": "- 非 + adjective is kept as a node: 非传统伴侣 → `(伴侣 :mod (非 :mod (传统)))`, not `传统 :polarity -`. When the numeral is its own token (一 男 一 女), write it as a node: `(男 :quant (x / 一))`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Runs nested 婚姻 inside exist-91 as ARG1 of 视",
+  "old": "",
+  "new": "- 视X为Y → `(视-01 :ARG0 viewer :ARG1 X :ARG2 Y)`: 视婚姻为一男一女之间 → `(视-01 :ARG0 梵蒂冈 :ARG1 (婚姻) :ARG2 (exist-91 :ARG1 (之间 :op1 …)))`. This exist-91 has no ARG2 and no aspect.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Runs added :mod 却/亦 and an outer and; gold has neither",
+  "old": "- 而 contrasting two clauses, and 但…却 between two parallel statements (X 不是罪，但 Y 却是) → `contrast-91` (ARG1, ARG2).",
+  "new": "- 而 contrasting two clauses, and 但…却 between two parallel statements (X 不是罪，但 Y 却是) → `contrast-91` (ARG1, ARG2). Under contrast-91, 却 gets NO `:mod` node, and 亦 in a negated rule gets none either. If the 而 clause holds two rules, ARG2 is `(and :op1 … :op2 …)`, and contrast-91 is the direct ARG1 of the reporting verb. Keep 性行为 as one node.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 added 须-01; run 2 put but-91 inside 表示",
+  "old": "",
+  "new": "- In news, 必须 / 应该 inside a reported statement (文件指出，神父必须…做出决定) gets NO node: `(指出-01 :ARG1 (决定-01 :ARG0 神父 …))`. 须-01 is only for programme-rule texts. When 但 joins two statements by different speakers (梵蒂冈表示…，但该文件指出…), the root is `(but-91 :ARG1 表示-01 :ARG2 指出-01)`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Runs used state/habitual where gold used performance and vice versa",
+  "old": "",
+  "new": "- News aspect in the gold: 重申, 宣布, 批准 → performance. 祝福-01 as a single permitted or forbidden act (神父可以祝福 / 不能祝福) → performance. 不应该被要求 → 要求-02 performance. Negated 没有改变 (立场) → state. Write `执行 … 通常` as `:mod (通常)`, not `:frequency`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Runs added quant 1 unit 种; gold none",
+  "old": "",
+  "new": "- 一种X meaning \"a kind of X\" (祝福是一种…仪式) gets no :quant and no :unit: `(仪式 :mod …)`. 在天主教堂，祝福是… → `(祝福 :place (教堂 :mod (天主)))`, placed on the subject.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 built have-org-role-91 as ARG1 of 当选",
+  "old": "",
+  "new": "- 当选 / 任 a title with no organization named (当选教宗): the bare title is ARG1, `:ARG1 (教宗)`. Never make have-org-role-91 itself the ARG1.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Runs used :purpose / 吸引-02",
+  "old": "",
+  "new": "- 吸引X进入Y → `(吸引-01 :ARG1 (X :ARG0-of (进入-01 :ARG1 Y)))`, not :purpose and not 吸引-02 ARG2.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 used :snt on a single comma-joined sentence",
+  "old": "",
+  "new": "- `:snt1`/`:snt2` under `and` only when the line holds two sentences split by 。. Clauses joined by a comma use `:op1`/`:op2`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Run 2 used :quote-of and a double ARG0; gold marks quotes with :quote",
+  "old": "",
+  "new": "- A quote whose reporting is implied by 宣布 (宣布了这一变化，“人们不应该阻止…”) → `(implicit-predicate :ARG0 speaker :ARG1 (or …))`, and each quoted event carries `:quote <implicit-predicate>`. Never use `:quote-of` on 宣布. Scare-quoted words (上帝不能“祝福罪恶”) → on that event, `:quote (q / quote :content \"祝福罪恶\")`. 这一变化 → `(变化 :mod (这) :quant 1)`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ }
+]

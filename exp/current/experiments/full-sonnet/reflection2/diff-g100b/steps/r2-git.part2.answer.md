@@ -1,0 +1,38 @@
+## Errors
+- **Compound nouns were split.** Run 1 split 优胜者 into `者 :mod 优胜`, and run 2 split 本季, 本集 and 各季 into a noun plus `:mod`. The gold keeps all of these, and 生死战, 侍应服 and 国家级, as single nodes. The note on 同性恋者 pushed the runs toward splitting 者 off.
+- **有 was read as existence.** For 本季有16位设计师争取…, both runs built `exist-91`. The gold makes the verb the root, with `:temporal 本季`.
+- **Wrong sense of 进行.** For 所有挑战都以队制形式进行, both runs wrote 进行-01, because the notes allow 进行-04 only for "moves forward". The gold uses 进行-04 for an intransitive event that proceeds, and 进行-01 only for 进行 + object (进行对比).
+- **Modal strength of 可.** Run 1 gave events under 可 (可得到, 可选择) `full-affirmative`. The gold gives them `neutral-affirmative`. The current note limits this rule to biographies.
+- **并 linking rule clauses.** Both runs used `consecutive` (fully in run 1, partly in run 2) for 并 and 而…并 in rule descriptions. The gold uses `and` with `:mod (并)`.
+- **Design works.** For 优胜设计 and 其设计, the runs wrote the noun 设计 with `:possessor`. The gold mostly uses `设计-01 :ARG0 designer`, with `:mod (优胜)`.
+- **Money in Chinese numerals.** For 五万美元, 二万五千美元 and 一万美元, both runs wrote 万美元 as the unit with a small number. The gold writes 50000 / 25000 / 10000 with the unit 美元. It keeps 5.6万元 only where the source writes the digits that way.
+- **本次挑战的材料.** The runs used `:possessor` or `:mod`; the gold uses `:place`.
+- **Aspect of a few predicates.** The gold uses `:aspect process` for 豁免-01 and 淘汰-01, and `state` for 作为-01 in 以X作为材料. Both runs used `performance` for 作为-01; for 豁免-01, run 1 used `performance` and run 2 `state`.
+- **Subject-matter modifiers.** The gold uses `:topic` for 缝纫助手, 时尚编辑, 秋装系列, 香水发布会 and 毕业晚会礼裙; the runs used `:mod`.
+- **Generic heads in names.** The gold keeps the trailing generic word as the last name op: 美丽佳人杂志, Lexus GS 汽车, 恒春地震. The runs dropped it or put it on a node outside the name.
+- **News entity types and quantities.** The runs missed `road` (公路), `railway-line` (台铁北回线), `earthquake` (恒春地震) and `government-organization` (中央气象署). They also missed `seismic-quantity` for magnitude, and run 1 missed `distance-quantity` for 15.5千米. Both runs used 位于-01 although the notes ask for `have-place-91`.
+- **-00 senses despite the notes.** Run 2 still wrote 停驶-00, 封闭-00, 失联-00, 散落-00 and 外宿-00.
+- **称 for reported speech.** Both runs used 称-01 for 称 "…". The gold uses 称-02; the lookup confirms that 称-02 is "claim" and 称-01 is naming.
+- **Temporal anchor in season recaps.** Run 2 tied the rules of a broadcast season to the document creation time with `:overlap`. The gold places every event of the recap `:before` the document creation time.
+
+## Edits
+```json
+[
+{"op":"add","new":"- Keep lexicalized compounds as ONE node; do not split off 者/本/各: 优胜者 → `(优胜者)` (两位优胜设计师 → `(优胜者 :quant 2 :unit (位))`), 本季, 本集, 各季 (以往各季 → `(各季 :temporal (以往))`), 生死战, 侍应服, 球童服, 国家级. Only split true X+Y phrases (同性恋者 is an exception, not a model).","why":"Runs split 优胜者/本季/本集 that the gold keeps whole"},
+{"op":"add","new":"- 本季有N位设计师争取X (有 + subject of a following verb) is not exist-91: the verb is the root, `(争取-01 :ARG0 (设计师 :quant 16 :unit (位)) :ARG1 头衔 :temporal (本季))`.","why":"Both runs built exist-91 where gold has the verb as predicate"},
+{"op":"modify","old":"  - 进行-01 (ARG0 = what is carried out); 进行-04 only for \"moves forward\".","new":"  - 进行 with an object (进行对比, 进行监督) → 进行-01 (ARG1 = what is carried out). Intransitive \"X proceeds\" (所有挑战以队制形式进行) → 进行-04 :ARG0 X :manner …, aspect performance.","why":"Gold used 进行-04 for intransitive 进行; note forbade it"},
+{"op":"modify","old":"- In the biography data, 可得到 got `(author :neutral-affirmative EVENT)`.","new":"- 可 / 可以 + event (可得到, 可选择) in any document: no node, and `(author :neutral-affirmative EVENT)`.","why":"Run 1 gave events under 可 full-affirmative; gold neutral in programme text too"},
+{"op":"add","new":"- 并 / 而…并 joining rules or facts in a programme description (节目组并事先分为两队; 本次挑战并会采用…) → `and`, with `:mod (并)` on that event. Keep `consecutive` for narrative life events and 结果 clauses (结果 → also `:mod (结果)`).","why":"Runs used consecutive where gold used and + :mod 并"},
+{"op":"add","new":"- 设计 meaning a designer's work (优胜设计, 其设计, 心爱设计) → `(设计-01 :ARG0 designer :mod (优胜))`, not the noun 设计 with :possessor.","why":"Gold uses 设计-01 with ARG0 for design works"},
+{"op":"modify","old":"  - 5.6万元 → `:quant 5.6 :unit (万元)`.","new":"  - Digits written with 万 stay: 5.6万元 → `:quant 5.6 :unit (万元)`. Amounts in Chinese numerals are converted and the unit loses 万: 五万美元 → `:quant 50000 :unit (美元)`, 二万五千美元 → 25000, 一万美元 → 10000.","why":"Runs wrote quant 5 unit 万美元; gold converts Chinese-numeral amounts"},
+{"op":"add","new":"- 本次挑战的材料 / 本次挑战的X → `(X :place (挑战 :mod (本次)))`, not :possessor or :mod.","why":"Runs used :possessor/:mod for 材料 of the challenge"},
+{"op":"modify","old":"- 豁免权 → `(权 :mod (豁免-01 :ARG1 (淘汰-01 …)))`.","new":"- 豁免权 → `(权 :mod (豁免-01 :ARG1 (淘汰-01 …)))`, with `:aspect process` on both 豁免-01 and 淘汰-01.","why":"Gold aspect process for exemption/elimination, runs used performance/state"},
+{"op":"modify","old":"- 以X作为材料 → `(作为-01 :ARG1 X :ARG2 (材料) :purpose …)`.","new":"- 以X作为材料 → `(作为-01 :ARG1 X :ARG2 (材料) :purpose …)` with `:aspect state`.","why":"Both runs used performance; gold state"},
+{"op":"add","new":"- More `:topic` cases: 缝纫助手 → `(助手 :topic (缝纫))`, 时尚编辑 → `(编辑 :topic (时尚))`, 秋装系列 → `(系列 :topic (秋装))`, 香水发布会 → `(发布会 :topic (香水))`, 毕业晚会礼裙 → `(礼裙 :topic (晚会 :mod (毕业)))`.","why":"Runs used :mod where gold used :topic"},
+{"op":"add","new":"- A generic head word written right after a name stays as the last name op: 美丽佳人杂志 → `magazine :name (name :op1 \"美丽\" :op2 \"佳人\" :op3 \"杂志\")`; Lexus GS 汽车 → op3 \"汽车\"; 恒春地震 → `(earthquake :name (name :op1 \"恒春\" :op2 \"地震\"))`. Types: 公路 names → `road`; 台铁北回线 → `railway-line`; 中央气象署 → `government-organization`; 美术馆 → `museum`.","why":"Runs dropped generic heads from names and mistyped roads/agencies"},
+{"op":"add","new":"- Magnitude 7.2级 → `(seismic-quantity :quant 7.2 :unit (级))`; 15.5千米 → `(distance-quantity :quant 15.5 :unit (千米))`. 位于 is ALWAYS `have-place-91` (ARG1 entity, ARG2 location), never 位于-01.","why":"Runs used bare nouns for quantities and 位于-01 despite the notes"},
+{"op":"add","new":"- Run 2 again wrote -00 for 停驶, 封闭, 失联, 散落 and 外宿. Write 停驶-01, 封闭-01, 失联-01, 散落-01 and 外宿-01: the gold uses -01 even where the lookup is empty.","why":"Repeated -00 senses where gold uses -01"},
+{"op":"modify","old":"- Look up the verb exactly as written and never swap in a synonym. The gold wrote 到-01 (not 前往), 分配-01 (ARG1 the task, ARG2 the person; not 分), 放到-01, 自办-01 (not 创办), 现任-01, 出任-01, 连任-01, 评为-01 (for 获评为), 带队-01, 招生-01, 虚报-01, 参政-01, 表决-01, 空缺-01, 体检-01, 咳嗽-01, 了解-02, 摸索-02 and 脱颖而出-01. Other numbers it used: 呼吁-01 (ARG2 = the action, not -02), 认为-02, 评价-02 and 称-01 (ARG2 = what it is called).","new":"- Look up the verb exactly as written and never swap in a synonym. The gold wrote 到-01 (not 前往), 分配-01 (ARG1 the task, ARG2 the person; not 分), 放到-01, 自办-01 (not 创办), 现任-01, 出任-01, 连任-01, 评为-01 (for 获评为), 带队-01, 招生-01, 虚报-01, 参政-01, 表决-01, 空缺-01, 体检-01, 咳嗽-01, 了解-02, 摸索-02 and 脱颖而出-01. Other numbers it used: 呼吁-01 (ARG2 = the action, not -02), 认为-02, 评价-02; 称 = \"say/claim\" (称 \"…\") → 称-02 (ARG0 speaker, ARG1 content); 称-01 only for naming (ARG2 = the name).","why":"Runs used 称-01 for reported speech; gold and PropBank use 称-02"},
+{"op":"add","new":"- A recap of a broadcast TV season (challenge rules, budgets, prizes, 须 / 会 statements) is past: anchor every sentence's main event as `(document-creation-time :before EVENT)`, never :overlap.","why":"Run 2 anchored programme rules with DCT :overlap; gold :before"}
+]
+```
