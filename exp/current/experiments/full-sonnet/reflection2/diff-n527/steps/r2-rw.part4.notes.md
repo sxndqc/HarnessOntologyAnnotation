@@ -1,0 +1,219 @@
+- These notes come from Chinese (zh) text: news, wiki, biographies, video games, TV shows, plot summaries of TV dramas and games, coins and products, tech, religion, disasters and weather, war (Gaza, Myanmar) and education policy. The gold follows the Chinese wording closely and stays shallow. Annotate what the words say. Do not add implied structure.
+- **Hard format rules. Every practice run broke several of them:**
+  - Write exactly one rooted graph per sentence, even when the sentence has two clauses or a 。 inside it. Never write `multi-sentence`, and never write a second graph. Join clauses with `and`, `consecutive`, `but-91`, `contrast-91`, `have-cause-91`, `have-reason-91` or `:cause`.
+  - **Never write `:modal-strength` inside a graph.** Modal strength goes only in the document-level `:modal` triples.
+  - Never write any of these inside a graph: `:modal`, `:domain`, `:poss`, `:location`, `:example-of`, `:subset-of`, `:include-of`, `:mod-of`, `:after`/`:before`, `:beneficiary`, `:appositive`, `:contrast`, `:compare`, `:time` outside a date-entity, `:participant`, `:goal` for numbered destinations.
+  - Never write these concepts: `cause-01`, `cause-91`, `quote-01`, `until`, `before`, `after`, `most`, `date-interval`, `less-than`, `more-than`, `at-least`, `relative-position`, `possible-01`, `obligate-01`, `amr-unknown`, `author-00`, `have-part-91`.
+  - Never invent a role name or an entity type. Use only the roles and named-entity types of the specification.
+    - Never write `broadcast-program`, `television-network`, `film`, `village`, `statue`, `team`, `platform`, `place`, `hospital`, `hospital-placeholder` or `城市` as an entity type.
+    - A hospital → `facility`: 舒哈达 阿克萨 医院 → `(facility :name (name "舒哈达" "阿克萨" "医院"))`.
+  - Every concept is a node with its own variable: `:mod (s1m / 这)`, `:quant (s7q / 大量)`, `:unit (s5u / 个)`.
+    - Never write a bare word or a quoted string as a value. Bare values are allowed only for digit numbers, `-`/`+` and attribute values.
+    - Write numbers in digits: 697 万 → `6970000`; 24 , 470 → `24470`.
+    - Exception: when 万元 is written, it stays the unit: 5.6 万元 → `:quant 5.6 :unit (万元)`.
+  - Never write English words where Chinese is written: `(年)`, `(天)`, `(美元)`.
+    - Exception: an English gloss in brackets after a term becomes a lowercase hyphenated concept through identity-91: 去冲突 地带 （ deconflicted zone ） → `(去冲突地带 :ARG1-of (identity-91 :ARG2 (deconflicted-zone)))`.
+  - A named person is `individual-person`. `person` is only for pronouns and for a counted, unnamed "人" in a list (遇难者 中 1 人 … → `(person :quant 1 …)`).
+- **Modal triples. This is the most frequent error, in both runs of every document:**
+  - **The first element of every modal triple except `(root :modal author)` is `author`.** Never put an event variable first: not `(s3x :full-affirmative s3h)`, not `(s8r :unspecified s8b)`, not `(s19c :full-affirmative …)`.
+  - The gold writes `(author :full-affirmative X)` even for:
+    - the content of 宣布, 指出, 称, 坚持, 写道 and 报告;
+    - the complements of 要求, 计划, 致力于 and 呼吁.
+  - **Never use `:unspecified`.**
+  - An event with `:polarity -` takes `(author :full-negative X)`.
+  - 能/可以/可/可能/似乎 → `neutral-affirmative`. 不太可能 → `neutral-negative`. 无法 → `partial-negative`. Hearsay → `partial-affirmative`.
+- **`:quote` is almost never used.**
+  - Use it only for a direct quotation that stands in “ ” and is introduced by a reporting verb such as 写道 or 说: then exactly one `:quote` on the top node of the quotation, pointing to the reporting verb. 临时 裁决 中 写道 ： “ A ， 而是 B ” → `(写道-01 :ARG1 (and-but :op1 A :op2 B :quote s9x) :ARG2 (裁决-01 :mod (临时)))`.
+  - Never put `:quote` on content after 宣布, 指出, 报导, 坚持, 表示 or 称, even when a phrase inside it is in quotation marks.
+  - The runs wrote 6–15 `:quote` per document. The gold had 1.
+- **Coreference: keep it minimal.** The gold of the Gaza document (29 sentences) had 8 triples. Run 1 wrote 55 and run 2 wrote 30.
+  - Write at most 5–8 triples per document.
+  - Link mainly the same event under different words (空袭 in s1 and 这场 袭击 in s2; 事发 and the 空袭; 发生 … 空袭). Link an entity only when the later mention is a pronoun or a demonstrative (该 组织 → its organization).
+  - Never chain a recurring organization, country or place name through every sentence.
+  - Never link inside one sentence, never link a node to itself, and never link name nodes.
+- **Times and dates:**
+  - Clock times: 23 时 44 分 → `(date-entity :day 7 :time (23h44m))`; 零时 → `(00h00m)`.
+  - Weekday and part of the day go into one date-entity: 星期五 下午 → `(date-entity :weekday (星期五) :dayperiod (下午))`; 4 月 1 日 晚 → `(date-entity :year 2024 :month 4 :day 1 :dayperiod (晚))`.
+  - 当晚 → `:temporal (当晚)`. 当地 时间 → `:timezone (时间 :mod (当地))`.
+  - **X 前/后 N 天/小时 (N days before or after X)** → `:temporal (temporal-quantity :quant 3 :unit (天) :mod (前 :op1 (事发-01)))`. Never write `前 :op1 X :duration N`.
+  - 事发 → `事发-01`, never 发生-01 with a 事 node.
+  - 此后 → `(后 :op1 (此))`.
+  - Keep 今日, 当日, 当时, 当年, 目前, 之后, 其后, 次年, 早前, 去年, 今年, 近年, 近期 and 过去 as word nodes.
+  - X 后 → `(后 :op1 X)`; X 前 → `(前 :op1 X)`; 直到 X → `(直至 :op1 X)`; 截至/至 date → `(截至/至 :op1 date)`; 25 年前 → `(前 :op1 (temporal-quantity :quant 25 :unit (年)))`.
+  - 2022 年 年底 → `(底 :part-of (date-entity :year 2022))`. 1930 年代 → `:era 1930`.
+  - A duration written with a unit noun is a temporal-quantity: 数十 秒钟 → `(temporal-quantity :quant (数十) :unit (秒钟))`.
+  - Frequency: 每天 两次 → `(rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit (天)))`.
+  - **N 次 on one event (连续 3 次 空袭) → `:frequency 3` on the event**, with `:manner (连续)`. The Nth occurrence (第三次 袭击) → `:ord (ordinal-entity :value 3)`.
+  - First times and batches: 首批 返校生 → `(返校生 :unit (批 :ord (首)))`. An event done 首次 → `:ord (ordinal-entity :value 1)`.
+- **Senses: call `propbank_lookup` for every predicate before you write it, and use the word as written.** Use `-00` only when the lookup says "Not in PropBank".
+  - Recorded senses:
+    - 致力于-01 (not 致力-01).
+    - 不治身亡-01 (one predicate, not 身亡 plus 不治).
+    - 长达-01 (ARG0 the thing, ARG1 the length).
+    - 印有-01 (ARG0 the thing printed, ARG1 the surface).
+    - 刻有-01 (ARG1 the object, ARG2 what is carved).
+    - 予以-01 (ARG0 the agent, ARG1 the action): 予以 反击 → `(予以-01 :ARG0 X :ARG1 (反击-01))`.
+    - 遭到-01 (ARG0 the sufferer, ARG1 the event): 遭到 无人机 袭击 → `(遭到-01 :ARG0 car :ARG1 (袭击-01 :ARG0 (无人机)))`.
+    - 用于-01 (ARG1 the thing used, ARG2 the use). 用以-01 (ARG0 the thing, ARG1 the use).
+    - 简称-01 (ARG1 the full name, ARG2 the short form): （ 简称 UNRWA ） → `:ARG1-of (简称-01 :ARG2 (unrwa))`.
+    - 离-02 (ARG0 the thing, ARG1 the reference point, ARG2 the distance).
+    - 运-02 (ARG1 the thing, ARG2 the destination).
+    - 混-03 (sneak in): `(混-03 :ARG0 person :place place)`.
+    - 作为-02 (ARG0 the thing, ARG1 the role): 将 粮食 作为 武器 → `(作为-02 :ARG0 (粮食) :ARG1 (武器))`. Use 作为-01 for 以 X 作为 Y.
+    - 位于 as a relative modifier → `(Y :ARG0-of (位于-01 :ARG1 place))`.
+    - 诉-00, 相隔-00, 隔-00, 穿着-00, 葬-00 (gold).
+  - Recorded sense from an earlier document: 结合-01 for a union of a couple, with ARG1 the partners.
+  - **Event nouns that have an entry are events, with an aspect:** 空袭-01, 袭击-01, 援助-01, 救援-01, 行动-01, 裁决-01, 分析-01, 道歉-01, 调查-01. Do not write them as bare entity nouns.
+  - Progressive 正/正在 → no node; give the event `:aspect activity`.
+  - A four-character idiom is one predicate: 不战而降-01, 行之有效-01.
+  - A verb + complement is one predicate: 贴出-01, 捐出-01, 运回-01.
+  - Gold `-00`: 神隐, 通信, 扣减, 得分, 礼拜, 布告, 认领, 制伏, 诱使, 编剧, 出演, 植入, 转寄, 领养, 创始, 晋身, 接触, 尽显, 遇袭, 葬, 撰, 送院, 停驶, 开小差, 开考, 重考, 染疫.
+  - When a compound has no entry, use its verb part: 获批 → `批-01`; 跌至 → `跌-01`; 轻触 → `(触-01 :manner (轻))`.
+- **Names:** every token of the name, and every punctuation mark in it, is its own `:opN`. Never merge tokens (红 新月 会 → `"红" "新月" "会"`, not "新月会").
+  - The middle dot is its own op: 何塞 · 安德烈斯 → `"何塞" "·" "安德烈斯"`.
+  - A title right after a surname and used as the name is part of the name: 三井 镇长 → `"三井" "镇长"`.
+  - A chain of place names is one name of the type of the last unit: 花莲 县 秀林 乡 → `(county :name (name "花莲" "县" "秀林" "乡"))`. Do not nest them.
+  - 全 台 → `(region :name (name "全" "台"))`.
+  - Book-title marks 《 》 are ops in newspaper and game names, not in TV titles. A quoted headline that names an article → `publication`.
+  - A name followed by its generic head noun: the head noun is an op (Mac 电脑, M2 处理器).
+  - A storm with its category noun: 风暴 海葵 → `(natural-disaster :name (name "海葵") :ARG1-of (identity-91 :ARG2 (风暴)))`.
+  - A quoted term for a command, stage, mode or phenomenon is not a name: 「 对话 」 指令 → `(指令 :purpose (对话-01))`. A quoted ordinary phrase is annotated as plain words.
+  - An abbreviation in brackets after an organization (OCHA) → `:ARG1-of (identity-91 :ARG2 (ocha))`; with 简称, use 简称-01.
+- **Entity types:**
+  - **世界 中央 厨房, 联合国 and its agencies (联合国 国际法院, UNRWA, OCHA) → `international-organization`.**
+  - Other NGOs (红 新月 会, 啤令猫) → `organization`.
+  - **加沙 and 加沙 地带 → `local-region`**, never `location`.
+  - 香港, 深圳, 广州, 宁波 and 拉法 → `city`. 台湾 → `region` or `country-region`. 广东 → `province`. 欧洲 → `continent`. 中东 → `world-region`.
+  - **A nationality: X 籍 → `(nationality :name X)`.** 美加 籍 → `(and (nationality "美国") (nationality "加拿大"))`. 双重 国籍 of 美国 和 加拿大 → nationality nodes. As a modifier of a noun, a country is `:place` or `:mod (country …)`.
+  - **Armed forces:**
+    - 哈马斯, 以色列 国防军 and 英国 皇家 海军 陆战队 → `armed-organization`. 以色列 国防军 → `(armed-organization :name (name "国防军") :possessor-of (country "以色列"))`.
+    - 以军 → `(军队 :possessor-of (country :name (name "以色列")))`, never a bare 以军 node or a name "以军".
+    - Myanmar armies (缅军, 缅甸 国防军, 人民 防卫军) → `military`.
+  - **A named war or operation → `war`** (以色列 — 哈马斯 战争, 1027 行动). The operation launched by one side (阿克萨 洪水 行动) was `event`.
+  - 国会, 政府, 港府, 政务司, 医管局, 铸币局, NASA and 白宫 (building) are government bodies; 中国 政府 → `(government-organization :name (name "政府") :mod (country "中国"))`.
+  - City offices: 广州 市 教育局 → `(教育局 :place (city "广州" "市"))`.
+  - 梵蒂冈 → country. 天主教 → religious-organization. 天文台 → organization. 维基 新闻 → newspaper.
+  - Companies (苹果, Meta, 英特尔, 微软, Google) → company. Devices → product.
+  - Video game → `game`; TV show or episode → `show`; film or statue → `work-of-art`; ship or TARDIS → `ship`.
+  - Universities → `university`; stadiums → `sports-facility`; roads → `road`; 台铁 北回线 → `railway-line`; a named earthquake → `earthquake`; festivals → `festival`; DSE → `event`.
+  - **Geographic coordinates** → `(geographical-coordinate-entity :lat 31.4118 :long 34.3231)` as `:place` of the event.
+- **Persons, roles and pronouns:**
+  - **Office or membership: `have-org-role-92` (ARG1 the holder, ARG2 the organization, ARG3 the title).**
+    - A role noun without a named holder: 联合国 国际法院 法官 → `(法官 :ARG3-of (have-org-role-92 :ARG2 (international-organization "联合国" "国际法院")))`. 联合国 观察员 is annotated the same way.
+    - A named holder: 天主教 教宗 方济各 → `(individual-person "方济各" :ARG1-of (have-org-role-92 :ARG2 (religious-organization "天主教") :ARG3 (教宗)))`.
+    - A member: 哈马斯 武装 成员 → `(成员 :mod (武装-01) :ARG1-of (have-org-role-92 :ARG2 (哈马斯)))`.
+  - A professional description of a named person (著名 厨师 和 餐馆 老板 X) → `:ARG1-of (have-role-91 :ARG3 (and (厨师) (老板 :possessor (餐馆)) :mod (著名)))`.
+  - Other descriptions go through identity-91: 真凶 X → `(X :ARG1-of (identity-91 :ARG2 (真凶)))`; 人道主义 组织 世界 中央 厨房 → identity-91 to `(组织 :mod (人道主义))`.
+  - Kinship and personal relations → `have-rel-role-91`: `(父亲 :ARG3-of (have-rel-role-91 :ARG2 X))`. A plain 他 的 弟兄 → `(弟兄 :possessor X)`.
+  - Pronouns:
+    - 他 → `(person :refer-person 3rd :refer-number singular)`; 他们/我们 → plural; non-human 它/之/此/其 → `thing`.
+    - **A pronoun whose referent is named in the same sentence is that referent's variable.** In 根据 以军 的 说法 ， 他们 得到 情报, 他们 = 以军.
+    - 该 组织/该 团体 stays `(组织 :mod (该))`.
+  - A subject that is left out → `(implicit-argument)`.
+  - Numbers of people: 两人 → `(人 :quant 2)`; 众人 → `(人 :quant (众))`. X 等人 → `(人 :ARG2-of (include-91 :ARG1 (and X (等))))`.
+  - **"X 中 N 人 为/来自 …" (a breakdown of a group)** → `(include-91 :ARG1 (and (person :quant 1 :ARG0-of (来自-01 …)) …) :ARG2 (遇难者))`. A subgroup (其中 两名 …) → `:ARG2-of (include-91 :ARG1 subgroup)`. 其中 27 人 为 儿童 → `(人 :quant 31 :ARG2-of (include-91 :ARG1 (人 :quant 27 :ARG1-of (identity-91 :ARG2 (儿童)))))`.
+  - 有 + noun meaning "some" → `:quant (有)` on the noun.
+  - **Agent nouns:**
+    - Keep a single token whole: 工作者, 幸存者, 遇难者, 援助者, 狙击手, 操作员, 观察员, 上班族, 雇员.
+    - Split only these two-token phrases and compounds:
+      - 工作 人员 → `(人员 :ARG0-of (工作-01))`;
+      - 存活 下来 的 人员 → `(人员 :ARG0-of (存活-01))`;
+      - 负责人 → `(人 :ARG0-of (负责-01))`;
+      - 死者 → `(者 :ARG0-of (死-01))`.
+    - 人道 工作者 → `(工作者 :mod (人道))`.
+    - 无人机 操作员 → `(操作员 :mod (无人机))`.
+- **Compounds of modifier + head:**
+  - Split usual ones: 关键词 → `(词 :mod (关键))`; 小游戏 → `(游戏 :mod (小))`; 炸弹 袭击 → `(袭击-01 :instrument (炸弹))`; 恐怖袭击 → `(袭击-01 :mod (恐怖))`.
+  - Do not split: 生命条, 名侦探, 本季, 本集, 每队, 时装周, 妻儿, 新币, 铸造量, 坏事, 男女, 首款, 返校生, 性行为, 国家级, 重灾区, 邻国, 山泥, 桌椅, 上班族, 副司长, 站内, 境内, 每小时, 黑雨, 营养不良 (→ 营养不良-01), 大饥荒, 原居国, 水电, 每一辆.
+  - Material: 银质 硬币 → `(硬币 :material (银质))`.
+  - Purpose of equipment: 保护 装备 → `(装备 :purpose (保护-01))`.
+- **Stative adjectives that have an entry are events with their subject as `:ARG0`:**
+  - Words: 奇怪-01, 真实-01, 不同-01, 特殊-01, 严重-01, 有限-01, 大-01, 低-01, 突然-01, 精良-01, 强大-01, 必要-01, 安全-01. 路线 安全 → `(安全-01 :ARG0 (路线))`.
+  - Use `have-mod-91` only for words the lookup does not find.
+  - Degree words (很, 非常, 十分, 极为, 太, 更 + adjective) → `:degree (word)`.
+  - 最 X → `:ARG1-of (have-degree-91 :ARG2 (X) :ARG3 (最))`.
+  - 创下 新高 → have-degree-91 on the quantity, with no 创下 node.
+  - Emphatic 更 on a verb (更 被 直接 命中) → `:mode expressive` on the verb.
+- **Reported speech:**
+  - The content of 称/表示/指出/认为/宣布/说/写道/报导/坚持 is ARG1 of the reporting verb.
+  - 情报 称 X → `(情报 :ARG1-of (identity-91 :ARG2 X))`.
+  - 根据/据 X 的 说法/报告:
+    - With a reporting verb (据 观察员 报告 , Y): the reporting verb is the root, `(报告-01 :ARG0 X :ARG1 Y)`.
+    - With no verb: `:ARG1-of (have-source-91 :ARG2 X)` on the top node.
+    - `:source X` is also accepted.
+  - "X 是 指 Y" → `(identity-91 :ARG1 X :ARG2 Y)`, with no 指 node. 指 meaning "claims" → 指-02.
+  - **是否 X → `(truth-value :polarity-of X)`**, never `:polarity umr-unknown`. 如何/为何 → `umr-unknown`.
+  - 报称 → `(报-01 :ARG1 (称-02 …))`.
+- **Discourse connectives:**
+  - **X 致使/导致/造成 Y (a result clause) → `(have-cause-91 :ARG1 Y :ARG2 X)`**, no 致使 node. Keep 导致-01 only inside a relative clause (因为 … 而 导致 的 意外).
+  - 因/因为/由于 X → `(Y :cause X)`. 由于 X 等 缘故 → `:cause (缘故 :ARG2-of (include-91 :ARG1 X))`.
+  - 因此/所以 → `(have-reason-91 :ARG1 result :ARG2 cause)`.
+  - 但/但是/然而/不过 → `but-91`; 虽然/尽管 X ，但 Y → `but-91` too. With 即使 X，还是 Y inside reported content → `(but-91 :ARG1 X :ARG2 Y)`.
+  - 而 … 则 between two parallel clauses (遗体 运回 …，而 雇员 则 葬 在 …) → `contrast-91`. Use the same for two contrasting clauses joined by nothing.
+  - 尽管 X after the main clause, with no 但 → `:concession X`. 即使 elsewhere → `:concession`.
+  - 不是 X 而是 Y → `and-but`.
+  - 若/如果 X，Y and 只有 X 才 Y → `(have-condition-91 :ARG1 Y :ARG2 X)`.
+  - 当 X 时 → `:temporal (时 :op1 X)`. 随着 X → `:temporal (随着 :op1 X)`. 恰逢 X → `:temporal (恰逢 :op1 X)`.
+  - 为/为了/以便 X → `:purpose X`. 除了 X 外 → `subtract-91`.
+  - Sentence-initial 例如 → `(have-example-91 :ARG2 clause)` as the root.
+  - Sentence-initial 此外/另外/然后 → `(and :op1 (implicit-predicate) :op2 clause)`.
+  - Narrated sequences of events (attack accounts, plot summaries, biographies) → `consecutive`. Use `and` for simultaneous or listed facts.
+  - 并/且/和/及/、 between nouns → `and`. Examples after a noun: 如/例如/等 → `:example (and …)`, with no 等 node.
+  - A main clause "X 受(到) Y 影响" → `(影响-01 :ARG0 Y :ARG1 X)`.
+- **Adverbs:**
+  - The gold often drops adverbs of this kind: 曾, 也, 则, 都, 还是, 首先, 并, 随即, 已/已经. If you write them, write `:mod (word)`. Never make them a `:temporal` or `:manner` of their own.
+  - Time words with content → `:temporal (word)`: 最终, 最后, 之后, 立刻, 后来, 当时, 此前, 事先, 一直.
+  - Manner words → `:manner`: 接连, 亲自, 一同, 纷纷, 公开, 逐步, 陆续, 精确, 直接, 清楚, 连续, 误.
+  - Frequency words (经常, 有时, 通常) → `:frequency`.
+- **Locatives:**
+  - 在 X 上/中/下/内 (a place) → `:place (上/中/下/内 :op1 X)`. **When X is an event or a process (在 行动 中, 过程 中) → `:temporal`**: 在 行动 中 身亡 → `:temporal (行动-01)`; 过程 中 → `:temporal (中 :op1 (过程))`.
+  - A part of a place: 加沙 南部 的 医院 → `(医院 :part (南部 :part (local-region "加沙")))`. 加沙 地带 北部 港口 → `(港口 :part (北部 :part …))`.
+  - Moving into a vehicle: 移动 到 第二 辆 车 → `(移动-01 :ARG0 people :goal (车 :ord (ordinal-entity :value 2 :unit (辆))))`.
+  - An ordinal with a classifier → `(ordinal-entity :value 2 :unit (辆))`.
+- **Non-verbal clauses:**
+  - "A 是/为 B", apposition and 即 X → `identity-91`. 并非/不是 B → identity-91 with `:polarity -`.
+  - "X 是 由 A 设计 的 Y" → the verb is the root.
+  - 有/存在 with an owner → `have-91`. 具有 a nationality or feature → `have-91` or 具有-01.
+  - exist-91 cases:
+    - a bare place with something in it;
+    - "A 和 B 没有 关系";
+    - a feature written as "X 具有 … 特征" → `(exist-91 :ARG1 X :ARG2 (特征 …))`.
+  - 位于 as a main clause → `have-place-91`. 第三 次 遇袭 地点 则 在 公路 旁边 → `(have-place-91 :ARG1 (地点 …) :ARG2 (旁边 …))`.
+  - Passive 获/被 + 指定: 道路 获 以色列 指定 为 Y → `(获-01 :ARG0 (道路) :ARG1 (指定-01 :ARG0 以色列 :ARG1 道路 :ARG2 Y))`.
+  - A relative clause on a noun is a predicate on that noun: `(地点 :place-of (袭击-01 …))`; `(剧院 :place-of (工作-01 …))`.
+- **Quantities and classifiers:** put `:quant` and `:unit` on the counted noun; the measure word is never the head.
+  - 7 名 人道 工作者 → `(工作者 :quant 7 :unit (名) :mod (人道))`.
+  - Coins and stamps by face value: `(金币 :quant 3 :unit (美元))`. A price on its own → monetary-quantity.
+  - **约 N → `(约 :op1 N)`; never 左右 for 约. N 左右 → `(左右 :op1 N)`.**
+  - Distances → `distance-quantity`. Earthquake magnitudes → `seismic-quantity`. Percentages → `percentage-entity`.
+  - Vague counts stay words: 数 小时 → `(temporal-quantity :quant (数) :unit (小时))`.
+- **Recorded constructions:**
+  - 以 X 为 Y → `(为-02 :ARG0 X :ARG1 Y)`. 视 X 为 Y → `(视-02 :ARG1 X :ARG2 Y)`.
+  - 开始/继续 + verb: the verb is the node, with `:ARG1-of (开始-01)`. In 移动 到 车 继续 逃命, 继续-01 is the `:purpose`, with `:ARG1 (逃命-01)`.
+  - 在 X 的 护送 下 → `:manner (护送-01 :ARG0 X)`.
+  - 无需 + verb → the verb with `:polarity -`. 难/难以 + verb → the verb with `:polarity -`. 没有 必要 X → `(必要-01 :ARG0 X :polarity -)`.
+  - Negation 不/未/没 → the word plus `:polarity -`. Words with their own entries: 不同-01, 不再-01, 不足-01, 不知-01, 不错-01, 不治身亡-01.
+  - Casualties:
+    - In casualty lists the persons are `:ARG1`: `(罹难-01 :ARG1 (人 :quant 17))`.
+    - 身亡-01 and 死亡-01 take ARG0/ARG1 as the lookup gives them.
+    - X 全员 身亡 → `(身亡-01 :ARG0 X)`, with 全员 optional.
+  - Weather: 水浸 → `(浸-01 :ARG2 (水))`; 降 暴雨 → `(降-01 :ARG1 (暴雨))`; 五百 年 一 遇 → rate-entity-91 with `:aspect habitual`.
+  - TV and games: episodes → `(集 :ord (ordinal-entity :value 5) :part-of (系列 … :part-of (show …)))`; scores → `score-entity` or `score-on-scale-91`; game mechanics → identity-91 and `state`.
+- **Demonstratives, quantifiers and possession:**
+  - 此/这/该/这场/这次 X → `(X :mod (word))`. 每个 X → `(X :mod (每个))`.
+  - 所有/许多/大量/部分/任何 X → `:quant` or `:mod (word)`.
+  - X 的 Y → `(Y :possessor X)`. The Gaza gold wrote it inverted, as `(Y :possessor-of X)`; either form is accepted.
+  - Parts and members:
+    - Members of a group are linked with `:part`: 车队 的 工作者 → `(工作者 :part (车队))`.
+    - An organization's staff are linked the same way: 世界 中央 厨房 的 工作者 → `(工作者 :part (international-organization …))`.
+- **Aspect:** never use `achievement`.
+  - A single completed event → `performance`. Ongoing (正在, 正 面临) → `activity`.
+  - States, identity, have-91/exist-91 and holding a post → `state`.
+  - Repeated or customary acts, and policies, → `habitual`.
+  - Unfinished motion or attempts → `endeavor`.
+- **Temporal triples. `(A :before B)` means B is earlier than A; `(A :after B)` means B is later than A. The reference comes first.**
+  - A past event → `(document-creation-time :before X)`.
+  - A date → `(document-creation-time :before date)` plus `(date :contained X)`.
+  - Present descriptions → `(present-reference :overlap X)`.
+  - Narrative: link each sentence's main event to the previous one as `(previous :after current)`.
+  - Inside a sentence: "X 后 Y" → `(X :after Y)`; simultaneous → `(e1 :overlap e2)`.
