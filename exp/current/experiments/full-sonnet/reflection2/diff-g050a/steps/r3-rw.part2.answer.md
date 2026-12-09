@@ -1,0 +1,186 @@
+- Look up every predicate in PropBank (zh) before you choose a sense, and do not invent `-00` when a frame exists. These frames exist:
+  - 废除-01, 执政-01, 同-01, 恪守-01, 达到-01, 引发-01, 考证-01, 查访-01, 褒扬-01, 关怀-01, 炫耀-01, 附-01, 常用-01, 搭建-01, 准备-01/-02, 温书-01, 考查-01, 立-01, 浸-01, 遭到-01, 落下-01, 用于-01, 平等-01, 倡议-01, 彰显-01, 存在-01, 停课-01, 排洪-01, 安排-01, 服务-01, 记载-01.
+  - Frames with recorded roles:
+    - 上报-01: ARG2 = the one reported to.
+    - 推移-01: ARG0 = 时间.
+    - 倾泻-01: ARG1 = what pours (山泥).
+    - 邻近-01: ARG0 = the thing that is near, ARG1 = what it is near to.
+    - 位于-01: ARG0 = the entity, ARG1 = the location.
+    - 惨死-01: ARG0 = who dies.
+    - 入读-01 / 考入-01: ARG1 = the school.
+    - 因应-01: ARG1 = what is responded to.
+    - 解放-01: ARG1 = who is liberated.
+    - 超过-01: ARG1 = what is exceeded. 超过16小时 = `超过-01 :ARG1 (temporal-quantity :quant 16 :unit (小时))`.
+    - 指-02 = "says, points out" (指-01 is "refer to").
+    - 浸泡-01: ARG1 = what is soaked, ARG2 = the liquid. 洪水浸泡著电梯 = `浸泡-01 :ARG1 电梯 :ARG2 洪水`.
+    - 隔-01: ARG0 = the separated entity, ARG1 = what separates. 一河之隔的深圳 = `深圳 :ARG0-of (隔-01 :ARG1 (河 :quant 1))`.
+    - 开往-01: ARG0 = the vehicle, ARG1 = from, ARG2 = destination. 由深圳开往多地的列车 = `列车 :ARG0-of (开往-01 :ARG1 深圳 :ARG2 (地 :mod 多))`.
+    - 困-01: ARG1 = who is trapped, ARG2 = the place. 被困于站内 = `困-01 :ARG1 人 :ARG2 站内`.
+    - 返回-01: ARG1 = the place returned to.
+    - 提早-01: ARG2 = by how much.
+    - 漂浮-01: ARG0 = what floats.
+  - 开考, 重考, 奏请, 撰, 染疫, 送院 and 停驶 have no frame, so use `-00` with them.
+  - 通知 (the noun, 接获通知) stays a plain noun: `(通知 :source X)`.
+- When a predicate has a frame, use its numbered `:ARGn` roles. Never put `:actor`, `:theme` or `:undergoer` on it. Use participant roles only for `-00` words and for circumstances (`:temporal`, `:place`, `:manner`, `:cause`, ...). If nothing decides between senses, prefer `-01`.
+- Do not add arguments the sentence does not express. Write a re-entrant ARG0 or ARG1 only when that participant is overtly the argument of that word in the clause. Examples:
+  - no ARG0 on 恪守 in "要求女性恪守贞节";
+  - no ARG0 on 关怀 in "并未对妇女进行关怀";
+  - no ARG0 on 废除 in "国民政府执政后，废除…" (the subject belongs to 执政后, so it goes on 执政 only);
+  - no ARG on 遇-01 in "形容雨势五百年一遇".
+- Event nouns that have a frame become predicates with their arguments:
+  - 女性解放 = `解放-01 :ARG1 女性`; 男女平等 = `平等-01` with 男女 as its argument; …倡议 = `倡议-01`; 巴士服务 = `服务-01`.
+  - The light verbs 得到 and 进行 stay as predicates with the event as ARG1: 得到法制保证 = `得到-01 :ARG1 (保证 …)`; 进行关怀 = `关怀-01 :ARG1-of (进行-01)`.
+- 达不到 / 达不到…效果 = `达到-01 :polarity -`, never `达不到-00`. In general, a V不V / V不到 form is the frame of the verb plus `:polarity -`.
+- Stative adjectives used as the predicate of a clause take their PropBank frame, with ARG0 = the thing described. Do not use `have-mod-91` for them. Examples:
+  - 雨势很大 = `大-01 :ARG0 雨势`; 程度很低 = `低-01`; 情况严重 = `严重-01`; 数目有限 = `有限-01 :ARG0 数目`; 突然 = `突然-01`; 相关 = `相关-01` (used as `:ARG0-of`).
+  - "X 和 Y 没有直接关系" = `(exist-91 :ARG1 (and :op1 X :op2 Y) :ARG2 (关系 :mod (直接)) :polarity -)`.
+- Recorded senses and roles:
+  - 不同 / 有不同 = `同-01 :polarity -`, with the entity described as ARG0 (not ARG1). 略有 is a `:mod (略有)` on it.
+  - "因应 X 而 不同" = `同-01 :reason (因应-01 :ARG1 X)`.
+  - "X 区分为 A、B…" = `区分-01 :ARG0 X :ARG1 (牌坊 :mod (and :op1 A :op2 B …))`. 等 (etc.) at the end of a list gets no node.
+  - "A 等 Y" (Y is a category noun, 桌椅等杂物) = `(Y :ARG2-of (include-91 :ARG1 (and :op1 A :op2 (等))))`. Do not use `:example`.
+  - 包括 = `包括-01 :ARG0 whole :ARG1 parts`.
+  - 要求 X 做 Y = `要求-02 :ARG1 X :ARG2 Y`.
+  - "用于 X 的 Y" (Y used for X): drop 用于 and write `Y :purpose X`. Example: 用于表扬女性守节守孝行为的奖励 = `(奖励 :purpose (表扬-01 :ARG1 (行为 :mod (and :op1 守节 :op2 守孝)) :ARG2 (女性)))`.
+  - 水浸 = `浸-01 :ARG2 (水)`; 下暴雨 = `下-05 :ARG0 暴雨`; 降暴雨 = `降-01 :ARG1 暴雨`.
+  - "X 遭到冲击" = `遭到-01 :ARG0 X :ARG1 (冲击-01 :ARG1 X)`. The reason (因 …而) goes in `:cause` on 遭到-01.
+  - 惨死的寡妇 = `寡妇` with `惨死-01` attached, never `惨死-00 :actor`.
+  - "必要人员外的雇员" = `(雇员 :subtraction (人员 :mod (必要)))`.
+  - 使用 N 港元搭建的系统 = `系统 :ARG1-of (搭建-01 :manner (使用-01 :ARG1 (monetary-quantity :quant "一亿五千万" :unit (港元))))`.
+  - Records:
+    - "录得 X 的雨量，创下 …以来的最高" puts no 创下 node and no `and`: `(雨量 :quant 158.1 :unit (毫米) :ARG1-of (have-degree-91 :ARG2 (高) :ARG3 (最) :range (以来 :op1 (纪录 …))))`.
+    - 新高 is written the same way with `:ARG3 (新)`.
+    - 有纪录 = `纪录 :ARG2-of (exist-91 …)`.
+  - 每小时雨量 = `雨量 :frequency (每小时)`; 12小时降雨量 = `降雨量 :duration (小时 :quant 12)`.
+- Concepts follow the token boundaries of the input. One spaced token is one concept:
+  - 贞孝 and 节烈 are two `:mod` nodes; 极端 is a `:mod` of 情况; 扶手 is a `:mod` of 电梯.
+  - Do not glue tokens together (no 极端情况, 五百年一遇, 几乎所有, 二代, 其中一种, 黄大仙中心, 深圳火车站).
+  - A token already written as one word stays one concept, and is never split into a number or modifier plus a noun:
+    - 贞孝节烈, 节孝祠, 下定决心 and 每小时 stay whole;
+    - 坏事 is one concept (not 事 `:mod` 坏);
+    - 四字 is one concept (not 字 `:quant 4`).
+  - Numeral + classifier tokens follow the number rule below: "明清 二代" = `明清 :quant (二) :unit (代)`.
+- Every lexical modifier is its own node with a variable. Never write a bare Chinese word as an attribute value (`:degree 非常` and `:mod 仍` are wrong).
+  - Degree words (非常, 很, 十分, 更) become `:degree (x / 非常)`. A repeated degree word (非常非常) gets one node.
+  - Superlatives use `have-degree-91`: 最高 = `:ARG1-of (h / have-degree-91 :ARG2 (高) :ARG3 (最))`.
+- Keep the adverbs and modal words of the sentence as `:mod` nodes: 亦, 仍, 又, 也, 还, 都, 均, 同样, 已经, 只, 其实, 必须, 才能, 无法, 只能, 不得不, 可, 至少, 并未. 必须 and 无法 are not turned into modal strength.
+  - Do not make nodes for the discourse particles 则, 即, 就, or for the auxiliary 会.
+  - Adverbs of manner are `:manner`: 亲 (亲撰), 成功 (成功完成), 相继, 普遍, 正面 (正面回应), 一并.
+  - 首次 = `:ord (ordinal-entity :value 1 :unit (次))`.
+- Conditions:
+  - "必须 X 才能 Y" = `Y :condition X :mod (才能)`, with 必须 as a `:mod` on X. Example: 必须得到官方准许才能兴建 = `(兴建-01 :condition (准许-01 :ARG1-of (得到-01 :mod (必须))) :mod (才能))`.
+  - "只有 X 才（会） Y" = `(have-condition-91 :ARG1 Y :ARG2 X)`. Do not put 只有 / 才 / 会 as mods.
+- 后 / 前, 起, 内 and 直至:
+  - "Event 后" (执政后, 建立后) is `:temporal (event :mod (后))`.
+  - "Time/noun 前/后" is `(前 :op1 X)`: 元旦前 = `(前 :op1 (festival 元旦))`; 三小时后 = `(后 :op1 (temporal-quantity :quant 3 :unit (小时)))`.
+  - 7日起 = `:temporal (起 :op1 (date-entity :day 7))`.
+  - 两小时内 = `:temporal (内 :quant 2 :unit (小时))`, not `:duration`.
+  - "直至 X" is `(直至 :op1 X)`. "A 暂停…，直至下午恢复" makes 恢复 its own coordinated clause: `(恢复-01 :ARG1 … :temporal (直至 :op1 (下午)))`.
+  - "在 X 下" (在疫情反复震荡下) is `:temporal X`; 在暴雨中 = `:temporal (暴雨)`.
+- A time, purpose or 同时 at the start of a sentence that covers all its clauses goes on the top node, not on one clause. Examples:
+  - 但不久，… = `(but-91 … :temporal (不久))`;
+  - 同时为了缓解压力，A，B = `(and :op1 A :op2 B :temporal (同时) :purpose (缓解-01 …))`;
+  - 在清代，… = `:era (清代)` on the root;
+  - "医管局指，星期五下午 A，B" puts the date-entity on the `and` of A and B.
+- Numbers:
+  - Numeral + classifier on a noun: write the numeral word as `:quant` and the classifier as `:unit`. Examples:
+    - 一种 = `:quant (一) :unit (种)`; 这座 = `:quant (这) :unit (座)`; 每个 = `:quant (每) :unit (个)`;
+    - but 一个重灾区 = `:quant 1 :unit (个)`, and 一河 = `:quant 1`.
+  - Vague numerals are quoted strings: 数小时 = `:quant "数" :unit (小时)`; 多个站点 = `:quant "多" :unit (个)`. 多 with no classifier (多地) is `:mod (多)`. 大部分 is `:mod`.
+  - Counts of people, hours and years are written in digits: 四人 = `人 :quant 4`; 两小时 = `:quant 2 :unit (小时)`; 三小时 = `:quant 3`.
+  - Big amounts written in Chinese characters stay a quoted string: `:quant "一亿五千万"`.
+  - Measured amounts go directly on the noun: 158.1毫米的雨量 = `雨量 :quant 158.1 :unit (毫米)`, with no distance-quantity.
+  - 约一百人 = `人 :quant (约 :quant 100)`.
+  - 至少 10 座 = `:quant 10 :unit (座) :mod (至少)`. Do not use `at-least`.
+  - 为期16小时 = `:duration (temporal-quantity :quant 16 :unit (小时))`.
+- Frequency:
+  - 二度参加 = `:frequency 2`.
+  - 每年 = `:frequency (rate-entity-91 :ARG3 (temporal-quantity :quant 1 :unit (年)))`.
+  - "五百年一遇" = `(遇-01 :frequency (rate-entity-91 :ARG1 1 :ARG3 (temporal-quantity :quant 500 :unit (年))) :aspect habitual)`.
+- Copulas:
+  - 是 / 为 between two nominals is `identity-91`. This includes "X 为 Y 的一种" and "…是…其中一种". Do not use `include-91` for these.
+  - A category noun placed before a name (风暴海葵, 公立医疗机构医管局) = `(named-entity :ARG1-of (identity-91 :ARG2 (机构 :mod …)))`.
+  - "最高级别的黑色" = `黑色 :ARG1-of (identity-91 :ARG2 (级别 :ARG1-of (have-degree-91 …)))`.
+  - "如 …" (for example) is `(have-example-91 :ARG1 (implicit-predicate) :ARG2 <event>)`.
+  - "常用的字为 'A' 等" lists an example: use `identity-91 :ARG2 (have-example-91 :ARG1 字 :ARG2 (A))`, not `string-entity`.
+- Cause:
+  - 因为/由于 X，所以 Y (also "由于 X 而 Y") is `(have-cause-91 :ARG1 Y :ARG2 X)` at the top. A speaker's reasoning with 所以 / 难以 inside a quote is written `have-reason-91` (ARG1 the result, ARG2 the reason).
+  - When one event plainly brings about the next coordinated ones (启动极端情况，学校停课，上班族无需上班; 出入口遭遇水浸，人被困，列车停驶), the gold writes `(cause-event … :cause-of (and :op1 result1 :op2 result2))` rather than one flat `and`.
+  - A causal noun phrase in a copula sentence ("因为…制度而衍生的产物") becomes `identity-91 :ARG2 (产物) :cause (制度 …)`. Add no 衍生-01 node.
+  - Causative 让/使 X 痛苦: drop 让. Write `痛苦-01 :ARG0 X :cause (the causing event)`.
+  - 受 X 影响 = `:cause (影响-01 :ARG0 X)` with no ARG1. 风暴海葵残留云带 = `云带 :ARG0-of (残留-01 :cause (natural-disaster 海葵 …))`.
+- Contrast and sequence:
+  - 但 / 但是 / 虽然…但 is `but-91` (`:ARG1` main, `:ARG2` contrastive clause), not `and-but`.
+    - A sentence-initial 但 that links back to the previous sentence gives `(but-91 :ARG2 <this clause>)` alone.
+    - Put `but-91` only around the two clauses it contrasts (要求停课, 但只呼吁…), not around the whole sentence.
+  - 而 / 则 contrasting two parallel clauses is `and-contrast`. A 而 that only adds a following step or fact, with no contrast, is plain `and` (牌坊上放上石匾，而石匾上则刻有… = `and`).
+  - 然后 / 于是 sequences are `consecutive` (受伤送院 = `consecutive :op1 受伤-01 :op2 送院-00`).
+  - A negated second clause that contrasts with an identity claim ("…其实是工具，并未…关怀") is `and-contrast`.
+- A line with two sentences (two 。) gets top `and` with `:snt1` / `:snt2` children, not `multi-sentence`.
+- "根据 X 的报道，…" is not a 报道-01 root. Annotate the reported clause as the root and add `:source (报道 :source (newspaper …))`.
+- "X 兼 Y" (one person who is both) is one node with head `人`, not the first noun and not `and`. Example: 一位二度参加DSE的考生兼维基人 = `(人 :quant (一) :unit (位) :mod (维基人) :ARG0-of (参加-01 … :frequency 2))`.
+- Negated predicates:
+  - 无需上班 = `上班-01 :polarity -`.
+  - 没有/并未 + V = V `:polarity -`.
+  - In the modal list, a negated event gets `full-negative`.
+- Modal strength: 可能 / 似乎 (may, seems) give `neutral-affirmative` to their event, and also to the alternative coordinated with it by 或.
+- Named entities:
+  - A named human is `individual-person` (廖黄氏, 徐世昌, 黄绶, 陈国基, 卓永兴, 阿耀).
+  - 维基新闻 and 厦门晚报 are `newspaper`.
+  - 港府, 政务司 and 医管局 are `government-organization`; 天文台 is `organization`. 气象机构天文台 = `organization 天文台 :mod (气象)`.
+  - Typhoons and storms (苏拉, 海葵) and "黑雨" are `natural-disaster`; 圣诞 and 元旦 are `festival`.
+  - A named facility written as several tokens is one name with one `:opN` per token, never glued:
+    - 竹篙湾 检疫 中心 = `:name (name :op1 "竹篙湾" :op2 "检疫" :op3 "中心")`;
+    - 黄大仙 中心 = `building :name (name :op1 "黄大仙" :op2 "中心")`;
+    - 黄大仙 站 = `station :name (name :op1 "黄大仙" :op2 "站")`;
+    - 深圳 火车站 = `station :name (name :op1 "深圳" :op2 "火车站")`.
+  - 港铁 is a plain concept `港铁`, attached with `:part` (see Part–whole).
+  - A named drug is `product` (连花清瘟 胶囊).
+  - A memorial arch that has a full name (邱良功 母 节孝坊) is `牌坊 :name (name :op1 "邱良功" :op2 "母" :op3 "节孝坊")`.
+  - Office: `:ARG1-of (have-org-role-92 :ARG2 org :ARG3 title)`. The holder is ARG1, never ARG0. 副 司长 is the title `副司长`, one concept.
+  - A chain of place names is one named entity per place, nested with `:part-of`: 台中市大甲区 = `(city-district :name (name :op1 "大甲区") :part-of (city :name (name :op1 "台中市")))`; 福建省厦门市 is written the same way.
+- Part–whole: the gold writes the part as the parent with `:part` pointing to the whole. Examples:
+  - 香港各区 = `(各区 :part (city 香港))`; 中国各地 = `(各地 :part (country 中国))`;
+  - 黄大仙站的大堂和月台 = `(and :op1 大堂 :op2 月台 :part (station …))`;
+  - 火车站出入口 = `(出入口 :part (station …))`; 站内 = `(站内 :part station)`; 港铁多个站点 = `(站点 … :part (港铁))`.
+- Place modifiers:
+  - 中国社会 = `社会 :place (country 中国)`, not `:mod`.
+  - 地区内 / 公园内: write 内 as `:direction (内)` on the place.
+- Pronouns (他, 其, 我们, 它) stay as their own nodes, e.g. `(x / 他 :refer-person 3rd :refer-number singular)`, or `person` with `:refer-person` for 我 / 我们. Do not replace them with a re-entrancy to the named antecedent.
+- Possession: use `:possessor`, never `:poss`. The gold writes the possessor under the possessed noun as `:possessor-of`. Examples:
+  - 女子的自由 = `(自由 :possessor-of (女子))`;
+  - 香港的雨势 = `(雨势 :possessor-of (city 香港))`;
+  - 四人情况 = `(情况 :possessor-of (人 :quant 4))`;
+  - 台风情况 = `(情况 :possessor-of (台风))`.
+  - "X 社会的糟粕" is `糟粕 :mod (社会 …)`, not a possessor.
+- Historical periods modifying a noun or event (古代, 封建, 清代, 封建时代) are written `:era`:
+  - 产物 `:era` 古代;
+  - 看重-01 `:era (时代 :mod (封建))`;
+  - 封建社会 = `社会 :era (封建)`;
+  - 清代当局 = `当局 :era (清代)`.
+- Date entities:
+  - Write times, weekdays and day periods as nodes with variables: `:time (x / 23h44m)`, `:weekday (x / 星期五)`, `:dayperiod (x / 下午)`. `:day 7` and `:year 1884` stay bare numbers.
+  - Times always have hours and minutes, on the 24-hour clock:
+    - 晚十一时 = `23h00m`; 零时 = `00h00m`; 七时 = `07h00m`; 五时半 = `05h30m`;
+    - never `11h`, `00h` or `07h`, and never `23:44` (the colon breaks the graph).
+  - 七时许 = `:time (许 :op1 (07h00m))`.
+  - Write a Republican-era year as given: `民国` with `:year 十三 :month 十一`.
+- Aspect:
+  - Completed bounded events are `performance`, not `activity`. This includes past building campaigns (大肆兴建), past showing-off (炫耀) and 受…影响.
+  - 是 / identity and lasting properties are `state`.
+  - Resulting physical situations described as holding are `state`: 浸泡著, 漂浮着, 被困, 停驶, 需要, 无需上班.
+  - Natural ongoing processes (水浸, 山泥倾泻) are `process`. 排洪 is `activity`.
+  - Habits (常用, 五百年一遇, 每年达到) are `habitual`.
+- Document-level temporal triples follow the guidelines' chain style. Do not hang every event on DCT:
+  - Only the first main event (or the time expression) of a sentence gets `(document-creation-time :before X)` (past) or `(present-reference :overlap X)` / `(document-creation-time :overlap X)` (generic or present).
+  - Each further event of the sentence is related to the previous or main one: `(A :overlap B)`, `(A :after B)` (B is later) or `(A :before B)` (B is earlier).
+  - A time expression: `(document-creation-time :before date)` and `(date :contained event)`. Other events in the sentence go under the date or under that event.
+  - Generic facts such as "五百年一遇" are `(present-reference :overlap X)`.
+  - Never use `:after` from DCT for the past: it puts X in the future.
+- Reported speech:
+  - In the modal list, hang events in reported speech directly under `author :full-affirmative` (or `:full-negative`), not under the speech verb.
+  - The content of 说 / 表示 / 指 is its `:ARG1` in the sentence graph. Never write `:quote` triples in the document-level lists.
+- Coreference:
+  - Coreference goes only in the document-level `:coref` list. Never write `:subset-of` or `:same-entity` inside a sentence graph.
+  - The gold is sparing: it links mainly pronouns and clearly anaphoric mentions (当地 → 深圳, 这场大雨 → 暴雨). Do not chain every repeated city, organization or event name across sentences: a long list of such triples only adds errors.
+  - Never link a node to itself, and never link two different kinds of thing (a city with 雨势, 云带 with a storm).
