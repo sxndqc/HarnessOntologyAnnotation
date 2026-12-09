@@ -1,0 +1,74 @@
+[
+ {
+  "op": "modify",
+  "why": "gold reuses variables for same-sentence 其/前者/后者 and uses a pronoun node only across sentences",
+  "old": "- **Pronouns stay as their own nodes.** 他/其/它/我/我们 → (person :refer-person 3rd :refer-number singular), or a node with the word 他 and the same attributes. Do not replace a pronoun with its antecedent's variable. Link it at document level with :same-entity, even when the antecedent is in the same sentence.",
+  "new": "- **Pronouns:** if the antecedent is in the SAME sentence, reuse its variable (与其姊妹台 → 姊妹台 :possessor s4c2; 将其牌照 → 牌照 :possessor s19c; 前者/后者 → the variable of the channel they point to). If the antecedent is in an earlier sentence, write (thing / person :refer-person 3rd :refer-number singular) (之 → thing) and link it with :same-entity.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "gold used plain and in s12, s28 and s31",
+  "old": "- 而/则 contrasts of parallel facts → and-contrast.",
+  "new": "- 而/则 joining parallel clauses → usually a plain flat `and` (:op1 :op2 :op3 …), not and-contrast; drop 则 as a word. Keep and-contrast only for an explicit opposition.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "gold made have-reason-91 the root in s10, s16 and s17",
+  "old": "- 所以 / 因此 / 因为 giving a reason → have-reason-91 (ARG1 result, ARG2 reason). It is often attached inside the graph: (result :ARG1-of (have-reason-91 :ARG2 reason)).",
+  "new": "- 所以 / 因此 / 有见于 / 因为 linking clauses → have-reason-91 as the ROOT of the sentence: :ARG1 the result clause(s) (an `and` if several), :ARG2 the reason clause(s). Example: 新时代改变初衷…表示…, 计划因此告吹 → (have-reason-91 :ARG1 告吹 :ARG2 (and 改变 表示)); a sentence-initial 然而 is then dropped.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "both runs gave partial-affirmative to events under 计划; gold has full-affirmative",
+  "old": "- At document level, the gold puts nearly every event directly under author: (author :full-affirmative X). This includes events reported under 表示/说/指/估计/写道 and events inside quotes. Do not make the speech verb the conceiver.",
+  "new": "- At document level, the gold puts nearly every event directly under author: (author :full-affirmative X). This includes events reported under 表示/说/指/估计/写道, events inside quotes, and events planned, applied for or intended (计划/申请/无意 + event): those are full-affirmative too, never partial-affirmative. Do not make the speech verb the conceiver.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "gold builds an event chain; runs attached every event to DCT",
+  "old": "",
+  "new": "- **Temporal chaining:** do not link every event to document-creation-time. Link a sentence's date (or its first event) to DCT; link the events of a dated clause with (date :overlap event); link each later event to the previous event of the same or the preceding sentence with :overlap / :before / :after.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "run 1 had several self-loops; both runs wrote 不同-01 with two :ARG0",
+  "old": "",
+  "new": "- **Never write a self-loop coref triple** (X :same-entity X). **Never give one node the same role twice**: two things that differ → 不同-01 :ARG0 (and :op1 A :op2 B).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "runs split 购自/迁至 and used 转型-03, :goal and 加入-01",
+  "old": "",
+  "new": "- Verb+preposition tokens with their own rolesets stay whole: 购自-01 (ARG1 thing, ARG2 source), 迁至-01 (ARG1 thing moved, ARG2 destination), 调往-01 (ARG2 destination; 掉往 is a typo of it). 转型为/改组为 → 转型-01 :ARG0 X / 改组-01 :ARG1 X, with :source (old form) and :end-state (new form); never 转型-03 or :goal. 加入 = add into → 加入-02 (ARG1 thing added, ARG2 what it is added to).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "gold used 收费-01, :place country and :possessor in s1, s5, s25, s30 and s31",
+  "old": "",
+  "new": "- 收费 as a modifier → (收费-01 :aspect state). A country or city before a noun (加拿大一间电视台, 中国中央电视台) → :place (country …), not :mod. Things that belong to a company (历史, 节目, 时段, 牌照, 范围) → :possessor, not :part-of.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "gold used identity-91 for CRTC and 简称-01 for the short name in this document",
+  "old": "- An abbreviation in parentheses right after a name is usually added as a further :op of the same name: 联合国（UN） → :op1 \"联合国\" :op2 \"UN\".",
+  "new": "- An abbreviation in parentheses after a name: the gold varies. 联合国（UN） was written as extra :ops, but 加拿大视讯委员会（CRTC） → government-organization :name (3 ops) :ARG1-of (identity-91 :ARG2 (organization :name \"CRTC\")). 简称「中文电视」 → :ARG1-of (简称-01 :ARG2 (name …)), never extra :ops.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]
