@@ -57,13 +57,14 @@ def task(cond, doc, notes=None):
                      "document-level relations. Annotate the document the way they are annotated.\n\n" + read(MAT, "prepared", "fewshot", f))
     if extra == "notes":
         if notes is None:                             # a test run: the notes this model wrote (reflect.py)
-            notes = read(EXP, "reflection", *cond["notes"].split("/"), "notes.md")
+            notes = read(EXP, cond.get("notes_root", "reflection"), *cond["notes"].split("/"), "notes.md")
         if notes.strip():
             parts.append("## Your notes\n\nNotes you wrote for yourself while practising on other documents with their gold "
                          "annotation. Annotate by the specification and by these notes.\n\n" + notes.strip())
     tools = cond.get("tools") or []
     if tools:
-        text = "\n\n".join(read(HERE, "prompts", "tools", t + ".md") for t in tools)
+        both = os.path.join(HERE, "prompts", "tools", "+".join(tools) + ".md")      # one text for a set of tools, if written
+        text = read(both) if len(tools) > 1 and os.path.exists(both) else "\n\n".join(read(HERE, "prompts", "tools", t + ".md") for t in tools)
         if cond.get("search_guide"):
             text += "\n\n" + read(HERE, "prompts", "search_guide.md")
         parts.append("## Tools\n\n" + text)
@@ -85,12 +86,13 @@ def check(doc, text):
     return None, report
 
 
-def call(prompt, tools, log, doc_path, timeout, system):
+def call(prompt, tools, log, doc_path, timeout, system, model=None, effort=None):
     if CONFIG.get("harness", "claude -p") == "codex exec":       # the Codex CLI: everything about it is in lib/harness_codex.py
         import harness_codex
-        return harness_codex.call(prompt, tools, log, doc_path, timeout, read(HERE, "prompts", "system", system + ".md"), CONFIG)
+        cfg = dict(CONFIG, model=model or CONFIG["model"], effort=effort or CONFIG["effort"])
+        return harness_codex.call(prompt, tools, log, doc_path, timeout, read(HERE, "prompts", "system", system + ".md"), cfg)
     work = tempfile.mkdtemp(prefix="r4-")
-    cmd = ["claude", "-p", "--model", CONFIG["model"], "--effort", CONFIG["effort"], "--tools", "",
+    cmd = ["claude", "-p", "--model", model or CONFIG["model"], "--effort", effort or CONFIG["effort"], "--tools", "",
            "--strict-mcp-config", "--setting-sources", "", "--output-format", "json",
            "--system-prompt", read(HERE, "prompts", "system", system + ".md")]
     if tools:

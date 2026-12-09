@@ -5,7 +5,7 @@ L=experiments/$EXP/logs
 mkdir -p $L experiments/$EXP/runs experiments/$EXP/reflection experiments/$EXP/analysis
 PY=${PYTHON:-python3}
 if grep -q '"model": "<' experiments/$EXP/config.json; then
-  echo "experiments/$EXP/config.json: fill in \"model\" first (CODEX_TASK.md, step 0)"; exit 1
+  echo "experiments/$EXP/config.json: fill in \"model\" and \"reflector\": \"model\" first (CODEX_TASK.md, step 0)"; exit 1
 fi
 only_one() {            # only_one <name>: stop if this script is already running for this experiment
   PIDFILE=$L/$1.pid

@@ -138,12 +138,12 @@ class Runner:
     def stopped(self):
         return os.path.exists(os.path.join(self.exp, "logs", "STOPPED"))
 
-    def claude(self, prompt, tools=(), log=None):
+    def claude(self, prompt, tools=(), log=None, model=None, effort=None):
         """One call of the claude CLI; waits through short rate limits. -> (text, meta)"""
         for attempt in range(80):
             if self.stopped():
                 raise SystemExit("logs/STOPPED: the usage limit was reached")
-            text, meta = self.run.call(prompt, list(tools), log or os.devnull, os.devnull, 3600, self.system)
+            text, meta = self.run.call(prompt, list(tools), log or os.devnull, os.devnull, 3600, self.system, model=model, effort=effort)
             if text is not None and text.strip():
                 return text, meta
             self.log(event="call failed", error=str(meta.get("error"))[:200])
@@ -153,11 +153,11 @@ class Runner:
             time.sleep(600 if limited else 30)
         raise RuntimeError("no answer after waiting")
 
-    def annotate(self, pid, notes, tag):
+    def annotate(self, pid, notes, tag, tools=()):
         """The model's annotation of a passage with these notes -> (answer text, comp score 0-100, pred path)."""
         doc = umrdoc.load_blind(os.path.join(self.mat, "reflection", "input", pid + ".txt"))
-        prompt = self.run.task({"name": "practice", "guideline": "spec", "extra": "notes"}, doc, notes=notes)
-        text, meta = self.claude(prompt)
+        prompt = self.run.task({"name": "practice", "guideline": "spec", "extra": "notes", "tools": list(tools)}, doc, notes=notes)
+        text, meta = self.claude(prompt, tools=tools, log=os.path.join(self.dir, "steps", "%s.%s.calls.jsonl" % (tag, pid)) if tools else None)
         umr, report = umrdoc.parse_answer(doc, text)
         pred = os.path.join(self.dir, "steps", "%s.%s.umr" % (tag, pid))
         open(pred, "w", encoding="utf-8").write(umr)
@@ -605,6 +605,25 @@ def on_training(R, jobs=4):
         print(time.strftime("%H:%M:%S"), os.path.basename(R.dir), label, "on its training documents:", json.load(open(out))["mean"], flush=True)
 
 
+BASE_TOOLS = ("propbank_lookup", "search_guidelines")
+
+
+def base(R, jobs=5):
+    """Every practice document annotated without notes, with the specification and both tools -> <doc>.json"""
+    from concurrent.futures import ThreadPoolExecutor
+    ids = [p for _, x in stages(R.mat) for p in x]
+
+    def one(pid):
+        out = os.path.join(R.dir, pid + ".json")
+        if os.path.exists(out):
+            return
+        text, score, pred = R.annotate(pid, "", "base", tools=BASE_TOOLS)
+        json.dump({"score": round(score, 1)}, open(out, "w"))
+        print(time.strftime("%H:%M:%S"), "base", os.path.basename(R.dir), pid, "%.1f" % score, flush=True)
+    with ThreadPoolExecutor(jobs) as ex:
+        list(ex.map(one, ids))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exp")
@@ -614,6 +633,8 @@ def main():
     ap.add_argument("--style", choices=sorted(STYLES))
     ap.add_argument("--guide", action="store_true", help="give the search guide with the search tool")
     ap.add_argument("--train", metavar="VARIANT", help="use the kept notes of a variant (or 'none') on their training documents")
+    ap.add_argument("--base", metavar="RUN", help="annotate every practice document with the specification, PropBank and "
+                    "guideline search, without notes (reflection2/base/<RUN>)")
     ap.add_argument("--show", nargs=2, metavar=("METHOD", "STYLE"))
     a = ap.parse_args()
     if a.build:
@@ -628,6 +649,8 @@ def main():
             return print(edit_prompt(R, a.show[1], "", item, []))
         print(reflection_prompt(R, a.show[0], a.show[1], "", [item]))
         return
+    if a.base:
+        return base(Runner(exp, os.path.join("..", "reflection2", "base", a.base), False))
     if a.train:
         return on_training(Runner(exp, a.train, a.guide))
     R = Runner(exp, "%s-%s" % (a.method, a.style), a.guide)
