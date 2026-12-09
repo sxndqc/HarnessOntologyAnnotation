@@ -363,6 +363,131 @@ def sequential(R, method, style):
     json.dump({"done": True}, open(os.path.join(R.dir, "info.json"), "w"))
 
 
+# ------------------------------------------------------------------ git-style refinement: edits to the notes, never a rewrite
+
+def edit_prompt(R, style, notes, item, history):
+    pid = item["passage"]
+    doc = umrdoc.load_blind(os.path.join(R.mat, "reflection", "input", pid + ".txt"))
+    gold = os.path.join(R.mat, "reflection", "gold", pid + ".umr")
+    parts = ["You are learning to annotate documents in Uniform Meaning Representation (UMR) and you keep notes for yourself, "
+             "as a file under version control. Below are the specification you annotate by, your current notes, the edits made "
+             "to them so far, and a practice document you annotated with these notes, with its gold annotation and a list of "
+             "every difference between the two. Decide which edits to the notes would bring your next annotations of other "
+             "documents closer to the gold.",
+             "## Specification\n\n" + R.spec,
+             "## Your current notes\n\n" + (notes or NO_NOTES)]
+    if history:
+        parts.append("## Edits so far (most recent last)\n\n" + "\n".join(
+            "- %s %s: %s" % (h["status"], h["op"], h["why"]) for h in history[-15:]))
+    parts.append("\n\n".join([
+        "## Practice document",
+        "The document, one sentence per line: the sentence number, a tab, its words.\n\n" + umrdoc.input_lines(doc),
+        "### Your annotation (made with your current notes)\n\n" + item["answer"].strip(),
+        "### Gold annotation\n\n" + gold_text(R.mat, pid),
+        "### Differences\n\nRelations are written with concepts in place of variables: `parent :role child`; "
+        "a concept alone is a node.\n\n" + differences(item["pred"], gold)]))
+    parts.append("## Tools\n\nYou have two tools. `search_guidelines` searches the full UMR guidelines: the gold was annotated "
+                 "by them, and the specification above is only a short extract. `propbank_lookup` gives the PropBank rolesets "
+                 "(senses and numbered roles) of a lemma; language is \"zh\".")
+    parts.append("## How to work\n\n"
+                 "1. Go through the differences and find the problems: which are the same mistake made several times, which "
+                 "are one-off, and which come from a point of your notes that is wrong or misleading.\n"
+                 "2. Call `search_guidelines` for the problems you found, one search per problem, and `propbank_lookup` where "
+                 "a problem is about a sense or its roles. Do this before you write: do not skip this step.\n"
+                 "3. Decide what to change in the notes as they stand: what to **modify** (a point that is wrong, unclear or "
+                 "too narrow), what to **add** (a point that is missing), what to **delete** (a point that the gold "
+                 "contradicts, that repeats the specification or another point, or that did not help).\n\n"
+                 "- The notes are a list of bullet points: every line starts with `- ` and makes one point.\n"
+                 "- " + STYLES[style] + "\n"
+                 "- The notes are never rewritten as a whole: whatever your edits do not touch stays exactly as it is. Make "
+                 "few edits, each for a problem you found.\n"
+                 "- The notes come after the specification; do not repeat what the specification already says.\n"
+                 "- You will read the notes in full before every annotation. Notes that grow too long may become hard to follow.\n\n"
+                 "## Your answer\n\n"
+                 "First a section `## Problems`: the problems you found, one bullet each. Then a section `## Edits` holding one "
+                 "JSON list in a ```json block and nothing after it. Each edit is an object:\n\n"
+                 "- `{\"op\": \"modify\", \"old\": \"<a whole line of the notes, copied exactly>\", \"new\": \"- <the line as it should read>\", \"why\": \"<one line, like a commit message>\"}`\n"
+                 "- `{\"op\": \"add\", \"new\": \"- <the new line>\", \"why\": \"...\"}`\n"
+                 "- `{\"op\": \"delete\", \"old\": \"<a whole line of the notes, copied exactly>\", \"why\": \"...\"}`\n\n"
+                 "An edit whose `old` is not exactly one line of the notes is not applied. An empty list is a valid answer.")
+    return "\n\n".join(parts) + "\n"
+
+
+def apply_edits(notes, edits):
+    """-> (new notes, [the edits with their status])"""
+    lines = [l for l in notes.split("\n") if l.strip()]
+    out = []
+    for e in edits if isinstance(edits, list) else []:
+        if not isinstance(e, dict):
+            continue
+        op, old, new = e.get("op"), (e.get("old") or "").strip(), " ".join((e.get("new") or "").split())
+        rec = {"op": op, "why": " ".join(str(e.get("why") or "").split())[:300], "old": old, "new": new, "status": "applied"}
+        if new and not re.match(r"^[-*•]\s+", new):
+            new = "- " + new
+        hits = [k for k, l in enumerate(lines) if l.strip() == old]
+        if op == "add" and new:
+            lines.append(new)
+        elif op in ("modify", "delete") and len(hits) == 1 and (new or op == "delete"):
+            if op == "modify":
+                lines[hits[0]] = new
+            else:
+                del lines[hits[0]]
+        else:
+            rec["status"] = "rejected"
+        out.append(rec)
+    return "\n".join(lines), out
+
+
+def git(R, style):
+    """Git-style refinement: in every stage ROUNDS passes over its documents; after every document the model
+    finds the problems in the differences from the gold and proposes edits (modify, add, delete) to the notes."""
+    state = os.path.join(R.dir, "state.json")
+    st = json.load(open(state)) if os.path.exists(state) else {"step": 0, "notes": "", "history": []}
+    k = 0
+    for label, ids in stages(R.mat):
+        for r in range(1, ROUNDS + 1):
+            for pid in ids:
+                k += 1
+                if k <= st["step"]:
+                    continue
+                tag = "%03d" % k
+                item = {"passage": pid}
+                item["answer"], item["score"], item["pred"] = R.annotate(pid, st["notes"], tag)
+                prompt = edit_prompt(R, style, st["notes"], item, st["history"])
+                open(os.path.join(R.dir, "steps", tag + ".prompt.md"), "w", encoding="utf-8").write(prompt)
+                calls = os.path.join(R.dir, "steps", tag + ".calls.jsonl")
+                text, meta = R.claude(prompt, tools=["search_guidelines", "propbank_lookup"], log=calls)
+                open(os.path.join(R.dir, "steps", tag + ".answer.md"), "w", encoding="utf-8").write(text)
+                m = re.search(r"```json\s*(.*?)```", text, re.S) or re.search(r"(\[\s*\{.*\}\s*\]|\[\s*\])", text, re.S)
+                try:
+                    edits = json.loads(m.group(1)) if m else []
+                except ValueError:
+                    edits = []
+                    R.log(event="edits unreadable", tag=tag)
+                st["notes"], done = apply_edits(st["notes"], edits)
+                for d in done:
+                    d.update(step=k, passage=pid)
+                st["history"] += done
+                open(os.path.join(R.dir, "steps", tag + ".notes.md"), "w", encoding="utf-8").write(st["notes"] + "\n")
+                tools = [json.loads(l).get("tool") for l in open(calls, encoding="utf-8")] if os.path.exists(calls) else []
+                count = lambda op, status="applied": sum(1 for d in done if d["op"] == op and d["status"] == status)
+                R.log(event="reflect", tag=tag, passages=[pid], bullets=bullets(st["notes"]), chars=len(st["notes"]),
+                      lookups=len(tools), guideline_lookups=tools.count("search_guidelines"), propbank_lookups=tools.count("propbank_lookup"),
+                      modified=count("modify"), added=count("add"), deleted=count("delete"),
+                      rejected=sum(1 for d in done if d["status"] == "rejected"),
+                      minutes=round(meta["seconds"] / 60, 1), out_tokens=meta["usage"]["output_tokens"], cost=meta.get("list_cost_usd"))
+                st["step"] = k
+                if pid == ids[-1]:
+                    keep(R, "%s-r%d" % (label, r), st["notes"], {"method": "git", "style": style, "search_guide": R.guide,
+                                                                 "stage": label, "round": r, "docs": ids})
+                json.dump(st, open(state, "w"), ensure_ascii=False)
+                json.dump(st["history"], open(os.path.join(R.dir, "commits.json"), "w"), ensure_ascii=False, indent=1)
+                print(time.strftime("%H:%M:%S"), os.path.basename(R.dir), label, "round %d" % r, pid, "score %.1f" % item["score"],
+                      "+%d ~%d -%d (%d rejected)" % (count("add"), count("modify"), count("delete"), sum(1 for d in done if d["status"] == "rejected")),
+                      "%d bullets, %d chars" % (bullets(st["notes"]), len(st["notes"])), flush=True)
+    json.dump({"done": True}, open(os.path.join(R.dir, "info.json"), "w"))
+
+
 def gepa(R, style):
     """The notes evolved by DSPy's GEPA. The student's instruction is the notes; its one predictor is answered by
     the claude CLI with the experiment's own prompt (specification, notes, output format, passage)."""
@@ -482,7 +607,7 @@ def main():
     ap.add_argument("--exp")
     ap.add_argument("--materials")
     ap.add_argument("--build", action="store_true")
-    ap.add_argument("--method", choices=["gepa", "diff", "read"])
+    ap.add_argument("--method", choices=["gepa", "diff", "read", "git"])
     ap.add_argument("--style", choices=sorted(STYLES))
     ap.add_argument("--guide", action="store_true", help="give the search guide with the search tool")
     ap.add_argument("--train", metavar="VARIANT", help="use the kept notes of a variant (or 'none') on their training documents")
@@ -503,6 +628,8 @@ def main():
     R = Runner(exp, "%s-%s" % (a.method, a.style), a.guide)
     if os.path.exists(os.path.join(R.dir, "info.json")):
         return print("done already:", R.dir)
+    if a.method == "git":
+        return git(R, a.style)
     (gepa(R, a.style) if a.method == "gepa" else sequential(R, a.method, a.style))
 
 
