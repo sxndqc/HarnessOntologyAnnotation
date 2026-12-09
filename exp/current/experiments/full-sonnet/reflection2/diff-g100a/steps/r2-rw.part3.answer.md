@@ -1,0 +1,224 @@
+- Before writing a sentence, check every token against these notes. In past runs most lost points came from rules already stated here and then ignored: compounds wrongly joined or split, bare constants, `:modal-strength` written in the graph, wrong ARG numbers on 导致/发生/包括, and 超过 written as an operator.
+- **One concept per token.** Concepts follow the sentence's word segmentation. Do not join tokens into a compound concept. Write each token as its own node:
+  - 电视 :mod 收费; 时段 :mod 节目; 社群 :part (族裔 :mod 少数)
+  - 情况 :mod 极端; 电梯 :mod 扶手; 机构 :mod 气象; 所有 :mod 几乎; 城市 :mod 地区
+  - A single token stays whole (贞孝节烈, 贞节牌坊, 送院-00, 维基人, 不战而降-01, 行之有效-01, 各地, 每小时, 重灾区, 一系列, 个月). Do not split a single token into its parts (送院 ≠ 送-01 + 院; 一系列 ≠ 1 :unit 系列).
+  - The same word can be one token in one sentence and two in another (贞孝 节烈 vs 贞孝节烈). Follow each sentence as it is written.
+  - Exceptions seen in the gold:
+    - 反 + noun becomes one concept: 反 政变 抗议活动 → 活动 :topic (反政变); 反 军政府 部队 → 部队 :mod (反军政府). Never write 反 :op1 X, and do not make it 反对-01.
+    - Alternative titles after 称为 become one concept each: 称为 缅甸 春季 革命 和 人民 保卫战 → :ARG2 (and :op1 (缅甸春季革命) :op2 (人民保卫战)).
+    - 该 国 / 该 邦 → one node 该国 / 该邦 :refer-number singular.
+- **Hidden predicate + argument.** If a noun-like token hides a verb, use the verb with its argument:
+  - 水浸 → 浸-01 :ARG2 (水); 山泥 倾泻 → 倾泻-01 :ARG1 (山泥). The aspect of both is process.
+  - 收费 used as a modifier ("收费电视台") → 电视台 :mod (收费-01 :aspect state)
+  - "五百年一遇" → 遇-01 :aspect habitual :frequency (rate-entity-91 :ARG1 1 :ARG3 (temporal-quantity :quant 500 :unit (年)))
+  - 政变 (coup) is an event: 政变-01 :aspect performance, also in "政变后" and "自…政变以来".
+- **Negated compounds and modal adverbs.** Use the positive verb with :polarity -, and write the modal word as a :mod:
+  - 达不到X → 达到-01 :polarity -
+  - 无需上班 → 上班-01 :polarity -
+  - 并未关怀 → 关怀-01 :polarity - :mod (并未)
+  - 有不同 / 略有不同 → 同-01 :polarity - (with :mod (略有)). When the 不同 phrase is a plain predicate "X与Y不同", use 不同-01 instead.
+  - 无法X → X :mod (无法), with (author :full-negative X). Never write 无法-01.
+  - 只能/不得不/必须/仍然/可能/要 → :mod on the event. Example: 可能要高得多 → 高-02 :mod (可能) :mod (要) :degree (得多), with (author :neutral-affirmative 高-02).
+- **Name :opN follow the tokens.**
+  - "新 时代 传媒 集团" → :op1 "新" :op2 "时代" :op3 "传媒" :op4 "集团"; "1027 行动" → two ops; "温哥华 市" → :op1 "温哥华" :op2 "市".
+  - An abbreviation in parentheses after a full name becomes further :op. The gold writes it in two ways:
+    - plain: 联合国（UN）→ :op2 "UN"
+    - with the brackets kept: 联合国人道事务协调厅（UNOCHA）→ … :op6 "（" :op7 "UNOCHA" :op8 "）"; 香港中学文凭考试（DSE）→ :op5 "（DSE）"
+    - A name whose ops already run long tends to keep the brackets.
+  - Or use identity-91: 加拿大视讯委员会（CRTC） → government-organization :ARG1-of (identity-91 :ARG2 (organization :name "CRTC")).
+  - 简称「X」 → :ARG1-of (简称-01 :ARG2 (name …)).
+- **Places.**
+  - Administrative nesting uses :part-of, smallest first: city :part-of local-region :part-of province.
+  - A country word before a noun is :place, never :mod. Examples:
+    - 缅甸内乱 → 内乱 :place (country "缅甸")
+    - 加拿大一间电视台 → 电视台 :place (country 加拿大)
+    - 中国社会 → 社会 :place (country 中国)
+    - 中国中央电视台 → company "中央 电视台" :place (country 中国)
+    - road :place city
+  - "X地区内" / "公园内" → the place with :direction (内).
+  - 位于-01: ARG0 entity, ARG1 location. Write "位于X的Y" as Y :ARG0-of (位于-01 :ARG1 X).
+  - 掸邦北部 → 掸邦 :part (北部); 该国西部 → 该国 :part-of (西部).
+- **Historical periods** (古代, 清代, 明代, 封建时代, 民国): attach them with :era. Examples: 中国古代的文化产物 → 产物 :era (古代 :place country); 清代当局 → 当局 :era (清代); 封建社会 → 社会 :era (封建).
+- **Language words** (中文, 粤语, 普通话, 韩语…) are always (language :name …), attached with :medium: 中文电视台 → 电视台 :medium (language "中文"). Never write them as :mod.
+- **Every modifier word gets its own node and variable:** `:mod (s1x / 愈发)`, `:quant (s4q / 许多)`, `:degree (s3d / 更)`. Never write a bare word. Only Arabic digits, strings and attribute values stand bare.
+- **Look up every verb and adjective in PropBank and use its numbered ARGs.**
+  - Never write :actor, :theme, :undergoer, :experiencer or :recipient on a predicate that has a roleset.
+  - Never use -00 for a word that has an entry. Prefer the whole verb token when it has an entry:
+    - 迁至-01 (ARG1 moved, ARG2 destination)
+    - 购自-01 (ARG1 thing, ARG2 source)
+    - 调往-01 (ARG1 thing, ARG2 destination)
+    - 自制-01, 批准-01
+    - 斥资-01 (ARG1 project, ARG2 fund)
+    - 加入-02 (ARG0, ARG1 thing added, ARG2 what it is added into)
+    - 收费-01 (ARG3 collected from)
+    - 简称-01
+    - 介乎-01 (ARG0 entity, ARG1 range)
+  - Other common ones: 重创-01, 出现-01, 启动-01, 形容-03, 暂停-01, 恢复-01, 发出-01, 维持-01, 录得-01, 表示-01 (ARG0, ARG1 message, ARG2 hearer), 指-02, 说-01, 写道-01, 开小差-00.
+  - Rain: 降 暴雨 → 降-01 :ARG1 (暴雨). 下 暴雨 → 下-05 :ARG0 (暴雨).
+  - Adjective predicates use their rolesets, with the subject as ARG0: 强大-01, 普遍-01, 严重-01, 低-01, 有限-01, 精良-01, 稀少-01. Do not wrap them in have-mod-91 when a roleset exists.
+  - The gold's 高: "X要高得多" → 高-02 :ARG1 X.
+  - Never write :poss; the role is :possessor.
+- **ARG numbers the gold uses (often not PropBank's first guess).** Copy these:
+  - 不同-01: ARG0 = both things that differ, joined in one `and`
+  - 来自-01: ARG0 entity, ARG1 source
+  - 达到-01: ARG0 theme, ARG1 point reached
+  - 限于-01: ARG0 theme, ARG1 range
+  - 限于-02: ARG0 thing limited, ARG1 range, ARG2 the activity
+  - 追溯-02: ARG0 thing, ARG1 what it goes back to
+  - 设-01: ARG1 thing set up, ARG3 location
+  - 批-01: ARG1 thing approved
+  - **导致-01: ARG1 cause, ARG2 result.** Never write ARG0/ARG1 on it.
+  - **发生-01: ARG1 the event that happens.** Not ARG0.
+  - 包括-01 as the verb of a clause: the gold uses both ARG0 the whole + ARG1 the members, and ARG1 the whole + ARG2 the members ("这些镇区包括所有主要人口中心" → :ARG1 镇区 :ARG2 中心). Do not turn the verb 包括 into include-91.
+  - "A，包括B" (an appositive list of examples): two forms in the gold.
+    - B is part of A's count → and :op1 A :op2 B :mod (包括). Example: 数千名士兵…包括六名将军 → :ARG0 (and :op1 士兵 :op2 将军 :mod (包括)).
+    - B are examples of A → A :ARG1-of (have-example-91 :ARG2 (and …)).
+    - "X等Y" stays Y :example (and …).
+  - 升级 (to escalate) → 升级-02 :ARG0 the thing escalating.
+  - 伴随: "伴随X的Y" → Y :ARG1-of (伴随-01 :ARG0 X).
+  - 2021年至今 → 至今-01 :op1 (date-entity :year 2021), as :temporal.
+  - 联合起来 → 联合-01 :ARG0 the group.
+  - 拥有 (possession) → have-91 :ARG0 possessor :ARG1 possessum.
+  - 转型-01: ARG0 thing, :source (old state), :end-state (new state). 改为-01: ARG2 new, :source old. 改组-01: :end-state.
+- **Aspectual verbs 开始 / 继续.** The main verb is the head node; 开始/继续 hangs on it as :ARG1-of:
+  - 缅军开始面临问题 → 面临-01 :ARG0 缅军 :ARG1-of (开始-01 :aspect performance)
+  - 继续进行 → 进行-01 :ARG1-of (继续-01) :aspect activity
+  - Do not make 开始-01 the root with ARG0/ARG1.
+- **Manner and extent adverbs:**
+  - 暴力镇压 → :manner (暴力); 稳定控制 → :manner (稳定); 成功占领 → :manner (成功).
+  - 大幅升级 → :extent (大幅).
+  - 极为普遍 / 得多 → :degree.
+- **Never repeat a role on one node** (two :ARG0, two :temporal). Join the fillers in `and` and give that one role.
+  - 今日（4月21日） → 今日 :time (date-entity …), not two :temporal.
+  - 2023年10月和11月 → date-entity :year 2023 :month (and :op1 10 :op2 11).
+- **Words with no PropBank entry:** try their parts before using -00:
+  - 获批 → 批-01
+  - 批予 → 批-01 :ARG1 (予-01 …)
+  - 启播 → 启-01 :ARG0 (the station) :ARG1 (播-01)
+  - 告吹 → 告吹-00
+  - An event noun that refers back may stay a plain noun: 批-01 :ARG1 (申请).
+- **Superlatives, comparatives and records:**
+  - 最大股东 → 股东 :ARG1-of (have-degree-91 :ARG2 (大) :ARG3 (最)).
+  - Also 最高 级别 → 级别 :ARG1-of (have-degree-91 :ARG2 (高) :ARG3 (最)).
+  - "录得…雨量，创下…以来的最高/新高" → 雨量 :ARG1-of (have-degree-91 :ARG2 (高) :ARG3 (最 / 新) :range (以来 :op1 (纪录 …))). The gold writes no separate 创下 event.
+  - Never write 最高, 新高 or 最大 as one :mod node.
+- **Copula 是/为 with two nominals → identity-91** (ARG1 subject, ARG2 predicate nominal). This includes apposition and 即: "X子公司Y", "姊妹台X", "公立医疗机构医管局" → 医管局 :ARG1-of (identity-91 :ARG2 机构); "攻势，即1027行动" → 攻势 :ARG1-of (identity-91 :ARG2 war). Do not use have-role-91 for these.
+- **Numerals and classifiers:**
+  - Chinese numeral characters stay as word nodes: 一种 → :quant (一) :unit (种); 一位考生 → :quant (一) :unit (位); 明清二代 → 明清 :quant (二) :unit (代).
+  - Arabic digits stay bare numbers: 10座 → :quant 10 :unit (座).
+  - Demonstrative or distributive + classifier works the same way: 这座牌坊 → 牌坊 :quant (这) :unit (座); 每个人士 → :quant (每) :unit (个).
+  - Always keep the classifier. Never write 这座 or 每个 as one :mod node. 几个城镇 → :quant (几) :unit (个).
+  - 二度参加 → :frequency 2.
+- **Counts of people** ("N 人" with no other head noun) → have-quant-91 :ARG2 (number as written) :unit (人):
+  - 1760 万 人 → (have-quant-91 :ARG2 (1760万) :unit (人))
+  - 4 万 多 人 → :ARG2 (4万多)
+  - 数万 人 → :ARG2 (数万)
+  - Never write person :quant 17600000.
+- **Amounts:**
+  - Money is always (monetary-quantity :quant … :unit (港元/加元)). Never write the bare currency with a :quant on it. Big Chinese-written amounts stay as written: :quant "一亿五千万".
+  - Other measured amounts: the head noun with :quant and :unit (雨量 :quant 158.1 :unit (毫米)).
+  - 半小时 → temporal-quantity :quant 0.5 :unit (小时).
+  - 每天播放两次 → :frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit (天))).
+  - 政变后的几个月里 → :duration (temporal-quantity :quant (几) :unit (个月) :mod (里) :temporal (后 :op1 政变-01)).
+- **Comparison words stay as words and are never operators.**
+  - 超过55000座 → :quant (55000 :mod (超过))
+  - 超过三分之一 → :quant (三分之一 :mod (超过))
+  - Never write (超过 :op1 X).
+  - 不到40% → (不到-01 :ARG0 (percentage-entity :value 40))
+  - 至少10座 → :quant 10 :mod (至少)
+  - 约三分之二 → (三分之二 :mod (约))
+  - Avoid at-least, more-than and less-than.
+- **Pronouns and anaphors:**
+  - If the antecedent is in the same sentence, reuse its variable (其姊妹台 → 姊妹台 :possessor <company var>). 前者 / 后者 → reuse the variable of the node they point to.
+  - Otherwise write (person / thing :refer-person 3rd :refer-number singular), or the pronoun word itself (他/其 with refer attributes), and link it with :same-entity at document level.
+  - 该台 / 该国: the head noun with :mod (该), or the single token. Never write `电视台 :refer-person 3rd`.
+  - 该行动 → 行动 :mod (该 :refer-number singular).
+  - 自己 → :mod (自己) on the pronoun node.
+- **Named-entity types in the gold:**
+  - TV stations and media groups → company
+  - Named channels and programs → broadcast-program
+  - CRTC, 医管局, 港府, 竹篙湾检疫中心, 民族团结政府 → government-organization
+  - 联合国 and its agencies → international-organization
+  - 天文台 → organization (:mod (气象))
+  - 维基新闻, 厦门晚报 → newspaper
+  - Named people → individual-person
+  - 圣诞, 元旦 → festival
+  - 连花清瘟胶囊 → product
+  - 台风苏拉, 黑雨 → natural-disaster
+  - Wars and named operations (1027 行动, 1111 行动) → war
+  - Armies and armed groups → military (国防军, 人民防卫军, 三兄弟联盟, 若开军部队, 缅军 when it is the subject named alone)
+  - 台湾, 香港, 加东 → country-region; 中国, 美国, 缅甸, 孟加拉 → country
+  - Named 邦 → state; 谬杭 → county
+  - Streets → road; buildings → building; stations → station; parks → park
+  - A non-name noun is not a named entity: 新文化运动 → 运动 :mod (新文化), not war.
+- **Office holders and relations:**
+  - Office holder → person :ARG1-of (have-org-role-92 :ARG2 org :ARG3 title). Use :ARG1-of, never :ARG0-of. In the gold the organization is often plain `organization` (国家行政委员会主席).
+  - Kinship → have-rel-role-92 (章建国（章小蕙之父） → :ARG1-of (have-rel-role-92 :ARG2 章小蕙 :ARG3 (父))).
+  - X旗下的Y → Y :possessor X :mod (旗下).
+  - "缅军的军队" → 军队 :part (military 缅军).
+- **以 + language, channel, signal or technology** ("以普通话广播"): use :medium, not :manner. Alternatives 以A、B和C接收 → `or`.
+- **Discourse connectives:**
+  - 但/但是 between two clauses of one sentence → but-91, never and-but. Its ARG1 and ARG2 are only the two clauses that 但 joins. "大片但人口稀少的领土" → 领土 :mod (but-91 :op1 大片 :op2 …).
+  - A sentence-initial 然而/但 that only links to the previous sentence: do not build a one-argument but-91. Annotate the sentence's own structure.
+  - 而/则 contrasts of parallel facts → and-contrast.
+  - Two clauses in time order (X…，向Y发起…; X后继续…，…于…落入) → consecutive :op1 :op2, not and.
+  - 恰逢X → :temporal (恰逢 :op1 X).
+  - 除了…外 → subtract-91 at the root (ARG1 main clause, ARG2 the exception).
+  - 尽管/虽然:
+    - as the whole sentence → have-concession-91 root (ARG1 main, ARG2 尽管 clause)
+    - inside one conjunct → :concession on that event
+  - "X等Y" → Y :ARG2-of (include-91 :ARG1 (and :op1 X1 … :opN (等))). Example: 桌椅等杂物 → 杂物 :ARG2-of (include-91 :ARG1 (and :op1 桌椅 :op2 等)). For 等 + country/region lists, Y :example (and …) is also used.
+  - 如 / 例如 at the start of an example sentence → keep (如) as :mod or use have-example-91.
+- **Causal links:**
+  - 因为/由于/因…而 in a sentence whose clauses are cause and result → have-cause-91 :ARG1 (result), :ARG2 (cause). With a first clause before it, the root `and` takes them as :ARG1 / :ARG2 as in the gold, or :op1 / :op2.
+  - A conclusion from reasoning (所以/因此 inside a quoted argument, "即…") → have-reason-91 :ARG1 result, :ARG2 reason.
+  - A small cause inside one clause stays as :cause (因应各地区而不同 → 同-01 :reason (因应-01 …)).
+  - 只有…才 → have-condition-91. "必须得到X才能Y" → Y :condition X :mod (才能), with (得到 :mod (必须)). Every event in it is (author :full-affirmative …).
+  - 以/为了/用以 + goal → :purpose.
+  - 起自X的攻势之下 → :start (攻势 :mod X).
+- **Keep every clause.** Write every verb and clause as its own event, e.g. three 改组 clauses → three 改组-01 under one `and`. 进行X → X-event.
+- **Root of a line with two sentences** (a 。 inside the line): `and` with exactly :snt1 and :snt2, one per sentence. The clauses inside each sentence go into their own `and` with :op1, :op2, …. Never write :snt3 or :snt4.
+- **Direct quotation in “ ”:** attach the quoted content to the speech verb with :quote (表示-01 :ARG0 X :ARG2 hearer :quote <content>), not :ARG1. For quoted fragments inside a 写道/指出 report, use :ARG1.
+- **Time words stay as concepts with :op1.**
+  - X后 → (后 :op1 X); X前 / X之前 → (前 / 之前 :op1 X); 截至2024年2月 → (截至 :op1 (date-entity …)); 7日起 → (起 :op1 …); 到2022年 → (到 :op1 date).
+  - 自X以来 → (自 :time (date-entity …)).
+  - 同年 with an earlier date in the same sentence → reuse that date-entity variable.
+  - Parts of a period:
+    - 2023年下半年 → (下半年 :year 2023)
+    - 2023年11月上旬 → (date-entity :year 2023 :month 11 :part-of (上旬))
+  - Weekday and dayperiod take word nodes: :weekday (星期五) :dayperiod (下午).
+  - Clock time: `:time 23h44m`. Never write "23:44".
+- **Adverbs** (亦, 也, 又, 仍, 仍然, 已, 已经, 同样, 都, 遂, 曾, 再度, 重新, 均, 只, 只有, 仅, 其实, 普遍 on 认为): write :mod (x / <word>) on the event.
+  - When the adverb scopes over two coordinated predicates (仍然"强大且装备精良"), put the two in their own `and` with the :mod on that `and`.
+  - Use :manner for 相继/一并/逐渐/轮流/大肆/亲.
+  - Do not drop them.
+- **Modality:**
+  - Never write :modal-strength inside the sentence graphs.
+  - Put nearly every event directly under author as (author :full-affirmative X). This includes complements of 计划/申请/表示, quoted events and 必须/才能 conditions. Do not use partial-affirmative for planned or required events.
+  - Negated events: :polarity - and (author :full-negative X).
+  - 可/可能 → neutral-affirmative.
+  - 难以X → (author :partial-negative X).
+- **Temporal triples:**
+  - Give each clause's main event a direct link to document-creation-time: :before for past events (including events under 估计/表示/写道), :overlap for present states (identity-91 descriptions, 强大/精良 "still", what observers say holds now).
+  - Embedded events of a reported clause also get their own DCT link (需要/流离失所/摧毁 → DCT :before), not (估计 :overlap X).
+  - Add an event-to-event link only where the text states an order: 随后, 后, 后被收复, 之前 + date → (date :after event).
+  - Do not add many date :contained triples or long chains; the gold rarely has them.
+  - Use present-reference only for 五百年一遇-type habitual statements.
+- **Aspect:**
+  - Repeated broadcasting, 服务 and 担任 → habitual.
+  - Single historical acts (approve, found, build, abolish, move, coup, capture, escalate) → performance.
+  - Ongoing processes (持续, 伴随, 联合, 进行, 发动攻势, ongoing 控制着) → activity.
+  - Stative relations, adjectives, identity-91 and limits → state.
+  - 计划 → endeavor; the planned act inside it → process.
+  - Do not use activity for 播放.
+- **Possession:**
+  - X的Y → Y :possessor X by default (历史, 牌照, 自由, 节目, 该国的领土, 军政府的阵地, 钦邦的国防军, 印缅边境).
+  - Use :part-of only for real parts or branches.
+  - 原属X的牌照 → 牌照 :ARG0-of (属-02 :ARG1 X :mod (原)).
+  - 落入X之手 → 落入-01 :ARG1 X directly (no 手 node).
+- **Variables:** every node has its own variable. A node already defined is reused by its variable alone. Define each named entity once per sentence.
+- **Coreference:** keep it sparse; the gold links only clear repeated mentions.
+  - Link later mentions of a recurring entity across sentences with :same-entity, and event mentions with :same-event. Link each later mention to the first mention.
+  - Never self-links, never name nodes, never within one sentence (use re-entrancy there).
+  - Do not chain every recurrence of a named army or operation.

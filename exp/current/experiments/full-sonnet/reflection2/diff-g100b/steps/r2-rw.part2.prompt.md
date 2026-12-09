@@ -1,0 +1,6961 @@
+An annotator, a language model, annotates documents in Uniform Meaning Representation (UMR). It works by the specification below, with a PropBank lookup and a search of the full UMR guidelines, and before every annotation it reads a list of notes. You write these notes. Below are the specification, the current notes and practice material: documents the annotator annotated twice (two independent runs with the current notes, the same tools), each with the gold annotation and, for each run, a list of every difference between the run and the gold. Change the notes so that the annotator's next annotations of other documents come closer to the gold.
+
+## Specification
+
+# UMR specification sheet
+
+The labels and formal rules of Uniform Meaning Representation (UMR), Stage 1, with the names of the UMR 2.2
+release data. Its lists of abstract concepts, abstract rolesets and roles follow the UMR tool's lists
+("AC Lists for UMR tool"). It lists what may be written and in which form. It does not define the categories, say when
+each applies, or give examples: that is in the full guidelines.
+
+## 1. Form
+
+- Sentence level: one rooted directed graph per sentence in PENMAN notation, `(variable / concept :relation child ...)`.
+- Document level: lists of triples `(parent :relation child)` in three groups, `:temporal`, `:modal`, `:coref`.
+- Variables: `s` + sentence number + a letter (+ a digit if needed): `s3p`, `s3p2`. Each defined once in the
+  document. A node used a second time in its sentence is written as its variable alone.
+- Inverse relation: any relation can be written `:<relation>-of` with parent and child exchanged (`:ARG0-of`).
+
+## 2. Concepts
+
+**Event concepts**: `<lemma>-NN`, NN the two-digit PropBank sense (English lemma; Chinese word as written).
+A predicate with no PropBank entry: `<word>-00`.
+
+**Other lexical concepts** (entities, properties, modifiers): the word itself (English lemma; Chinese word as written).
+
+### 2.1 Abstract concepts
+
+- basic: `person`, `thing`, `place`, `manner`, `event`, `name`, `umr-unknown` (a questioned element),
+  `umr-choice` (`:opN`), `truth-value` (`:polarity-of`), `umr-unintelligible`, `umr-empty`
+- discourse relations, children `:op1`, `:op2`, ...: `and`, `or`, `inclusive-disj`, `exclusive-disj`, `and-but`,
+  `consecutive`, `additive`, `and-unexpected`, `and-contrast`; `multi-sentence` with children `:snt1`, `:snt2`, ...
+- entities: `date-entity` (`:calendar`, `:century`, `:day`, `:dayperiod`, `:decade`, `:era`, `:month`, `:quarter`,
+  `:season`, `:time`, `:timezone`, `:weekday`, `:year`, `:year2`), `ordinal-entity` (`:value`, `:range`,
+  `:range-start`), `string-entity`, `url-entity`, `percentage-entity`, `phone-number-entity`,
+  `email-address-entity` (each `:value`), `score-entity` (`:opN`)
+- intervals and others: `date-interval`, `value-interval`, `slash` (each `:op1`, `:op2`), `between` (`:op1`-`:op3`),
+  `emoticon` (`:value`), `relative-position` (`:op1`, `:quant`, `:direction`)
+- math: `less-than`, `more-than`, `at-least`, `at-most` (each `:op1`); `sum-of`, `product-of`, `ratio-of`,
+  `difference-of`, `quotient-of` (`:opN`); `power-of`, `root-of`, `logarithm-of` (`:op1`, `:op2`)
+- quantities, each with `:quant` and `:unit` (a few with `:scale`): `monetary-quantity`, `distance-quantity`,
+  `area-quantity`, `volume-quantity`, `temporal-quantity`, `frequency-quantity`, `speed-quantity`,
+  `acceleration-quantity`, `mass-quantity`, `force-quantity`, `pressure-quantity`, `energy-quantity`,
+  `power-quantity`, `charge-quantity`, `potential-quantity`, `resistance-quantity`, `inductance-quantity`,
+  `magnetic-field-quantity`, `magnetic-flux-quantity`, `radiation-quantity`, `fuel-consumption-quantity`,
+  `numerical-quantity`, `information-quantity`, `concentration-quantity`, `catalytic-activity-quantity`,
+  `angle-quantity`; with `:quant` and `:scale`: `acidity-quantity`, `seismic-quantity`; `temperature-quantity`
+  (`:quant`, `:unit`, `:scale`)
+
+### 2.2 Abstract rolesets
+
+Non-verbal clause predicates:
+
+| roleset | ARG1 | ARG2 | ARG3 | ARG4 | ARG5 |
+|---|---|---|---|---|---|
+| `have-91` (thetic possession) | possessor | possessum | | | |
+| `belong-91` (predicative possession) | possessum | possessor | | | |
+| `exist-91` (thetic location) | location | theme | | | |
+| `have-place-91` (predicative location; the tool's list also has `have-location-91` for it) | entity | location | | | |
+| `have-mod-91` (property predication) | event or entity | modifier | | | |
+| `have-role-91` (object predication) | first entity | second entity | category of ARG1 | category of ARG2 | |
+| `have-rel-role-92` (interpersonal relation) | entity A | entity B | role of A | role of B | case or contract |
+| `have-org-role-92` (person and organization) | office holder | organization | role or title | description of responsibility | |
+| `identity-91` (equation) | theme | equated referent | | | |
+
+Discourse-relation rolesets, ARG1 the main clause:
+
+| roleset | ARG2 |
+|---|---|
+| `but-91` | contrastive clause |
+| `contrast-91` | the clause contrasted |
+| `unexpected-co-occurrence-91` | the unexpected clause |
+| `have-condition-91` (`:condition`) | condition |
+| `have-concession-91` (`:concession`) | concession |
+| `have-concessive-condition-91` (`:concessive-condition`) | concessive condition |
+| `have-apprehensive-91` (`:apprehensive`) | apprehensive |
+| `have-pure-addition-91` (`:pure-addition`) | additive |
+| `instead-of-91` (`:substitute`) | ARG1 this, ARG2 instead of that |
+| `subtract-91` (`:subtraction`) | exception |
+
+Reifications of roles, `have-<role>-91` with ARG1 the node the role starts from and ARG2 the node it points to:
+`have-actor-91`, `have-undergoer-91`, `have-theme-91`, `have-experiencer-91`, `have-force-91`, `have-causer-91`,
+`have-stimulus-91`, `have-companion-91`, `have-affectee-91`, `have-recipient-91`, `have-temporal-91`,
+`have-instrument-91`, `have-manner-91`, `have-place-91`, `have-direction-91`, `have-path-91`, `have-goal-91`,
+`have-start-91`, `have-source-91`, `have-extent-91`, `have-frequency-91`, `have-duration-91`, `have-purpose-91`,
+`have-cause-91`, `have-reason-91`, `have-part-91`, `have-group-91`, `have-material-91`, `have-topic-91`,
+`have-vocative-91`, `have-medium-91`, `have-age-91`, `have-example-91`, `have-mod-91`, `have-other-role-91`,
+`have-ord-91`, `have-name-91`, `have-value-91`, `have-unit-91`, `have-polarity-91`, `have-list-item-91`,
+`have-mode-91`. Named differently: `have-91` for the possessor relation, `be-polite-91` for `:polite`,
+`have-degree-92` for `:degree` (ARG1 event, ARG2 intensifier, downtoner or equal), and
+`have-quant-91`: ARG1 event or entity, ARG2 quantity, ARG3 degree mention, ARG4 compared to, ARG5 superlative
+(reference to superset), ARG6 consequence.
+
+Implicit rolesets:
+
+| roleset | roles |
+|---|---|
+| `have-degree-91` (comparative, superlative, sufficiency) | ARG1 entity characterized, ARG2 attribute, ARG3 degree itself, ARG4 compared to, ARG5 superlative (reference to superset), ARG6 threshold of sufficiency |
+| `include-91` | ARG1 subset, ARG2 superset, ARG3 relative size of the subset |
+| `rate-entity-91` | ARG1 quantity (default 1), ARG2 per quantity, ARG3 regular interval between events, ARG4 entity on which the recurring event happens |
+| `correlate-91` (the X-er, the Y-er) | ARG1 first item, ARG2 second item |
+| `resemble-91` | ARG1 the copy, ARG2 the original |
+| `infer-91` | ARG0 inference-maker, ARG1 belief, ARG2 source of belief |
+| `mean-91` | ARG0 agent, ARG1 element containing meaning, ARG2 meaning, ARG3 perceiver |
+| `have-experience-91` | ARG1 experiencer, ARG2 experience, ARG3 stimulus |
+| `weather-91` | ARG1 location, ARG2 environmental condition |
+| `score-on-scale-91` | ARG1 score, ARG2 worst score, ARG3 best score |
+| `byline-91` | ARG1 news organization, ARG2 author, ARG3 photographer or illustrator, ARG4 translator, ARG5 means |
+| `publication-91` | ARG0 author, ARG1 title, ARG2 abstract, ARG3 full text, ARG4 venue, ARG5 volume, ARG6 issue, ARG7 pages, ARG8 id, ARG9 editor |
+| `cite-91` | ARG1 publication, ARG2 citation string |
+| `hyperlink-91` | ARG1 text hyperlinked, ARG3 `url-entity` |
+| `street-address-91` | ARG1 street number, ARG2 street, ARG3 unit, ARG4 city, ARG5 state or province, ARG6 zip code, ARG7 country |
+| `course-91` | ARG1 topic, ARG2 number, ARG3 section, ARG4 institution, ARG5 instructor |
+| `distribution-range-91` | ARG1 center, ARG2 lower bound, ARG3 upper bound, ARG4 radius, ARG5 confidence, ARG6 deviation, ARG7 type of distribution |
+| `statistical-test-91` | ARG1 finding, ARG2 p-value, ARG3 r-squared, ARG4 significance test, ARG5 alternative hypothesis |
+
+**Names of AMR and of earlier UMR versions that are not used**, with what is written instead:
+
+| not used | written instead |
+|---|---|
+| `have-org-role-91` (ARG0-ARG3) | `have-org-role-92`, each argument one number higher (ARG1-ARG4) |
+| `have-rel-role-91` (ARG0-ARG4) | `have-rel-role-92`, each argument one number higher (ARG1-ARG5) |
+| `be-located-at-91` | `have-place-91` (`have-location-91`), same arguments |
+| `be-temporally-at-91` | `have-temporal-91`, same arguments |
+| `be-from-91` | `have-start-91` or `have-source-91` |
+| `be-destined-for-91` | `have-goal-91` or `have-recipient-91` |
+| `have-li-91` | `have-list-item-91` |
+| `regardless-91` | `have-concessive-condition-91` |
+| `have-degree-of-resemblance-91` | `resemble-91` or `have-degree-91` |
+| `have-subevent-91`, `request-confirmation-91`, `request-response-91`, `have-range-91` | nothing: no UMR form |
+
+A predicate that AMR used both for a word and as the reification of a role is, as a reification, replaced
+by the `-91` roleset. The PropBank sense stays in use where the word itself is the predicate of the sentence.
+
+| AMR reification | UMR roleset | arguments |
+|---|---|---|
+| `cause-01` | `have-cause-91` or `have-reason-91` | old ARG1 (the event) is ARG1, old ARG0 (cause, reason) is ARG2 |
+| `accompany-01` | `have-companion-91` | old ARG0 (companion) is ARG2 |
+| `benefit-01` | `have-affectee-91` | old ARG1 (benefactive) is ARG2, the event is ARG1 |
+| `last-01` | `have-duration-91` | same numbers |
+| `concern-02` | `have-topic-91` | old ARG0 is ARG1, old ARG1 (topic) is ARG2 |
+| `age-01` | `have-age-91` | same numbers (ARG1 entity, ARG2 age) |
+| `exemplify-01` | `have-example-91` | old ARG0 (example) is ARG2, old ARG1 is ARG1 |
+| `have-03` | `have-91` | old ARG0 (possessor) is ARG1, old ARG1 (possessum) is ARG2 |
+| `except-01` | `subtract-91` | old ARG2 (main clause) is ARG1, old ARG1 (exception) is ARG2 |
+| `exist-01` | `exist-91` | ARG1 location, ARG2 theme |
+
+**Modal predicates of AMR** are not concepts when no word of the sentence expresses them: the event that was
+their argument carries the modal strength instead.
+
+| AMR predicate | its argument now has |
+|---|---|
+| `possible-01` (ARG1), `permit-01` (ARG1), `recommend-01` (ARG1) | `neutral-affirmative` |
+| `probable-01` (ARG1), `likely-01` (ARG1), `obligate-01` (ARG2), `infer-01` (ARG1) | `partial-affirmative` |
+| `wish-01` (ARG1) | not fixed in the tool's list |
+
+The tool's list marks `but-91` as probably not to be used in English.
+
+### 2.3 Named entities
+
+**Named-entity types** (the concept of a node that has `:name`):
+
+- `person`, `individual-person`, `animal`, `plant`, `language`, `nationality`
+- `social-group`: `family`, `ethnic-group`, `regional-group`, `religious-group`, `clan`, `organization`,
+  `international-organization`, `business`, `company`, `government-organization`, `political-organization`,
+  `political-party`, `criminal-organization`, `armed-organization`, `military`, `academic-organization`,
+  `school`, `university`, `research-institute`, `association`, `sports-organization`, `team`, `league`,
+  `religious-organization`
+- `geographic-entity`: `ocean`, `sea`, `lake`, `river`, `gulf`, `bay`, `strait`, `peninsula`, `mountain`,
+  `volcano`, `valley`, `canyon`, `island`, `desert`, `forest`, `location`
+- `celestial-body`: `moon`, `planet`, `star`, `constellation`
+- `region`: `local-region`, `country-region`, `world-region`, `continent`
+- `geo-political-entity`: `city`, `city-district`, `county`, `state`, `province`, `territory`, `country`,
+  `human-settlement`, `country-partition`
+- `facility`: `airport`, `station`, `port`, `tunnel`, `bridge`, `road`, `railway-line`, `canal`, `building`,
+  `theater`, `museum`, `palace`, `hotel`, `worship-place`, `market`, `sports-facility`, `park`, `zoo`,
+  `amusement-park`
+- vehicle and product: `vehicle`, `ship`, `aircraft`, `aircraft-type`, `spaceship`, `car-make`, `product`
+- `cultural-artifact`: `work-of-art`, `picture`, `music`, `literature`, `dance`, `show`, `broadcast-program`,
+  `publication`, `book`, `newspaper`, `magazine`, `journal`, `cultural-activity`
+- event: `event`, `incident`, `natural-disaster`, `earthquake`, `war`, `conference`, `game`, `festival`,
+  `ceremony`
+- other: `law`, `court-decision`, `treaty`, `award`, `food-dish`, `notational-system`, `writing-script`, `music-key`,
+  `musical-note`, `variable`, `computer-program`
+- `biomedical-entity`: `molecular-physical-entity`, `small-molecule`, `protein`, `protein-family`,
+  `protein-segment`, `amino-acid`, `macro-molecular-complex`, `enzyme`, `nucleic-acid`, `pathway`, `gene`,
+  `dna-sequence`, `cell`, `cell-line`, `species`, `taxon`, `disease`, `medical-condition`
+
+The name before a colon is the general type, usable when no narrower one fits.
+
+A named entity is `(x / <type> :name (n / name :op1 "word" :op2 "word" ...))`, one `:opN` per word of the name.
+
+**Special values**: `umr-unknown`, `-` (negative polarity), `+`.
+
+## 3. Relations
+
+Any relation can be inverted (section 1): `:actor-of`, `:ARG1-of`, `:part-of`.
+
+**Numbered roles**: `:ARG0` to `:ARG6`, as numbered in the PropBank roleset of the predicate or in section 2.2;
+`:op1` to `:op10`; `:snt1`, `:snt2`, ... under `multi-sentence`.
+
+**Participant roles** (for a predicate that has no roleset, and for what its roleset does not number):
+`:actor`, `:undergoer`, `:theme`, `:recipient`, `:force`, `:causer`, `:experiencer`, `:stimulus`, `:instrument`,
+`:companion`, `:material`, `:source`, `:place`, `:start`, `:goal`, `:affectee`, `:cause`, `:manner`, `:reason`,
+`:purpose`, `:temporal`, `:extent`, `:other-role`.
+
+**Non-participant roles**: `:direction`, `:path`, `:quant`, `:duration`, `:frequency`, `:mod`, `:topic`,
+`:vocative`, `:medium`, `:possessor` (the tool's list calls it `:poss`), `:part` (the whole is the parent;
+inverse `:part-of`, the part is the parent), `:group`, `:age`, `:example`, `:name`, `:ord`, `:list-item`,
+`:unit`, `:polite`.
+
+**Discourse-relation roles**: `:apprehensive`, `:condition`, `:pure-addition`, `:substitute`, `:concession`,
+`:concessive-condition`, `:subtraction`.
+
+**Inside entity and quantity concepts**: the `date-entity` relations of section 2.1, `:value`, `:range`,
+`:range-start`, `:scale`.
+
+**Not in the tool's list but in the release data**: `:quote` (from the content of reported speech to the
+reporting event).
+
+Not used: `:location`, `:poss`, `:time` outside `date-entity`, `:modpred`, `:wiki`, `:domain`, `:li`, `:beneficiary`.
+
+## 4. Attributes and their values
+
+| attribute | on | values |
+|---|---|---|
+| `:aspect` | every event | `state`, `habitual`, `activity`, `endeavor`, `performance`, `process`, `imperfective`, `perfective`, `atelic-process`; finer: `reversible-state`, `irreversible-state`, `inherent-state`, `point-state`, `undirected-activity`, `directed-activity`, `semelfactive`, `undirected-endeavor`, `directed-endeavor`, `incremental-accomplishment`, `nonincremental-accomplishment`, `directed-achievement`, `reversible-directed-achievement`, `irreversible-directed-achievement` |
+| `:modal-strength` | event | `full-affirmative`, `partial-affirmative`, `neutral-affirmative`, `neutral-negative`, `partial-negative`, `full-negative`, `unspecified` |
+| `:polarity` | any concept | `-`, `+`, `umr-unknown` |
+| `:mode` | event | `imperative`, `interrogative`, `expressive` |
+| `:refer-person` | `person`, `thing`, entity | `1st`, `2nd`, `3rd`, `non-1st`, `non-3rd`, `incl`, `excl` |
+| `:refer-number` | entity | `singular`, `non-singular`, `dual`, `trial`, `paucal`, `plural`, `greater-plural`, `non-dual-paucal`, `non-trial-paucal` |
+| `:degree` | property | `intensifier`, `downtoner`, `equal` |
+| `:quant` | entity, quantity | a number written in digits, or a concept |
+
+## 5. Document level
+
+**Constants** (usable as an end of a triple): `root`, `author`, `document-creation-time`, `past-reference`,
+`present-reference`, `future-reference`, `null-conceiver`, `purpose`, `have-condition`.
+
+| group | relations | reading of `(A :relation B)` |
+|---|---|---|
+| `:temporal` | `:before`, `:after`, `:overlap`, `:contained`, `:depends-on` | A is the reference time, B the event or time placed against it. `:before`: B is before A. `:after`: B is after A. `:overlap`: B overlaps A. `:contained`: B lies inside A. `:depends-on`: the time B is fixed relative to A. `:contains` and `:includes` are not used. |
+| `:modal` | `:modal` (only `(root :modal author)`), `:full-affirmative`, `:partial-affirmative`, `:neutral-affirmative`, `:neutral-negative`, `:partial-negative`, `:full-negative`, `:unspecified` | A is the conceiver (or the event that B is under), B the event or conceiver judged. |
+| `:coref` | `:same-entity`, `:same-event`, `:subset-of` | `:same-entity`, `:same-event`: A is the earlier mention, B the later. `:subset-of`: A is a member or part of B. |
+
+- Every event has `:aspect`, a temporal parent and a modal parent. Every time expression has a temporal parent.
+- Coreference inside one sentence is a re-entrancy (one variable), not a `:coref` triple.
+- Both ends of a `:coref` triple are entity or event nodes, never `name` nodes.
+
+## Current notes
+
+- These notes apply to every document: biographies, programme descriptions and news. Many of the rules below were broken in both practice runs, so check your output against each one before you finish.
+
+**Form**
+- Never use `:poss`; write `:possessor`. Never use `:domain`, `:beneficiary`, or `:time` on an event. Do not invent role names.
+- Write one graph per sentence line. Never use `multi-sentence`. If the line holds two sentences, the root is `(x / and :snt1 … :snt2 …)`.
+- Every concept needs its own variable: `:mod (s1x / 同性)`, never `:mod 同性`. Only numbers and `-`/`+` are bare. Do not quote a phrase as a string: decompose it.
+- Never put `:modal-strength` in a sentence graph.
+
+**Senses: use the exact word of the sentence, then look it up**
+- The predicate is the word as written, not a synonym or a shorter form:
+  - 现任 → 现任-01 (not 任 + 现).
+  - 自办 → 自办-01 (not 创办).
+  - 到 → 到-01 (not 前往).
+  - 分配 → 分配-01 (not 分-01).
+  - 放到 → 放到-01 (not 放).
+  - 带队 → 带队-01 (not 带 + 队).
+  - 获评为 → 评为-01. 不再 → 不再-01. 出任 → 出任-01. 连任 → 连任-01.
+- Run propbank_lookup on every predicate, including idioms and two-character verbs, and use the sense it gives. Use `-00` only when the lookup returns nothing.
+- The runs wrongly wrote these as -00. The lookup has them:
+  - 虚报-01, 招生-01, 脱颖而出-01 (ARG0 the one who stands out, ARG1 the group or contest), 参政-01, 作出-01, 体检-01 (ARG0).
+  - From earlier documents: 得到-01, 来到-01, 胜出-01, 刊登-01, 刊载-01, 用作-01, 创办-01, 采用-01, 选出-01, 点出-01, 回顾-01, 运用-01, 贴出-01, 移除-01, 留-01, 罹难-01, 受伤-01, 留置-01, 失联-01, 倒塌-01, 半倒-01, 停驶-01, 适逢-01, 具有-01, 进行-01, 出现-01, 成为-01, 坚定-01, 表明-01, 结合-01, 受到-01, 视-01, 吸引-01.
+- Senses to choose with care:
+  - 认为-02 (ARG1 the content).
+  - 评价-02 and 称-01: ARG0 the speaker, ARG1 the person, ARG2 what is said.
+  - 誉为-01 (ARG0, ARG1 the one praised, ARG2 what it is praised as).
+  - 呼吁-01: ARG2 the action, often `(让-02 :ARG1 people :ARG2 event)`.
+  - 了解-02 (to know), 摸索-02.
+  - 受到-02 for 受到欢迎.
+  - 具-01 for 最具 (ARG0 the entity).
+  - 表决-01: 表决通过X → `(表决-01 :ARG0 meeting :ARG1 (通过-01 :ARG1 X))`.
+  - 有别-01 (ARG0 the thing that differs).
+  - 进行-01 (ARG0 what is carried out).
+  - 包含-01 (ARG0 the whole, ARG1 the part).
+  - 要求-02 (ARG1 the person asked, ARG2 the event).
+  - Also: 地震-01, 发生-01, 自学-01, 报名-01, 入选-01, 知名-01, 满-02, 为主-01, 成长-01, 决定-01, 批准-01/-02.
+- Chinese PropBank often numbers the theme ARG0. Follow the roleset exactly:
+  - 知名-01: ARG0 the famous one.
+  - 入选-01: ARG0 the one selected.
+  - 成为-01: ARG0 the theme, ARG1 what it becomes.
+  - 具有-01: ARG0 the entity, ARG1 what it has.
+  - 满-02: ARG0 the entity, ARG1 the point reached. 未满15岁 → `(满-02 :ARG0 他 :ARG1 (temporal-quantity :quant 15 :unit (岁)) :polarity -)`.
+  - 分配-01: ARG1 the task (吹奏-00 …), ARG2 the person it is given to.
+- A light verb + event noun becomes one predicate: 做出决定 → `决定-01`.
+- Other event nouns with a roleset also become predicates: 提案 → 提案-01 (with ARG0 the proposer), 专访-01, 价值-01, 竞赛-01, 投票-01, 心爱-01, 有关-01.
+- Nouns with no roleset stay bare nouns: 考究, 分析, 缓和, 祝福 (as a modifier: `仪式 :mod (祝福)`), 结合.
+- 让 meaning "make / let" is its own predicate: `(让-02 :ARG0 causer :ARG1 person :ARG2 event)`. 让他再次体检的通知 → `(通知 :ARG0-of (让-02 :ARG1 他 :ARG2 (体检-01 …)))`.
+- These modal words are predicates with the event as their ARG0: 必须 → 必须-01, 理应 → 理应-00. 须 in a "rules of the challenge" text → `(须-01 :ARG0 subject :ARG1 event)` with `:aspect state`, and at document level `(author :full-affirmative 须-01)` and `(须-01 :unspecified EVENT)`.
+- These words get no node: 可, 可以, 应, 应该 (as an auxiliary), 能, 不可, 不应, 会, 将, 要.
+
+**People, pronouns and nouns**
+- A named person is `individual-person` (biographies) or `person` (news), with `:name`.
+- Pronouns:
+  - 他 / 她 → `(individual-person :refer-person 3rd :refer-number singular)`.
+  - 我们 → `(person :refer-person 1st :refer-number plural)`. Never a bare 我们 node.
+  - 这 used as subject or object → `(x / 这)`.
+- An unnamed human is never `person`. Keep the Chinese word:
+  - 人, 别人, 网友, 评审, 孩子.
+  - 人们 → `(人们)`. 所有人 → `(人 :quant (所有))`. 一些人 → `(人 :quant (一些))`. 同性恋者 → `(者 :mod (同性恋))`.
+  - Agent nouns: 建议人 → `(人 :ARG0-of (建议-01 …))`.
+- A dropped subject is `(x / implicit-argument)`. A missing predicate is `(x / implicit-predicate :ARG1 …)`. 陆军少将军衔 in a list of descriptions → `(implicit-predicate :ARG1 person :ARG1 (军衔 :ARG1-of (identity-91 :ARG2 (少将 :mod (陆军)))))`.
+- Compound words are split into a head + modifier:
+  - 性少数群体 → `(群体 :mod (性 :mod (少数)))`. 天主教堂 → `(教堂 :mod (天主))`.
+  - When the first part names the subject or field, use `:topic`:
+    - 工程兵 → `(兵 :topic (工程))`, 语录歌 → `(歌 :topic (语录))`, 二奶歌 → `(歌 :topic (二奶))`.
+    - 乐评界 → `(界 :topic (乐评))`, 音乐比赛 → `(比赛 :topic (音乐))`, 商业活动 → `(活动 :topic (商业))`.
+    - 庆典活动 → `(活动 :topic (庆典 :mod …))`, 爱国主义 → `(主义 :topic (爱国))`.
+    - 中国故事 → `(故事 :topic (country :name (name :op1 "中国")))`.
+- X的Y, where X is a kind rather than an owner, is `:mod`: 婚礼的服饰 → `(服饰 :mod (婚礼))`.
+- Negated adjectives or nouns: 不尊重 → `(尊重 :polarity -)`. An "X or Y or Z" list of kinds of behaviour → `or`.
+- Classifiers are `:unit` next to `:quant`:
+  - 16位设计师 → `(设计师 :quant 16 :unit (位))`.
+  - 一位老音乐家 → `(音乐家 :quant 1 :unit (位) :mod (老))`.
+  - The same goes for 份, 款, 名, 个, 辆, 部, 套, 则, 次, 场, 所, 处.
+- Vague numbers are concept nodes: `:quant (x / 几)`, `(x / 数)`, `(x / 十余)`. 70多岁 → `:age (多 :op1 70)`.
+- Money and time units are Chinese words:
+  - `(monetary-quantity :quant 1000 :unit (美元))`.
+  - 5.6万元 → `:quant 5.6 :unit (万元)`.
+  - `(temporal-quantity :quant 1 :unit (天))`; also `(月)`, `(年)`, `(岁)`.
+- Distributives:
+  - 每位设计师 → `(设计师 :mod (每位))`.
+  - 每队设计师 → `(设计师 :part (每队))`.
+  - 两队设计师 → `(设计师 :part (队 :quant 2))`.
+  - 剩下的N强设计师 → `(设计师 :mod (N强) :ARG0-of (剩下-01 :aspect state))`.
+
+**Named entities**
+- A quoted title of an event, show or award is one name containing all its words, ordinals included:
+  - “中国首届非职业优秀管乐团队展演” → `(show :name (name :op1 "中国" :op2 "首届" … :op7 "展演"))`.
+  - “第四届北京十大杰出青年” → `(award :name (name :op1 "北京" :op2 "十大" :op3 "杰出" :op4 "青年") :ord (ordinal-entity :value 4 :unit (届)))`.
+- Without quotes, an ordinal is not part of the name: `:ord (ordinal-entity :value 11 :unit (届))`. In 第十一届全国政协委员, the ordinal goes on the organization (政协), not on 委员. 最后一场挑战 → `:ord (ordinal-entity :value 1 :mod (最后) :range (本季) :unit (场))`.
+- A TV programme or season: 天桥骄子第十一季 → `(show :name (name :op1 "天桥" :op2 "骄子") :ord (ordinal-entity :value 11 :unit (季)))`.
+- Organization types:
+
+  | Named entity | Type |
+  |---|---|
+  | 国务院, 全国人大常委会, 全国艺术教育委员会 | `government-organization` |
+  | 全国政协 | `political-organization` (the gold also used `government-organization`) |
+  | 协会, 学会, 文联 | `organization` or `association` |
+  | 解放军军乐团 | `armed-organization` (once `organization`) |
+  | 音乐周报, and other magazines | `magazine` |
+  | Newspapers (解放军报, 中国艺术报) | `newspaper` |
+  | Companies | `company` |
+  | Teams | `organization` |
+  | 天主教 | `religious-organization` |
+  | 梵蒂冈 | `country` |
+  | A ministry such as 教义部 | `organization` |
+
+- Other named things:
+  - Festivals and summer camps → `festival`, with the name split into words ("南昌" "国际" "军乐" "节").
+  - 文化大革命 → `event`. A car model → `vehicle`.
+- 解放军总政治部 → `(政治部 :mod (总) :part (armed-organization :name (name :op1 "解放军")))`.
+- A foreign-script name in brackets after a Chinese name gets its own node: `:ARG1-of (identity-91 :ARG2 (person :name …))`.
+
+**Office titles: write `have-org-role-91`, not -92**
+- The title is the head node, with the role attached by `:ARG3-of`. Do not give the role an ARG1: `(委员 :ARG3-of (have-org-role-91 :ARG2 (political-organization :name …)))`.
+- Under 任 / 现任 / 担任 / 出任 / 当选 / 聘 / 推举, the verb's ARG1 (ARG2 for 聘 and 推举) is that title node: 当选全国政协委员 → `(当选-01 :ARG0 他 :ARG1 (委员 :ARG3-of (have-org-role-91 :ARG2 org)))`.
+- Several titles in one organization:
+  - Write `(and :op1 (演奏员 :ARG3-of h) :op2 (指挥 :ARG3-of h) …)`, re-using one have-org-role-91 h.
+  - Use `consecutive` instead of `and` when 先后 says they came one after another.
+- 是 + titles → `(identity-91 :ARG1 他 :ARG2 (and :op1 (委员 :ARG3-of …) :op2 (主席 :ARG3-of …)))`.
+- A title in apposition to a named person (news) → `(person :name … :ARG1-of (have-org-role-91 :ARG2 org :ARG3 (教宗)))`. Repeat it on every later mention with the title.
+- A title without an organization (艺术总监, 评委 of a contest) → no have-org-role-91, or `:ARG2` the contest.
+
+**Copulas and descriptions**
+- Copular 是 / 为 and appositive descriptions use `identity-91` (ARG1 the subject, ARG2 the description). Use one identity-91 per description, joined under `and`.
+- Adjective predicates with no roleset → `have-mod-91`. 乐谱版本不统一 → `(have-mod-91 版本 (统一) :polarity -)`.
+- 是 / 视为 + a location-like phrase → `exist-91`: 婚姻是一男一女之间 → `(exist-91 :ARG1 (之间 :op1 (and :op1 (男 :quant 1) :op2 (女 :quant 1))) :ARG2 婚姻)`.
+- X中有Y → `(exist-91 :ARG1 (中 :op1 X) :ARG2 Y)`. Locative or thetic 有 (只有8个名额; 立场有了一定的缓和) → `exist-91` (ARG1 location, ARG2 theme). Possession → `have-91`.
+- 有了 + event noun (对要领有了掌握) → `(have-91 他 (掌握-01 …))`.
+- Place of origin: `(人 :place (city … :place (province …)))`.
+- 位于 X → `have-place-91`.
+- 以《X》为题评价 → `:instrument (题 :ARG0-of (为-01 :ARG1 X))`.
+- 以X为灵感 → `(为-02 :ARG0 X :ARG1 (灵感) :purpose …)`.
+- 以X作为材料 → `作为-01`. 作为 meaning "serve as" → 作为-02.
+- 预算 / 时间 with an amount → `(预算 :ARG1-of (identity-91 :ARG2 (monetary-quantity …)))`.
+- 机会 + content → `(机会 :ARG1-of (identity-91 :ARG2 EVENT))`.
+- 豁免权 → `(权 :mod (豁免-01 :ARG1 …))`.
+- 为X立法 / 为X设计 → `:affectee X`.
+- 不足一天 → `(时间 :ARG0-of (不足-01 :ARG2 (temporal-quantity …)))`.
+- 等 at the end of a list is kept as the last `:opN (等)`. A list after 等 / 如 / 例如 that gives examples of a noun → `:example (and …)`.
+
+**Discourse connectives**
+- 但 / 但是 / 不过 → `but-91`, never `and-but`:
+  - ARG1 the first clause, ARG2 the 但 clause.
+  - 虽然…但 → also but-91, not have-concession-91.
+  - 不过 starting a sentence → `(but-91 :ARG2 MAIN)`.
+- 而 contrasting two clauses, and X不是…但Y却是 → `contrast-91`.
+- 因 / 因为 / 由于 X (而) Y, and 所以:
+  - When this is the whole sentence (biography gold) → root `(have-reason-91 :ARG1 Y :ARG2 X)`.
+  - Nested → `:reason X`. The causes can nest: X, 理应Y, 所以必须Z → have-reason-91 (ARG1 Z, ARG2 have-reason-91 (ARG1 Y, ARG2 X)).
+  - The news gold used `:cause` for 因为.
+- 凭借 → `:reason (凭借-01 :ARG0 他 :ARG1 …)`. 为此 → `:reason (thing :refer-person 3rd :refer-number singular)`. 受地震影响而封闭 → `:cause (影响-01 :ARG0 地震)`. 通过 X 来 Y → `Y :manner X` (or `:medium` for 通过立法).
+- Life events told in time order → `consecutive`. This covers 并, 之后, 从此, 后来 and "X后，Y": 考入…之后才开始学习 → `(consecutive :op1 考入 :op2 开始)`. 后来 itself gets no node then.
+- A plain list, or verbs sharing one subject with no sequence → `and`.
+- 例如 at the start of a sentence → `(have-example-91 :ARG2 MAIN)`.
+- 或 → `or`.
+- Adverbs:
+  - Keep 才, 曾, 却, 同样, 仍然, 通常, 分别, 一度, 只, 只能 as `:mod`.
+  - 连续 / 再次 → `:frequency`.
+  - The gold usually drops 都, 还, 也 (additive), 已经, 完全, 同时. Do not add nodes for them.
+  - 一直 → `:temporal (一直)`.
+
+**Temporal and locative words**
+- The Chinese word is the concept, with `:op1`. Never use English after / before / now:
+  - X后 → `(后 :op1 X)`. X之前 → `(之前 :op1 X)`. X期间 → `(期间 :op1 X)`. X之间 → `(之间 :op1 X)`.
+  - 截至 / 至 DATE → `(至 :op1 date)`.
+  - 1968年底 → `(底 :part-of (date-entity :year 1968))`.
+  - A–B年间 → `:duration (between :op1 … :op2 …)` (the gold also wrote `间`).
+- X时 with an event X → `:temporal X`, the event directly, with no 时 node: 发表文章时表示 → `(表示-01 :temporal (发表-01 …))`.
+- These become `:place`:
+  - 会上 → `(上 :op1 (会))`.
+  - 根据这份声明 → `(声明 :mod (这份))`.
+  - 在逐案的基础上 → `(基础 :mod (逐案))`.
+  - 道德上的完美 → `(完美 :place (道德))`.
+  - 在考核中 → `:ARG1` of 脱颖而出-01.
+- A date on an event: `:temporal (date-entity …)`. Clock time: `:time "7h58m09s"` inside the date-entity.
+
+**Aspect**
+- One-off completed events → `performance`. This includes childhood learning (学习, 了解), 当选, 担任 (as an episode), 演唱, 嬉笑, 播放 and 使用. The gold almost never uses `activity` or `process`.
+- An event nominalized under 提案 / 建议 / 希望 (立法) → `process`.
+- Holding a post, identity-91, exist-91, have-91, have-mod-91, 须-01, 具有, 喜欢, 知名, 凭借 and negated rules → `state`.
+- An institution stating its position (表示 / 指出) is often `state`.
+- Repeated actions over years (连续十年提出, 经常…演出) and general permissions or rules → `habitual`.
+
+**Document level**
+- Temporal:
+  - A past event → `(document-creation-time :before EVENT)`. Never `:after`.
+  - A date and its event: `(date :overlap event)`.
+  - Chain the other events of the sentence to its main event, mostly with `:overlap`.
+- Modal:
+  - Write `(root :modal author)` once.
+  - Each event gets `(author :full-affirmative X)`, or `:full-negative` when negated (不 / 未 / 没有 / 不应), reported content included.
+  - Do not build nested conceiver chains such as `(认为 :partial-negative X)`.
+  - 可得到 / 能 → `(author :neutral-affirmative EVENT)`.
+- Coref:
+  - Chain the main person across sentences with `:same-entity`, earlier to later. Do not skip sentences where he is an implicit-argument.
+  - Also chain repeated organizations, the show, the documents and repeated events (`:same-event`).
+  - Never write a self-loop.
+
+The practice material is given to you in 3 parts; this is part 2. The current notes already hold what you wrote from the earlier parts.
+
+## Practice document 2 (zh-t0006)
+
+The document, one sentence per line: the sentence number, a tab, its words.
+
+1	天桥 骄子 第十一季 是 一个 有关 时装 设计 的 实境 竞赛 节目 ， 在 2013 年 1 月 24 日 由 美国 首播
+2	本季 有别于 以往 各季 ， 本季 为 团体 赛季 ， 所有 挑战赛 都 会 以 队制 形式 进行
+3	本季 的 主持人 同样 为 超级 名模 海蒂·克隆 ， 她 会 联同 美丽 佳人 杂志 时尚 专栏 总监 担任 常座 评审 ， 而 由 本季 起 设计师 会 取代 迈可·寇斯 在 常座 评审 的 位置 ， 而 提姆·冈恩 却 为 设计师 的 指导 顾问
+4	本季 有 16 位 设计师 争取 冠军 的 头衔
+5	而 冠军 设计师 可 得到 美丽佳人 的 杂志 内页 特别 专访 、 一辆 2013年 型 Lexus GS 汽车 、 由 惠普公司 提供 价值 五万美元 的 科技 和 设备 、 由 欧莱雅 提供 的 十万美元 创业金 ， 以及 获得 在 罗德与泰勒 销售 其 设计 的 成衣 的 机会
+6	而 联同 冠军 设计师 胜出 的 模特儿 并会 得到 刊登 美丽佳人 的 机会 ， 以及 由 欧莱雅 提供 的 二万五千美元
+7	16位 设计师 来到 纽约 ， 并 被 告知 本季 为 团体 赛季 ， 而 节目组 并 事先 为 设计师 分为 两队
+8	本次 挑战 每位 设计师 须 以 纽约 为 灵感 ， 设计 一款 能够 代表 自己 设计 风格 的 时装
+9	每队 设计师 会 有 1000 美元 的 预算 和 一天 的 时间 完成 作品 ， 而 优胜者 会 获得 下一场 挑战 的 淘汰 豁免权
+10	每队 设计师 须 为 由 知名 演员 苏珊·莎朗顿 创办 的 乒乓 社交 俱乐部 设计 5款 工作 制服 ， 当中 包含 男 、 女 侍应 服 和 球童 服 ， 而 本次 挑战 并 会 采用 3名 女模特儿 和 2名 男模特儿
+11	每队 设计师 会 有 500 美元 的 预算 和 一天 的 时间 完成 作品 ， 而 优胜者 不仅 会 获得 下一场 挑战 的 淘汰 豁免权 ， 其 优胜 设计 并会 作为 SPiN 的 工作 制服
+12	两队 设计师 须 为 海蒂 · 克隆 设计 两款 用作 宣传 其 香水品牌 「 Surprise 」 的 礼服 ， 而 每队 设计师 须 设计 4 款 用作 拍摄 电视广告 的 礼服 和 2 款 用作 出席 香水 发布会 的 礼服
+13	每队 设计师 会 有 1200 美元 的 预算 和 一天 的 时间 完成 作品 ， 而 优胜 的 两位 设计师 不仅 会 获得 下一场 挑战 的 淘汰 豁免权 ， 海迪 并 分别 会 穿着 两款 优胜 设计 拍摄 电视广告 和 出席 香水 发布会
+14	每队 设计师 须 以 花 和 五金 素材 作为 本次 挑战 的 材料 ， 设计 一个 包含 6 款 设计 的 系列
+15	每队 设计师 会 有 2500 美元 的 预算 和 两天 的 时间 完成 作品 ， 而 优胜者 会 获得 下一场 挑战 的 淘汰 豁免权
+16	鉴于 两队 人数 不均 的 关系 ， 本次 挑战 梦之队 的 设计师 可 选择 保持真我队 的 两名 队员 加入 梦之队 ， 结果 梦之队 选择 了 Layana 和 Stanley
+17	而 同样 保持真我队 并 可 选择 梦之队 的 一名 队员 加入 保持真我队 ， 结果 他们 选择 了 Michelle
+18	剩下 的 十强 设计师 在 重新 选择 其 拍档 后 ， 每队 设计师 须 以 胶带 作为 本次 挑战 的 材料 设计 一款 毕业 晚会 礼裙
+19	本次 挑战 设计师 会 有 不足 一天 的 时间 完成 作品 ， 而 晚上 更 会 前往 某学校 的 毕业 晚会 向 高中生 展示 其 设计 ， 而 高中生 并 会 以 投票 方式 投选 其 心爱 设计
+20	而 本次 挑战 的 优胜者 会 获得 本季 最后 一个 下一场 挑战 的 淘汰 豁免权
+21	设计师 须 以 两人 一队 ， 每队 设计师 须 以 所罗门·R·古根汉美术馆 为 灵感 ， 运用 惠普公司 提供 的 布料 设计 软件 设计 花纹 布料 ， 并 运用 其 布料 设计 一款 前卫派 时装 和 一款 成衣
+22	每队 设计师 并会 有 200 美元 的 预算 购买 其他 布料 和 两天 的 时间 完成 作品
+23	而 优胜者 会 获得 一部 笔记本 计算机 以及 由 惠普公司 提供 的 一 万美元
+24	剩下 的 五强 设计师 被 告知 由 本次 挑战 起 所有 挑战 不会 以 队制 形式 进行 ， 但 鉴于 本季 为 团体 赛季 ， 设计师 在 其后 的 挑战 会 有 缝纫 助手 协助 设计师 完成 作品 ， 而 缝纫 助手 却 为 早前 被 淘汰 的 设计师
+25	本次 挑战 设计师 要 为 美丽佳人 设计 一套 杂志 封面 时装 ， 而 每位 设计师 会 有 250 美元 的 预算 及 一天 的 时间 完成 作品
+26	而 优胜 设计 会 由 乔丹娜·布鲁斯特 穿着 并 刊载 在 2013 年 5 月 号 美丽佳人 美国版 的 封面 上
+27	设计师 须 分别 联同 其 缝纫 助手 前往 欧洲 的 时尚之都 ： 伦敦 、 巴黎 、 柏林 以及 巴塞罗那 汲取 灵感 设计 一款 高级 定制 时装
+28	而 本次 挑战 同样 是 在 上场 挑战中 险 被 淘汰 的 Michelle 运用 评审们 给予 其 第 2 次 机会 的 生死战 ， 而 她 却 须 留在 纽约市 找寻 灵感
+29	而 每位 设计师 会 有 1000 美元 的 预算 及 两天 的 时间 完成 作品
+30	本次 挑战 同样 是 本季 最后 一场 挑战 ， 评审们 并 会 在 本次 挑战 中 选出 能够 晋身 时装周 的 设计师
+31	剩下 的 四强 设计师 须 在 四个月内 运用 一万美元 的 预算 设计 一个 包含 12 款 设计 的 秋装 系列 ， 而 工作 期间 提姆·冈恩 并 会 亲自 拜访 和 指导 四强 设计师 ， 而 设计师 回到 纽约 后 并 会 有 缝纫 助手 协助 设计师 完成 设计
+32	但 鉴于 只有 3 人 晋身 时装周 关系 ， 四强 设计师 于 回到 纽约 后 须 向 评审们 展示 其 系列 当中 的 3 款 设计 ， 并 由 评审们 选出 能够 晋身 时装周 的 设计师
+33	三强 设计师 须 运用 剩下 的 时间 继续 完成 最后 时装周 系列 的 准备 工作 ， 为 模特儿 试衣 ， 与 造型师 讨论 发型 和 化妆 的 设计 ， 最后 在 时装周 展示 其 时装 系列
+34	最后 ， 评审们 会 透过 点出 其 系列 的 优缺点 ， 并 选出 本季 的 冠军
+35	本集 为 第十一季 回顾 ， 所有 第十一季 的 设计师 会 联同 美丽佳人 高级 时尚 编辑 一同 回顾 本季 往事
+
+### The annotator's annotation, run 1
+
+# ::snt 1
+# sentence level graph:
+(s1a / and
+    :op1 (s1i / identity-91
+        :ARG1 (s1s / show
+            :name (s1n / name :op1 "天桥" :op2 "骄子")
+            :ord (s1o / ordinal-entity :value 11 :unit (s1u / 季)))
+        :ARG2 (s1j / 节目
+            :quant 1
+            :unit (s1u2 / 个)
+            :mod (s1k / 实境)
+            :mod (s1z / 竞赛-01 :aspect state)
+            :ARG0-of (s1y / 有关-01
+                :ARG2 (s1d / 设计-01 :ARG1 (s1m / 时装) :aspect state)
+                :aspect state))
+        :aspect state)
+    :op2 (s1p / 首播-01
+        :ARG0 (s1c / country :name (s1n2 / name :op1 "美国"))
+        :ARG1 s1s
+        :temporal (s1t / date-entity :year 2013 :month 1 :day 24)
+        :aspect performance))
+
+# ::snt 2
+# sentence level graph:
+(s2a / and
+    :op1 (s2y / 有别-01
+        :ARG0 (s2b / 本季)
+        :ARG1 (s2c / 各季 :mod (s2d / 以往))
+        :aspect state)
+    :op2 (s2i / identity-91
+        :ARG1 s2b
+        :ARG2 (s2g / 赛季 :mod (s2h / 团体))
+        :aspect state)
+    :op3 (s2j / 进行-01
+        :ARG0 (s2k / 挑战赛 :quant (s2l / 所有))
+        :manner (s2m / 形式 :mod (s2n / 队制))
+        :mod (s2o / 都)
+        :aspect state))
+
+# ::snt 3
+# sentence level graph:
+(s3a / and
+    :op1 (s3i / identity-91
+        :ARG1 (s3z / 主持人 :mod (s3b / 本季))
+        :ARG2 (s3h / person
+            :name (s3n / name :op1 "海蒂·克隆")
+            :ARG1-of (s3i2 / identity-91
+                :ARG2 (s3m / 名模 :mod (s3x / 超级))
+                :aspect state))
+        :mod (s3y / 同样)
+        :aspect state)
+    :op2 (s3d / 担任-01
+        :ARG0 (s3w / individual-person :refer-person 3rd :refer-number singular)
+        :companion (s3g / 总监
+            :mod (s3l / 专栏 :mod (s3s / 时尚))
+            :ARG3-of (s3o / have-org-role-91
+                :ARG2 (s3q / magazine :name (s3n2 / name :op1 "美丽" :op2 "佳人"))))
+        :ARG1 (s3p / 评审 :mod (s3c / 常座))
+        :aspect state)
+    :op3 (s3t / 取代-01
+        :ARG1 (s3k / individual-person :name (s3n3 / name :op1 "迈可·寇斯"))
+        :ARG2 (s3e / 设计师)
+        :place (s3f / 位置 :place (s3c2 / 评审 :mod (s3c3 / 常座)))
+        :range (s3u / 起 :op1 s3b)
+        :aspect performance)
+    :op4 (s3v / identity-91
+        :ARG1 (s3j / individual-person :name (s3n4 / name :op1 "提姆·冈恩"))
+        :ARG2 (s3k2 / 顾问 :mod (s3m2 / 指导) :possessor s3e)
+        :mod (s3y2 / 却)
+        :aspect state))
+
+# ::snt 4
+# sentence level graph:
+(s4e / exist-91
+    :ARG1 (s4b / 本季)
+    :ARG2 (s4d / 设计师
+        :quant 16
+        :unit (s4u / 位)
+        :ARG0-of (s4z / 争取-01
+            :ARG1 (s4t / 头衔 :mod (s4c / 冠军))
+            :aspect performance))
+    :aspect state)
+
+# ::snt 5
+# sentence level graph:
+(s5g / 得到-01
+    :ARG0 (s5d / 设计师 :mod (s5c / 冠军))
+    :ARG1 (s5a / and
+        :op1 (s5z / 专访-01
+            :ARG0 (s5m / magazine :name (s5n / name :op1 "美丽佳人"))
+            :ARG1 s5d
+            :place (s5p / 内页)
+            :mod (s5t / 特别)
+            :aspect performance)
+        :op2 (s5v / vehicle
+            :name (s5n2 / name :op1 "Lexus" :op2 "GS")
+            :quant 1
+            :unit (s5u / 辆)
+            :mod (s5x / 型 :mod (s5y / 2013年)))
+        :op3 (s5b / and
+            :op1 (s5k / 科技)
+            :op2 (s5e / 设备)
+            :ARG1-of (s5q / 提供-01
+                :ARG0 (s5h / company :name (s5n3 / name :op1 "惠普公司"))
+                :aspect performance)
+            :ARG0-of (s5w / 价值-01
+                :ARG1 (s5r / monetary-quantity :quant 5 :unit (s5u2 / 万美元))
+                :aspect state))
+        :op4 (s5f / 创业金
+            :ARG1-of (s5i / identity-91
+                :ARG2 (s5j / monetary-quantity :quant 10 :unit (s5u3 / 万美元))
+                :aspect state)
+            :ARG1-of (s5q2 / 提供-01
+                :ARG0 (s5o / company :name (s5n4 / name :op1 "欧莱雅"))
+                :aspect performance))
+        :op5 (s5l / 获得-01
+            :ARG0 s5d
+            :ARG1 (s5x2 / 机会
+                :ARG1-of (s5i2 / identity-91
+                    :ARG2 (s5s / 销售-01
+                        :ARG0 s5d
+                        :ARG1 (s5w2 / 成衣
+                            :ARG1-of (s5de / 设计-01 :ARG0 s5d :aspect performance))
+                        :place (s5lt / company :name (s5n5 / name :op1 "罗德与泰勒"))
+                        :aspect performance)
+                    :aspect state))
+            :aspect performance))
+    :aspect performance)
+
+# ::snt 6
+# sentence level graph:
+(s6g / 得到-01
+    :ARG0 (s6m / 模特儿
+        :ARG0-of (s6s / 胜出-01
+            :companion (s6d / 设计师 :mod (s6c / 冠军))
+            :aspect performance))
+    :ARG1 (s6b / and
+        :op1 (s6o / 机会
+            :ARG1-of (s6i / identity-91
+                :ARG2 (s6k / 刊登-01
+                    :ARG1 (s6q / magazine :name (s6n / name :op1 "美丽佳人"))
+                    :aspect performance)
+                :aspect state))
+        :op2 (s6r / monetary-quantity
+            :quant 25000
+            :unit (s6u / 美元)
+            :ARG1-of (s6p / 提供-01
+                :ARG0 (s6h / company :name (s6n2 / name :op1 "欧莱雅"))
+                :aspect performance)))
+    :aspect performance)
+
+# ::snt 7
+# sentence level graph:
+(s7a / consecutive
+    :op1 (s7c / 来到-01
+        :ARG0 (s7d / 设计师 :quant 16 :unit (s7u / 位))
+        :ARG1 (s7y / city :name (s7n / name :op1 "纽约"))
+        :aspect performance)
+    :op2 (s7g / 告知-01
+        :ARG2 s7d
+        :ARG1 (s7i / identity-91
+            :ARG1 (s7b / 本季)
+            :ARG2 (s7s / 赛季 :mod (s7t / 团体))
+            :aspect state)
+        :aspect performance)
+    :op3 (s7f / 分-01
+        :ARG0 (s7j / 节目组)
+        :ARG1 s7d
+        :ARG2 (s7q / 队 :quant 2)
+        :temporal (s7e / 事先)
+        :aspect performance))
+
+# ::snt 8
+# sentence level graph:
+(s8m / 须-01
+    :ARG0 (s8d / 设计师 :mod (s8e / 每位))
+    :ARG1 (s8w / 为-02
+        :ARG0 (s8c / city :name (s8n / name :op1 "纽约"))
+        :ARG1 (s8i / 灵感)
+        :purpose (s8s / 设计-01
+            :ARG0 s8d
+            :ARG1 (s8f / 时装
+                :quant 1
+                :unit (s8u / 款)
+                :ARG0-of (s8r / 代表-01
+                    :ARG1 (s8y / 风格 :mod (s8z / 设计) :possessor s8d)
+                    :aspect state))
+            :aspect performance)
+        :aspect state)
+    :place (s8t / 挑战 :mod (s8x / 本次))
+    :aspect state)
+
+# ::snt 9
+# sentence level graph:
+(s9a / and
+    :op1 (s9h / have-91
+        :ARG1 (s9d / 设计师 :part (s9e / 每队))
+        :ARG2 (s9b / and
+            :op1 (s9p / 预算
+                :ARG1-of (s9i / identity-91
+                    :ARG2 (s9m / monetary-quantity :quant 1000 :unit (s9u / 美元))
+                    :aspect state))
+            :op2 (s9t / 时间
+                :ARG1-of (s9i2 / identity-91
+                    :ARG2 (s9q / temporal-quantity :quant 1 :unit (s9u2 / 天))
+                    :aspect state)))
+        :purpose (s9c / 完成-01 :ARG0 s9d :ARG1 (s9w / 作品) :aspect performance)
+        :aspect state)
+    :op2 (s9g / 获得-01
+        :ARG0 (s9y / 者 :mod (s9z / 优胜))
+        :ARG1 (s9r / 权
+            :mod (s9x / 豁免-01
+                :ARG1 (s9o / 淘汰-01
+                    :place (s9k / 挑战 :mod (s9l / 下一场))
+                    :aspect performance)
+                :aspect performance))
+        :aspect performance))
+
+# ::snt 10
+# sentence level graph:
+(s10a / and
+    :op1 (s10m / 须-01
+        :ARG0 (s10d / 设计师 :part (s10e / 每队))
+        :ARG1 (s10s / 设计-01
+            :ARG0 s10d
+            :ARG1 (s10z / 制服 :quant 5 :unit (s10u / 款) :mod (s10w / 工作))
+            :affectee (s10c / 俱乐部
+                :mod (s10p / 乒乓)
+                :mod (s10q / 社交)
+                :ARG1-of (s10k / 创办-01
+                    :ARG0 (s10r / individual-person
+                        :name (s10n / name :op1 "苏珊·莎朗顿")
+                        :ARG1-of (s10i / identity-91
+                            :ARG2 (s10y / 演员
+                                :ARG0-of (s10x / 知名-01 :aspect state))
+                            :aspect state))
+                    :aspect performance))
+            :aspect performance)
+        :aspect state)
+    :op2 (s10b / 包含-01
+        :ARG0 s10z
+        :ARG1 (s10g / and
+            :op1 (s10f / 服
+                :mod (s10h / 侍应)
+                :mod (s10j / and :op1 (s10v / 男) :op2 (s10l / 女)))
+            :op2 (s10f2 / 服 :mod (s10t / 球童)))
+        :aspect state)
+    :op3 (s10o / 采用-01
+        :ARG0 (s10t2 / 挑战 :mod (s10x2 / 本次))
+        :ARG1 (s10aa / and
+            :op1 (s10ab / 模特儿 :mod (s10ac / 女) :quant 3 :unit (s10u2 / 名))
+            :op2 (s10ad / 模特儿 :mod (s10ae / 男) :quant 2 :unit (s10u3 / 名)))
+        :aspect performance))
+
+# ::snt 11
+# sentence level graph:
+(s11a / and
+    :op1 (s11h / have-91
+        :ARG1 (s11d / 设计师 :part (s11e / 每队))
+        :ARG2 (s11b / and
+            :op1 (s11p / 预算
+                :ARG1-of (s11i / identity-91
+                    :ARG2 (s11m / monetary-quantity :quant 500 :unit (s11u / 美元))
+                    :aspect state))
+            :op2 (s11t / 时间
+                :ARG1-of (s11i2 / identity-91
+                    :ARG2 (s11q / temporal-quantity :quant 1 :unit (s11u2 / 天))
+                    :aspect state)))
+        :purpose (s11c / 完成-01 :ARG0 s11d :ARG1 (s11w / 作品) :aspect performance)
+        :aspect state)
+    :op2 (s11g / 获得-01
+        :ARG0 (s11y / 者 :mod (s11z / 优胜))
+        :ARG1 (s11r / 权
+            :mod (s11x / 豁免-01
+                :ARG1 (s11o / 淘汰-01
+                    :place (s11k / 挑战 :mod (s11l / 下一场))
+                    :aspect performance)
+                :aspect performance))
+        :mod (s11v / 不仅)
+        :aspect performance)
+    :op3 (s11s / 作为-02
+        :ARG0 (s11f / 设计 :mod (s11g2 / 优胜) :possessor s11y)
+        :ARG1 (s11j / 制服
+            :mod (s11n2 / 工作)
+            :possessor (s11o2 / organization :name (s11n / name :op1 "SPiN")))
+        :aspect state))
+
+# ::snt 12
+# sentence level graph:
+(s12a / and
+    :op1 (s12m / 须-01
+        :ARG0 (s12d / 设计师 :part (s12q / 队 :quant 2))
+        :ARG1 (s12s / 设计-01
+            :ARG0 s12d
+            :ARG1 (s12f / 礼服
+                :quant 2
+                :unit (s12u / 款)
+                :ARG0-of (s12y / 用作-01
+                    :ARG1 (s12z / 宣传-01
+                        :ARG1 (s12b / 品牌
+                            :mod (s12x / 香水)
+                            :name (s12n2 / name :op1 "Surprise")
+                            :possessor (s12h / person :name (s12n / name :op1 "海蒂" :op2 "克隆")))
+                        :aspect performance)
+                    :aspect performance))
+            :affectee s12h
+            :aspect performance)
+        :aspect state)
+    :op2 (s12m2 / 须-01
+        :ARG0 (s12d2 / 设计师 :part (s12e / 每队))
+        :ARG1 (s12s2 / 设计-01
+            :ARG0 s12d2
+            :ARG1 (s12g / and
+                :op1 (s12f2 / 礼服
+                    :quant 4
+                    :unit (s12u2 / 款)
+                    :ARG0-of (s12y2 / 用作-01
+                        :ARG1 (s12p / 拍摄-01 :ARG1 (s12t / 电视广告) :aspect performance)
+                        :aspect performance))
+                :op2 (s12f3 / 礼服
+                    :quant 2
+                    :unit (s12u3 / 款)
+                    :ARG0-of (s12y3 / 用作-01
+                        :ARG1 (s12r / 出席-01
+                            :ARG1 (s12v / 发布会 :mod (s12x2 / 香水))
+                            :aspect performance)
+                        :aspect performance)))
+            :aspect performance)
+        :aspect state))
+
+# ::snt 13
+# sentence level graph:
+(s13a / and
+    :op1 (s13h / have-91
+        :ARG1 (s13d / 设计师 :part (s13e / 每队))
+        :ARG2 (s13b / and
+            :op1 (s13p / 预算
+                :ARG1-of (s13i / identity-91
+                    :ARG2 (s13m / monetary-quantity :quant 1200 :unit (s13u / 美元))
+                    :aspect state))
+            :op2 (s13t / 时间
+                :ARG1-of (s13i2 / identity-91
+                    :ARG2 (s13q / temporal-quantity :quant 1 :unit (s13u2 / 天))
+                    :aspect state)))
+        :purpose (s13c / 完成-01 :ARG0 s13d :ARG1 (s13w / 作品) :aspect performance)
+        :aspect state)
+    :op2 (s13g / 获得-01
+        :ARG0 (s13y / 设计师 :mod (s13z / 优胜) :quant 2 :unit (s13u3 / 位))
+        :ARG1 (s13r / 权
+            :mod (s13x / 豁免-01
+                :ARG1 (s13o / 淘汰-01
+                    :place (s13k / 挑战 :mod (s13l / 下一场))
+                    :aspect performance)
+                :aspect performance))
+        :mod (s13v / 不仅)
+        :aspect performance)
+    :op3 (s13s / 穿-01
+        :ARG0 (s13hh / person :name (s13n / name :op1 "海迪"))
+        :ARG1 (s13f / 设计 :quant 2 :unit (s13u4 / 款) :mod (s13g2 / 优胜))
+        :purpose (s13j / and
+            :op1 (s13pp / 拍摄-01 :ARG1 (s13tv / 电视广告) :aspect performance)
+            :op2 (s13rr / 出席-01
+                :ARG1 (s13fb / 发布会 :mod (s13xx / 香水))
+                :aspect performance))
+        :mod (s13fe / 分别)
+        :aspect performance))
+
+# ::snt 14
+# sentence level graph:
+(s14m / 须-01
+    :ARG0 (s14d / 设计师 :part (s14e / 每队))
+    :ARG1 (s14w / 作为-01
+        :ARG1 (s14s / 素材 :mod (s14a / and :op1 (s14f / 花) :op2 (s14g / 五金)))
+        :ARG2 (s14c / 材料 :possessor (s14t / 挑战 :mod (s14x / 本次)))
+        :purpose (s14z / 设计-01
+            :ARG0 s14d
+            :ARG1 (s14r / 系列
+                :quant 1
+                :unit (s14u / 个)
+                :ARG0-of (s14b / 包含-01
+                    :ARG1 (s14k / 设计 :quant 6 :unit (s14u2 / 款))
+                    :aspect state))
+            :aspect performance)
+        :aspect performance)
+    :aspect state)
+
+# ::snt 15
+# sentence level graph:
+(s15a / and
+    :op1 (s15h / have-91
+        :ARG1 (s15d / 设计师 :part (s15e / 每队))
+        :ARG2 (s15b / and
+            :op1 (s15p / 预算
+                :ARG1-of (s15i / identity-91
+                    :ARG2 (s15m / monetary-quantity :quant 2500 :unit (s15u / 美元))
+                    :aspect state))
+            :op2 (s15t / 时间
+                :ARG1-of (s15i2 / identity-91
+                    :ARG2 (s15q / temporal-quantity :quant 2 :unit (s15u2 / 天))
+                    :aspect state)))
+        :purpose (s15c / 完成-01 :ARG0 s15d :ARG1 (s15w / 作品) :aspect performance)
+        :aspect state)
+    :op2 (s15g / 获得-01
+        :ARG0 (s15y / 者 :mod (s15z / 优胜))
+        :ARG1 (s15r / 权
+            :mod (s15x / 豁免-01
+                :ARG1 (s15o / 淘汰-01
+                    :place (s15k / 挑战 :mod (s15l / 下一场))
+                    :aspect performance)
+                :aspect performance))
+        :aspect performance))
+
+# ::snt 16
+# sentence level graph:
+(s16a / consecutive
+    :op1 (s16c / 选择-01
+        :ARG0 (s16d / 设计师
+            :possessor (s16t / organization :name (s16n / name :op1 "梦之队")))
+        :ARG1 (s16j / 加入-01
+            :ARG0 (s16q / 队员
+                :quant 2
+                :unit (s16u / 名)
+                :part-of (s16b / organization :name (s16n2 / name :op1 "保持真我队")))
+            :ARG1 s16t
+            :aspect performance)
+        :reason (s16r / 不均-00
+            :ARG1 (s16h / 人数 :possessor (s16z / 队 :quant 2))
+            :aspect state)
+        :place (s16p / 挑战 :mod (s16x / 本次))
+        :aspect performance)
+    :op2 (s16e / 选择-01
+        :ARG0 (s16m / organization :name (s16n3 / name :op1 "梦之队"))
+        :ARG1 (s16g / and
+            :op1 (s16l / person :name (s16n4 / name :op1 "Layana"))
+            :op2 (s16s / person :name (s16n5 / name :op1 "Stanley")))
+        :aspect performance))
+
+# ::snt 17
+# sentence level graph:
+(s17a / consecutive
+    :op1 (s17c / 选择-01
+        :ARG0 (s17b / organization :name (s17n / name :op1 "保持真我队"))
+        :ARG1 (s17j / 加入-01
+            :ARG0 (s17q / 队员
+                :quant 1
+                :unit (s17u / 名)
+                :part-of (s17t / organization :name (s17n2 / name :op1 "梦之队")))
+            :ARG1 s17b
+            :aspect performance)
+        :mod (s17y / 同样)
+        :aspect performance)
+    :op2 (s17e / 选择-01
+        :ARG0 (s17h / individual-person :refer-person 3rd :refer-number plural)
+        :ARG1 (s17m / person :name (s17n3 / name :op1 "Michelle"))
+        :aspect performance))
+
+# ::snt 18
+# sentence level graph:
+(s18m / 须-01
+    :ARG0 (s18d / 设计师
+        :part (s18e / 每队)
+        :mod (s18q / 十强)
+        :ARG0-of (s18r / 剩下-01 :aspect state))
+    :ARG1 (s18w / 作为-01
+        :ARG1 (s18j / 胶带)
+        :ARG2 (s18c / 材料 :possessor (s18t / 挑战 :mod (s18x / 本次)))
+        :purpose (s18s / 设计-01
+            :ARG0 s18d
+            :ARG1 (s18f / 礼裙
+                :quant 1
+                :unit (s18u / 款)
+                :mod (s18g / 晚会 :mod (s18h / 毕业)))
+            :aspect performance)
+        :aspect performance)
+    :temporal (s18b / 后
+        :op1 (s18z / 选择-01
+            :ARG0 s18d
+            :ARG1 (s18p / 拍档 :possessor s18d)
+            :mod (s18y / 重新)
+            :aspect performance))
+    :aspect state)
+
+# ::snt 19
+# sentence level graph:
+(s19a / and
+    :op1 (s19h / have-91
+        :ARG1 (s19d / 设计师)
+        :ARG2 (s19t / 时间
+            :ARG0-of (s19n / 不足-01
+                :ARG2 (s19q / temporal-quantity :quant 1 :unit (s19u / 天))
+                :aspect state))
+        :purpose (s19c / 完成-01 :ARG0 s19d :ARG1 (s19w / 作品) :aspect performance)
+        :place (s19p / 挑战 :mod (s19x / 本次))
+        :aspect state)
+    :op2 (s19f / 前往-01
+        :ARG0 s19d
+        :ARG1 (s19g / 晚会
+            :mod (s19k / 毕业)
+            :possessor (s19s / 学校 :mod (s19m / 某)))
+        :temporal (s19e / 晚上)
+        :purpose (s19z / 展示-01
+            :ARG0 s19d
+            :ARG1 (s19y / 设计 :possessor s19d)
+            :recipient (s19r / 高中生)
+            :aspect performance)
+        :aspect performance)
+    :op3 (s19v / 投选-00
+        :ARG0 s19r
+        :ARG1 (s19j / 设计
+            :ARG1-of (s19i / 心爱-01 :ARG0 s19r :aspect state))
+        :manner (s19o / 方式 :mod (s19b / 投票-01 :aspect performance))
+        :aspect performance))
+
+# ::snt 20
+# sentence level graph:
+(s20g / 获得-01
+    :ARG0 (s20y / 者
+        :mod (s20z / 优胜)
+        :place (s20t / 挑战 :mod (s20x / 本次)))
+    :ARG1 (s20r / 权
+        :mod (s20m / 豁免-01
+            :ARG1 (s20o / 淘汰-01
+                :place (s20k / 挑战
+                    :mod (s20l / 下一场)
+                    :ord (s20e / ordinal-entity
+                        :value 1
+                        :mod (s20f / 最后)
+                        :range (s20b / 本季)
+                        :unit (s20u / 个)))
+                :aspect performance)
+            :aspect performance))
+    :aspect performance)
+
+# ::snt 21
+# sentence level graph:
+(s21a / consecutive
+    :op1 (s21m / 须-01
+        :ARG0 (s21d / 设计师)
+        :ARG1 (s21w / 分-01
+            :ARG1 s21d
+            :ARG2 (s21q / 队 :quant 1 :mod (s21p / 人 :quant 2))
+            :aspect performance)
+        :aspect state)
+    :op2 (s21m2 / 须-01
+        :ARG0 (s21d2 / 设计师 :part (s21e / 每队))
+        :ARG1 (s21n / 为-02
+            :ARG0 (s21b / building :name (s21n2 / name :op1 "所罗门·R·古根汉美术馆"))
+            :ARG1 (s21i / 灵感)
+            :purpose (s21y / 运用-01
+                :ARG0 s21d2
+                :ARG1 (s21s / 软件
+                    :mod (s21z / 设计 :ARG1 (s21k / 布料))
+                    :ARG1-of (s21t / 提供-01
+                        :ARG0 (s21c / company :name (s21n3 / name :op1 "惠普公司"))
+                        :aspect performance))
+                :purpose (s21v / 设计-01
+                    :ARG0 s21d2
+                    :ARG1 (s21h / 布料 :mod (s21g / 花纹))
+                    :aspect performance)
+                :aspect performance)
+            :aspect state)
+        :aspect state)
+    :op3 (s21r / 运用-01
+        :ARG0 s21d2
+        :ARG1 (s21l / 布料 :possessor s21d2)
+        :purpose (s21x / 设计-01
+            :ARG0 s21d2
+            :ARG1 (s21o / and
+                :op1 (s21f / 时装 :quant 1 :unit (s21u / 款) :mod (s21j / 前卫派))
+                :op2 (s21f2 / 成衣 :quant 1 :unit (s21u2 / 款)))
+            :aspect performance)
+        :aspect performance))
+
+# ::snt 22
+# sentence level graph:
+(s22h / have-91
+    :ARG1 (s22d / 设计师 :part (s22e / 每队))
+    :ARG2 (s22b / and
+        :op1 (s22p / 预算
+            :ARG1-of (s22i / identity-91
+                :ARG2 (s22m / monetary-quantity :quant 200 :unit (s22u / 美元))
+                :aspect state)
+            :purpose (s22g / 购买-01
+                :ARG0 s22d
+                :ARG1 (s22k / 布料 :mod (s22l / 其他))
+                :aspect performance))
+        :op2 (s22t / 时间
+            :ARG1-of (s22i2 / identity-91
+                :ARG2 (s22q / temporal-quantity :quant 2 :unit (s22u2 / 天))
+                :aspect state)))
+    :purpose (s22c / 完成-01 :ARG0 s22d :ARG1 (s22w / 作品) :aspect performance)
+    :aspect state)
+
+# ::snt 23
+# sentence level graph:
+(s23g / 获得-01
+    :ARG0 (s23y / 者 :mod (s23z / 优胜))
+    :ARG1 (s23a / and
+        :op1 (s23c / 计算机 :mod (s23n / 笔记本) :quant 1 :unit (s23u / 部))
+        :op2 (s23m / monetary-quantity
+            :quant 1
+            :unit (s23u2 / 万美元)
+            :ARG1-of (s23p / 提供-01
+                :ARG0 (s23h / company :name (s23n2 / name :op1 "惠普公司"))
+                :aspect performance)))
+    :aspect performance)
+
+# ::snt 24
+# sentence level graph:
+(s24b / but-91
+    :ARG1 (s24g / 告知-01
+        :ARG2 (s24d / 设计师 :mod (s24q / 五强) :ARG0-of (s24r / 剩下-01 :aspect state))
+        :ARG1 (s24j / 进行-01
+            :ARG0 (s24k / 挑战 :quant (s24l / 所有))
+            :manner (s24m / 形式 :mod (s24n / 队制))
+            :range (s24f / 起 :op1 (s24t / 挑战 :mod (s24x / 本次)))
+            :polarity -
+            :aspect state)
+        :aspect performance)
+    :ARG2 (s24a / and
+        :op1 (s24h / 协助-02
+            :ARG0 (s24s / 助手 :mod (s24y / 缝纫))
+            :ARG1 s24d
+            :ARG2 (s24c / 完成-01 :ARG0 s24d :ARG1 (s24w / 作品) :aspect performance)
+            :place (s24p / 挑战 :mod (s24o / 其后))
+            :reason (s24i / identity-91
+                :ARG1 (s24e / 本季)
+                :ARG2 (s24z / 赛季 :mod (s24v / 团体))
+                :aspect state)
+            :aspect performance)
+        :op2 (s24i2 / identity-91
+            :ARG1 s24s
+            :ARG2 (s24d2 / 设计师
+                :ARG1-of (s24u / 淘汰-01 :temporal (s24ee / 早前) :aspect performance))
+            :mod (s24kk / 却)
+            :aspect state)))
+
+# ::snt 25
+# sentence level graph:
+(s25a / and
+    :op1 (s25s / 设计-01
+        :ARG0 (s25d / 设计师)
+        :ARG1 (s25f / 时装
+            :quant 1
+            :unit (s25u / 套)
+            :mod (s25g / 封面 :mod (s25h / 杂志)))
+        :affectee (s25m / magazine :name (s25n / name :op1 "美丽佳人"))
+        :place (s25t / 挑战 :mod (s25x / 本次))
+        :aspect performance)
+    :op2 (s25e / have-91
+        :ARG1 (s25d2 / 设计师 :mod (s25y / 每位))
+        :ARG2 (s25b / and
+            :op1 (s25p / 预算
+                :ARG1-of (s25i / identity-91
+                    :ARG2 (s25q / monetary-quantity :quant 250 :unit (s25u2 / 美元))
+                    :aspect state))
+            :op2 (s25t2 / 时间
+                :ARG1-of (s25i2 / identity-91
+                    :ARG2 (s25r / temporal-quantity :quant 1 :unit (s25u3 / 天))
+                    :aspect state)))
+        :purpose (s25c / 完成-01 :ARG0 s25d2 :ARG1 (s25w / 作品) :aspect performance)
+        :aspect state))
+
+# ::snt 26
+# sentence level graph:
+(s26a / and
+    :op1 (s26w / 穿-01
+        :ARG0 (s26p / person :name (s26n / name :op1 "乔丹娜·布鲁斯特"))
+        :ARG1 (s26d / 设计 :mod (s26z / 优胜))
+        :aspect performance)
+    :op2 (s26k / 刊载-01
+        :ARG0 (s26f / 封面
+            :part-of (s26v / 版
+                :mod (s26u / 美国)
+                :part-of (s26m / magazine
+                    :name (s26n2 / name :op1 "美丽佳人")
+                    :mod (s26h / 号
+                        :mod (s26t / date-entity :year 2013 :month 5)))))
+        :ARG1 s26d
+        :aspect performance))
+
+# ::snt 27
+# sentence level graph:
+(s27m / 须-01
+    :ARG0 (s27d / 设计师)
+    :ARG1 (s27f / 前往-01
+        :ARG0 s27d
+        :companion (s27s / 助手 :mod (s27y / 缝纫) :possessor s27d)
+        :ARG1 (s27t / 时尚之都
+            :place (s27e / continent :name (s27n / name :op1 "欧洲"))
+            :ARG1-of (s27i / identity-91
+                :ARG2 (s27a / and
+                    :op1 (s27c1 / city :name (s27n1 / name :op1 "伦敦"))
+                    :op2 (s27c2 / city :name (s27n2 / name :op1 "巴黎"))
+                    :op3 (s27c3 / city :name (s27n3 / name :op1 "柏林"))
+                    :op4 (s27c4 / city :name (s27n4 / name :op1 "巴塞罗那")))
+                :aspect state))
+        :mod (s27b / 分别)
+        :purpose (s27q / 汲取-01
+            :ARG0 s27d
+            :ARG1 (s27l / 灵感)
+            :purpose (s27r / 设计-01
+                :ARG0 s27d
+                :ARG1 (s27h / 时装 :quant 1 :unit (s27u / 款) :mod (s27g / 高级定制))
+                :aspect performance)
+            :aspect performance)
+        :aspect performance)
+    :aspect state)
+
+# ::snt 28
+# sentence level graph:
+(s28a / and
+    :op1 (s28y / 运用-01
+        :ARG0 (s28m / person
+            :name (s28n / name :op1 "Michelle")
+            :ARG1-of (s28u / 淘汰-01
+                :mod (s28x / 险)
+                :place (s28p / 挑战 :mod (s28q / 上场))
+                :aspect performance))
+        :ARG1 (s28w / 战
+            :mod (s28v / 生死)
+            :ARG1-of (s28g / 给予-01
+                :ARG0 (s28j / 评审 :refer-number plural)
+                :ARG1 (s28o / 机会 :ord (s28e / ordinal-entity :value 2 :unit (s28t / 次)))
+                :ARG2 s28m
+                :aspect performance))
+        :place (s28c / 挑战 :mod (s28d / 本次))
+        :mod (s28s / 同样)
+        :aspect performance)
+    :op2 (s28z / 须-01
+        :ARG0 s28m
+        :ARG1 (s28l / 留-01
+            :ARG0 s28m
+            :ARG1 (s28k / city :name (s28n2 / name :op1 "纽约市"))
+            :purpose (s28f / 找寻-01 :ARG0 s28m :ARG1 (s28i / 灵感) :aspect performance)
+            :aspect performance)
+        :mod (s28h / 却)
+        :aspect state))
+
+# ::snt 29
+# sentence level graph:
+(s29a / and
+    :op1 (s29h / have-91
+        :ARG1 (s29d / 设计师 :mod (s29e / 每位))
+        :ARG2 (s29b / and
+            :op1 (s29p / 预算
+                :ARG1-of (s29i / identity-91
+                    :ARG2 (s29m / monetary-quantity :quant 1000 :unit (s29u / 美元))
+                    :aspect state))
+            :op2 (s29t / 时间
+                :ARG1-of (s29i2 / identity-91
+                    :ARG2 (s29q / temporal-quantity :quant 2 :unit (s29u2 / 天))
+                    :aspect state)))
+        :purpose (s29c / 完成-01 :ARG0 s29d :ARG1 (s29w / 作品) :aspect performance)
+        :aspect state))
+
+# ::snt 30
+# sentence level graph:
+(s30a / and
+    :op1 (s30i / identity-91
+        :ARG1 (s30c / 挑战 :mod (s30x / 本次))
+        :ARG2 (s30d / 挑战
+            :ord (s30o / ordinal-entity
+                :value 1
+                :mod (s30f / 最后)
+                :range (s30b / 本季)
+                :unit (s30u / 场)))
+        :mod (s30y / 同样)
+        :aspect state)
+    :op2 (s30s / 选出-01
+        :ARG0 (s30j / 评审 :refer-number plural)
+        :ARG1 (s30e / 设计师
+            :ARG0-of (s30g / 晋身-00
+                :ARG1 (s30h / 时装周)
+                :aspect performance))
+        :place (s30t / 挑战 :mod (s30z / 本次))
+        :aspect performance))
+
+# ::snt 31
+# sentence level graph:
+(s31a / and
+    :op1 (s31m / 须-01
+        :ARG0 (s31d / 设计师 :mod (s31q / 四强) :ARG0-of (s31r / 剩下-01 :aspect state))
+        :ARG1 (s31y / 运用-01
+            :ARG0 s31d
+            :ARG1 (s31b / 预算
+                :ARG1-of (s31i / identity-91
+                    :ARG2 (s31k / monetary-quantity :quant 1 :unit (s31u / 万美元))
+                    :aspect state))
+            :purpose (s31s / 设计-01
+                :ARG0 s31d
+                :ARG1 (s31f / 系列
+                    :quant 1
+                    :unit (s31u2 / 个)
+                    :mod (s31g / 秋装)
+                    :ARG0-of (s31c / 包含-01
+                        :ARG1 (s31h / 设计 :quant 12 :unit (s31u3 / 款))
+                        :aspect state))
+                :aspect performance)
+            :aspect performance)
+        :temporal (s31n / 内 :op1 (s31t / temporal-quantity :quant 4 :unit (s31u4 / 月)))
+        :aspect state)
+    :op2 (s31e / and
+        :op1 (s31v / 拜访-01
+            :ARG0 (s31j / individual-person :name (s31n2 / name :op1 "提姆·冈恩"))
+            :ARG1 (s31d2 / 设计师 :mod (s31q2 / 四强))
+            :mod (s31z / 亲自)
+            :aspect performance)
+        :op2 (s31w / 指导-01
+            :ARG0 s31j
+            :ARG1 s31d2
+            :aspect performance)
+        :temporal (s31p / 期间 :op1 (s31o / 工作)))
+    :op3 (s31x / 协助-02
+        :ARG0 (s31l / 助手 :mod (s31ll / 缝纫))
+        :ARG1 (s31d3 / 设计师)
+        :ARG2 (s31cc / 完成-01 :ARG0 s31d3 :ARG1 (s31dd / 设计) :aspect performance)
+        :temporal (s31bb / 后
+            :op1 (s31rr / 回到-01 :ARG0 s31d3 :ARG1 (s31ny / city :name (s31n3 / name :op1 "纽约")) :aspect performance))
+        :aspect performance))
+
+# ::snt 32
+# sentence level graph:
+(s32b / but-91
+    :ARG2 (s32a / and
+        :op1 (s32m / 须-01
+            :ARG0 (s32d / 设计师 :mod (s32q / 四强))
+            :ARG1 (s32s / 展示-01
+                :ARG0 s32d
+                :ARG1 (s32h / 设计
+                    :quant 3
+                    :unit (s32u / 款)
+                    :part-of (s32f / 系列 :possessor s32d))
+                :recipient (s32j / 评审 :refer-number plural)
+                :aspect performance)
+            :temporal (s32t / 后
+                :op1 (s32r / 回到-01
+                    :ARG0 s32d
+                    :ARG1 (s32c / city :name (s32n / name :op1 "纽约"))
+                    :aspect performance))
+            :reason (s32g / 晋身-00
+                :ARG0 (s32p / 人 :quant 3)
+                :ARG1 (s32z / 时装周)
+                :mod (s32y / 只有)
+                :aspect performance)
+            :aspect state)
+        :op2 (s32e / 选出-01
+            :ARG0 s32j
+            :ARG1 (s32k / 设计师
+                :ARG0-of (s32l / 晋身-00 :ARG1 (s32w / 时装周) :aspect performance))
+            :aspect performance)))
+
+# ::snt 33
+# sentence level graph:
+(s33m / 须-01
+    :ARG0 (s33d / 设计师 :mod (s33q / 三强))
+    :ARG1 (s33a / consecutive
+        :op1 (s33y / 运用-01
+            :ARG0 s33d
+            :ARG1 (s33t / 时间 :ARG0-of (s33r / 剩下-01 :aspect state))
+            :purpose (s33c / 完成-01
+                :ARG0 s33d
+                :ARG1 (s33w / 工作
+                    :mod (s33p / 准备)
+                    :mod (s33f / 系列 :mod (s33h / 时装周) :mod (s33g / 最后)))
+                :mod (s33j / 继续)
+                :aspect performance)
+            :aspect performance)
+        :op2 (s33s / 试衣-01
+            :ARG0 s33d
+            :affectee (s33k / 模特儿)
+            :aspect performance)
+        :op3 (s33v / 讨论-01
+            :ARG0 s33d
+            :companion (s33l / 造型师)
+            :ARG1 (s33e / 设计 :mod (s33b / and :op1 (s33n / 发型) :op2 (s33o / 化妆)))
+            :aspect performance)
+        :op4 (s33z / 展示-01
+            :ARG0 s33d
+            :ARG1 (s33x / 系列 :mod (s33u / 时装) :possessor s33d)
+            :place (s33i / 时装周)
+            :aspect performance))
+    :aspect state)
+
+# ::snt 34
+# sentence level graph:
+(s34a / consecutive
+    :op1 (s34d / 点出-01
+        :ARG0 (s34j / 评审 :refer-number plural)
+        :ARG1 (s34y / 优缺点 :part-of (s34f / 系列 :possessor s34j))
+        :mod (s34m / 最后)
+        :aspect performance)
+    :op2 (s34s / 选出-01
+        :ARG0 s34j
+        :ARG1 (s34c / 冠军 :possessor (s34b / 本季))
+        :aspect performance))
+
+# ::snt 35
+# sentence level graph:
+(s35a / and
+    :op1 (s35i / identity-91
+        :ARG1 (s35b / 集 :mod (s35c / 本))
+        :ARG2 (s35r / 回顾-01
+            :ARG1 (s35s / show
+                :name (s35n / name :op1 "天桥" :op2 "骄子")
+                :ord (s35o / ordinal-entity :value 11 :unit (s35u / 季)))
+            :aspect performance)
+        :aspect state)
+    :op2 (s35h / 回顾-01
+        :ARG0 (s35d / 设计师
+            :quant (s35q / 所有)
+            :part-of s35s)
+        :companion (s35e / 编辑
+            :mod (s35f / 时尚)
+            :mod (s35g / 高级)
+            :ARG3-of (s35k / have-org-role-91
+                :ARG2 (s35m / magazine :name (s35n2 / name :op1 "美丽佳人"))))
+        :ARG1 (s35w / 往事 :mod (s35v / 本季))
+        :mod (s35y / 一同)
+        :aspect performance))
+
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :before s1p)
+               (s1t :overlap s1p)
+               (document-creation-time :before s2j)
+               (document-creation-time :before s3i)
+               (s3i :overlap s3d)
+               (s3i :overlap s3t)
+               (s3i :overlap s3v)
+               (document-creation-time :before s4e)
+               (s4e :overlap s4z)
+               (document-creation-time :before s5g)
+               (s5g :overlap s5z)
+               (s5g :overlap s5l)
+               (document-creation-time :before s6g)
+               (s6g :overlap s6s)
+               (document-creation-time :before s7c)
+               (s7c :after s7g)
+               (s7g :after s7f)
+               (document-creation-time :before s8m)
+               (s8m :overlap s8s)
+               (document-creation-time :before s9h)
+               (s9h :overlap s9c)
+               (s9h :overlap s9g)
+               (document-creation-time :before s10m)
+               (s10m :overlap s10s)
+               (s10m :overlap s10b)
+               (s10m :overlap s10o)
+               (document-creation-time :before s11h)
+               (s11h :overlap s11c)
+               (s11h :overlap s11g)
+               (s11h :overlap s11s)
+               (document-creation-time :before s12m)
+               (s12m :overlap s12s)
+               (s12m :overlap s12m2)
+               (document-creation-time :before s13h)
+               (s13h :overlap s13c)
+               (s13h :overlap s13g)
+               (s13h :overlap s13s)
+               (document-creation-time :before s14m)
+               (s14m :overlap s14w)
+               (document-creation-time :before s15h)
+               (s15h :overlap s15c)
+               (s15h :overlap s15g)
+               (document-creation-time :before s16c)
+               (s16c :after s16e)
+               (s16c :overlap s16j)
+               (document-creation-time :before s17c)
+               (s17c :after s17e)
+               (s17c :overlap s17j)
+               (document-creation-time :before s18m)
+               (s18b :before s18m)
+               (document-creation-time :before s19h)
+               (s19h :overlap s19c)
+               (s19h :overlap s19f)
+               (s19f :overlap s19z)
+               (s19f :after s19v)
+               (document-creation-time :before s20g)
+               (document-creation-time :before s21m)
+               (s21m :overlap s21m2)
+               (s21m2 :overlap s21r)
+               (document-creation-time :before s22h)
+               (s22h :overlap s22c)
+               (document-creation-time :before s23g)
+               (document-creation-time :before s24g)
+               (s24g :overlap s24j)
+               (s24g :after s24h)
+               (s24h :overlap s24c)
+               (document-creation-time :before s25s)
+               (s25s :overlap s25e)
+               (document-creation-time :before s26w)
+               (s26t :overlap s26k)
+               (s26w :overlap s26k)
+               (document-creation-time :before s27m)
+               (s27m :overlap s27f)
+               (s27f :overlap s27q)
+               (document-creation-time :before s28y)
+               (s28y :overlap s28z)
+               (document-creation-time :before s29h)
+               (s29h :overlap s29c)
+               (document-creation-time :before s30i)
+               (s30i :overlap s30s)
+               (document-creation-time :before s31m)
+               (s31m :overlap s31y)
+               (s31m :overlap s31v)
+               (s31m :after s31x)
+               (document-creation-time :before s32m)
+               (s32r :before s32m)
+               (s32m :after s32e)
+               (document-creation-time :before s33m)
+               (s33y :after s33s)
+               (s33s :after s33v)
+               (s33v :after s33z)
+               (document-creation-time :before s34d)
+               (s34d :after s34s)
+               (document-creation-time :before s35i)
+               (s35i :overlap s35h))
+    :modal ((root :modal author)
+            (author :full-affirmative s1i)
+            (author :full-affirmative s1z)
+            (author :full-affirmative s1y)
+            (author :full-affirmative s1d)
+            (author :full-affirmative s1p)
+            (author :full-affirmative s2y)
+            (author :full-affirmative s2i)
+            (author :full-affirmative s2j)
+            (author :full-affirmative s3i)
+            (author :full-affirmative s3i2)
+            (author :full-affirmative s3d)
+            (author :full-affirmative s3t)
+            (author :full-affirmative s3v)
+            (author :full-affirmative s4e)
+            (author :full-affirmative s4z)
+            (author :full-affirmative s5g)
+            (author :full-affirmative s5z)
+            (author :full-affirmative s5q)
+            (author :full-affirmative s5w)
+            (author :full-affirmative s5i)
+            (author :full-affirmative s5q2)
+            (author :full-affirmative s5l)
+            (author :full-affirmative s5i2)
+            (author :full-affirmative s5s)
+            (author :full-affirmative s5de)
+            (author :full-affirmative s6g)
+            (author :full-affirmative s6s)
+            (author :full-affirmative s6i)
+            (author :full-affirmative s6k)
+            (author :full-affirmative s6p)
+            (author :full-affirmative s7c)
+            (author :full-affirmative s7g)
+            (author :full-affirmative s7i)
+            (author :full-affirmative s7f)
+            (author :full-affirmative s8m)
+            (author :full-affirmative s8w)
+            (author :full-affirmative s8s)
+            (author :full-affirmative s8r)
+            (author :full-affirmative s9h)
+            (author :full-affirmative s9i)
+            (author :full-affirmative s9i2)
+            (author :full-affirmative s9c)
+            (author :full-affirmative s9g)
+            (author :full-affirmative s9x)
+            (author :full-affirmative s9o)
+            (author :full-affirmative s10m)
+            (author :full-affirmative s10s)
+            (author :full-affirmative s10k)
+            (author :full-affirmative s10i)
+            (author :full-affirmative s10x)
+            (author :full-affirmative s10b)
+            (author :full-affirmative s10o)
+            (author :full-affirmative s11h)
+            (author :full-affirmative s11i)
+            (author :full-affirmative s11i2)
+            (author :full-affirmative s11c)
+            (author :full-affirmative s11g)
+            (author :full-affirmative s11x)
+            (author :full-affirmative s11o)
+            (author :full-affirmative s11s)
+            (author :full-affirmative s12m)
+            (author :full-affirmative s12s)
+            (author :full-affirmative s12y)
+            (author :full-affirmative s12z)
+            (author :full-affirmative s12m2)
+            (author :full-affirmative s12s2)
+            (author :full-affirmative s12y2)
+            (author :full-affirmative s12p)
+            (author :full-affirmative s12y3)
+            (author :full-affirmative s12r)
+            (author :full-affirmative s13h)
+            (author :full-affirmative s13i)
+            (author :full-affirmative s13i2)
+            (author :full-affirmative s13c)
+            (author :full-affirmative s13g)
+            (author :full-affirmative s13x)
+            (author :full-affirmative s13o)
+            (author :full-affirmative s13s)
+            (author :full-affirmative s13pp)
+            (author :full-affirmative s13rr)
+            (author :full-affirmative s14m)
+            (author :full-affirmative s14w)
+            (author :full-affirmative s14z)
+            (author :full-affirmative s14b)
+            (author :full-affirmative s15h)
+            (author :full-affirmative s15i)
+            (author :full-affirmative s15i2)
+            (author :full-affirmative s15c)
+            (author :full-affirmative s15g)
+            (author :full-affirmative s15x)
+            (author :full-affirmative s15o)
+            (author :full-affirmative s16c)
+            (author :full-affirmative s16j)
+            (author :full-affirmative s16r)
+            (author :full-affirmative s16e)
+            (author :full-affirmative s17c)
+            (author :full-affirmative s17j)
+            (author :full-affirmative s17e)
+            (author :full-affirmative s18m)
+            (author :full-affirmative s18w)
+            (author :full-affirmative s18s)
+            (author :full-affirmative s18r)
+            (author :full-affirmative s18z)
+            (author :full-affirmative s19h)
+            (author :full-affirmative s19n)
+            (author :full-affirmative s19c)
+            (author :full-affirmative s19f)
+            (author :full-affirmative s19z)
+            (author :full-affirmative s19v)
+            (author :full-affirmative s19i)
+            (author :full-affirmative s19b)
+            (author :full-affirmative s20g)
+            (author :full-affirmative s20m)
+            (author :full-affirmative s20o)
+            (author :full-affirmative s21m)
+            (author :full-affirmative s21w)
+            (author :full-affirmative s21m2)
+            (author :full-affirmative s21n)
+            (author :full-affirmative s21y)
+            (author :full-affirmative s21t)
+            (author :full-affirmative s21v)
+            (author :full-affirmative s21r)
+            (author :full-affirmative s21x)
+            (author :full-affirmative s22h)
+            (author :full-affirmative s22i)
+            (author :full-affirmative s22g)
+            (author :full-affirmative s22i2)
+            (author :full-affirmative s22c)
+            (author :full-affirmative s23g)
+            (author :full-affirmative s23p)
+            (author :full-negative s24j)
+            (author :full-affirmative s24g)
+            (author :full-affirmative s24h)
+            (author :full-affirmative s24c)
+            (author :full-affirmative s24i)
+            (author :full-affirmative s24i2)
+            (author :full-affirmative s24u)
+            (author :full-affirmative s24r)
+            (author :full-affirmative s25s)
+            (author :full-affirmative s25e)
+            (author :full-affirmative s25i)
+            (author :full-affirmative s25i2)
+            (author :full-affirmative s25c)
+            (author :full-affirmative s26w)
+            (author :full-affirmative s26k)
+            (author :full-affirmative s27m)
+            (author :full-affirmative s27f)
+            (author :full-affirmative s27i)
+            (author :full-affirmative s27q)
+            (author :full-affirmative s27r)
+            (author :full-affirmative s28y)
+            (author :full-affirmative s28u)
+            (author :full-affirmative s28g)
+            (author :full-affirmative s28z)
+            (author :full-affirmative s28l)
+            (author :full-affirmative s28f)
+            (author :full-affirmative s29h)
+            (author :full-affirmative s29i)
+            (author :full-affirmative s29i2)
+            (author :full-affirmative s29c)
+            (author :full-affirmative s30i)
+            (author :full-affirmative s30s)
+            (author :full-affirmative s30g)
+            (author :full-affirmative s31m)
+            (author :full-affirmative s31r)
+            (author :full-affirmative s31y)
+            (author :full-affirmative s31i)
+            (author :full-affirmative s31s)
+            (author :full-affirmative s31c)
+            (author :full-affirmative s31v)
+            (author :full-affirmative s31w)
+            (author :full-affirmative s31x)
+            (author :full-affirmative s31cc)
+            (author :full-affirmative s31rr)
+            (author :full-affirmative s32m)
+            (author :full-affirmative s32s)
+            (author :full-affirmative s32r)
+            (author :full-affirmative s32g)
+            (author :full-affirmative s32e)
+            (author :full-affirmative s32l)
+            (author :full-affirmative s33m)
+            (author :full-affirmative s33y)
+            (author :full-affirmative s33r)
+            (author :full-affirmative s33c)
+            (author :full-affirmative s33s)
+            (author :full-affirmative s33v)
+            (author :full-affirmative s33z)
+            (author :full-affirmative s34d)
+            (author :full-affirmative s34s)
+            (author :full-affirmative s35i)
+            (author :full-affirmative s35r)
+            (author :full-affirmative s35h))
+    :coref ((s1s :same-entity s2b)
+            (s2b :same-entity s3b)
+            (s3b :same-entity s4b)
+            (s4b :same-entity s7b)
+            (s7b :same-entity s24e)
+            (s24e :same-entity s20b)
+            (s20b :same-entity s30b)
+            (s30b :same-entity s34b)
+            (s1s :same-entity s35s)
+            (s3h :same-entity s12h)
+            (s12h :same-entity s13hh)
+            (s3q :same-entity s5m)
+            (s5m :same-entity s6q)
+            (s6q :same-entity s25m)
+            (s25m :same-entity s26m)
+            (s26m :same-entity s35m)
+            (s5h :same-entity s21c)
+            (s21c :same-entity s23h)
+            (s5o :same-entity s6h)
+            (s3e :same-entity s4d)
+            (s4d :same-entity s7d)
+            (s16t :same-entity s16m)
+            (s16m :same-entity s17t)
+            (s16b :same-entity s17b)
+            (s17m :same-entity s28m)
+            (s3j :same-entity s31j)
+            (s3p :same-entity s28j)
+            (s28j :same-entity s30j)
+            (s30j :same-entity s32j)
+            (s32j :same-entity s34j)
+            (s9g :same-event s10o)
+            (s7c :same-event s31rr)
+            (s31rr :same-event s32r)
+            (s7g :same-event s24g)
+            (s8m :same-event s10m)
+            (s30s :same-event s32e)))
+
+### The annotator's annotation, run 2
+
+# ::snt 1
+# sentence level graph:
+(s1r / and
+    :op1 (s1i / identity-91
+        :ARG1 (s1s / show
+            :name (s1n / name :op1 "天桥" :op2 "骄子")
+            :ord (s1o / ordinal-entity :value 11 :unit (s1u / 季)))
+        :ARG2 (s1j / 节目
+            :quant 1
+            :unit (s1u2 / 个)
+            :mod (s1c / 竞赛
+                :mod (s1sh / 实境))
+            :ARG0-of (s1y / 有关-01
+                :ARG2 (s1d / 设计-01
+                    :ARG1 (s1f / 时装)
+                    :aspect performance)
+                :aspect state))
+        :aspect state)
+    :op2 (s1b / 首播-01
+        :ARG0 (s1k / country
+            :name (s1n2 / name :op1 "美国"))
+        :ARG1 s1s
+        :temporal (s1t / date-entity :year 2013 :month 1 :day 24)
+        :aspect performance))
+
+# ::snt 2
+# sentence level graph:
+(s2r / and
+    :op1 (s2a / 有别-01
+        :ARG0 (s2b / 季
+            :mod (s2m / 本))
+        :other-role (s2c / 季
+            :mod (s2d / 以往)
+            :mod (s2e / 各))
+        :aspect state)
+    :op2 (s2f / identity-91
+        :ARG1 s2b
+        :ARG2 (s2g / 赛季
+            :mod (s2h / 团体))
+        :aspect state)
+    :op3 (s2i / 进行-01
+        :ARG0 (s2j / 挑战赛
+            :quant (s2q / 所有))
+        :manner (s2k / 形式
+            :mod (s2l / 队制))
+        :aspect state))
+
+# ::snt 3
+# sentence level graph:
+(s3r / and
+    :op1 (s3i / identity-91
+        :ARG1 (s3h / 主持人
+            :place (s3j / 季
+                :mod (s3k / 本)))
+        :ARG2 (s3p / individual-person
+            :name (s3n / name :op1 "海蒂·克隆")
+            :ARG1-of (s3i2 / identity-91
+                :ARG2 (s3m / 名模
+                    :mod (s3c / 超级))
+                :aspect state))
+        :mod (s3t / 同样)
+        :aspect state)
+    :op2 (s3a / 担任-01
+        :ARG0 (s3p2 / individual-person :refer-person 3rd :refer-number singular)
+        :ARG1 (s3e / 评审
+            :mod (s3f / 常座))
+        :companion (s3g / 总监
+            :ARG3-of (s3o / have-org-role-91
+                :ARG2 (s3z / magazine
+                    :name (s3n2 / name :op1 "美丽佳人"))
+                :aspect state)
+            :mod (s3w / 专栏
+                :mod (s3x / 时尚)))
+        :aspect state)
+    :op3 (s3q / contrast-91
+        :ARG1 (s3r2 / 取代-01
+            :ARG0 (s3s / 设计师 :refer-number plural)
+            :ARG1 (s3y / individual-person
+                :name (s3n3 / name :op1 "迈可·寇斯"))
+            :place (s3v / 位置
+                :place (s3u / 评审
+                    :mod (s3u2 / 常座)))
+            :range (s3rg / 起
+                :op1 s3j)
+            :aspect performance)
+        :ARG2 (s3b / identity-91
+            :ARG1 (s3t2 / individual-person
+                :name (s3n4 / name :op1 "提姆·冈恩"))
+            :ARG2 (s3gw / 顾问
+                :mod (s3zd / 指导-01
+                    :ARG1 s3s
+                    :aspect state))
+            :aspect state)))
+
+# ::snt 4
+# sentence level graph:
+(s4e / exist-91
+    :ARG1 (s4j / 季
+        :mod (s4m / 本))
+    :ARG2 (s4d / 设计师
+        :quant 16
+        :unit (s4u / 位)
+        :ARG0-of (s4z / 争取-01
+            :ARG1 (s4h / 头衔
+                :mod (s4g / 冠军))
+            :aspect performance))
+    :aspect state)
+
+# ::snt 5
+# sentence level graph:
+(s5g / 得到-01
+    :ARG0 (s5d / 设计师
+        :mod (s5c / 冠军))
+    :ARG1 (s5a / and
+        :op1 (s5e / 专访-01
+            :ARG0 (s5m / magazine
+                :name (s5n / name :op1 "美丽佳人"))
+            :ARG1 s5d
+            :mod (s5t / 特别)
+            :place (s5y / 内页
+                :mod (s5z / 杂志))
+            :aspect performance)
+        :op2 (s5v / vehicle
+            :name (s5n2 / name :op1 "Lexus" :op2 "GS")
+            :quant 1
+            :unit (s5u / 辆)
+            :mod (s5x / 型
+                :mod (s5dt / date-entity :year 2013)))
+        :op3 (s5w / and
+            :op1 (s5k / 科技)
+            :op2 (s5s / 设备)
+            :ARG1-of (s5p / 提供-01
+                :ARG0 (s5h / company
+                    :name (s5n3 / name :op1 "惠普公司"))
+                :aspect performance)
+            :ARG0-of (s5jz / 价值-01
+                :ARG1 (s5q / monetary-quantity :quant 5 :unit (s5u2 / 万美元))
+                :aspect state))
+        :op4 (s5f / 创业金
+            :ARG1-of (s5p2 / 提供-01
+                :ARG0 (s5o / company
+                    :name (s5n4 / name :op1 "欧莱雅"))
+                :aspect performance)
+            :ARG1-of (s5i / identity-91
+                :ARG2 (s5q2 / monetary-quantity :quant 10 :unit (s5u3 / 万美元))
+                :aspect state))
+        :op5 (s5j / 机会
+            :ARG1-of (s5i2 / identity-91
+                :ARG2 (s5l / 销售-01
+                    :ARG0 s5d
+                    :ARG1 (s5ch / 成衣
+                        :ARG1-of (s5ds / 设计-01
+                            :ARG0 s5d
+                            :aspect performance))
+                    :place (s5r / company
+                        :name (s5n5 / name :op1 "罗德与泰勒"))
+                    :aspect habitual)
+                :aspect state)))
+    :aspect performance)
+
+# ::snt 6
+# sentence level graph:
+(s6a / and
+    :op1 (s6g / 得到-01
+        :ARG0 (s6m / 模特儿
+            :ARG0-of (s6s / 胜出-01
+                :companion (s6d / 设计师
+                    :mod (s6c / 冠军))
+                :aspect performance))
+        :ARG1 (s6b / and
+            :op1 (s6j / 机会
+                :ARG1-of (s6i / identity-91
+                    :ARG2 (s6k / 刊登-01
+                        :ARG2 (s6z / magazine
+                            :name (s6n / name :op1 "美丽佳人"))
+                        :aspect performance)
+                    :aspect state))
+            :op2 (s6q / monetary-quantity
+                :quant 2.5
+                :unit (s6u / 万美元)
+                :ARG1-of (s6p / 提供-01
+                    :ARG0 (s6o / company
+                        :name (s6n2 / name :op1 "欧莱雅"))
+                    :aspect performance)))
+        :aspect performance))
+
+# ::snt 7
+# sentence level graph:
+(s7r / and
+    :op1 (s7c / consecutive
+        :op1 (s7a / 来到-01
+            :ARG0 (s7d / 设计师
+                :quant 16
+                :unit (s7u / 位))
+            :ARG1 (s7n / city
+                :name (s7n2 / name :op1 "纽约"))
+            :aspect performance)
+        :op2 (s7b / 告知-01
+            :ARG1 (s7i / identity-91
+                :ARG1 (s7j / 季
+                    :mod (s7m / 本))
+                :ARG2 (s7s / 赛季
+                    :mod (s7t / 团体))
+                :aspect state)
+            :ARG2 s7d
+            :aspect performance))
+    :op2 (s7f / 分-01
+        :ARG0 (s7g / 节目组)
+        :ARG1 s7d
+        :ARG2 (s7h / 队
+            :quant 2)
+        :temporal (s7e / 事先)
+        :aspect performance))
+
+# ::snt 8
+# sentence level graph:
+(s8m / 须-01
+    :ARG0 (s8d / 设计师
+        :mod (s8x / 每位))
+    :ARG1 (s8w / 为-02
+        :ARG0 (s8c / city
+            :name (s8n / name :op1 "纽约"))
+        :ARG1 (s8l / 灵感)
+        :purpose (s8e / 设计-01
+            :ARG0 s8d
+            :ARG1 (s8f / 时装
+                :quant 1
+                :unit (s8u / 款)
+                :ARG0-of (s8r / 代表-01
+                    :ARG1 (s8g / 风格
+                        :mod (s8h / 设计)
+                        :possessor s8d)
+                    :aspect state))
+            :place (s8k / 挑战
+                :mod (s8y / 本次))
+            :aspect performance)
+        :aspect state)
+    :aspect state)
+
+# ::snt 9
+# sentence level graph:
+(s9r / and
+    :op1 (s9h / have-91
+        :ARG1 (s9d / 设计师
+            :part (s9q / 每队))
+        :ARG2 (s9a / and
+            :op1 (s9b / 预算
+                :ARG1-of (s9i / identity-91
+                    :ARG2 (s9m / monetary-quantity :quant 1000 :unit (s9u / 美元))
+                    :aspect state))
+            :op2 (s9t / 时间
+                :ARG1-of (s9i2 / identity-91
+                    :ARG2 (s9tq / temporal-quantity :quant 1 :unit (s9u2 / 天))
+                    :aspect state)))
+        :purpose (s9c / 完成-01
+            :ARG0 s9d
+            :ARG1 (s9w / 作品)
+            :aspect performance)
+        :aspect state)
+    :op2 (s9g / 获得-01
+        :ARG0 (s9y / 优胜者)
+        :ARG1 (s9k / 权
+            :mod (s9l / 豁免-01
+                :ARG1 (s9e / 淘汰-01
+                    :place (s9z / 挑战
+                        :mod (s9x / 下一场))
+                    :aspect performance)
+                :aspect state))
+        :aspect performance))
+
+# ::snt 10
+# sentence level graph:
+(s10r / and
+    :op1 (s10m / 须-01
+        :ARG0 (s10d / 设计师
+            :part (s10q / 每队))
+        :ARG1 (s10e / 设计-01
+            :ARG0 s10d
+            :ARG1 (s10z / 制服
+                :quant 5
+                :unit (s10u / 款)
+                :mod (s10w / 工作)
+                :ARG0-of (s10b / 包含-01
+                    :ARG1 (s10a / and
+                        :op1 (s10f / 服
+                            :mod (s10g / 侍应)
+                            :mod (s10h / 男))
+                        :op2 (s10f2 / 服
+                            :mod s10g
+                            :mod (s10h2 / 女))
+                        :op3 (s10k / 服
+                            :mod (s10l / 球童)))
+                    :aspect state))
+            :affectee (s10c / 俱乐部
+                :mod (s10p / 乒乓)
+                :mod (s10s / 社交)
+                :ARG1-of (s10v / 创办-01
+                    :ARG0 (s10y / individual-person
+                        :name (s10n / name :op1 "苏珊·莎朗顿")
+                        :ARG1-of (s10i / identity-91
+                            :ARG2 (s10ya / 演员
+                                :ARG0-of (s10zh / 知名-01
+                                    :aspect state))
+                            :aspect state))
+                    :aspect performance))
+            :aspect performance)
+        :aspect state)
+    :op2 (s10j / 采用-01
+        :ARG0 (s10t / 挑战
+            :mod (s10tb / 本次))
+        :ARG1 (s10x / and
+            :op1 (s10o / 模特儿
+                :quant 3
+                :unit (s10u2 / 名)
+                :mod (s10nv / 女))
+            :op2 (s10o2 / 模特儿
+                :quant 2
+                :unit (s10u3 / 名)
+                :mod (s10nan / 男)))
+        :aspect performance))
+
+# ::snt 11
+# sentence level graph:
+(s11r / and
+    :op1 (s11h / have-91
+        :ARG1 (s11d / 设计师
+            :part (s11q / 每队))
+        :ARG2 (s11a / and
+            :op1 (s11b / 预算
+                :ARG1-of (s11i / identity-91
+                    :ARG2 (s11m / monetary-quantity :quant 500 :unit (s11u / 美元))
+                    :aspect state))
+            :op2 (s11t / 时间
+                :ARG1-of (s11i2 / identity-91
+                    :ARG2 (s11tq / temporal-quantity :quant 1 :unit (s11u2 / 天))
+                    :aspect state)))
+        :purpose (s11c / 完成-01
+            :ARG0 s11d
+            :ARG1 (s11w / 作品)
+            :aspect performance)
+        :aspect state)
+    :op2 (s11g / 获得-01
+        :ARG0 (s11y / 优胜者)
+        :ARG1 (s11k / 权
+            :mod (s11l / 豁免-01
+                :ARG1 (s11e / 淘汰-01
+                    :place (s11z / 挑战
+                        :mod (s11x / 下一场))
+                    :aspect performance)
+                :aspect state))
+        :mod (s11bj / 不仅)
+        :aspect performance)
+    :op3 (s11f / 作为-02
+        :ARG0 (s11s / 设计
+            :mod (s11sy / 优胜)
+            :possessor s11y)
+        :ARG1 (s11zf / 制服
+            :mod (s11gz / 工作)
+            :possessor (s11o / organization
+                :name (s11n / name :op1 "SPiN")))
+        :aspect state))
+
+# ::snt 12
+# sentence level graph:
+(s12r / and
+    :op1 (s12m / 须-01
+        :ARG0 (s12d / 设计师
+            :part (s12q / 队 :quant 2))
+        :ARG1 (s12e / 设计-01
+            :ARG0 s12d
+            :ARG1 (s12l / 礼服
+                :quant 2
+                :unit (s12u / 款)
+                :ARG1-of (s12y / 用作-01
+                    :ARG2 (s12x / 宣传-01
+                        :ARG1 (s12b / 香水品牌
+                            :name (s12n2 / name :op1 "Surprise")
+                            :possessor s12p)
+                        :aspect performance)
+                    :aspect state))
+            :affectee (s12p / individual-person
+                :name (s12n / name :op1 "海蒂" :op2 "克隆"))
+            :aspect performance)
+        :aspect state)
+    :op2 (s12m2 / 须-01
+        :ARG0 (s12d2 / 设计师
+            :part (s12q2 / 每队))
+        :ARG1 (s12a / and
+            :op1 (s12e2 / 设计-01
+                :ARG0 s12d2
+                :ARG1 (s12l2 / 礼服
+                    :quant 4
+                    :unit (s12u2 / 款)
+                    :ARG1-of (s12y2 / 用作-01
+                        :ARG2 (s12s / 拍摄-01
+                            :ARG1 (s12tv / 电视广告)
+                            :aspect performance)
+                        :aspect state))
+                :aspect performance)
+            :op2 (s12e3 / 设计-01
+                :ARG0 s12d2
+                :ARG1 (s12l3 / 礼服
+                    :quant 2
+                    :unit (s12u3 / 款)
+                    :ARG1-of (s12y3 / 用作-01
+                        :ARG2 (s12c / 出席-01
+                            :ARG1 (s12f / 发布会
+                                :mod (s12xs / 香水))
+                            :aspect performance)
+                        :aspect state))
+                :aspect performance))
+        :aspect state))
+
+# ::snt 13
+# sentence level graph:
+(s13r / and
+    :op1 (s13h / have-91
+        :ARG1 (s13d / 设计师
+            :part (s13q / 每队))
+        :ARG2 (s13a / and
+            :op1 (s13b / 预算
+                :ARG1-of (s13i / identity-91
+                    :ARG2 (s13m / monetary-quantity :quant 1200 :unit (s13u / 美元))
+                    :aspect state))
+            :op2 (s13t / 时间
+                :ARG1-of (s13i2 / identity-91
+                    :ARG2 (s13tq / temporal-quantity :quant 1 :unit (s13u2 / 天))
+                    :aspect state)))
+        :purpose (s13c / 完成-01
+            :ARG0 s13d
+            :ARG1 (s13w / 作品)
+            :aspect performance)
+        :aspect state)
+    :op2 (s13g / 获得-01
+        :ARG0 (s13y / 设计师
+            :mod (s13yo / 优胜)
+            :quant 2
+            :unit (s13u3 / 位))
+        :ARG1 (s13k / 权
+            :mod (s13l / 豁免-01
+                :ARG1 (s13e / 淘汰-01
+                    :place (s13z / 挑战
+                        :mod (s13x / 下一场))
+                    :aspect performance)
+                :aspect state))
+        :mod (s13bj / 不仅)
+        :aspect performance)
+    :op3 (s13f / 穿-01
+        :ARG0 (s13p / individual-person
+            :name (s13n / name :op1 "海迪"))
+        :ARG1 (s13s / 设计
+            :quant 2
+            :unit (s13u4 / 款)
+            :mod (s13yd / 优胜))
+        :purpose (s13v / and
+            :op1 (s13pa / 拍摄-01
+                :ARG1 (s13tv / 电视广告)
+                :aspect performance)
+            :op2 (s13pb / 出席-01
+                :ARG1 (s13fb / 发布会
+                    :mod (s13xs / 香水))
+                :aspect performance))
+        :mod (s13fe / 分别)
+        :aspect performance))
+
+# ::snt 14
+# sentence level graph:
+(s14m / 须-01
+    :ARG0 (s14d / 设计师
+        :part (s14q / 每队))
+    :ARG1 (s14w / 作为-01
+        :ARG1 (s14s / 素材
+            :mod (s14a / and
+                :op1 (s14h / 花)
+                :op2 (s14j / 五金)))
+        :ARG2 (s14c / 材料
+            :mod (s14t / 挑战
+                :mod (s14b / 本次)))
+        :purpose (s14e / 设计-01
+            :ARG0 s14d
+            :ARG1 (s14x / 系列
+                :quant 1
+                :unit (s14u / 个)
+                :ARG0-of (s14i / 包含-01
+                    :ARG1 (s14z / 设计
+                        :quant 6
+                        :unit (s14u2 / 款))
+                    :aspect state))
+            :aspect performance)
+        :aspect performance)
+    :aspect state)
+
+# ::snt 15
+# sentence level graph:
+(s15r / and
+    :op1 (s15h / have-91
+        :ARG1 (s15d / 设计师
+            :part (s15q / 每队))
+        :ARG2 (s15a / and
+            :op1 (s15b / 预算
+                :ARG1-of (s15i / identity-91
+                    :ARG2 (s15m / monetary-quantity :quant 2500 :unit (s15u / 美元))
+                    :aspect state))
+            :op2 (s15t / 时间
+                :ARG1-of (s15i2 / identity-91
+                    :ARG2 (s15tq / temporal-quantity :quant 2 :unit (s15u2 / 天))
+                    :aspect state)))
+        :purpose (s15c / 完成-01
+            :ARG0 s15d
+            :ARG1 (s15w / 作品)
+            :aspect performance)
+        :aspect state)
+    :op2 (s15g / 获得-01
+        :ARG0 (s15y / 优胜者)
+        :ARG1 (s15k / 权
+            :mod (s15l / 豁免-01
+                :ARG1 (s15e / 淘汰-01
+                    :place (s15z / 挑战
+                        :mod (s15x / 下一场))
+                    :aspect performance)
+                :aspect state))
+        :aspect performance))
+
+# ::snt 16
+# sentence level graph:
+(s16r / consecutive
+    :op1 (s16a / 选择-01
+        :ARG0 (s16d / 设计师
+            :part-of (s16o / organization
+                :name (s16n / name :op1 "梦之队")))
+        :ARG1 (s16j / 加入-01
+            :ARG0 (s16m / 队员
+                :quant 2
+                :unit (s16u / 名)
+                :part-of (s16o2 / organization
+                    :name (s16n2 / name :op1 "保持真我队")))
+            :ARG1 s16o
+            :aspect performance)
+        :reason (s16b / 人数
+            :mod (s16bu / 不均)
+            :possessor (s16q / 队 :quant 2))
+        :place (s16c / 挑战
+            :mod (s16t / 本次))
+        :aspect performance)
+    :op2 (s16e / 选择-01
+        :ARG0 s16o
+        :ARG1 (s16f / and
+            :op1 (s16p / individual-person
+                :name (s16n3 / name :op1 "Layana"))
+            :op2 (s16p2 / individual-person
+                :name (s16n4 / name :op1 "Stanley")))
+        :aspect performance))
+
+# ::snt 17
+# sentence level graph:
+(s17r / consecutive
+    :op1 (s17a / 选择-01
+        :ARG0 (s17o / organization
+            :name (s17n / name :op1 "保持真我队"))
+        :ARG1 (s17j / 加入-01
+            :ARG0 (s17m / 队员
+                :quant 1
+                :unit (s17u / 名)
+                :part-of (s17o2 / organization
+                    :name (s17n2 / name :op1 "梦之队")))
+            :ARG1 s17o
+            :aspect performance)
+        :mod (s17t / 同样)
+        :aspect performance)
+    :op2 (s17e / 选择-01
+        :ARG0 (s17h / individual-person :refer-person 3rd :refer-number plural)
+        :ARG1 (s17p / individual-person
+            :name (s17n3 / name :op1 "Michelle"))
+        :aspect performance))
+
+# ::snt 18
+# sentence level graph:
+(s18m / 须-01
+    :ARG0 (s18d / 设计师
+        :part (s18q / 每队))
+    :ARG1 (s18w / 作为-01
+        :ARG1 (s18s / 胶带)
+        :ARG2 (s18c / 材料
+            :mod (s18t / 挑战
+                :mod (s18b / 本次)))
+        :purpose (s18e / 设计-01
+            :ARG0 s18d
+            :ARG1 (s18l / 礼裙
+                :quant 1
+                :unit (s18u / 款)
+                :mod (s18wh / 晚会
+                    :mod (s18by / 毕业)))
+            :aspect performance)
+        :aspect performance)
+    :temporal (s18h / 后
+        :op1 (s18x / 选择-01
+            :ARG0 (s18z / 设计师
+                :mod (s18sq / 十强)
+                :ARG0-of (s18r / 剩下-01
+                    :aspect state))
+            :ARG1 (s18pd / 拍档
+                :possessor s18z)
+            :mod (s18cx / 重新)
+            :aspect performance))
+    :aspect state)
+
+# ::snt 19
+# sentence level graph:
+(s19r / and
+    :op1 (s19h / have-91
+        :ARG1 (s19d / 设计师)
+        :ARG2 (s19t / 时间
+            :ARG0-of (s19b / 不足-01
+                :ARG2 (s19tq / temporal-quantity :quant 1 :unit (s19u / 天))
+                :aspect state))
+        :purpose (s19c / 完成-01
+            :ARG0 s19d
+            :ARG1 (s19w / 作品)
+            :aspect performance)
+        :place (s19k / 挑战
+            :mod (s19m / 本次))
+        :aspect state)
+    :op2 (s19f / 前往-01
+        :ARG0 s19d
+        :ARG1 (s19g / 晚会
+            :mod (s19by / 毕业)
+            :place (s19s / 学校
+                :mod (s19mo / 某)))
+        :purpose (s19x / 展示-01
+            :ARG0 s19d
+            :ARG1 (s19y / 设计
+                :possessor s19d)
+            :recipient (s19z / 高中生)
+            :aspect performance)
+        :temporal (s19n / 晚上)
+        :mod (s19gn / 更)
+        :aspect performance)
+    :op3 (s19v / 投选-00
+        :ARG0 s19z
+        :ARG1 (s19xd / 设计
+            :ARG1-of (s19xl / 心爱-01
+                :ARG0 s19z
+                :aspect state))
+        :manner (s19fs / 方式
+            :mod (s19tp / 投票-01
+                :aspect performance))
+        :aspect performance))
+
+# ::snt 20
+# sentence level graph:
+(s20g / 获得-01
+    :ARG0 (s20y / 优胜者
+        :place (s20k / 挑战
+            :mod (s20b / 本次)))
+    :ARG1 (s20q / 权
+        :mod (s20l / 豁免-01
+            :ARG1 (s20e / 淘汰-01
+                :place (s20z / 挑战
+                    :mod (s20x / 下一场)
+                    :ord (s20o / ordinal-entity
+                        :value 1
+                        :mod (s20m / 最后)
+                        :range (s20s / 季
+                            :mod (s20bn / 本))
+                        :unit (s20u / 个)))
+                :aspect performance)
+            :aspect state))
+    :aspect performance)
+
+# ::snt 21
+# sentence level graph:
+(s21r / and
+    :op1 (s21m / 须-01
+        :ARG0 (s21d / 设计师)
+        :ARG1 (s21a / 分-01
+            :ARG1 s21d
+            :ARG2 (s21b / 队
+                :mod (s21c / 人 :quant 2))
+            :aspect performance)
+        :aspect state)
+    :op2 (s21m2 / 须-01
+        :ARG0 (s21d2 / 设计师
+            :part (s21q / 每队))
+        :ARG1 (s21x / consecutive
+            :op1 (s21w / 为-02
+                :ARG0 (s21mu / museum
+                    :name (s21n / name :op1 "所罗门·R·古根汉美术馆"))
+                :ARG1 (s21l / 灵感)
+                :purpose (s21y / 运用-01
+                    :ARG0 s21d2
+                    :ARG1 (s21sw / 软件
+                        :mod (s21sd / 设计
+                            :ARG1 (s21bl / 布料))
+                        :ARG1-of (s21p / 提供-01
+                            :ARG0 (s21h / company
+                                :name (s21n2 / name :op1 "惠普公司"))
+                            :aspect performance))
+                    :purpose (s21e / 设计-01
+                        :ARG0 s21d2
+                        :ARG1 (s21hw / 布料
+                            :mod (s21hp / 花纹))
+                        :aspect performance)
+                    :aspect performance)
+                :aspect performance)
+            :op2 (s21y2 / 运用-01
+                :ARG0 s21d2
+                :ARG1 (s21bl2 / 布料
+                    :possessor s21d2)
+                :purpose (s21e2 / 设计-01
+                    :ARG0 s21d2
+                    :ARG1 (s21a2 / and
+                        :op1 (s21sz / 时装
+                            :quant 1
+                            :unit (s21u / 款)
+                            :mod (s21qy / 前卫派))
+                        :op2 (s21cy / 成衣
+                            :quant 1
+                            :unit (s21u2 / 款)))
+                    :aspect performance)
+                :aspect performance))
+        :aspect state))
+
+# ::snt 22
+# sentence level graph:
+(s22h / have-91
+    :ARG1 (s22d / 设计师
+        :part (s22q / 每队))
+    :ARG2 (s22a / and
+        :op1 (s22b / 预算
+            :ARG1-of (s22i / identity-91
+                :ARG2 (s22m / monetary-quantity :quant 200 :unit (s22u / 美元))
+                :aspect state)
+            :purpose (s22g / 购买-01
+                :ARG1 (s22bl / 布料
+                    :mod (s22o / 其他))
+                :aspect performance))
+        :op2 (s22t / 时间
+            :ARG1-of (s22i2 / identity-91
+                :ARG2 (s22tq / temporal-quantity :quant 2 :unit (s22u2 / 天))
+                :aspect state)))
+    :purpose (s22c / 完成-01
+        :ARG0 s22d
+        :ARG1 (s22w / 作品)
+        :aspect performance)
+    :aspect state)
+
+# ::snt 23
+# sentence level graph:
+(s23g / 获得-01
+    :ARG0 (s23y / 优胜者)
+    :ARG1 (s23a / and
+        :op1 (s23c / 计算机
+            :quant 1
+            :unit (s23u / 部)
+            :mod (s23b / 笔记本))
+        :op2 (s23m / monetary-quantity
+            :quant 1
+            :unit (s23u2 / 万美元)
+            :ARG1-of (s23p / 提供-01
+                :ARG0 (s23h / company
+                    :name (s23n / name :op1 "惠普公司"))
+                :aspect performance)))
+    :aspect performance)
+
+# ::snt 24
+# sentence level graph:
+(s24r / contrast-91
+    :ARG1 (s24b / but-91
+        :ARG1 (s24g / 告知-01
+            :ARG1 (s24j / 进行-01
+                :ARG0 (s24k / 挑战
+                    :quant (s24q / 所有))
+                :manner (s24f / 形式
+                    :mod (s24l / 队制))
+                :range (s24r2 / 起
+                    :op1 (s24t / 挑战
+                        :mod (s24m / 本次)))
+                :polarity -
+                :aspect state)
+            :ARG2 (s24d / 设计师
+                :mod (s24w / 五强)
+                :ARG0-of (s24s / 剩下-01
+                    :aspect state))
+            :aspect performance)
+        :ARG2 (s24h / have-91
+            :ARG1 (s24d2 / 设计师)
+            :ARG2 (s24z / 助手
+                :mod (s24fz / 缝纫)
+                :ARG0-of (s24x / 协助-02
+                    :ARG1 s24d2
+                    :ARG2 (s24c / 完成-01
+                        :ARG0 s24d2
+                        :ARG1 (s24p / 作品)
+                        :aspect performance)
+                    :aspect state))
+            :reason (s24i / identity-91
+                :ARG1 (s24sj / 季
+                    :mod (s24bn / 本))
+                :ARG2 (s24sz / 赛季
+                    :mod (s24tt / 团体))
+                :aspect state)
+            :place (s24ch / 挑战
+                :mod (s24qh / 其后))
+            :aspect state))
+    :ARG2 (s24i2 / identity-91
+        :ARG1 s24z
+        :ARG2 (s24d3 / 设计师
+            :ARG1-of (s24e / 淘汰-01
+                :temporal (s24zq / 早前)
+                :aspect performance))
+        :aspect state))
+
+# ::snt 25
+# sentence level graph:
+(s25r / and
+    :op1 (s25e / 设计-01
+        :ARG0 (s25d / 设计师)
+        :affectee (s25m / magazine
+            :name (s25n / name :op1 "美丽佳人"))
+        :ARG1 (s25s / 时装
+            :quant 1
+            :unit (s25u / 套)
+            :mod (s25f / 封面
+                :mod (s25z / 杂志)))
+        :place (s25k / 挑战
+            :mod (s25b / 本次))
+        :aspect performance)
+    :op2 (s25h / have-91
+        :ARG1 (s25d2 / 设计师
+            :mod (s25x / 每位))
+        :ARG2 (s25a / and
+            :op1 (s25bd / 预算
+                :ARG1-of (s25i / identity-91
+                    :ARG2 (s25mq / monetary-quantity :quant 250 :unit (s25u2 / 美元))
+                    :aspect state))
+            :op2 (s25t / 时间
+                :ARG1-of (s25i2 / identity-91
+                    :ARG2 (s25tq / temporal-quantity :quant 1 :unit (s25u3 / 天))
+                    :aspect state)))
+        :purpose (s25c / 完成-01
+            :ARG0 s25d2
+            :ARG1 (s25w / 作品)
+            :aspect performance)
+        :aspect state))
+
+# ::snt 26
+# sentence level graph:
+(s26r / and
+    :op1 (s26a / 穿-01
+        :ARG0 (s26p / individual-person
+            :name (s26n / name :op1 "乔丹娜·布鲁斯特"))
+        :ARG1 (s26d / 设计
+            :mod (s26y / 优胜))
+        :aspect performance)
+    :op2 (s26b / 刊载-01
+        :ARG0 (s26f / 封面
+            :part-of (s26m / magazine
+                :name (s26n2 / name :op1 "美丽佳人")
+                :mod (s26v / 版
+                    :mod (s26g / 美国))
+                :mod (s26h / 号
+                    :mod (s26t / date-entity :year 2013 :month 5))))
+        :ARG1 s26d
+        :aspect performance))
+
+# ::snt 27
+# sentence level graph:
+(s27m / 须-01
+    :ARG0 (s27d / 设计师)
+    :ARG1 (s27f / 前往-01
+        :ARG0 s27d
+        :companion (s27z / 助手
+            :mod (s27fz / 缝纫)
+            :possessor s27d)
+        :ARG1 (s27a / and
+            :op1 (s27c1 / city :name (s27n1 / name :op1 "伦敦"))
+            :op2 (s27c2 / city :name (s27n2 / name :op1 "巴黎"))
+            :op3 (s27c3 / city :name (s27n3 / name :op1 "柏林"))
+            :op4 (s27c4 / city :name (s27n4 / name :op1 "巴塞罗那"))
+            :ARG1-of (s27i / identity-91
+                :ARG2 (s27dd / 之都
+                    :mod (s27sh / 时尚)
+                    :place (s27e / continent :name (s27ne / name :op1 "欧洲")))
+                :aspect state))
+        :mod (s27fb / 分别)
+        :purpose (s27g / 汲取-01
+            :ARG0 s27d
+            :ARG1 (s27l / 灵感)
+            :purpose (s27s / 设计-01
+                :ARG0 s27d
+                :ARG1 (s27sz / 时装
+                    :quant 1
+                    :unit (s27u / 款)
+                    :mod (s27dz / 定制
+                        :mod (s27gj / 高级)))
+                :aspect performance)
+            :aspect performance)
+        :aspect performance)
+    :aspect state)
+
+# ::snt 28
+# sentence level graph:
+(s28r / contrast-91
+    :ARG1 (s28a / 运用-01
+        :ARG0 (s28p / individual-person
+            :name (s28n / name :op1 "Michelle")
+            :ARG1-of (s28e / 淘汰-01
+                :mod (s28x / 险)
+                :place (s28t / 挑战
+                    :mod (s28sc / 上场))
+                :aspect performance))
+        :ARG1 (s28z / 战
+            :mod (s28sw / 生死)
+            :ARG1-of (s28g / 给予-01
+                :ARG0 (s28j / 评审 :refer-number plural)
+                :ARG1 (s28o / 机会
+                    :ord (s28od / ordinal-entity :value 2 :unit (s28u / 次)))
+                :ARG2 s28p
+                :aspect performance))
+        :place (s28k / 挑战
+            :mod (s28b / 本次))
+        :mod (s28tg / 同样)
+        :aspect performance)
+    :ARG2 (s28m / 须-01
+        :ARG0 (s28h / individual-person :refer-person 3rd :refer-number singular)
+        :ARG1 (s28l / 留-01
+            :ARG0 s28h
+            :ARG1 (s28c / city
+                :name (s28n2 / name :op1 "纽约市"))
+            :purpose (s28f / 找寻-01
+                :ARG0 s28h
+                :ARG1 (s28i / 灵感)
+                :aspect performance)
+            :aspect performance)
+        :aspect state))
+
+# ::snt 29
+# sentence level graph:
+(s29h / have-91
+    :ARG1 (s29d / 设计师
+        :mod (s29x / 每位))
+    :ARG2 (s29a / and
+        :op1 (s29b / 预算
+            :ARG1-of (s29i / identity-91
+                :ARG2 (s29m / monetary-quantity :quant 1000 :unit (s29u / 美元))
+                :aspect state))
+        :op2 (s29t / 时间
+            :ARG1-of (s29i2 / identity-91
+                :ARG2 (s29tq / temporal-quantity :quant 2 :unit (s29u2 / 天))
+                :aspect state)))
+    :purpose (s29c / 完成-01
+        :ARG0 s29d
+        :ARG1 (s29w / 作品)
+        :aspect performance)
+    :aspect state)
+
+# ::snt 30
+# sentence level graph:
+(s30r / and
+    :op1 (s30i / identity-91
+        :ARG1 (s30k / 挑战
+            :mod (s30b / 本次))
+        :ARG2 (s30k2 / 挑战
+            :ord (s30o / ordinal-entity
+                :value 1
+                :mod (s30m / 最后)
+                :range (s30s / 季
+                    :mod (s30bn / 本))
+                :unit (s30u / 场)))
+        :mod (s30t / 同样)
+        :aspect state)
+    :op2 (s30x / 选出-01
+        :ARG0 (s30j / 评审 :refer-number plural)
+        :ARG1 (s30d / 设计师
+            :ARG0-of (s30g / 晋身-00
+                :ARG1 (s30w / 时装周)
+                :aspect performance))
+        :place (s30k3 / 挑战
+            :mod (s30b2 / 本次))
+        :aspect performance))
+
+# ::snt 31
+# sentence level graph:
+(s31r / and
+    :op1 (s31m / 须-01
+        :ARG0 (s31d / 设计师
+            :mod (s31sq / 四强)
+            :ARG0-of (s31s / 剩下-01
+                :aspect state))
+        :ARG1 (s31y / 运用-01
+            :ARG0 s31d
+            :ARG1 (s31b / 预算
+                :ARG1-of (s31i / identity-91
+                    :ARG2 (s31q / monetary-quantity :quant 1 :unit (s31u / 万美元))
+                    :aspect state))
+            :duration (s31tq / temporal-quantity :quant 4 :unit (s31u2 / 月))
+            :purpose (s31e / 设计-01
+                :ARG0 s31d
+                :ARG1 (s31x / 系列
+                    :quant 1
+                    :unit (s31u3 / 个)
+                    :mod (s31qz / 秋装)
+                    :ARG0-of (s31c / 包含-01
+                        :ARG1 (s31z / 设计
+                            :quant 12
+                            :unit (s31u4 / 款))
+                        :aspect state))
+                :aspect performance)
+            :aspect performance)
+        :aspect state)
+    :op2 (s31a / and
+        :op1 (s31v / 拜访-01
+            :ARG0 (s31p / individual-person
+                :name (s31n / name :op1 "提姆·冈恩"))
+            :ARG1 s31d
+            :mod (s31qn / 亲自)
+            :aspect performance)
+        :op2 (s31g / 指导-02
+            :ARG0 s31p
+            :ARG1 s31d
+            :aspect performance)
+        :temporal (s31w / 期间
+            :op1 (s31wk / 工作)))
+    :op3 (s31h / have-91
+        :ARG1 (s31d2 / 设计师)
+        :ARG2 (s31zl / 助手
+            :mod (s31fz / 缝纫)
+            :ARG0-of (s31xz / 协助-02
+                :ARG1 s31d2
+                :ARG2 (s31c2 / 完成-01
+                    :ARG0 s31d2
+                    :ARG1 (s31sj / 设计)
+                    :aspect performance)
+                :aspect state))
+        :temporal (s31hh / 后
+            :op1 (s31hd / 回到-01
+                :ARG0 s31d2
+                :ARG1 (s31ny / city
+                    :name (s31n2 / name :op1 "纽约"))
+                :aspect performance))
+        :aspect state))
+
+# ::snt 32
+# sentence level graph:
+(s32b / but-91
+    :ARG2 (s32m / 须-01
+        :ARG0 (s32d / 设计师
+            :mod (s32sq / 四强))
+        :ARG1 (s32a / and
+            :op1 (s32x / 展示-01
+                :ARG0 s32d
+                :ARG1 (s32z / 设计
+                    :quant 3
+                    :unit (s32u / 款)
+                    :part-of (s32s / 系列
+                        :possessor s32d))
+                :recipient (s32j / 评审 :refer-number plural)
+                :temporal (s32h / 后
+                    :op1 (s32c / 回到-01
+                        :ARG0 s32d
+                        :ARG1 (s32ny / city
+                            :name (s32n / name :op1 "纽约"))
+                        :aspect performance))
+                :aspect performance)
+            :op2 (s32y / 选出-01
+                :ARG0 s32j
+                :ARG1 (s32d2 / 设计师
+                    :ARG0-of (s32g / 晋身-00
+                        :ARG1 (s32w / 时装周)
+                        :aspect performance))
+                :aspect performance))
+        :reason (s32r / 晋身-00
+            :ARG0 (s32p / 人 :quant 3)
+            :ARG1 s32w
+            :mod (s32o / 只有)
+            :aspect performance)
+        :aspect state))
+
+# ::snt 33
+# sentence level graph:
+(s33m / 须-01
+    :ARG0 (s33d / 设计师
+        :mod (s33sq / 三强))
+    :ARG1 (s33c / consecutive
+        :op1 (s33y / 运用-01
+            :ARG0 s33d
+            :ARG1 (s33t / 时间
+                :ARG0-of (s33s / 剩下-01
+                    :aspect state))
+            :purpose (s33w / 完成-01
+                :ARG0 s33d
+                :ARG1 (s33g / 工作
+                    :mod (s33z / 准备)
+                    :topic (s33x / 系列
+                        :mod (s33sz / 时装周
+                            :mod (s33zh / 最后))))
+                :mod (s33jx / 继续)
+                :aspect performance)
+            :aspect performance)
+        :op2 (s33a / 试衣-00
+            :ARG0 s33d
+            :affectee (s33mo / 模特儿)
+            :aspect performance)
+        :op3 (s33b / 讨论-01
+            :ARG0 s33d
+            :companion (s33zx / 造型师)
+            :ARG1 (s33sj / 设计
+                :mod (s33h / and
+                    :op1 (s33fx / 发型)
+                    :op2 (s33hz / 化妆)))
+            :aspect performance)
+        :op4 (s33e / 展示-01
+            :ARG0 s33d
+            :ARG1 (s33xl / 系列
+                :mod (s33sy / 时装)
+                :possessor s33d)
+            :place (s33zw / 时装周)
+            :mod (s33zhz / 最后)
+            :aspect performance))
+    :aspect state)
+
+# ::snt 34
+# sentence level graph:
+(s34r / and
+    :op1 (s34a / 点出-01
+        :ARG0 (s34j / 评审 :refer-number plural)
+        :ARG1 (s34y / and
+            :op1 (s34p / 优点)
+            :op2 (s34q / 缺点)
+            :part-of (s34x / 系列
+                :possessor s34j))
+        :aspect performance)
+    :op2 (s34b / 选出-01
+        :ARG0 s34j
+        :ARG1 (s34g / 冠军
+            :place (s34s / 季
+                :mod (s34bn / 本)))
+        :manner s34a
+        :mod (s34zh / 最后)
+        :aspect performance))
+
+# ::snt 35
+# sentence level graph:
+(s35r / and
+    :op1 (s35i / identity-91
+        :ARG1 (s35j / 集
+            :mod (s35b / 本))
+        :ARG2 (s35h / 回顾
+            :topic (s35s / 季
+                :ord (s35o / ordinal-entity :value 11)))
+        :aspect state)
+    :op2 (s35g / 回顾-01
+        :ARG0 (s35d / 设计师
+            :quant (s35q / 所有)
+            :part-of s35s)
+        :companion (s35e / 编辑
+            :mod (s35gj / 高级)
+            :mod (s35ss / 时尚)
+            :ARG3-of (s35o2 / have-org-role-91
+                :ARG2 (s35m / magazine
+                    :name (s35n / name :op1 "美丽佳人"))
+                :aspect state))
+        :ARG1 (s35w / 往事
+            :mod (s35bj / 本季))
+        :mod (s35t / 一同)
+        :aspect performance))
+
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :before s1b)
+               (s1t :overlap s1b)
+               (s1b :overlap s1i)
+               (document-creation-time :overlap s2a)
+               (s2a :overlap s2f)
+               (s2a :overlap s2i)
+               (document-creation-time :overlap s3i)
+               (s3i :overlap s3a)
+               (s3a :overlap s3r2)
+               (s3r2 :overlap s3b)
+               (document-creation-time :overlap s4e)
+               (s4e :overlap s4z)
+               (document-creation-time :overlap s5g)
+               (s5g :overlap s5e)
+               (document-creation-time :overlap s6g)
+               (s6g :overlap s6s)
+               (document-creation-time :before s7a)
+               (s7a :before s7b)
+               (s7b :before s7f)
+               (document-creation-time :overlap s8m)
+               (s8m :overlap s8e)
+               (document-creation-time :overlap s9h)
+               (s9h :overlap s9c)
+               (s9h :before s9g)
+               (document-creation-time :overlap s10m)
+               (s10m :overlap s10e)
+               (s10m :overlap s10j)
+               (document-creation-time :overlap s11h)
+               (s11h :before s11g)
+               (s11g :overlap s11f)
+               (document-creation-time :overlap s12m)
+               (s12m :overlap s12e)
+               (s12m2 :overlap s12e2)
+               (document-creation-time :overlap s13h)
+               (s13h :before s13g)
+               (s13g :overlap s13f)
+               (document-creation-time :overlap s14m)
+               (s14m :overlap s14e)
+               (document-creation-time :overlap s15h)
+               (s15h :before s15g)
+               (document-creation-time :before s16a)
+               (s16a :before s16e)
+               (document-creation-time :before s17a)
+               (s17a :before s17e)
+               (document-creation-time :overlap s18m)
+               (s18x :before s18m)
+               (s18m :overlap s18e)
+               (document-creation-time :overlap s19h)
+               (s19h :before s19f)
+               (s19f :before s19v)
+               (document-creation-time :overlap s20g)
+               (document-creation-time :overlap s21m)
+               (s21m :overlap s21m2)
+               (s21m2 :overlap s21e)
+               (document-creation-time :overlap s22h)
+               (document-creation-time :overlap s23g)
+               (document-creation-time :overlap s24g)
+               (s24g :overlap s24h)
+               (document-creation-time :overlap s25e)
+               (s25e :overlap s25h)
+               (document-creation-time :overlap s26a)
+               (s26a :before s26b)
+               (document-creation-time :overlap s27m)
+               (s27m :overlap s27f)
+               (document-creation-time :overlap s28a)
+               (s28a :overlap s28m)
+               (document-creation-time :overlap s29h)
+               (document-creation-time :overlap s30i)
+               (s30i :overlap s30x)
+               (document-creation-time :overlap s31m)
+               (s31m :overlap s31v)
+               (s31v :before s31hd)
+               (s31hd :before s31h)
+               (document-creation-time :overlap s32m)
+               (s32c :before s32x)
+               (s32x :before s32y)
+               (document-creation-time :overlap s33m)
+               (s33y :before s33a)
+               (s33a :before s33b)
+               (s33b :before s33e)
+               (document-creation-time :overlap s34a)
+               (s34a :before s34b)
+               (document-creation-time :overlap s35i)
+               (s35i :overlap s35g))
+    :modal ((root :modal author)
+            (author :full-affirmative s1i)
+            (author :full-affirmative s1b)
+            (author :full-affirmative s1d)
+            (author :full-affirmative s1y)
+            (author :full-affirmative s2a)
+            (author :full-affirmative s2f)
+            (author :full-affirmative s2i)
+            (author :full-affirmative s3i)
+            (author :full-affirmative s3i2)
+            (author :full-affirmative s3a)
+            (author :full-affirmative s3o)
+            (author :full-affirmative s3r2)
+            (author :full-affirmative s3b)
+            (author :full-affirmative s3zd)
+            (author :full-affirmative s4e)
+            (author :full-affirmative s4z)
+            (author :full-affirmative s5g)
+            (author :full-affirmative s5e)
+            (author :full-affirmative s5p)
+            (author :full-affirmative s5jz)
+            (author :full-affirmative s5p2)
+            (author :full-affirmative s5i)
+            (author :full-affirmative s5i2)
+            (author :full-affirmative s5l)
+            (author :full-affirmative s5ds)
+            (author :full-affirmative s6g)
+            (author :full-affirmative s6s)
+            (author :full-affirmative s6i)
+            (author :full-affirmative s6k)
+            (author :full-affirmative s6p)
+            (author :full-affirmative s7a)
+            (author :full-affirmative s7b)
+            (author :full-affirmative s7i)
+            (author :full-affirmative s7f)
+            (author :full-affirmative s8m)
+            (author :full-affirmative s8w)
+            (author :full-affirmative s8e)
+            (author :full-affirmative s8r)
+            (author :full-affirmative s9h)
+            (author :full-affirmative s9i)
+            (author :full-affirmative s9i2)
+            (author :full-affirmative s9c)
+            (author :full-affirmative s9g)
+            (author :full-affirmative s9l)
+            (author :full-affirmative s9e)
+            (author :full-affirmative s10m)
+            (author :full-affirmative s10e)
+            (author :full-affirmative s10b)
+            (author :full-affirmative s10v)
+            (author :full-affirmative s10zh)
+            (author :full-affirmative s10i)
+            (author :full-affirmative s10j)
+            (author :full-affirmative s11h)
+            (author :full-affirmative s11i)
+            (author :full-affirmative s11i2)
+            (author :full-affirmative s11c)
+            (author :full-affirmative s11g)
+            (author :full-affirmative s11l)
+            (author :full-affirmative s11e)
+            (author :full-affirmative s11f)
+            (author :full-affirmative s12m)
+            (author :full-affirmative s12e)
+            (author :full-affirmative s12y)
+            (author :full-affirmative s12x)
+            (author :full-affirmative s12m2)
+            (author :full-affirmative s12e2)
+            (author :full-affirmative s12y2)
+            (author :full-affirmative s12s)
+            (author :full-affirmative s12e3)
+            (author :full-affirmative s12y3)
+            (author :full-affirmative s12c)
+            (author :full-affirmative s13h)
+            (author :full-affirmative s13i)
+            (author :full-affirmative s13i2)
+            (author :full-affirmative s13c)
+            (author :full-affirmative s13g)
+            (author :full-affirmative s13l)
+            (author :full-affirmative s13e)
+            (author :full-affirmative s13f)
+            (author :full-affirmative s13pa)
+            (author :full-affirmative s13pb)
+            (author :full-affirmative s14m)
+            (author :full-affirmative s14w)
+            (author :full-affirmative s14e)
+            (author :full-affirmative s14i)
+            (author :full-affirmative s15h)
+            (author :full-affirmative s15i)
+            (author :full-affirmative s15i2)
+            (author :full-affirmative s15c)
+            (author :full-affirmative s15g)
+            (author :full-affirmative s15l)
+            (author :full-affirmative s15e)
+            (author :full-affirmative s16a)
+            (author :full-affirmative s16j)
+            (author :full-affirmative s16e)
+            (author :full-affirmative s17a)
+            (author :full-affirmative s17j)
+            (author :full-affirmative s17e)
+            (author :full-affirmative s18m)
+            (author :full-affirmative s18w)
+            (author :full-affirmative s18e)
+            (author :full-affirmative s18x)
+            (author :full-affirmative s18r)
+            (author :full-affirmative s19h)
+            (author :full-affirmative s19b)
+            (author :full-affirmative s19c)
+            (author :full-affirmative s19f)
+            (author :full-affirmative s19x)
+            (author :full-affirmative s19v)
+            (author :full-affirmative s19xl)
+            (author :full-affirmative s19tp)
+            (author :full-affirmative s20g)
+            (author :full-affirmative s20l)
+            (author :full-affirmative s20e)
+            (author :full-affirmative s21m)
+            (author :full-affirmative s21a)
+            (author :full-affirmative s21m2)
+            (author :full-affirmative s21w)
+            (author :full-affirmative s21y)
+            (author :full-affirmative s21p)
+            (author :full-affirmative s21e)
+            (author :full-affirmative s21y2)
+            (author :full-affirmative s21e2)
+            (author :full-affirmative s22h)
+            (author :full-affirmative s22i)
+            (author :full-affirmative s22i2)
+            (author :full-affirmative s22g)
+            (author :full-affirmative s22c)
+            (author :full-affirmative s23g)
+            (author :full-affirmative s23p)
+            (author :full-affirmative s24g)
+            (author :full-negative s24j)
+            (author :full-affirmative s24s)
+            (author :full-affirmative s24h)
+            (author :full-affirmative s24x)
+            (author :full-affirmative s24c)
+            (author :full-affirmative s24i)
+            (author :full-affirmative s24i2)
+            (author :full-affirmative s24e)
+            (author :full-affirmative s25e)
+            (author :full-affirmative s25h)
+            (author :full-affirmative s25i)
+            (author :full-affirmative s25i2)
+            (author :full-affirmative s25c)
+            (author :full-affirmative s26a)
+            (author :full-affirmative s26b)
+            (author :full-affirmative s27m)
+            (author :full-affirmative s27f)
+            (author :full-affirmative s27g)
+            (author :full-affirmative s27s)
+            (author :full-affirmative s27i)
+            (author :full-affirmative s28a)
+            (author :full-affirmative s28e)
+            (author :full-affirmative s28g)
+            (author :full-affirmative s28m)
+            (author :full-affirmative s28l)
+            (author :full-affirmative s28f)
+            (author :full-affirmative s29h)
+            (author :full-affirmative s29i)
+            (author :full-affirmative s29i2)
+            (author :full-affirmative s29c)
+            (author :full-affirmative s30i)
+            (author :full-affirmative s30x)
+            (author :full-affirmative s30g)
+            (author :full-affirmative s31m)
+            (author :full-affirmative s31s)
+            (author :full-affirmative s31y)
+            (author :full-affirmative s31i)
+            (author :full-affirmative s31e)
+            (author :full-affirmative s31c)
+            (author :full-affirmative s31v)
+            (author :full-affirmative s31g)
+            (author :full-affirmative s31h)
+            (author :full-affirmative s31xz)
+            (author :full-affirmative s31c2)
+            (author :full-affirmative s31hd)
+            (author :full-affirmative s32m)
+            (author :full-affirmative s32x)
+            (author :full-affirmative s32c)
+            (author :full-affirmative s32y)
+            (author :full-affirmative s32g)
+            (author :full-affirmative s32r)
+            (author :full-affirmative s33m)
+            (author :full-affirmative s33y)
+            (author :full-affirmative s33s)
+            (author :full-affirmative s33w)
+            (author :full-affirmative s33a)
+            (author :full-affirmative s33b)
+            (author :full-affirmative s33e)
+            (author :full-affirmative s34a)
+            (author :full-affirmative s34b)
+            (author :full-affirmative s35i)
+            (author :full-affirmative s35g)
+            (author :full-affirmative s35o2))
+    :coref ((s1s :same-entity s2b)
+            (s2b :same-entity s3j)
+            (s3j :same-entity s4j)
+            (s4j :same-entity s7j)
+            (s7j :same-entity s24sj)
+            (s3p :same-entity s3p2)
+            (s3z :same-entity s5m)
+            (s5m :same-entity s6z)
+            (s6z :same-entity s25m)
+            (s25m :same-entity s26m)
+            (s26m :same-entity s35m)
+            (s5h :same-entity s21h)
+            (s21h :same-entity s23h)
+            (s5o :same-entity s6o)
+            (s7d :same-entity s8d)
+            (s7n :same-entity s31ny)
+            (s31ny :same-entity s32ny)
+            (s16o :same-entity s17o2)
+            (s16o2 :same-entity s17o)
+            (s16p2 :same-entity s17h)
+            (s17p :same-entity s28p)
+            (s17p :same-entity s28h)
+            (s3t2 :same-entity s31p)
+            (s9g :same-event s11g)
+            (s11g :same-event s13g)
+            (s13g :same-event s15g)
+            (s15g :same-event s20g)
+            (s20g :same-event s23g)
+            (s12p :same-entity s13p)
+            (s30j :same-entity s32j)
+            (s32j :same-entity s34j)
+            (s30x :same-event s32y)
+            (s32y :same-event s34b)
+            (s16a :same-event s17a)
+            (s31hd :same-event s32c)))
+
+### Gold annotation
+
+# ::snt 1
+# sentence level graph:
+(s1i2 / identity-91
+    :ARG1 (s1s / show
+        :name (s1n / name
+            :op1 "天桥"
+            :op2 "骄子")
+        :ARG0-of (s1x / 首播-01
+            :place (s1c / country
+                :name (s1n2 / name
+                    :op1 "美国"))
+            :temporal (s1d / date-entity
+                :year 2013
+                :month 1
+                :day 24)
+            :aspect performance)
+        :ord (s1o / ordinal-entity
+            :value 11
+            :unit (s1x9 / 季)))
+    :ARG2 (s1x2 / 节目
+        :mod (s1x3 / 竞赛-01
+            :aspect performance)
+        :mod (s1x4 / 实境)
+        :quant 1
+        :unit (s1x5 / 个)
+        :ARG0-of (s1x6 / 有关-01
+            :ARG2 (s1x7 / 设计-01
+                :ARG1 (s1x8 / 时装)
+                :aspect performance)
+            :aspect state))
+    :aspect state)
+
+# ::snt 2
+# sentence level graph:
+(s2a / and
+    :op1 (s2x / 有别-01
+        :ARG0 (s2x2 / 本季)
+        :ARG1 (s2x3 / 各季
+            :temporal (s2x4 / 以往))
+        :aspect state)
+    :op2 (s2i2 / identity-91
+        :ARG1 s2x2
+        :ARG2 (s2x5 / 赛季
+            :mod (s2x7 / 团体)))
+    :op3 (s2x6 / 进行-04
+        :ARG0 (s2x17 / 挑战赛
+            :quant (s2x9 / 所有))
+        :manner (s2x19 / 形式
+            :mod (s2x20 / 队制))
+        :mod (s2x8 / 都)
+        :aspect performance))
+
+# ::snt 3
+# sentence level graph:
+(s3a / and
+    :op1 (s3i2 / identity-91
+        :ARG1 (s3x / 主持人
+            :mod (s3x2 / 本季))
+        :ARG2 (s3i4 / individual-person
+            :name (s3n2 / name
+                :op1 "海蒂·克隆")
+            :ARG1-of (s3i3 / identity-91
+                :ARG2 (s3x4 / 名模
+                    :mod (s3x5 / 超级))))
+        :mod (s3x3 / 同样)
+        :aspect state)
+    :op2 (s3x23 / 担任-01
+        :ARG0 s3i4
+        :ARG1 (s3x6 / 评审
+            :mod (s3x25 / 常座))
+        :companion (s3x8 / 总监
+            :mod (s3x10 / 专栏
+                :mod (s3x11 / 时尚))
+            :ARG3-of (s3h / have-org-role-91
+                :ARG2 (s3m / magazine
+                    :name (s3n / name
+                        :op1 "美丽"
+                        :op2 "佳人"
+                        :op3 "杂志"))))
+        :aspect performance)
+    :op3 (s3x15 / 取代-01
+        :ARG0 (s3x16 / 设计师)
+        :ARG1 (s3p4 / person
+            :name (s3n3 / name
+                :op1 "迈可·寇斯"))
+        :ARG2 (s3x17 / 位置
+            :ARG1-of (s3i6 / identity-91
+                :ARG2 (s3x12 / 评审
+                    :mod (s3x13 / 常座))
+                :aspect state))
+        :aspect performance)
+    :op4 (s3i7 / identity-91
+        :ARG1 (s3i8 / individual-person
+            :name (s3n4 / name
+                :op1 "提姆·冈恩"))
+        :ARG2 (s3x9 / 顾问
+            :ARG0-of (s3x14 / 指导-02
+                :ARG1 (s3x18 / 设计师)
+                :aspect performance))
+        :aspect state
+        :mod (s3x7 / 却)))
+
+# ::snt 4
+# sentence level graph:
+(s4x / 争取-01
+    :ARG0 (s4x2 / 设计师
+        :quant 16
+        :unit (s4x6 / 位))
+    :ARG2 (s4x4 / 头衔
+        :mod (s4x5 / 冠军))
+    :aspect performance
+    :temporal (s4x3 / 本季))
+
+# ::snt 5
+# sentence level graph:
+(s5a / and
+    :op1 (s5x / 得到-01
+        :ARG0 (s5x2 / 设计师
+            :mod (s5x3 / 冠军))
+        :ARG1 (s5a2 / and
+            :op1 (s5x4 / 专访-01
+                :ARG0 (s5m3 / magazine
+                    :name (s5n / name
+                        :op1 "美丽佳人"))
+                :ARG1 s5x2
+                :mod (s5x5 / 内页
+                    :part (s5x6 / 杂志))
+                :mod (s5x8 / 特别)
+                :aspect performance)
+            :op2 (s5v / vehicle
+                :name (s5n2 / name
+                    :op1 "Lexus"
+                    :op2 "GS"
+                    :op3 "汽车")
+                :mod (s5x9 / 型
+                    :temporal (s5d / date-entity
+                        :year 2013))
+                :quant 1
+                :unit (s5x10 / 辆))
+            :op3 (s5a3 / and
+                :op1 (s5x11 / 科技)
+                :op2 (s5x12 / 设备)
+                :ARG1-of (s5x13 / 提供-01
+                    :ARG0 (s5c / company
+                        :name (s5n3 / name
+                            :op1 "惠普公司"))
+                    :aspect performance)
+                :ARG0-of (s5x14 / 价值-01
+                    :ARG1 (s5m / monetary-quantity
+                        :unit (s5x15 / 美元)
+                        :quant (s5x7 / 50000))
+                    :aspect state))
+            :op4 (s5x17 / 创业金
+                :ARG1-of (s5x20 / 提供-01
+                    :ARG0 (s5c2 / company
+                        :name (s5n4 / name
+                            :op1 "欧莱雅"))
+                    :aspect performance)
+                :ARG1-of (s5i2 / identity-91
+                    :ARG2 (s5m2 / monetary-quantity
+                        :unit (s5x16 / 美元)
+                        :quant (s5x18 / 100000))
+                    :aspect state)))
+        :aspect performance)
+    :op2 (s5x27 / 获得-01
+        :ARG0 s5x2
+        :ARG1 (s5x21 / 机会
+            :ARG1-of (s5i3 / identity-91
+                :ARG1 (s5x22 / 销售-01
+                    :ARG1 (s5x23 / 成衣
+                        :ARG1-of (s5x24 / 设计-01
+                            :ARG0 s5x2
+                            :aspect performance))
+                    :place (s5c3 / company
+                        :name (s5n5 / name
+                            :op1 "罗德与泰勒"))
+                    :aspect performance)
+                :aspect state))
+        :aspect performance))
+
+# ::snt 6
+# sentence level graph:
+(s6x / 得到-01
+    :ARG0 (s6x9 / 模特儿
+        :ARG0-of (s6x10 / 胜出-01
+            :companion (s6x11 / 设计师
+                :mod (s6x12 / 冠军))
+            :aspect performance))
+    :ARG1 (s6a / and
+        :op1 (s6x4 / 机会
+            :ARG1-of (s6i2 / identity-91
+                :ARG2 (s6x2 / 刊登-01
+                    :ARG0 (s6m2 / magazine
+                        :name (s6n / name
+                            :op1 "美丽佳人"))
+                    :aspect performance)))
+        :op2 (s6m / monetary-quantity
+            :quant (s6x3 / 25000)
+            :unit (s6x7 / 美元)
+            :ARG1-of (s6x8 / 提供-01
+                :ARG0 (s6c / company
+                    :name (s6n2 / name
+                        :op1 "欧莱雅"))
+                :aspect performance)))
+    :aspect performance)
+
+# ::snt 7
+# sentence level graph:
+(s7a / and
+    :op1 (s7x / 来到-01
+        :ARG0 (s7x13 / 设计师
+            :quant 16
+            :unit (s7x14 / 位))
+        :ARG1 (s7c / city
+            :name (s7n / name
+                :op1 "纽约"))
+        :aspect performance)
+    :op2 (s7x2 / 告知-01
+        :ARG1 s7x13
+        :ARG2 (s7i2 / identity-91
+            :ARG1 (s7x6 / 本季)
+            :ARG2 (s7x15 / 赛季
+                :manner (s7x16 / 团体)))
+        :aspect performance)
+    :op3 (s7x3 / 分-01
+        :ARG0 (s7x4 / 节目组)
+        :ARG1 s7x13
+        :ARG2 (s7x5 / 队
+            :quant 2)
+        :temporal (s7x8 / 事先)
+        :mod (s7x10 / 并)
+        :aspect performance))
+
+# ::snt 8
+# sentence level graph:
+(s8x / 须-01
+    :ARG0 (s8x15 / 设计师
+        :mod (s8x16 / 每位))
+    :ARG1 (s8x8 / 为-02
+        :ARG0 (s8c / city
+            :name (s8n / name
+                :op1 "纽约"))
+        :ARG1 (s8x7 / 灵感)
+        :aspect state
+        :purpose (s8x2 / 设计-01
+            :ARG0 s8x15
+            :ARG1 (s8x5 / 时装
+                :ARG0-of (s8x6 / 代表-01
+                    :ARG1 (s8x9 / 风格
+                        :manner-of (s8x10 / 设计-01
+                            :ARG0 s8x15
+                            :aspect performance))
+                    :aspect state)
+                :unit (s8x3 / 款)
+                :quant 1)
+            :aspect performance))
+    :aspect state)
+
+# ::snt 9
+# sentence level graph:
+(s9a / and
+    :op1 (s9h / have-91
+        :ARG1 (s9x14 / 设计师
+            :part-of (s9x16 / 每队))
+        :ARG1 (s9a2 / and
+            :op1 (s9x8 / 预算
+                :ARG1-of (s9i2 / identity-91
+                    :ARG2 (s9m / monetary-quantity
+                        :unit (s9x9 / 美元)
+                        :quant 1000)
+                    :aspect state))
+            :op2 (s9x6 / 时间
+                :ARG1-of (s9i3 / identity-91
+                    :ARG2 (s9t / temporal-quantity
+                        :unit (s9x7 / 天)
+                        :quant 1)
+                    :aspect state)))
+        :purpose (s9x18 / 完成-01
+            :ARG0 s9x14
+            :ARG1 (s9x19 / 作品)
+            :aspect performance)
+        :aspect state)
+    :op2 (s9x11 / 获得-01
+        :ARG0 (s9x12 / 优胜者)
+        :ARG1 (s9x13 / 权
+            :mod (s9x4 / 豁免-01
+                :ARG1 (s9x15 / 淘汰-01
+                    :ARG1 s9x12
+                    :aspect process
+                    :place (s9x / 挑战
+                        :mod (s9x2 / 下一场)))
+                :aspect process))
+        :aspect performance))
+
+# ::snt 10
+# sentence level graph:
+(s10a / and
+    :op1 (s10x / 须-01
+        :ARG0 (s10x3 / 设计师
+            :part (s10x31 / 队
+                :mod (s10x32 / 每)))
+        :ARG1 (s10x15 / 设计-01
+            :ARG0 s10x3
+            :ARG1 (s10x16 / 制服
+                :ARG0-of (s10x19 / 包含-01
+                    :ARG1 (s10a4 / and
+                        :op1 (s10x17 / 侍应服
+                            :mod (s10x21 / 男))
+                        :op2 (s10x20 / 侍应服
+                            :mod (s10x29 / 女))
+                        :op3 (s10x18 / 球童服))
+                    :aspect state)
+                :unit (s10x23 / 款)
+                :quant 5
+                :mod (s10x24 / 工作))
+            :affectee (s10x25 / 俱乐部
+                :ARG1-of (s10x26 / 创办-01
+                    :ARG0 (s10i2 / individual-person
+                        :name (s10n / name
+                            :op1 "苏珊·莎朗顿")
+                        :ARG1-of (s10i3 / identity-91
+                            :ARG2 (s10x22 / 演员
+                                :mod (s10x30 / 知名))))
+                    :aspect performance)
+                :topic (s10x27 / 社交
+                    :mod (s10x28 / 乒乓)))
+            :aspect performance)
+        :aspect state)
+    :op2 (s10x2 / 采用-01
+        :ARG0 (s10x12 / 挑战
+            :mod (s10x13 / 本次))
+        :ARG1 (s10a3 / and
+            :op1 (s10x9 / 模特儿
+                :mod (s10x10 / 女)
+                :quant 3
+                :unit (s10x11 / 名))
+            :op2 (s10x6 / 模特儿
+                :mod (s10x7 / 男)
+                :quant 2
+                :unit (s10x8 / 名)))
+        :mod (s10x5 / 并)
+        :aspect performance))
+
+# ::snt 11
+# sentence level graph:
+(s11a / and
+    :op1 (s11h / have-91
+        :ARG1 (s11x31 / 设计师
+            :part (s11x32 / 每队))
+        :ARG1 (s11a5 / and
+            :op1 (s11x33 / 预算
+                :ARG1-of (s11i2 / identity-91
+                    :ARG2 (s11m2 / monetary-quantity
+                        :unit (s11x34 / 美元)
+                        :quant 500)
+                    :aspect state))
+            :op2 (s11x35 / 时间
+                :ARG1-of (s11i3 / identity-91
+                    :ARG2 (s11t2 / temporal-quantity
+                        :unit (s11x36 / 天)
+                        :quant 1)
+                    :aspect state)))
+        :purpose (s11x37 / 完成-01
+            :ARG0 s11x31
+            :ARG1 (s11x38 / 作品)
+            :aspect performance)
+        :aspect state)
+    :op2 (s11x3 / 获得-01
+        :ARG0 (s11x11 / 优胜者)
+        :ARG1 (s11x4 / 权
+            :mod (s11x6 / 豁免-01
+                :ARG1 (s11x10 / 淘汰-01
+                    :ARG0 s11x11
+                    :aspect process
+                    :place (s11x7 / 挑战
+                        :mod (s11x8 / 下一场)))
+                :aspect process))
+        :aspect performance)
+    :op3 (s11x5 / 作为-02
+        :ARG0 (s11x / 设计-01
+            :ARG0 s11x11
+            :mod (s11x21 / 优胜)
+            :aspect performance)
+        :ARG1 (s11x2 / 制服
+            :mod (s11x18 / 工作)
+            :possessor (s11c / company
+                :name (s11n / name
+                    :op1 "SPiN")))
+        :aspect state
+        :mod (s11x9 / 并)))
+
+# ::snt 12
+# sentence level graph:
+(s12a / and
+    :op1 (s12x / 须-01
+        :ARG0 (s12x18 / 设计师
+            :part (s12x19 / 队
+                :quant 2))
+        :ARG1 (s12x17 / 设计-01
+            :ARG0 s12x18
+            :ARG1 (s12x20 / 礼服
+                :ARG1-of (s12x21 / 用作-01
+                    :ARG2 (s12x22 / 宣传-01
+                        :ARG1 (s12c2 / company
+                            :name (s12n3 / name
+                                :op1 "Surprise")
+                            :ARG1-of (s12i3 / identity-91
+                                :ARG2 (s12x23 / 品牌
+                                    :name (s12n / name
+                                        :op1 (s12s / surprise))
+                                    :topic (s12x24 / 香水)
+                                    :possessor s12i2)))
+                        :aspect process)
+                    :aspect state)
+                :unit (s12x26 / 款)
+                :quant 2)
+            :affectee (s12i2 / individual-person
+                :name (s12n2 / name
+                    :op1 "海蒂"
+                    :op2 "克隆"))
+            :aspect performance))
+    :op2 (s12x27 / 须-01
+        :ARG0 (s12x15 / 设计师
+            :mod (s12x16 / 每队))
+        :ARG1 (s12x2 / 设计-01
+            :ARG0 s12x15
+            :ARG1 (s12a3 / and
+                :op1 (s12x9 / 礼服
+                    :ARG1-of (s12x10 / 用作-01
+                        :ARG2 (s12x11 / 拍摄-01
+                            :ARG1 (s12x12 / 广告
+                                :mod (s12x13 / 电视))
+                            :aspect process)
+                        :aspect state)
+                    :quant 4
+                    :unit (s12x14 / 款))
+                :op2 (s12x3 / 礼服
+                    :unit (s12x4 / 款)
+                    :quant 2
+                    :ARG1-of (s12x5 / 用作-01
+                        :ARG2 (s12x6 / 出席-01
+                            :ARG1 (s12x7 / 发布会
+                                :topic (s12x8 / 香水))
+                            :aspect process)
+                        :aspect state)))
+            :aspect process)
+        :aspect state))
+
+# ::snt 13
+# sentence level graph:
+(s13a / and
+    :op1 (s13h / have-91
+        :ARG1 (s13x14 / 设计师
+            :part (s13x15 / 每队))
+        :ARG1 (s13a3 / and
+            :op1 (s13x16 / 预算
+                :ARG1-of (s13i2 / identity-91
+                    :ARG2 (s13m / monetary-quantity
+                        :unit (s13x17 / 美元)
+                        :quant 1200)
+                    :aspect state))
+            :op2 (s13x18 / 时间
+                :ARG1-of (s13i3 / identity-91
+                    :ARG2 (s13t / temporal-quantity
+                        :unit (s13x19 / 天)
+                        :quant 1)
+                    :aspect state)))
+        :purpose (s13x20 / 完成-01
+            :ARG0 s13x14
+            :ARG1 (s13x21 / 作品)
+            :aspect performance)
+        :aspect state)
+    :op2 (s13x7 / 获得-01
+        :ARG0 (s13x8 / 优胜者
+            :unit (s13x26 / 位)
+            :quant 2)
+        :ARG1 (s13x9 / 权
+            :mod (s13x10 / 豁免-01
+                :ARG1 (s13x11 / 淘汰-01
+                    :aspect process
+                    :place (s13x12 / 挑战
+                        :mod (s13x13 / 下一场)))
+                :aspect process))
+        :aspect performance
+        :mod (s13x49 / 不仅))
+    :op3 (s13a2 / and
+        :op1 (s13x / 穿-01
+            :ARG0 (s13i4 / individual-person
+                :name (s13n / name
+                    :op1 "海迪"))
+            :ARG1 (s13x4 / 设计-01
+                :ARG0 s13x8
+                :mod (s13x6 / 优胜)
+                :aspect performance
+                :unit (s13x27 / 款)
+                :quant 2)
+            :mod (s13x5 / 分别)
+            :aspect performance)
+        :op2 (s13x2 / 拍摄-00
+            :ARG1 s13i4
+            :ARG2 (s13x22 / 广告
+                :mod (s13x23 / 电视))
+            :aspect performance)
+        :op3 (s13x3 / 出席-01
+            :ARG0 s13i4
+            :ARG1 (s13x24 / 发布会
+                :topic (s13x25 / 香水))
+            :aspect performance)))
+
+# ::snt 14
+# sentence level graph:
+(s14x / 须-01
+    :ARG0 (s14x15 / 设计师
+        :part (s14x16 / 每队))
+    :ARG1 (s14x8 / 作为-01
+        :ARG1 (s14a2 / and
+            :op1 (s14x11 / 花)
+            :op2 (s14x12 / 素材
+                :material (s14x13 / 五金)))
+        :ARG2 (s14x14 / 材料
+            :place (s14x17 / 挑战
+                :mod (s14x18 / 本次)))
+        :purpose (s14x2 / 设计-01
+            :ARG0 s14x15
+            :ARG1 (s14x3 / 系列
+                :ARG0-of (s14x4 / 包含-01
+                    :ARG1 (s14x5 / 设计
+                        :quant 6
+                        :unit (s14x6 / 款))
+                    :aspect state)
+                :quant 1
+                :unit (s14x7 / 个))
+            :aspect performance)
+        :aspect state))
+
+# ::snt 15
+# sentence level graph:
+(s15a / and
+    :op1 (s15h / have-91
+        :ARG1 (s15x14 / 设计师
+            :part (s15x15 / 每队))
+        :ARG1 (s15a3 / and
+            :op1 (s15x16 / 预算
+                :ARG1-of (s15i2 / identity-91
+                    :ARG2 (s15m / monetary-quantity
+                        :unit (s15x17 / 美元)
+                        :quant 2500)
+                    :aspect state))
+            :op2 (s15x18 / 时间
+                :ARG1-of (s15i3 / identity-91
+                    :ARG2 (s15t / temporal-quantity
+                        :unit (s15x19 / 天)
+                        :quant 2)
+                    :aspect state)))
+        :purpose (s15x20 / 完成-01
+            :ARG0 s15x14
+            :ARG1 (s15x21 / 作品)
+            :aspect performance)
+        :aspect state)
+    :op2 (s15x7 / 获得-01
+        :ARG0 (s15x8 / 优胜者)
+        :ARG1 (s15x9 / 权
+            :mod (s15x10 / 豁免-01
+                :ARG1 (s15x11 / 淘汰-01
+                    :ARG1 s15x8
+                    :aspect process
+                    :place (s15x12 / 挑战
+                        :mod (s15x13 / 下一场)))
+                :aspect process))
+        :aspect performance))
+
+# ::snt 16
+# sentence level graph:
+(s16c / consecutive
+    :op1 (s16x2 / 选择-01
+        :ARG0 (s16x3 / 设计师
+            :part (s16o2 / organization
+                :name (s16n4 / name
+                    :op1 "梦之队")))
+        :ARG1 (s16x4 / 队员
+            :quant 2
+            :unit (s16x5 / 名)
+            :part-of (s16o3 / organization
+                :name (s16n5 / name
+                    :op1 "保持真我队"))
+            :ARG0-of (s16x6 / 加入-01
+                :ARG1 s16o2
+                :aspect performance))
+        :place (s16x7 / 挑战
+            :mod (s16x8 / 本次))
+        :aspect performance
+        :reason (s16h / have-mod-91
+            :ARG0 (s16x10 / 人数
+                :part (s16x11 / 队
+                    :quant 2))
+            :ARG2 (s16x12 / 不均)))
+    :op2 (s16x / 选择-01
+        :ARG0 s16o2
+        :ARG1 (s16a / and
+            :op1 (s16i2 / individual-person
+                :name (s16n2 / name
+                    :op1 "Layana"))
+            :op2 (s16i3 / individual-person
+                :name (s16n / name
+                    :op1 "Stanley")))
+        :aspect performance
+        :mod (s16x9 / 结果)))
+
+# ::snt 17
+# sentence level graph:
+(s17c / consecutive
+    :op1 (s17x4 / 选择-01
+        :ARG0 (s17o / organization
+            :name (s17n2 / name
+                :op1 "保持真我队"))
+        :ARG1 (s17x5 / 队员
+            :unit (s17x6 / 名)
+            :quant 1
+            :part (s17o2 / organization
+                :name (s17n3 / name
+                    :op1 "梦之队"))
+            :ARG0-of (s17x3 / 加入-01
+                :ARG1 s17o))
+        :aspect performance
+        :mod (s17x7 / 同样))
+    :ARG2 (s17x / 选择-01
+        :ARG0 s17o
+        :ARG1 (s17i2 / individaul-person
+            :name (s17n / name
+                :op1 "Michelle"))
+        :aspect performance
+        :mod (s17x2 / 结果)))
+
+# ::snt 18
+# sentence level graph:
+(s18x / 须-01
+    :ARG0 (s18x8 / 设计师
+        :part (s18x9 / 每队))
+    :ARG1 (s18x7 / 作为-01
+        :ARG1 (s18x10 / 胶带)
+        :ARG2 (s18x11 / 材料
+            :place (s18x12 / 挑战
+                :mod (s18x13 / 本次)))
+        :purpose (s18x2 / 设计-01
+            :ARG0 s18x8
+            :ARG1 (s18x3 / 礼裙
+                :quant 1
+                :unit (s18x4 / 款)
+                :topic (s18x5 / 晚会
+                    :mod (s18x6 / 毕业)))
+            :aspect performance)
+        :aspect state)
+    :temporal (s18x21 / 后
+        :op1 (s18x18 / 选择-01
+            :ARG0 (s18x15 / 设计师
+                :mod (s18x16 / 剩下)
+                :mod (s18x17 / 十强))
+            :ARG1 (s18x19 / 拍档
+                :mod s18x15)
+            :mod (s18x14 / 重新)
+            :aspect performance)))
+
+# ::snt 19
+# sentence level graph:
+(s19a / and
+    :op1 (s19h / have-91
+        :ARG1 (s19x14 / 设计师)
+        :ARG2 (s19x15 / 时间
+            :ARG0-of (s19x16 / 不足-01
+                :ARG2 (s19t / temporal-quantity
+                    :unit (s19x17 / 天)
+                    :quant 1)
+                :aspect state))
+        :purpose (s19x20 / 完成-01
+            :ARG1 (s19x21 / 作品)
+            :aspect performance)
+        :aspect state
+        :place (s19x18 / 挑战
+            :mod (s19x19 / 本次)))
+    :op2 (s19x / 前往-01
+        :ARG0 s19x14
+        :ARG1 (s19x7 / 晚会
+            :topic (s19x8 / 毕业)
+            :place (s19x9 / 学校
+                :mod (s19x10 / 某)))
+        :purpose (s19x3 / 展示-01
+            :ARG1 (s19x2 / 设计-01
+                :ARG0 s19x14)
+            :ARG2 (s19x4 / 高中生)
+            :aspect performance)
+        :aspect performance)
+    :op3 (s19x5 / 投选-00
+        :ARG0 s19x4
+        :ARG1 (s19x6 / 设计-01
+            :ARG0 s19x14
+            :ARG1-of (s19x11 / 心爱-01
+                :ARG0 s19x4))
+        :aspect performance
+        :manner (s19x12 / 投票-01
+            :ARG0 s19x4)))
+
+# ::snt 20
+# sentence level graph:
+(s20a / and
+    :op1 (s20x / 获得-01
+        :ARG0 (s20x7 / 优胜者
+            :place (s20x8 / 挑战
+                :mod (s20x9 / 本次)))
+        :ARG1 (s20x2 / 权
+            :mod (s20x3 / 豁免-01
+                :ARG1 (s20x6 / 淘汰-01
+                    :aspect process)
+                :ARG2 (s20x4 / 挑战
+                    :mod (s20x5 / 下一场)
+                    :ord (s20o / ordinal-entity
+                        :quant 1
+                        :unit (s20x10 / 个)
+                        :range (s20x11 / 本季)
+                        :mod (s20x12 / 最后)))
+                :aspect process))
+        :aspect state
+        :modal-strength full-affirmative))
+
+# ::snt 21
+# sentence level graph:
+(s21a / and
+    :op1 (s21x / 须-01
+        :ARG0 (s21x3 / 设计师)
+        :ARG1 (s21i2 / implicit-predicate
+            :ARG0 (s21x4 / 人
+                :quant 2)
+            :ARG2 (s21x5 / 队
+                :quant 1)
+            :aspect state)
+        :aspect state)
+    :op2 (s21x2 / 须-01
+        :ARG1 (s21a2 / and
+            :op1 (s21x23 / 为-01
+                :ARG0 (s21m / museum
+                    :name (s21n2 / name
+                        :op1 "所罗门·R·古根汉美术馆"))
+                :ARG1 (s21x24 / 灵感)
+                :aspect state)
+            :op2 (s21x18 / 运用-01
+                :ARG0 s21x3
+                :ARG1 (s21x19 / 软件
+                    :ARG1-of (s21x20 / 提供-01
+                        :ARG0 (s21c / company
+                            :name (s21n / name
+                                :op1 "惠普公司"))
+                        :aspect performance)
+                    :topic (s21x21 / 设计-01
+                        :ARG1 (s21x22 / 布料)
+                        :aspect process))
+                :purpose (s21x15 / 设计-01
+                    :ARG0 s21x3
+                    :ARG1 (s21x28 / 布料
+                        :mod (s21x29 / 花纹))
+                    :aspect performance)
+                :aspect performance)
+            :op3 (s21x7 / 运用-01
+                :ARG0 s21x3
+                :ARG1 (s21x8 / 布料
+                    :ARG1-of (s21i3 / implicit-predicate
+                        :ARG0 s21x3
+                        :aspect performance))
+                :purpose (s21x6 / 设计-01
+                    :ARG0 s21x3
+                    :ARG1 (s21a4 / and
+                        :op1 (s21x10 / 时装
+                            :mod (s21x11 / 前卫派)
+                            :quant 1
+                            :unit (s21x12 / 款))
+                        :op2 (s21x13 / 成衣
+                            :quant 1
+                            :unit (s21x14 / 款)))
+                    :aspect performance)
+                :aspect performance))))
+
+# ::snt 22
+# sentence level graph:
+(s22a / and
+    :op1 (s22h / have-91
+        :ARG1 (s22x27 / 设计师
+            :part (s22x28 / 每队))
+        :ARG2 (s22x8 / 预算
+            :ARG1-of (s22i2 / identity-91
+                :ARG2 (s22m / monetary-quantity
+                    :quant 200
+                    :unit (s22x9 / 美元))
+                :aspect state))
+        :aspect state
+        :purpose (s22x4 / 购买-01
+            :ARG0 s22x27
+            :ARG1 (s22x6 / 布料
+                :mod (s22x7 / 其他))
+            :aspect performance))
+    :op2 (s22h2 / have-91
+        :ARG1 s22x27
+        :ARG2 (s22x / 时间
+            :ARG1-of (s22i3 / identity-91
+                :ARG2 (s22t2 / temporal-quantity
+                    :quant 2
+                    :unit (s22x5 / 天))
+                :aspect state))
+        :purpose (s22x2 / 完成-01
+            :ARG0 s22x27
+            :ARG1 (s22x3 / 作品)
+            :aspect performance)
+        :aspect state))
+
+# ::snt 23
+# sentence level graph:
+(s23x / 获得-01
+    :ARG0 (s23x2 / 优胜者)
+    :ARG1 (s23a / and
+        :op1 (s23x3 / 计算机
+            :mod (s23x5 / 笔记本)
+            :quant 1
+            :unit (s23x6 / 部))
+        :op2 (s23m / monetary-quantity
+            :value 10000
+            :unit (s23x4 / 美元)
+            :ARG1-of (s23x7 / 提供-01
+                :ARG0 (s23c / company
+                    :name (s23n / name
+                        :op1 "惠普公司"))
+                :aspect performance)))
+    :aspect performance)
+
+# ::snt 24
+# sentence level graph:
+(s24x / 告知-01
+    :ARG1 (s24a / and
+        :op1 (s24x5 / 进行-04
+            :ARG0 (s24x10 / 挑战
+                :quant (s24x11 / 所有))
+            :ARG1-of (s24h / have-manner-91
+                :ARG2 (s24x12 / 队制)
+                :polarity -
+                :aspect state)
+            :range (s24x7 / 起
+                :op1 (s24x8 / 挑战
+                    :mod (s24x9 / 本次)))
+            :aspect performance)
+        :op2 (s24x6 / 协助-02
+            :ARG0 (s24x13 / 助手
+                :topic (s24x14 / 缝纫))
+            :ARG1 (s24x15 / 设计师)
+            :ARG2 (s24x16 / 完成-01
+                :ARG1 (s24x17 / 作品)
+                :aspect performance)
+            :place (s24x18 / 挑战
+                :mod (s24x19 / 其后))
+            :ARG1-of (s24h2 / have-reason-91
+                :ARG2 (s24i3 / identity-91
+                    :ARG1 (s24x20 / 本季)
+                    :ARG2 (s24x21 / 赛季
+                        :manner (s24x22 / 团体)))
+                :aspect state)
+            :aspect performance)
+        :op3 (s24i2 / identity-91
+            :ARG1 s24x13
+            :ARG2 (s24x23 / 设计师
+                :ARG1 (s24x24 / 淘汰-01
+                    :temporal (s24x25 / 早前)
+                    :aspect performance))
+            :aspect state
+            :mod (s24x26 / 却)))
+    :ARG2 (s24x2 / 设计师
+        :mod (s24x3 / 五强)
+        :ARG0-of (s24x4 / 剩下-01
+            :aspect state))
+    :aspect performance)
+
+# ::snt 25
+# sentence level graph:
+(s25a / and
+    :op1 (s25x / 设计-01
+        :ARG0 (s25x13 / 设计师)
+        :ARG1 (s25x2 / 时装
+            :unit (s25x5 / 套)
+            :quant 1
+            :mod (s25x11 / 封面
+                :part (s25x12 / 杂志)))
+        :affectee (s25p / publication
+            :name (s25n / name
+                :op1 "美丽佳人"))
+        :place (s25x3 / 挑战
+            :mod (s25x4 / 本次))
+        :aspect performance)
+    :op2 (s25h / have-91
+        :ARG1 (s25x10 / 设计师
+            :mod (s25x14 / 每位))
+        :ARG2 (s25a2 / and
+            :op1 (s25x8 / 预算
+                :mod (s25m / monetary-quantity
+                    :unit (s25x9 / 美元)
+                    :quant 250))
+            :op2 (s25x6 / 时间
+                :mod (s25t / temporal-quantity
+                    :unit (s25x7 / 天)
+                    :quant 1)))
+        :aspect state
+        :purpose (s25x15 / 完成-01
+            :ARG0 s25x10
+            :ARG1 (s25x16 / 作品)
+            :aspect performance)))
+
+# ::snt 26
+# sentence level graph:
+(s26a / and
+    :op1 (s26x / 穿-01
+        :ARG0 (s26i2 / individual-person
+            :name (s26n / name
+                :op1 "乔丹娜·布鲁斯特"))
+        :ARG1 (s26x2 / 设计
+            :mod (s26x3 / 优胜))
+        :aspect performance)
+    :op2 (s26x4 / 刊载-01
+        :ARG0 (s26x5 / 封面
+            :part (s26m / magazine
+                :name (s26n2 / name
+                    :op1 "美丽佳人"
+                    :op2 "美国版")
+                :time (s26d / date-entity
+                    :year 2013
+                    :month 5)))
+        :ARG1 s26x
+        :aspect performance))
+
+# ::snt 27
+# sentence level graph:
+(s27x / 须-01
+    :ARG0 (s27x14 / 设计师)
+    :ARG1 (s27x7 / 前往-01
+        :ARG0 s27x14
+        :ARG1 (s27x9 / 时尚之都
+            :place (s27c / continent
+                :name (s27n / name
+                    :op1 "欧洲"))
+            :ARG1-of (s27i2 / include-91
+                :ARG2 (s27a2 / and
+                    :op1 (s27c2 / city
+                        :name (s27n2 / name
+                            :op1 "伦敦"))
+                    :op2 (s27c3 / city
+                        :name (s27n3 / name
+                            :op1 "巴黎"))
+                    :op3 (s27c4 / city
+                        :name (s27n4 / name
+                            :op1 "柏林"))
+                    :op4 (s27c5 / city
+                        :name (s27n5 / name
+                            :op1 "巴塞罗那")))))
+        :companion (s27x10 / 助手
+            :topic (s27x11 / 缝纫)
+            :ARG1-of (s27i3 / implicit-predicate
+                :ARG0 s27x14))
+        :purpose (s27a3 / and
+            :op1 (s27x8 / 汲取-01
+                :ARG0 s27x14
+                :ARG1 (s27x12 / 灵感)
+                :aspect performance)
+            :op2 (s27x2 / 设计-01
+                :ARG0 s27x14
+                :ARG1 (s27x3 / 时装
+                    :manner (s27x4 / 定制)
+                    :quant 1
+                    :unit (s27x6 / 款)
+                    :mod (s27x5 / 高级))
+                :aspect performance))
+        :aspect performance))
+
+# ::snt 28
+# sentence level graph:
+(s28i2 / identity-91
+    :ARG1 (s28x / 挑战
+        :mod (s28x4 / 本次))
+    :ARG2 (s28x3 / 生死战
+        :ARG1-of (s28i3 / identity-91
+            :ARG2 (s28a / and
+                :op1 (s28x5 / 运用-01
+                    :ARG0 (s28i4 / individual-person
+                        :name (s28n / name
+                            :op1 "Michelle")
+                        :ARG1-of (s28x7 / 淘汰-01
+                            :mod (s28x8 / 险)
+                            :aspect performance))
+                    :ARG1 (s28x9 / 机会
+                        :ord (s28o / ordinal-entity
+                            :value 2
+                            :unit (s28x10 / 次))
+                        :ARG1-of (s28x11 / 给予-01
+                            :ARG0 (s28x12 / 评审
+                                :refer-number plural)
+                            :ARG2 s28i4))
+                    :aspect performance)
+                :op2 (s28x6 / 须-01
+                    :ARG0 s28i4
+                    :ARG1 (s28x13 / 留-01
+                        :ARG0 s28i4
+                        :ARG1 (s28c / city
+                            :name (s28n2 / name
+                                :op1 "纽约市"))
+                        :mod (s28x14 / 却)
+                        :purpose (s28x15 / 找寻-01
+                            :ARG0 s28i4
+                            :ARG1 (s28x16 / 灵感)
+                            :aspect performance)
+                        :aspect state)
+                    :aspect state))
+            :aspect state))
+    :mod (s28x2 / 同样))
+
+# ::snt 29
+# sentence level graph:
+(s29h / have-91
+    :ARG0 (s29x8 / 设计师
+        :mod (s29x9 / 每位))
+    :ARG1 (s29a / and
+        :op1 (s29x3 / 预算
+            :ARG1-of (s29i2 / identity-91
+                :ARG2 (s29m / monetary-quantity
+                    :quant 1000
+                    :unit (s29x4 / 美元))
+                :aspect state))
+        :op2 (s29x5 / 时间
+            :ARG1-of (s29i3 / identity-91
+                :ARG2 (s29t / temporal-quantity
+                    :quant 2
+                    :unit (s29x6 / 天))
+                :aspect state)))
+    :purpose (s29x / 完成-01
+        :ARG0 s29x8
+        :ARG1 (s29x7 / 作品)
+        :aspect performance)
+    :aspect state)
+
+# ::snt 30
+# sentence level graph:
+(s30a / and
+    :op1 (s30i2 / identity-91
+        :ARG1 (s30x2 / 挑战
+            :mod (s30x3 / 本次))
+        :ARG2 (s30x / 挑战
+            :ord (s30o / ordinal-entity
+                :range (s30x11 / 本季)
+                :value 1
+                :mod (s30x12 / 最后)
+                :unit (s30x13 / 场)))
+        :mod (s30x14 / 同样)
+        :aspect state)
+    :op2 (s30x4 / 选出-01
+        :ARG0 (s30x10 / 评审
+            :refer-number plural)
+        :ARG1 (s30x5 / 设计师
+            :ARG1 (s30x6 / 晋身-00
+                :ARG1 (s30x7 / 时装周)
+                :aspect performance))
+        :place (s30x8 / 挑战
+            :mod (s30x9 / 本次))
+        :aspect performance))
+
+# ::snt 31
+# sentence level graph:
+(s31a / and
+    :op1 (s31x30 / 须-01
+        :ARG0 (s31x2 / 设计师
+            :mod (s31x3 / 四强)
+            :ARG0-of (s31x4 / 剩下-01
+                :aspect state))
+        :ARG1 (s31x5 / 运用-01
+            :ARG0 s31x2
+            :ARG1 (s31x6 / 预算
+                :ARG1-of (s31i2 / identity-91
+                    :ARG2 (s31m / monetary-quantity
+                        :unit (s31x8 / 美元)
+                        :quant 10000)
+                    :aspect state))
+            :purpose (s31x / 设计-01
+                :ARG0 s31x2
+                :ARG1 (s31x13 / 系列
+                    :ARG0-of (s31x14 / 包含-01
+                        :ARG1 (s31x31 / 设计
+                            :unit (s31x32 / 款)
+                            :quant 12)
+                        :aspect state)
+                    :unit (s31x33 / 个)
+                    :quant 1
+                    :topic (s31x34 / 秋装))
+                :aspect performance
+                :range (s31x7 / 内
+                    :op1 (s31t2 / temporal-quantity
+                        :quant 4
+                        :unit (s31x9 / 月))))
+            :aspect performance))
+    :op2 (s31x10 / 拜访-01
+        :ARG0 (s31i3 / individual-person
+            :name (s31n / name
+                :op1 "提姆·冈恩"))
+        :ARG1 s31x2
+        :aspect performance
+        :manner (s31x12 / 亲自)
+        :temporal (s31x11 / 期间
+            :op1 (s31x15 / 工作-01
+                :ARG0 s31x2)))
+    :op3 (s31x16 / 指导-01
+        :ARG0 s31i3
+        :ARG1 s31x2
+        :temporal s31x11
+        :manner s31x12
+        :aspect performance)
+    :op4 (s31x19 / 协助-02
+        :ARG0 (s31x26 / 助手
+            :topic (s31x27 / 缝纫))
+        :ARG1 s31x2
+        :ARG2 (s31x20 / 完成-01
+            :ARG1 (s31x22 / 设计)
+            :aspect performance)
+        :temporal (s31x17 / 后
+            :op1 (s31x18 / 回到-01
+                :ARG0 s31x2
+                :ARG1 (s31c / city
+                    :name (s31n2 / name
+                        :op1 "纽约"))
+                :aspect performance))
+        :aspect performance))
+
+# ::snt 32
+# sentence level graph:
+(s32a / and
+    :op1 (s32x / 须-01
+        :ARG0 (s32x16 / 设计师
+            :mod (s32x17 / 四强))
+        :ARG2 (s32x9 / 展示-00
+            :ARG0 s32x16
+            :ARG1 (s32x2 / 设计-01
+                :ARG0 s32x16
+                :quant 3
+                :unit (s32x11 / 款)
+                :ARG1-of (s32i2 / include-91
+                    :ARG2 (s32x3 / 系列
+                        :possessor s32x16)
+                    :aspect state)
+                :aspect performance)
+            :ARG2 (s32x19 / 评审
+                :refer-number plural)
+            :aspect performance)
+        :temporal (s32x18 / 后
+            :op1 (s32x15 / 回到-01
+                :ARG0 s32x16
+                :ARG1 (s32c / city
+                    :name (s32n / name
+                        :op1 "纽约"))
+                :aspect performance))
+        :ARG1-of (s32h / have-reason-91
+            :ARG2 (s32x10 / 晋身-00
+                :ARG0 (s32x12 / 人
+                    :quant 3
+                    :mod (s32x14 / 只有))
+                :ARG1 (s32x13 / 时装周)
+                :aspect performance)
+            :aspect state))
+    :op2 (s32x5 / 选出-01
+        :ARG0 (s32x4 / 评审)
+        :ARG1 (s32x6 / 设计师
+            :ARG0-of (s32x7 / 晋身-00
+                :ARG1 (s32x8 / 时装周)
+                :aspect performance))
+        :aspect performance))
+
+# ::snt 33
+# sentence level graph:
+(s33x / 须-01
+    :ARG0 (s33x24 / 设计师
+        :mod (s33x25 / 三强))
+    :ARG1 (s33a3 / and
+        :op1 (s33x9 / 运用-01
+            :ARG0 s33x24
+            :ARG1 (s33x10 / 时间
+                :mod (s33x11 / 剩下))
+            :purpose (s33x4 / 完成-01
+                :ARG0 s33x24
+                :ARG1 (s33x8 / 工作
+                    :ARG1-of (s33i2 / include-91
+                        :ARG2 (s33a / and
+                            :op1 (s33x17 / 试-01
+                                :ARG0 (s33x18 / 模特儿)
+                                :ARG1 (s33x22 / 衣)
+                                :aspect performance)
+                            :op2 (s33x12 / 讨论-01
+                                :ARG0 s33x24
+                                :ARG1 (s33x14 / 设计-01
+                                    :topic (s33x16 / 发型)
+                                    :topic (s33x15 / 化妆)
+                                    :aspect performance)
+                                :companion (s33x13 / 造型师)
+                                :aspect performance))
+                        :aspect state)
+                    :ARG1-of (s33i3 / identity-91
+                        :ARG2 (s33x7 / 准备-01
+                            :ARG0 s33x24
+                            :ARG1 (s33x19 / 系列
+                                :part-of (s33x20 / 时装周
+                                    :mod (s33x21 / 最后)))
+                            :aspect performance)
+                        :aspect state))
+                :aspect performance)
+            :aspect performance)
+        :op2 (s33x2 / 展示-01
+            :ARG0 s33x24
+            :ARG1 (s33x3 / 系列
+                :topic (s33x5 / 时装)
+                :possessor s33x24)
+            :place (s33x6 / 时装周)
+            :temporal (s33x23 / 最后)
+            :aspect performance))
+    :aspect state)
+
+# ::snt 34
+# sentence level graph:
+(s34x / 选出-01
+    :ARG0 (s34x11 / 评审
+        :refer-number plural)
+    :ARG1 (s34x3 / 冠军
+        :mod (s34x4 / 本季))
+    :aspect performance
+    :purpose-of (s34x2 / 点出-01
+        :ARG0 s34x11
+        :ARG1 (s34a2 / and
+            :op1 (s34x6 / 优点)
+            :op2 (s34x7 / 缺点)
+            :part (s34x8 / 系列
+                :mod (s34x9 / 其)))
+        :aspect performance)
+    :temporal (s34x5 / 最后))
+
+# ::snt 35
+# sentence level graph:
+(s35a / and
+    :op1 (s35i2 / identity-91
+        :ARG1 (s35x2 / 本集)
+        :ARG2 (s35x / 回顾-01
+            :ARG1 (s35i3 / implicit-argument
+                :ord (s35o2 / ordinal-entity
+                    :value 11
+                    :unit (s35x11 / 季)))
+            :aspect performance)
+        :aspect state)
+    :op2 (s35x3 / 回顾-01
+        :ARG0 (s35x6 / 设计师
+            :quant (s35x7 / 所有)
+            :part s35i3)
+        :ARG1 (s35x4 / 往事
+            :mod (s35x5 / 本季))
+        :manner (s35x12 / 一同)
+        :companion (s35x8 / 编辑
+            :topic (s35x9 / 时尚)
+            :ARG3-of (s35h / have-org-role-91
+                :ARG2 (s35m / magazine
+                    :name (s35n / name
+                        :op1 "美丽佳人")))
+            :mod (s35x10 / 高级))
+        :aspect performance))
+
+# document level relations:
+(d / document
+    :temporal ((s1d :overlap s1x)
+        (document-creation-time :overlap s1i2)
+        (document-creation-time :before s2x)
+        (s2x :overlap s2i2)
+        (s2i2 :overlap s2x6)
+        (document-creation-time :before s3i2)
+        (s3i2 :overlap s3x23)
+        (s3x23 :overlap s3x15)
+        (s3x15 :overlap s3i7)
+        (document-creation-time :before s4x)
+        (document-creation-time :before s5x)
+        (s5x :overlap s5x4)
+        (s5x :overlap s5x13)
+        (s5x :overlap s5x14)
+        (s5x :overlap s5x20)
+        (s5x :overlap s5x27)
+        (s5x27 :overlap s5x22)
+        (s5x22 :before s5x24)
+        (document-creation-time :before s6x)
+        (s6x :overlap s6x2)
+        (s6x :overlap s6x8)
+        (document-creation-time :before s7x)
+        (s7x :overlap s7x2)
+        (s7x2 :before s7x3)
+        (document-creation-time :before s8x)
+        (s8x :overlap s8x8)
+        (s8x8 :overlap s8x2)
+        (s8x2 :overlap s8x6)
+        (s8x6 :overlap s8x10)
+        (document-creation-time :before s9h)
+        (s9h :overlap s9x18)
+        (s9h :after s9x11)
+        (s9x11 :overlap s9x4)
+        (s9x4 :overlap s9x15)
+        (document-creation-time :before s10x)
+        (s10x :overlap s10x15)
+        (s10x15 :overlap s10x19)
+        (s10x15 :before s10x26)
+        (s10x :overlap s10x2)
+        (document-creation-time :before s11h)
+        (s11h :overlap s11x37)
+        (s11h :after s11x3)
+        (s11x3 :overlap s11x6)
+        (s11x6 :overlap s11x10)
+        (s11x3 :overlap s11x5)
+        (s11x5 :before s11x)
+        (document-creation-time :before s12x)
+        (s12x :overlap s12x17)
+        (s12x17 :overlap s12x21)
+        (s12x21 :overlap s12x22)
+        (s12x :overlap s12x27)
+        (s12x27 :overlap s12x2)
+        (s12x10 :overlap s12x11)
+        (s12x2 :overlap s12x6)
+        (s12x2 :after s12x5)
+        (s12x2 :after s12x5)
+        (document-creation-time :before s13h)
+        (s13h :overlap s13x20)
+        (s13h :after s13x7)
+        (s13x7 :overlap s13x10)
+        (s13x10 :overlap s13x11)
+        (s13x7 :after s13x)
+        (s13x :before s13x4)
+        (s13x :overlap s13x2)
+        (s13x :overlap s13x3)
+        (s14x8 :overlap s14x2)
+        (document-creation-time :before s15h)
+        (s15h :overlap s15x20)
+        (s15h :after s15x7)
+        (s15x7 :overlap s15x10)
+        (s15x10 :overlap s15x11)
+        (document-creation-time :before s16x2)
+        (s16x2 :overlap s16x6)
+        (s16x2 :overlap s16x)
+        (document-creation-time :before s17x4)
+        (s17x4 :overlap s17x3)
+        (s17x4 :overlap s17x)
+        (document-creation-time :before s18x)
+        (s18x :overlap s18x7)
+        (s18x7 :overlap s18x2)
+        (s18x2 :before s18x18)
+        (document-creation-time :before s19h)
+        (s19h :overlap s19x16)
+        (s19h :overlap s19x20)
+        (s19x20 :after s19x)
+        (s19x :overlap s19x3)
+        (s19x3 :before s19x2)
+        (s19x :after s19x5)
+        (s19x5 :before s19x6)
+        (s19x5 :overlap s19x11)
+        (s19x5 :overlap s19x12)
+        (document-creation-time :before s20x)
+        (document-creation-time :overlap s21x)
+        (s21x :overlap s21i2)
+        (s21x :overlap s21x2)
+        (s21x2 :overlap s21x23)
+        (s21x2 :overlap s21x18)
+        (s21x18 :overlap s21x20)
+        (s21x18 :overlap s21x15)
+        (s21x2 :overlap s21x7)
+        (s21x7 :overlap s21i3)
+        (s21x7 :overlap s21x6)
+        (document-creation-time :before s22h)
+        (s22h :overlap s22x4)
+        (s22h :overlap s22h2)
+        (s22h2 :overlap s22x2)
+        (s22x2 :after s23x)
+        (s23x :overlap s23x7)
+        (document-creation-time :before s24x)
+        (s24x :after s24x5)
+        (s24x :after s24x6)
+        (s24x6 :overlap s24x16)
+        (s24x :after s24i2)
+        (s24i2 :before s24x24)
+        (s24x :overlap s24x4)
+        (document-creation-time :before s25x)
+        (s25x :overlap s25h)
+        (s25h :overlap s25x15)
+        (document-creation-time :before s26x)
+        (s26x :overlap s26x4)
+        (document-creation-time :before s27x)
+        (s27x :overlap s27x7)
+        (s27x7 :overlap s27i2)
+        (s27x7 :overlap s27x8)
+        (s27x7 :overlap s27x2)
+        (document-creation-time :before s28i2)
+        (s28i2 :overlap s28x5)
+        (s28x5 :before s28x7)
+        (s28x7 :overlap s28x11)
+        (s28x5 :overlap s28x6)
+        (s28x6 :overlap s28x13)
+        (s28x13 :overlap s28x15)
+        (document-creation-time :before s29h)
+        (s29h :overlap s29x)
+        (document-creation-time :before s30i2)
+        (s30i2 :overlap s30x4)
+        (s30x4 :overlap s30x6)
+        (document-creation-time :before s31x30)
+        (s31x30 :overlap s31x4)
+        (s31x30 :overlap s31x5)
+        (s31x5 :overlap s31x)
+        (s31x :overlap s31x14)
+        (s31x30 :overlap s31x10)
+        (s31x10 :overlap s31x15)
+        (s31x10 :overlap s31x16)
+        (s31x16 :overlap s31x19)
+        (s31x19 :overlap s31x20)
+        (s31x19 :before s31x18)
+        (document-creation-time :before s32x)
+        (s32x :overlap s32x9)
+        (s32x9 :before s32x2)
+        (s32x9 :overlap s32i2)
+        (s32x9 :before s32x15)
+        (s32x :overlap s32x5)
+        (s32x :after s32x5)
+        (s32x5 :overlap s32x7)
+        (document-creation-time :before s33x)
+        (s33x :overlap s33x9)
+        (s33x9 :overlap s33x4)
+        (s33x4 :overlap s33i2)
+        (s33i2 :overlap s33x17)
+        (s33x17 :overlap s33x12)
+        (s33x12 :overlap s33x14)
+        (s33i2 :overlap s33i3)
+        (s33i3 :overlap s33x7)
+        (s33x9 :after s33x2)
+        (document-creation-time :before s34x)
+        (s34x :overlap s34x2)
+        (document-creation-time :before s35i2)
+        (s35i2 :overlap s35x)
+        (s35x :overlap s35x3))
+    :modal ((root :modal author)
+        (author :full-affirmative s1x)
+        (author :full-affirmative s1x3)
+        (author :full-affirmative s1x7)
+        (author :full-affirmative s1x6)
+        (author :full-affirmative s1i2)
+        (root :modal author)
+        (author :full-affirmative s2x)
+        (author :full-affirmative s2x6)
+        (root :modal author)
+        (author :full-affirmative s3i2)
+        (author :full-affirmative s3x23)
+        (author :full-affirmative s3i6)
+        (author :full-affirmative s3x15)
+        (author :full-affirmative s3x14)
+        (author :full-affirmative s3i7)
+        (root :modal author)
+        (author :full-affirmative s4x)
+        (root :modal author)
+        (author :full-affirmative s5x4)
+        (author :full-affirmative s5x13)
+        (author :full-affirmative s5x14)
+        (author :full-affirmative s5x20)
+        (author :full-affirmative s5i2)
+        (author :neutral-affirmative s5x)
+        (author :full-affirmative s5x24)
+        (author :full-affirmative s5x22)
+        (author :full-affirmative s5i3)
+        (author :neutral-affirmative s5x27)
+        (root :modal author)
+        (author :full-affirmative s6x10)
+        (author :full-affirmative s6x2)
+        (author :full-affirmative s6x8)
+        (author :full-affirmative s6x)
+        (root :modal author)
+        (author :full-affirmative s7x)
+        (author :full-affirmative s7x2)
+        (author :full-affirmative s7x3)
+        (root :modal author)
+        (author :full-affirmative s8x8)
+        (author :full-affirmative s8x10)
+        (author :full-affirmative s8x6)
+        (author :full-affirmative s8x2)
+        (author :full-affirmative s8x)
+        (root :modal author)
+        (author :full-affirmative s9x14)
+        (author :full-affirmative s9x14)
+        (author :full-affirmative s9x14)
+        (author :full-affirmative s9x14)
+        (s9x14 :full-affirmative s9x4)
+        (s9x4 :unspecified s9x15)
+        (author :full-affirmative s9x14)
+        (author :full-affirmative s9x14)
+        (root :modal author)
+        (author :full-affirmative s10x19)
+        (author :full-affirmative s10x26)
+        (author :full-affirmative s10x15)
+        (author :full-affirmative s10x)
+        (author :full-affirmative s10x2)
+        (root :modal author)
+        (author :full-affirmative s11x31)
+        (author :full-affirmative s11x31)
+        (author :full-affirmative s11x31)
+        (author :full-affirmative s11x31)
+        (s11x31 :full-affirmative s11x6)
+        (s11x6 :unspecified s11x10)
+        (author :full-affirmative s11x31)
+        (author :full-affirmative s11x31)
+        (author :full-affirmative s11x31)
+        (author :full-affirmative s11x31)
+        (root :modal author)
+        (author :full-affirmative s12x18)
+        (author :full-affirmative s12x18)
+        (s12x18 :full-affirmative s12x)
+        (s12x :unspecified s12x17)
+        (author :full-affirmative s12x18)
+        (author :full-affirmative s12x18)
+        (author :full-affirmative s12x18)
+        (author :full-affirmative s12x18)
+        (s12x18 :full-affirmative s12x27)
+        (s12x27 :unspecified s12x2)
+        (author :full-affirmative s12x18)
+        (root :modal author)
+        (author :full-affirmative s13x14)
+        (author :full-affirmative s13x14)
+        (author :full-affirmative s13x14)
+        (author :full-affirmative s13x14)
+        (s13x14 :full-affirmative s13x10)
+        (s13x10 :unspecified s13x11)
+        (author :full-affirmative s13x14)
+        (author :full-affirmative s13x14)
+        (author :full-affirmative s13x14)
+        (author :full-affirmative s13x14)
+        (author :full-affirmative s13x14)
+        (author :full-affirmative s13x14)
+        (root :modal author)
+        (author :full-affirmative s14x15)
+        (s14x15 :full-affirmative s14x)
+        (s14x :unspecified s14x2)
+        (author :full-affirmative s14x15)
+        (root :modal author)
+        (author :full-affirmative s15x14)
+        (author :full-affirmative s15x14)
+        (author :full-affirmative s15x14)
+        (author :full-affirmative s15x14)
+        (s15x14 :full-affirmative s15x10)
+        (s15x10 :unspecified s15x11)
+        (s15x14 :full-affirmative s15x7)
+        (s15x7 :unspecified s15x10)
+        (author :full-affirmative s15x14)
+        (root :modal author)
+        (author :full-affirmative s16x6)
+        (author :neutral-affirmative s16x2)
+        (author :full-affirmative s16x)
+        (root :modal author)
+        (author :neutral-affirmative s17x4)
+        (author :full-affirmative s17x)
+        (root :modal author)
+        (s18x8 :full-affirmative s18x)
+        (s18x :unspecified s18x2)
+        (s18x8 :full-affirmative s18x)
+        (s18x :unspecified s18x7)
+        (author :full-affirmative s18x8)
+        (root :modal author)
+        (author :full-affirmative s19x16)
+        (author :full-affirmative s19x20)
+        (author :full-affirmative s19h)
+        (author :full-affirmative s19x3)
+        (author :full-affirmative s19x)
+        (author :full-affirmative s19x5)
+        (root :modal author)
+        (s21x3 :full-affirmative s21x)
+        (s21x :unspecified s21i2)
+        (author :full-affirmative s21x3)
+        (s21x3 :full-affirmative s21x2)
+        (s21x2 :unspecified s21x23)
+        (author :full-affirmative s21x3)
+        (author :full-affirmative s21x3)
+        (s21x3 :full-affirmative s21x2)
+        (s21x2 :unspecified s21x15)
+        (s21x3 :full-affirmative s21x2)
+        (s21x2 :unspecified s21x18)
+        (author :full-affirmative s21x3)
+        (s21x3 :full-affirmative s21x2)
+        (s21x2 :unspecified s21x6)
+        (s21x3 :full-affirmative s21x2)
+        (s21x2 :unspecified s21x7)
+        (root :modal author)
+        (author :full-affirmative s22i2)
+        (author :full-affirmative s22h)
+        (author :full-affirmative s22x4)
+        (author :full-affirmative s22i3)
+        (author :full-affirmative s22x2)
+        (author :full-affirmative s22h2)
+        (root :modal author)
+        (author :full-affirmative s23x7)
+        (author :full-affirmative s23x)
+        (root :modal author)
+        (author :full-affirmative s24h)
+        (author :full-affirmative s24x5)
+        (author :full-affirmative s24x16)
+        (author :full-affirmative s24h2)
+        (author :full-affirmative s24x6)
+        (author :full-affirmative s24x24)
+        (author :full-affirmative s24i2)
+        (author :full-affirmative s24x4)
+        (author :full-affirmative s24x)
+        (root :modal author)
+        (author :full-affirmative s25x)
+        (author :full-affirmative s25h)
+        (author :full-affirmative s25x15)
+        (root :modal author)
+        (author :full-affirmative s26x)
+        (author :full-affirmative s26x4)
+        (root :modal author)
+        (s27x14 :full-affirmative s27x)
+        (s27x :unspecified s27x8)
+        (s27x14 :full-affirmative s27x)
+        (s27x :unspecified s27x2)
+        (s27x14 :full-affirmative s27x)
+        (s27x :unspecified s27x7)
+        (root :modal author)
+        (author :full-affirmative s28i4)
+        (author :full-affirmative s28i4)
+        (s28i4 :full-affirmative s28x6)
+        (s28x6 :unspecified s28x15)
+        (s28i4 :full-affirmative s28x6)
+        (s28x6 :unspecified s28x13)
+        (author :full-affirmative s28i4)
+        (author :full-affirmative s28i4)
+        (author :full-negative s28i4)
+        (root :modal author)
+        (author :full-affirmative s29i2)
+        (author :full-affirmative s29i3)
+        (author :full-affirmative s29h)
+        (root :modal author)
+        (author :full-affirmative s30i2)
+        (author :neutral-affirmative s30x6)
+        (author :full-affirmative s30x4)
+        (root :modal author)
+        (author :full-affirmative s31x2)
+        (author :full-affirmative s31x2)
+        (author :full-affirmative s31x2)
+        (s31x2 :full-affirmative s31x30)
+        (s31x30 :unspecified s31x)
+        (s31x2 :full-affirmative s31x30)
+        (s31x30 :unspecified s31x5)
+        (author :full-affirmative s31x2)
+        (author :full-affirmative s31x2)
+        (author :full-affirmative s31x2)
+        (author :full-affirmative s31x2)
+        (author :full-affirmative s31x2)
+        (root :modal author)
+        (author :full-affirmative s32x16)
+        (author :full-affirmative s32x16)
+        (s32x16 :full-affirmative s32x)
+        (s32x :unspecified s32x9)
+        (author :full-affirmative s32x16)
+        (author :full-affirmative s32x16)
+        (author :full-affirmative s32x16)
+        (author :partial-affirmative s32x16)
+        (author :full-affirmative s32x16)
+        (root :modal author)
+        (s33x24 :full-affirmative s33x)
+        (s33x :unspecified s33x17)
+        (s33x24 :full-affirmative s33x)
+        (s33x :unspecified s33x14)
+        (s33x24 :full-affirmative s33x)
+        (s33x :unspecified s33x12)
+        (author :full-affirmative s33x24)
+        (author :full-affirmative s33x24)
+        (author :full-affirmative s33x24)
+        (s33x24 :full-affirmative s33x)
+        (s33x :unspecified s33x4)
+        (s33x24 :full-affirmative s33x)
+        (s33x :unspecified s33x9)
+        (s33x24 :full-affirmative s33x)
+        (s33x :unspecified s33x2)
+        (author :full-affirmative s33x24)
+        (root :modal author)
+        (author :full-affirmative s34x)
+        (author :full-affirmative s34x2)
+        (root :modal author)
+        (author :full-affirmative s35x)
+        (author :full-affirmative s35i2)
+        (author :full-affirmative s35x3))
+    :coref ((s1s :same-entity s2x2)
+        (s2x2 :same-entity s3x2)
+        (s3x2 :same-entity s4x3)
+        (s5x2 :same-entity s6x11)
+        (s5m3 :same-entity s6m2)
+        (s5c2 :same-entity s6c)
+        (s4x3 :same-entity s7x6)
+        (s4x2 :same-entity s7x13)
+        (s7c :same-entity s8c)
+        (s7x13 :same-entity s8x15)
+        (s9x14 :same-entity s10x3)
+        (s11x31 :same-entity s12x18)
+        (s12x18 :same-entity s12x15)
+        (s3i4 :same-entity s12i2)
+        (s12x15 :same-entity s13x14)
+        (s12i2 :same-entity s13i4)
+        (s13x14 :same-entity s14x15)
+        (s14x15 :same-entity s15x14)
+        (s7x5 :same-entity s16x11)
+        (s16o3 :same-entity s17o)
+        (s16o2 :same-entity s17o2)
+        (s18x8 :same-entity s19x14)
+        (s7x6 :same-entity s20x11)
+        (s21x3 :same-entity s22x27)
+        (s21c :same-entity s23c)
+        (s24x2 :same-entity s25x13)
+        (s3m :same-entity s25p)
+        (s25p :same-entity s26m)
+        (s25x13 :same-entity s27x14)
+        (s24x13 :same-entity s27x10)
+        (s17i2 :same-entity s28i4)
+        (s8c :same-entity s28c)
+        (s27x14 :same-entity s29x8)
+        (s1s :same-entity s30x13)
+        (s24x20 :same-entity s30x11)
+        (s28x12 :same-entity s30x10)
+        (s3i8 :same-entity s31i3)
+        (s28c :same-entity s31c)
+        (s31x2 :same-entity s32x16)
+        (s30x10 :same-entity s32x4)
+        (s31c :same-entity s32c)
+        (s32x12 :same-entity s33x24)
+        (s32x4 :same-entity s34x11)
+        (s33x3 :same-entity s34x8)
+        (s1s :same-entity s35i3)
+        (s4x2 :same-entity s35x6)
+        (s26m :same-entity s35m)))
+
+### Differences between run 1 and the gold
+
+Sentence 1 (天桥 骄子 第十一季 是 一个 有关 时装 设计 的 实境 竞赛 节目 ， 在 2013 年 1 月 24 日 由 美国 首播)
+  the gold has, you do not: 首播-01 :ARG0 show; 首播-01 :place country; 竞赛-01 :aspect performance; 设计-01 :aspect performance
+  you have, the gold does not: and; and :op1 identity-91; 竞赛-01 :aspect state; 设计-01 :aspect state; and :op2 首播-01; 首播-01 :ARG0 country; 首播-01 :ARG1 show
+Sentence 2 (本季 有别于 以往 各季 ， 本季 为 团体 赛季 ， 所有 挑战赛 都 会 以 队制 形式 进行)
+  the gold has, you do not: 各季 :temporal 以往; and :op3 进行-04; 进行-04; 进行-04 :ARG0 挑战赛; 进行-04 :manner 形式; 进行-04 :mod 都; 进行-04 :aspect performance
+  you have, the gold does not: 各季 :mod 以往; identity-91 :aspect state; and :op3 进行-01; 进行-01; 进行-01 :ARG0 挑战赛; 进行-01 :manner 形式; 进行-01 :mod 都; 进行-01 :aspect state
+Sentence 3 (本季 的 主持人 同样 为 超级 名模 海蒂·克隆 ， 她 会 联同 美丽 佳人 杂志 时尚 专栏 总监 担任 常座 评审 ， 而 由 本季 起 设计师 会 取)
+  the gold has, you do not: identity-91 :ARG2 individual-person; name :op3 "杂志"; 担任-01 :aspect performance; 取代-01 :ARG0 设计师; 取代-01 :ARG1 person; 取代-01 :ARG2 位置; identity-91 :ARG1 位置; identity-91 :ARG2 评审; identity-91; identity-91 :ARG1 individual-person; 指导-02 :ARG0 顾问; 指导-02; 指导-02 :ARG1 设计师; 设计师 ... (1 more)
+  you have, the gold does not: identity-91 :ARG2 person; identity-91 :ARG1 person; individual-person :refer-person 3rd; individual-person :refer-number singular; 担任-01 :aspect state; 取代-01 :ARG1 individual-person; 取代-01 :ARG2 设计师; 取代-01 :place 位置; 位置 :place 评审; 取代-01 :range 起; 起; 起 :op1 本季; individual-person; 顾问 :mod 指导 ... (2 more)
+Sentence 4 (本季 有 16 位 设计师 争取 冠军 的 头衔)
+  the gold has, you do not: 争取-01 :ARG2 头衔; 争取-01 :temporal 本季
+  you have, the gold does not: exist-91; exist-91 :ARG1 本季; exist-91 :ARG2 设计师; 争取-01 :ARG1 头衔; exist-91 :aspect state
+Sentence 5 (而 冠军 设计师 可 得到 美丽佳人 的 杂志 内页 特别 专访 、 一辆 2013年 型 Lexus GS 汽车 、 由 惠普公司 提供 价值 五万美元 的 )
+  the gold has, you do not: and :op1 得到-01; 专访-01 :mod 内页; 内页 :part 杂志; 杂志; name :op3 "汽车"; 型 :temporal date-entity; date-entity; date-entity :year 2013; and; monetary-quantity :unit 美元; 美元; monetary-quantity :quant 50000; 50000; monetary-quantity :unit 美元 ... (5 more)
+  you have, the gold does not: 专访-01 :place 内页; 型 :mod 2013年; 2013年; monetary-quantity :quant 5; monetary-quantity :unit 万美元; 万美元; monetary-quantity :quant 10; monetary-quantity :unit 万美元; 万美元; and :op5 获得-01; identity-91 :ARG2 销售-01; 销售-01 :ARG0 设计师
+Sentence 6 (而 联同 冠军 设计师 胜出 的 模特儿 并会 得到 刊登 美丽佳人 的 机会 ， 以及 由 欧莱雅 提供 的 二万五千美元)
+  the gold has, you do not: 刊登-01 :ARG0 magazine; 25000
+  you have, the gold does not: 刊登-01 :ARG1 magazine; identity-91 :aspect state
+Sentence 7 (16位 设计师 来到 纽约 ， 并 被 告知 本季 为 团体 赛季 ， 而 节目组 并 事先 为 设计师 分为 两队)
+  the gold has, you do not: and; and :op1 来到-01; and :op2 告知-01; 告知-01 :ARG1 设计师; 告知-01 :ARG2 identity-91; 赛季 :manner 团体; and :op3 分-01; 分-01 :mod 并; 并
+  you have, the gold does not: consecutive; consecutive :op1 来到-01; consecutive :op2 告知-01; 告知-01 :ARG2 设计师; 告知-01 :ARG1 identity-91; 赛季 :mod 团体; identity-91 :aspect state; consecutive :op3 分-01
+Sentence 8 (本次 挑战 每位 设计师 须 以 纽约 为 灵感 ， 设计 一款 能够 代表 自己 设计 风格 的 时装)
+  the gold has, you do not: 设计-01 :manner 风格; 设计-01; 设计-01 :ARG0 设计师; 设计-01 :aspect performance
+  you have, the gold does not: 风格 :mod 设计; 设计; 风格 :possessor 设计师; 须-01 :place 挑战; 挑战; 挑战 :mod 本次; 本次
+Sentence 9 (每队 设计师 会 有 1000 美元 的 预算 和 一天 的 时间 完成 作品 ， 而 优胜者 会 获得 下一场 挑战 的 淘汰 豁免权)
+  the gold has, you do not: 每队 :part 设计师; have-91 :ARG1 and; 获得-01 :ARG0 优胜者; 优胜者; 淘汰-01 :ARG1 优胜者; 淘汰-01 :aspect process; 豁免-01 :aspect process
+  you have, the gold does not: 设计师 :part 每队; have-91 :ARG2 and; 获得-01 :ARG0 者; 者; 者 :mod 优胜; 优胜; 淘汰-01 :aspect performance; 豁免-01 :aspect performance
+Sentence 10 (每队 设计师 须 为 由 知名 演员 苏珊·莎朗顿 创办 的 乒乓 社交 俱乐部 设计 5款 工作 制服 ， 当中 包含 男 、 女 侍应 服 和 球童 服 ，)
+  the gold has, you do not: 设计师 :part 队; 队; 队 :mod 每; 每; and :op1 侍应服; 侍应服; 侍应服 :mod 男; and :op2 侍应服; 侍应服; 侍应服 :mod 女; and :op3 球童服; 球童服; 演员 :mod 知名; 知名 ... (5 more)
+  you have, the gold does not: 设计师 :part 每队; 每队; 俱乐部 :mod 乒乓; 俱乐部 :mod 社交; 知名-01 :ARG0 演员; 知名-01; 知名-01 :aspect state; identity-91 :aspect state; and :op2 包含-01; and :op1 服; 服; 服 :mod 侍应; 侍应; 服 :mod and ... (8 more)
+Sentence 11 (每队 设计师 会 有 500 美元 的 预算 和 一天 的 时间 完成 作品 ， 而 优胜者 不仅 会 获得 下一场 挑战 的 淘汰 豁免权 ， 其 优胜 设计)
+  the gold has, you do not: have-91 :ARG1 and; 获得-01 :ARG0 优胜者; 优胜者; 淘汰-01 :ARG0 优胜者; 淘汰-01 :aspect process; 豁免-01 :aspect process; 作为-02 :ARG0 设计-01; 设计-01; 设计-01 :ARG0 优胜者; 设计-01 :mod 优胜; 设计-01 :aspect performance; 制服 :possessor company; company; company :name name ... (2 more)
+  you have, the gold does not: have-91 :ARG2 and; 获得-01 :ARG0 者; 者; 者 :mod 优胜; 淘汰-01 :aspect performance; 豁免-01 :aspect performance; 获得-01 :mod 不仅; 不仅; 作为-02 :ARG0 设计; 设计; 设计 :mod 优胜; 优胜; 设计 :possessor 者; 制服 :possessor organization ... (2 more)
+Sentence 12 (两队 设计师 须 为 海蒂 · 克隆 设计 两款 用作 宣传 其 香水品牌 「 Surprise 」 的 礼服 ， 而 每队 设计师 须 设计 4 款 用作 拍)
+  the gold has, you do not: 用作-01 :ARG1 礼服; 用作-01 :ARG2 宣传-01; 宣传-01 :ARG1 company; company; company :name name; identity-91 :ARG1 company; identity-91; identity-91 :ARG2 品牌; name :op1 surprise; surprise; 品牌 :topic 香水; 品牌 :possessor individual-person; 宣传-01 :aspect process; 用作-01 :aspect state ... (19 more)
+  you have, the gold does not: 用作-01 :ARG0 礼服; 用作-01 :ARG1 宣传-01; 宣传-01 :ARG1 品牌; 品牌 :mod 香水; 品牌 :possessor person; person; person :name name; 宣传-01 :aspect performance; 用作-01 :aspect performance; 设计-01 :affectee person; 设计师 :part 每队; 用作-01 :ARG0 礼服; 用作-01 :ARG1 拍摄-01; 拍摄-01 :ARG1 电视广告 ... (10 more)
+Sentence 13 (每队 设计师 会 有 1200 美元 的 预算 和 一天 的 时间 完成 作品 ， 而 优胜 的 两位 设计师 不仅 会 获得 下一场 挑战 的 淘汰 豁免权 )
+  the gold has, you do not: have-91 :ARG1 and; 获得-01 :ARG0 优胜者; 优胜者; 优胜者 :unit 位; 优胜者 :quant 2; 淘汰-01 :aspect process; 豁免-01 :aspect process; and :op3 and; and :op1 穿-01; 穿-01 :ARG0 individual-person; individual-person; individual-person :name name; 穿-01 :ARG1 设计-01; 设计-01 ... (16 more)
+  you have, the gold does not: have-91 :ARG2 and; 获得-01 :ARG0 设计师; 设计师; 设计师 :mod 优胜; 设计师 :quant 2; 设计师 :unit 位; 淘汰-01 :aspect performance; 豁免-01 :aspect performance; and :op3 穿-01; 穿-01 :ARG0 person; person; person :name name; 穿-01 :ARG1 设计; 设计 ... (12 more)
+Sentence 14 (每队 设计师 须 以 花 和 五金 素材 作为 本次 挑战 的 材料 ， 设计 一个 包含 6 款 设计 的 系列)
+  the gold has, you do not: 作为-01 :ARG1 and; and :op2 素材; 素材 :material 五金; 材料 :place 挑战; 作为-01 :aspect state
+  you have, the gold does not: 作为-01 :ARG1 素材; 素材 :mod and; and :op2 五金; 材料 :possessor 挑战; 作为-01 :aspect performance; 须-01 :aspect state
+Sentence 15 (每队 设计师 会 有 2500 美元 的 预算 和 两天 的 时间 完成 作品 ， 而 优胜者 会 获得 下一场 挑战 的 淘汰 豁免权)
+  the gold has, you do not: have-91 :ARG1 and; 获得-01 :ARG0 优胜者; 优胜者; 淘汰-01 :ARG1 优胜者; 淘汰-01 :aspect process; 豁免-01 :aspect process
+  you have, the gold does not: have-91 :ARG2 and; 获得-01 :ARG0 者; 者; 者 :mod 优胜; 优胜; 淘汰-01 :aspect performance; 豁免-01 :aspect performance
+Sentence 16 (鉴于 两队 人数 不均 的 关系 ， 本次 挑战 梦之队 的 设计师 可 选择 保持真我队 的 两名 队员 加入 梦之队 ， 结果 梦之队 选择 了 Layan)
+  the gold has, you do not: 设计师 :part organization; 选择-01 :ARG1 队员; 选择-01 :reason have-mod-91; have-mod-91; have-mod-91 :ARG0 人数; 人数 :part 队; have-mod-91 :ARG2 不均; 不均; and :op1 individual-person; individual-person; individual-person :name name; and :op2 individual-person; individual-person; individual-person :name name ... (2 more)
+  you have, the gold does not: 设计师 :possessor organization; 选择-01 :ARG1 加入-01; 选择-01 :reason 不均-00; 不均-00; 不均-00 :ARG1 人数; 人数 :possessor 队; 不均-00 :aspect state; organization; organization :name name; name :op1 "梦之队"; and :op1 person; person; person :name name; and :op2 person ... (3 more)
+Sentence 17 (而 同样 保持真我队 并 可 选择 梦之队 的 一名 队员 加入 保持真我队 ， 结果 他们 选择 了 Michelle)
+  the gold has, you do not: 选择-01 :ARG1 队员; 队员 :part organization; consecutive :ARG2 选择-01; 选择-01 :ARG0 organization; 选择-01 :ARG1 individaul-person; individaul-person; individaul-person :name name; 选择-01 :mod 结果; 结果
+  you have, the gold does not: 选择-01 :ARG1 加入-01; organization :part 队员; 加入-01 :aspect performance; consecutive :op2 选择-01; 选择-01 :ARG0 individual-person; individual-person; individual-person :refer-person 3rd; individual-person :refer-number plural; 选择-01 :ARG1 person; person; person :name name
+Sentence 18 (剩下 的 十强 设计师 在 重新 选择 其 拍档 后 ， 每队 设计师 须 以 胶带 作为 本次 挑战 的 材料 设计 一款 毕业 晚会 礼裙)
+  the gold has, you do not: 材料 :place 挑战; 礼裙 :topic 晚会; 作为-01 :aspect state; 设计师; 设计师 :mod 剩下; 剩下; 拍档 :mod 设计师
+  you have, the gold does not: 剩下-01 :ARG0 设计师; 剩下-01; 剩下-01 :aspect state; 材料 :possessor 挑战; 礼裙 :mod 晚会; 作为-01 :aspect performance; 拍档 :possessor 设计师; 须-01 :aspect state
+Sentence 19 (本次 挑战 设计师 会 有 不足 一天 的 时间 完成 作品 ， 而 晚上 更 会 前往 某学校 的 毕业 晚会 向 高中生 展示 其 设计 ， 而 高中生 并)
+  the gold has, you do not: 晚会 :topic 毕业; 晚会 :place 学校; 展示-01 :ARG1 设计-01; 设计-01; 设计-01 :ARG0 设计师; 展示-01 :ARG2 高中生; 投选-00 :ARG1 设计-01; 设计-01; 设计-01 :ARG0 设计师; 心爱-01 :ARG1 设计-01; 投选-00 :manner 投票-01; 投票-01 :ARG0 高中生
+  you have, the gold does not: 完成-01 :ARG0 设计师; 晚会 :mod 毕业; 晚会 :possessor 学校; 前往-01 :temporal 晚上; 晚上; 展示-01 :ARG0 设计师; 展示-01 :ARG1 设计; 设计; 设计 :possessor 设计师; 展示-01 :recipient 高中生; 投选-00 :ARG1 设计; 设计; 心爱-01 :ARG1 设计; 心爱-01 :aspect state ... (4 more)
+Sentence 20 (而 本次 挑战 的 优胜者 会 获得 本季 最后 一个 下一场 挑战 的 淘汰 豁免权)
+  the gold has, you do not: and; and :op1 获得-01; 获得-01 :ARG0 优胜者; 优胜者; 优胜者 :place 挑战; 淘汰-01 :aspect process; 豁免-01 :ARG2 挑战; ordinal-entity :quant 1; 豁免-01 :aspect process; 获得-01 :aspect state; 获得-01 :modal-strength full-affirmative
+  you have, the gold does not: 获得-01 :ARG0 者; 者; 者 :mod 优胜; 优胜; 者 :place 挑战; 淘汰-01 :place 挑战; ordinal-entity :value 1; 淘汰-01 :aspect performance; 豁免-01 :aspect performance; 获得-01 :aspect performance
+Sentence 21 (设计师 须 以 两人 一队 ， 每队 设计师 须 以 所罗门·R·古根汉美术馆 为 灵感 ， 运用 惠普公司 提供 的 布料 设计 软件 设计 花纹 布料 ， )
+  the gold has, you do not: and :op1 须-01; 须-01 :ARG1 implicit-predicate; implicit-predicate; implicit-predicate :ARG0 人; implicit-predicate :ARG2 队; implicit-predicate :aspect state; and :op2 须-01; 须-01 :ARG1 and; and; and :op1 为-01; 为-01; 为-01 :ARG0 museum; museum; museum :name name ... (13 more)
+  you have, the gold does not: consecutive; consecutive :op1 须-01; 须-01 :ARG1 分-01; 分-01; 分-01 :ARG1 设计师; 分-01 :ARG2 队; 队 :mod 人; 分-01 :aspect performance; consecutive :op2 须-01; 须-01 :ARG0 设计师; 设计师; 设计师 :part 每队; 每队; 须-01 :ARG1 为-02 ... (13 more)
+Sentence 22 (每队 设计师 并会 有 200 美元 的 预算 购买 其他 布料 和 两天 的 时间 完成 作品)
+  the gold has, you do not: and :op1 have-91; have-91 :ARG2 预算; have-91 :purpose 购买-01; and :op2 have-91; have-91; have-91 :ARG1 设计师; have-91 :ARG2 时间; have-91 :aspect state
+  you have, the gold does not: have-91 :ARG2 and; and :op1 预算; 预算 :purpose 购买-01; and :op2 时间
+Sentence 23 (而 优胜者 会 获得 一部 笔记本 计算机 以及 由 惠普公司 提供 的 一 万美元)
+  the gold has, you do not: 获得-01 :ARG0 优胜者; 优胜者; monetary-quantity :value 10000; monetary-quantity :unit 美元; 美元
+  you have, the gold does not: 获得-01 :ARG0 者; 者; 者 :mod 优胜; 优胜; monetary-quantity :quant 1; monetary-quantity :unit 万美元; 万美元
+Sentence 24 (剩下 的 五强 设计师 被 告知 由 本次 挑战 起 所有 挑战 不会 以 队制 形式 进行 ， 但 鉴于 本季 为 团体 赛季 ， 设计师 在 其后 的 挑战)
+  the gold has, you do not: 告知-01 :ARG1 and; and :op1 进行-04; 进行-04; 进行-04 :ARG0 挑战; have-manner-91 :ARG1 进行-04; have-manner-91; have-manner-91 :ARG2 队制; have-manner-91 :polarity -; have-manner-91 :aspect state; 进行-04 :range 起; 进行-04 :aspect performance; and :op2 协助-02; 助手 :topic 缝纫; have-reason-91 :ARG1 协助-02 ... (7 more)
+  you have, the gold does not: but-91; but-91 :ARG1 告知-01; 告知-01 :ARG1 进行-01; 进行-01; 进行-01 :ARG0 挑战; 进行-01 :manner 形式; 形式; 形式 :mod 队制; 进行-01 :range 起; 进行-01 :polarity -; 进行-01 :aspect state; but-91 :ARG2 and; and :op1 协助-02; 助手 :mod 缝纫 ... (6 more)
+Sentence 25 (本次 挑战 设计师 要 为 美丽佳人 设计 一套 杂志 封面 时装 ， 而 每位 设计师 会 有 250 美元 的 预算 及 一天 的 时间 完成 作品)
+  the gold has, you do not: 封面 :part 杂志; 设计-01 :affectee publication; publication; publication :name name; 预算 :mod monetary-quantity; 时间 :mod temporal-quantity
+  you have, the gold does not: 封面 :mod 杂志; 设计-01 :affectee magazine; magazine; magazine :name name; identity-91 :ARG1 预算; identity-91; identity-91 :ARG2 monetary-quantity; identity-91 :aspect state; identity-91 :ARG1 时间; identity-91; identity-91 :ARG2 temporal-quantity; identity-91 :aspect state
+Sentence 26 (而 优胜 设计 会 由 乔丹娜·布鲁斯特 穿着 并 刊载 在 2013 年 5 月 号 美丽佳人 美国版 的 封面 上)
+  the gold has, you do not: 穿-01 :ARG0 individual-person; individual-person; individual-person :name name; 封面 :part magazine; name :op2 "美国版"; magazine :time date-entity; 刊载-01 :ARG1 穿-01
+  you have, the gold does not: 穿-01 :ARG0 person; person; person :name name; 版 :part 封面; 版; 版 :mod 美国; 美国; magazine :part 版; magazine :mod 号; 号; 号 :mod date-entity; 刊载-01 :ARG1 设计
+Sentence 27 (设计师 须 分别 联同 其 缝纫 助手 前往 欧洲 的 时尚之都 ： 伦敦 、 巴黎 、 柏林 以及 巴塞罗那 汲取 灵感 设计 一款 高级 定制 时装)
+  the gold has, you do not: include-91 :ARG1 时尚之都; include-91; include-91 :ARG2 and; 助手 :topic 缝纫; implicit-predicate :ARG1 助手; implicit-predicate; implicit-predicate :ARG0 设计师; 前往-01 :purpose and; and; and :op1 汲取-01; and :op2 设计-01; 时装 :manner 定制; 定制; 时装 :mod 高级 ... (1 more)
+  you have, the gold does not: 助手 :mod 缝纫; 助手 :possessor 设计师; identity-91 :ARG1 时尚之都; identity-91; identity-91 :ARG2 and; identity-91 :aspect state; 前往-01 :mod 分别; 分别; 前往-01 :purpose 汲取-01; 汲取-01 :purpose 设计-01; 时装 :mod 高级定制; 高级定制; 须-01 :aspect state
+Sentence 28 (而 本次 挑战 同样 是 在 上场 挑战中 险 被 淘汰 的 Michelle 运用 评审们 给予 其 第 2 次 机会 的 生死战 ， 而 她 却 须 留在 )
+  the gold has, you do not: identity-91; identity-91 :ARG1 挑战; identity-91 :ARG2 生死战; 生死战; identity-91 :ARG1 生死战; identity-91; identity-91 :ARG2 and; 运用-01 :ARG0 individual-person; individual-person; individual-person :name name; 淘汰-01 :ARG1 individual-person; 运用-01 :ARG1 机会; 给予-01 :ARG2 individual-person; 须-01 :ARG0 individual-person ... (6 more)
+  you have, the gold does not: 运用-01 :ARG0 person; person; person :name name; 淘汰-01 :ARG1 person; 淘汰-01 :place 挑战; 挑战 :mod 上场; 上场; 运用-01 :ARG1 战; 战; 战 :mod 生死; 生死; 给予-01 :ARG1 战; 给予-01 :ARG2 person; 给予-01 :aspect performance ... (8 more)
+Sentence 29 (而 每位 设计师 会 有 1000 美元 的 预算 及 两天 的 时间 完成 作品)
+  the gold has, you do not: have-91 :ARG0 设计师; have-91 :ARG1 and
+  you have, the gold does not: and :op1 have-91; have-91 :ARG1 设计师; have-91 :ARG2 and; and
+Sentence 30 (本次 挑战 同样 是 本季 最后 一场 挑战 ， 评审们 并 会 在 本次 挑战 中 选出 能够 晋身 时装周 的 设计师)
+  the gold has, you do not: 设计师 :ARG1 晋身-00
+  you have, the gold does not: 晋身-00 :ARG0 设计师
+Sentence 31 (剩下 的 四强 设计师 须 在 四个月内 运用 一万美元 的 预算 设计 一个 包含 12 款 设计 的 秋装 系列 ， 而 工作 期间 提姆·冈恩 并 会 亲)
+  the gold has, you do not: monetary-quantity :unit 美元; 美元; monetary-quantity :quant 10000; 系列 :topic 秋装; 设计-01 :range 内; and :op2 拜访-01; 拜访-01 :manner 亲自; 拜访-01 :temporal 期间; 期间 :op1 工作-01; 工作-01; 工作-01 :ARG0 设计师; and :op3 指导-01; 指导-01 :temporal 期间; 指导-01 :manner 亲自 ... (2 more)
+  you have, the gold does not: monetary-quantity :quant 1; monetary-quantity :unit 万美元; 万美元; 系列 :mod 秋装; 须-01 :temporal 内; 须-01 :aspect state; and :op2 and; and; and :op1 拜访-01; 设计师; 设计师 :mod 四强; 四强; 拜访-01 :mod 亲自; and :op2 指导-01 ... (7 more)
+Sentence 32 (但 鉴于 只有 3 人 晋身 时装周 关系 ， 四强 设计师 于 回到 纽约 后 须 向 评审们 展示 其 系列 当中 的 3 款 设计 ， 并 由 评审们 选)
+  the gold has, you do not: 须-01 :ARG2 展示-00; 展示-00; 展示-00 :ARG0 设计师; 展示-00 :ARG1 设计-01; 设计-01; 设计-01 :ARG0 设计师; 设计-01 :quant 3; 设计-01 :unit 款; include-91 :ARG1 设计-01; include-91; include-91 :ARG2 系列; include-91 :aspect state; 设计-01 :aspect performance; 展示-00 :ARG2 评审 ... (7 more)
+  you have, the gold does not: but-91; but-91 :ARG2 and; 须-01 :ARG1 展示-01; 展示-01; 展示-01 :ARG0 设计师; 展示-01 :ARG1 设计; 设计; 设计 :quant 3; 设计 :unit 款; 系列 :part 设计; 展示-01 :recipient 评审; 展示-01 :aspect performance; 须-01 :reason 晋身-00; 晋身-00 :mod 只有 ... (1 more)
+Sentence 33 (三强 设计师 须 运用 剩下 的 时间 继续 完成 最后 时装周 系列 的 准备 工作 ， 为 模特儿 试衣 ， 与 造型师 讨论 发型 和 化妆 的 设计 ，)
+  the gold has, you do not: 须-01 :ARG1 and; and :op1 运用-01; 时间 :mod 剩下; 剩下; include-91 :ARG1 工作; include-91; include-91 :ARG2 and; and; and :op1 试-01; 试-01; 试-01 :ARG0 模特儿; 试-01 :ARG1 衣; 衣; 试-01 :aspect performance ... (21 more)
+  you have, the gold does not: 须-01 :ARG1 consecutive; consecutive; consecutive :op1 运用-01; 剩下-01 :ARG0 时间; 剩下-01; 剩下-01 :aspect state; 工作 :mod 准备; 准备; 工作 :mod 系列; 系列 :mod 时装周; 系列 :mod 最后; 完成-01 :mod 继续; 继续; consecutive :op2 试衣-01 ... (12 more)
+Sentence 34 (最后 ， 评审们 会 透过 点出 其 系列 的 优缺点 ， 并 选出 本季 的 冠军)
+  the gold has, you do not: 冠军 :mod 本季; 点出-01 :purpose 选出-01; 点出-01 :ARG1 and; and; and :op1 优点; 优点; and :op2 缺点; 缺点; and :part 系列; 系列 :mod 其; 其; 选出-01 :temporal 最后
+  you have, the gold does not: consecutive; consecutive :op1 点出-01; 点出-01 :ARG1 优缺点; 优缺点; 系列 :part 优缺点; 系列 :possessor 评审; 点出-01 :mod 最后; consecutive :op2 选出-01; 冠军 :possessor 本季
+Sentence 35 (本集 为 第十一季 回顾 ， 所有 第十一季 的 设计师 会 联同 美丽佳人 高级 时尚 编辑 一同 回顾 本季 往事)
+  the gold has, you do not: identity-91 :ARG1 本集; 本集; 回顾-01 :ARG1 implicit-argument; implicit-argument; implicit-argument :ord ordinal-entity; 设计师 :part implicit-argument; 回顾-01 :manner 一同; 编辑 :topic 时尚
+  you have, the gold does not: identity-91 :ARG1 集; 集; 集 :mod 本; 本; 回顾-01 :ARG1 show; show; show :name name; name :op1 "天桥"; name :op2 "骄子"; show :ord ordinal-entity; show :part 设计师; 编辑 :mod 时尚; name; 回顾-01 :mod 一同
+Document-level relations (a node is written concept(sentence))
+  the gold has, you do not: (document-creation-time :overlap identity-91(s1)); (document-creation-time :before 有别-01(s2)); (有别-01(s2) :overlap identity-91(s2)); (identity-91(s2) :overlap 进行-04(s2)); (author :full-affirmative 进行-04(s2)); (担任-01(s3) :overlap 取代-01(s3)); (取代-01(s3) :overlap identity-91(s3)); (author :full-affirmative 指导-02(s3)); (document-creation-time :before 争取-01(s4)); (得到-01(s5) :overlap 提供-01(s5)); (得到-01(s5) :overlap 价值-01(s5)); (得到-01(s5) :overlap 提供-01(s5)); (获得-01(s5) :overlap 销售-01(s5)); (销售-01(s5) :before 设计-01(s5)); (author :neutral-affirmative 得到-01(s5)); (author :neutral-affirmative 获得-01(s5)); (得到-01(s6) :overlap 刊登-01(s6)); (得到-01(s6) :overlap 提供-01(s6)); (设计师(s5) :same-entity 设计师(s6)); (来到-01(s7) :overlap 告知-01(s7)); (告知-01(s7) :before 分-01(s7)); (须-01(s8) :overlap 为-02(s8)); (为-02(s8) :overlap 设计-01(s8)); (设计-01(s8) :overlap 代表-01(s8)); (代表-01(s8) :overlap 设计-01(s8)); (author :full-affirmative 设计-01(s8)); (city(s7) :same-entity city(s8)); (设计师(s7) :same-entity 设计师(s8)) ... (254 more)
+  you have, the gold does not: (document-creation-time :before 首播-01(s1)); (document-creation-time :before 进行-01(s2)); (author :full-affirmative identity-91(s2)); (author :full-affirmative 进行-01(s2)); (identity-91(s3) :overlap 取代-01(s3)); (identity-91(s3) :overlap identity-91(s3)); (document-creation-time :before exist-91(s4)); (exist-91(s4) :overlap 争取-01(s4)); (author :full-affirmative exist-91(s4)); (设计师(s3) :same-entity 设计师(s4)); (author :full-affirmative 得到-01(s5)); (author :full-affirmative 获得-01(s5)); (magazine(s3) :same-entity magazine(s5)); (得到-01(s6) :overlap 胜出-01(s6)); (author :full-affirmative identity-91(s6)); (来到-01(s7) :after 告知-01(s7)); (告知-01(s7) :after 分-01(s7)); (author :full-affirmative identity-91(s7)); (须-01(s8) :overlap 设计-01(s8)); (have-91(s9) :overlap 获得-01(s9)); (author :full-affirmative have-91(s9)); (author :full-affirmative identity-91(s9)); (author :full-affirmative identity-91(s9)); (author :full-affirmative 完成-01(s9)); (author :full-affirmative 获得-01(s9)); (author :full-affirmative 豁免-01(s9)); (author :full-affirmative 淘汰-01(s9)); (须-01(s10) :overlap 包含-01(s10)) ... (148 more)
+
+### Differences between run 2 and the gold
+
+Sentence 1 (天桥 骄子 第十一季 是 一个 有关 时装 设计 的 实境 竞赛 节目 ， 在 2013 年 1 月 24 日 由 美国 首播)
+  the gold has, you do not: 首播-01 :ARG0 show; 首播-01 :place country; 节目 :mod 竞赛-01; 竞赛-01; 竞赛-01 :aspect performance; 节目 :mod 实境
+  you have, the gold does not: and; and :op1 identity-91; 节目 :mod 竞赛; 竞赛; 竞赛 :mod 实境; and :op2 首播-01; 首播-01 :ARG0 country; 首播-01 :ARG1 show
+Sentence 2 (本季 有别于 以往 各季 ， 本季 为 团体 赛季 ， 所有 挑战赛 都 会 以 队制 形式 进行)
+  the gold has, you do not: 有别-01 :ARG0 本季; 本季; 有别-01 :ARG1 各季; 各季; 各季 :temporal 以往; identity-91 :ARG1 本季; and :op3 进行-04; 进行-04; 进行-04 :ARG0 挑战赛; 进行-04 :manner 形式; 进行-04 :mod 都; 都; 进行-04 :aspect performance
+  you have, the gold does not: 有别-01 :ARG0 季; 季; 季 :mod 本; 本; 有别-01 :other-role 季; 季; 季 :mod 以往; 季 :mod 各; 各; identity-91 :ARG1 季; identity-91 :aspect state; and :op3 进行-01; 进行-01; 进行-01 :ARG0 挑战赛 ... (2 more)
+Sentence 3 (本季 的 主持人 同样 为 超级 名模 海蒂·克隆 ， 她 会 联同 美丽 佳人 杂志 时尚 专栏 总监 担任 常座 评审 ， 而 由 本季 起 设计师 会 取)
+  the gold has, you do not: 主持人 :mod 本季; 本季; name :op1 "美丽"; name :op2 "佳人"; name :op3 "杂志"; 担任-01 :aspect performance; and :op3 取代-01; 取代-01 :ARG1 person; person; person :name name; 取代-01 :ARG2 位置; identity-91 :ARG1 位置; identity-91 :ARG2 评审; and :op4 identity-91 ... (8 more)
+  you have, the gold does not: 主持人 :place 季; 季; 季 :mod 本; 本; individual-person :refer-person 3rd; individual-person :refer-number singular; name :op1 "美丽佳人"; have-org-role-91 :aspect state; 担任-01 :aspect state; and :op3 contrast-91; contrast-91; contrast-91 :ARG1 取代-01; 设计师 :refer-number plural; 取代-01 :ARG1 individual-person ... (13 more)
+Sentence 4 (本季 有 16 位 设计师 争取 冠军 的 头衔)
+  the gold has, you do not: 争取-01 :ARG2 头衔; 争取-01 :temporal 本季; 本季
+  you have, the gold does not: exist-91; exist-91 :ARG1 季; 季; 季 :mod 本; 本; exist-91 :ARG2 设计师; 争取-01 :ARG1 头衔; exist-91 :aspect state
+Sentence 5 (而 冠军 设计师 可 得到 美丽佳人 的 杂志 内页 特别 专访 、 一辆 2013年 型 Lexus GS 汽车 、 由 惠普公司 提供 价值 五万美元 的 )
+  the gold has, you do not: and :op1 得到-01; 专访-01 :mod 内页; 内页 :part 杂志; name :op3 "汽车"; 型 :temporal date-entity; and; monetary-quantity :unit 美元; 美元; monetary-quantity :quant 50000; 50000; monetary-quantity :unit 美元; 美元; monetary-quantity :quant 100000; 100000 ... (7 more)
+  you have, the gold does not: 专访-01 :place 内页; 内页 :mod 杂志; 型 :mod date-entity; monetary-quantity :quant 5; monetary-quantity :unit 万美元; 万美元; monetary-quantity :quant 10; monetary-quantity :unit 万美元; 万美元; and :op5 机会; identity-91 :ARG2 销售-01; 销售-01 :ARG0 设计师; 销售-01 :aspect habitual
+Sentence 6 (而 联同 冠军 设计师 胜出 的 模特儿 并会 得到 刊登 美丽佳人 的 机会 ， 以及 由 欧莱雅 提供 的 二万五千美元)
+  the gold has, you do not: 刊登-01 :ARG0 magazine; monetary-quantity :quant 25000; 25000; monetary-quantity :unit 美元; 美元
+  you have, the gold does not: and :op1 得到-01; and; 刊登-01 :ARG2 magazine; identity-91 :aspect state; monetary-quantity :quant 2.5; monetary-quantity :unit 万美元; 万美元
+Sentence 7 (16位 设计师 来到 纽约 ， 并 被 告知 本季 为 团体 赛季 ， 而 节目组 并 事先 为 设计师 分为 两队)
+  the gold has, you do not: and :op1 来到-01; and :op2 告知-01; 告知-01 :ARG1 设计师; 告知-01 :ARG2 identity-91; identity-91 :ARG1 本季; 本季; 赛季 :manner 团体; and :op3 分-01; 分-01 :mod 并; 并
+  you have, the gold does not: and :op1 consecutive; consecutive; consecutive :op1 来到-01; consecutive :op2 告知-01; 告知-01 :ARG1 identity-91; identity-91 :ARG1 季; 季; 季 :mod 本; 本; 赛季 :mod 团体; identity-91 :aspect state; 告知-01 :ARG2 设计师; and :op2 分-01
+Sentence 8 (本次 挑战 每位 设计师 须 以 纽约 为 灵感 ， 设计 一款 能够 代表 自己 设计 风格 的 时装)
+  the gold has, you do not: 设计-01 :manner 风格; 设计-01; 设计-01 :ARG0 设计师; 设计-01 :aspect performance
+  you have, the gold does not: 风格 :mod 设计; 设计; 风格 :possessor 设计师; 设计-01 :place 挑战; 挑战; 挑战 :mod 本次; 本次
+Sentence 9 (每队 设计师 会 有 1000 美元 的 预算 和 一天 的 时间 完成 作品 ， 而 优胜者 会 获得 下一场 挑战 的 淘汰 豁免权)
+  the gold has, you do not: 每队 :part 设计师; have-91 :ARG1 and; 淘汰-01 :ARG1 优胜者; 淘汰-01 :aspect process; 豁免-01 :aspect process
+  you have, the gold does not: 设计师 :part 每队; have-91 :ARG2 and; 淘汰-01 :aspect performance; 豁免-01 :aspect state
+Sentence 10 (每队 设计师 须 为 由 知名 演员 苏珊·莎朗顿 创办 的 乒乓 社交 俱乐部 设计 5款 工作 制服 ， 当中 包含 男 、 女 侍应 服 和 球童 服 ，)
+  the gold has, you do not: 设计师 :part 队; 队; 队 :mod 每; 每; and :op1 侍应服; 侍应服; 侍应服 :mod 男; and :op2 侍应服; 侍应服; 侍应服 :mod 女; and :op3 球童服; 球童服; 演员 :mod 知名; 知名 ... (4 more)
+  you have, the gold does not: 设计师 :part 每队; 每队; and :op1 服; 服; 服 :mod 侍应; 侍应; 服 :mod 男; and :op2 服; 服; 服 :mod 侍应; 服 :mod 女; and :op3 服; 服; 服 :mod 球童 ... (7 more)
+Sentence 11 (每队 设计师 会 有 500 美元 的 预算 和 一天 的 时间 完成 作品 ， 而 优胜者 不仅 会 获得 下一场 挑战 的 淘汰 豁免权 ， 其 优胜 设计)
+  the gold has, you do not: have-91 :ARG1 and; 淘汰-01 :ARG0 优胜者; 淘汰-01 :aspect process; 豁免-01 :aspect process; 作为-02 :ARG0 设计-01; 设计-01; 设计-01 :ARG0 优胜者; 设计-01 :mod 优胜; 设计-01 :aspect performance; 制服 :possessor company; company; company :name name; 作为-02 :mod 并; 并
+  you have, the gold does not: have-91 :ARG2 and; 淘汰-01 :aspect performance; 豁免-01 :aspect state; 获得-01 :mod 不仅; 不仅; 作为-02 :ARG0 设计; 设计; 设计 :mod 优胜; 设计 :possessor 优胜者; 制服 :possessor organization; organization; organization :name name
+Sentence 12 (两队 设计师 须 为 海蒂 · 克隆 设计 两款 用作 宣传 其 香水品牌 「 Surprise 」 的 礼服 ， 而 每队 设计师 须 设计 4 款 用作 拍)
+  the gold has, you do not: 宣传-01 :ARG1 company; company; company :name name; identity-91 :ARG1 company; identity-91; identity-91 :ARG2 品牌; 品牌; 品牌 :name name; name :op1 surprise; surprise; 品牌 :topic 香水; 品牌 :possessor individual-person; 宣传-01 :aspect process; name ... (14 more)
+  you have, the gold does not: 宣传-01 :ARG1 香水品牌; 香水品牌; 香水品牌 :name name; 香水品牌 :possessor individual-person; 宣传-01 :aspect performance; 设计师 :part 每队; 须-01 :ARG1 and; and :op1 设计-01; 设计-01 :ARG1 礼服; 拍摄-01 :ARG1 电视广告; 电视广告; 拍摄-01 :aspect performance; 设计-01 :aspect performance; and :op2 设计-01 ... (7 more)
+Sentence 13 (每队 设计师 会 有 1200 美元 的 预算 和 一天 的 时间 完成 作品 ， 而 优胜 的 两位 设计师 不仅 会 获得 下一场 挑战 的 淘汰 豁免权 )
+  the gold has, you do not: have-91 :ARG1 and; 获得-01 :ARG0 优胜者; 优胜者; 优胜者 :unit 位; 优胜者 :quant 2; 淘汰-01 :aspect process; 豁免-01 :aspect process; and :op3 and; and :op1 穿-01; 穿-01 :ARG1 设计-01; 设计-01; 设计-01 :ARG0 优胜者; 设计-01 :mod 优胜; 设计-01 :aspect performance ... (13 more)
+  you have, the gold does not: have-91 :ARG2 and; 获得-01 :ARG0 设计师; 设计师; 设计师 :mod 优胜; 设计师 :quant 2; 设计师 :unit 位; 淘汰-01 :aspect performance; 豁免-01 :aspect state; and :op3 穿-01; 穿-01 :ARG1 设计; 设计; 设计 :quant 2; 设计 :unit 款; 设计 :mod 优胜 ... (9 more)
+Sentence 14 (每队 设计师 须 以 花 和 五金 素材 作为 本次 挑战 的 材料 ， 设计 一个 包含 6 款 设计 的 系列)
+  the gold has, you do not: 作为-01 :ARG1 and; and :op2 素材; 素材 :material 五金; 材料 :place 挑战; 作为-01 :aspect state
+  you have, the gold does not: 作为-01 :ARG1 素材; 素材 :mod and; and :op2 五金; 材料 :mod 挑战; 作为-01 :aspect performance; 须-01 :aspect state
+Sentence 15 (每队 设计师 会 有 2500 美元 的 预算 和 两天 的 时间 完成 作品 ， 而 优胜者 会 获得 下一场 挑战 的 淘汰 豁免权)
+  the gold has, you do not: have-91 :ARG1 and; 淘汰-01 :ARG1 优胜者; 淘汰-01 :aspect process; 豁免-01 :aspect process
+  you have, the gold does not: have-91 :ARG2 and; 淘汰-01 :aspect performance; 豁免-01 :aspect state
+Sentence 16 (鉴于 两队 人数 不均 的 关系 ， 本次 挑战 梦之队 的 设计师 可 选择 保持真我队 的 两名 队员 加入 梦之队 ， 结果 梦之队 选择 了 Layan)
+  the gold has, you do not: 设计师 :part organization; 选择-01 :ARG1 队员; 选择-01 :reason have-mod-91; have-mod-91; have-mod-91 :ARG0 人数; 人数 :part 队; have-mod-91 :ARG2 不均; 选择-01 :mod 结果; 结果
+  you have, the gold does not: organization :part 设计师; 选择-01 :ARG1 加入-01; 选择-01 :reason 人数; 人数 :mod 不均; 人数 :possessor 队
+Sentence 17 (而 同样 保持真我队 并 可 选择 梦之队 的 一名 队员 加入 保持真我队 ， 结果 他们 选择 了 Michelle)
+  the gold has, you do not: 选择-01 :ARG1 队员; 队员 :part organization; consecutive :ARG2 选择-01; 选择-01 :ARG0 organization; 选择-01 :ARG1 individaul-person; individaul-person; individaul-person :name name; 选择-01 :mod 结果; 结果
+  you have, the gold does not: 选择-01 :ARG1 加入-01; organization :part 队员; 加入-01 :aspect performance; consecutive :op2 选择-01; 选择-01 :ARG0 individual-person; individual-person; individual-person :refer-person 3rd; individual-person :refer-number plural; 选择-01 :ARG1 individual-person; individual-person; individual-person :name name
+Sentence 18 (剩下 的 十强 设计师 在 重新 选择 其 拍档 后 ， 每队 设计师 须 以 胶带 作为 本次 挑战 的 材料 设计 一款 毕业 晚会 礼裙)
+  the gold has, you do not: 材料 :place 挑战; 礼裙 :topic 晚会; 作为-01 :aspect state; 设计师 :mod 剩下; 剩下; 拍档 :mod 设计师
+  you have, the gold does not: 材料 :mod 挑战; 礼裙 :mod 晚会; 作为-01 :aspect performance; 剩下-01 :ARG0 设计师; 剩下-01; 剩下-01 :aspect state; 拍档 :possessor 设计师; 须-01 :aspect state
+Sentence 19 (本次 挑战 设计师 会 有 不足 一天 的 时间 完成 作品 ， 而 晚上 更 会 前往 某学校 的 毕业 晚会 向 高中生 展示 其 设计 ， 而 高中生 并)
+  the gold has, you do not: 晚会 :topic 毕业; 展示-01 :ARG1 设计-01; 设计-01; 设计-01 :ARG0 设计师; 展示-01 :ARG2 高中生; 投选-00 :ARG1 设计-01; 设计-01; 设计-01 :ARG0 设计师; 心爱-01 :ARG1 设计-01; 投选-00 :manner 投票-01; 投票-01 :ARG0 高中生
+  you have, the gold does not: 完成-01 :ARG0 设计师; 晚会 :mod 毕业; 展示-01 :ARG0 设计师; 展示-01 :ARG1 设计; 设计; 设计 :possessor 设计师; 展示-01 :recipient 高中生; 前往-01 :temporal 晚上; 晚上; 前往-01 :mod 更; 更; 投选-00 :ARG1 设计; 设计; 心爱-01 :ARG1 设计 ... (5 more)
+Sentence 20 (而 本次 挑战 的 优胜者 会 获得 本季 最后 一个 下一场 挑战 的 淘汰 豁免权)
+  the gold has, you do not: and; and :op1 获得-01; 淘汰-01 :aspect process; 豁免-01 :ARG2 挑战; ordinal-entity :quant 1; ordinal-entity :range 本季; 本季; 豁免-01 :aspect process; 获得-01 :aspect state; 获得-01 :modal-strength full-affirmative
+  you have, the gold does not: 淘汰-01 :place 挑战; ordinal-entity :value 1; ordinal-entity :range 季; 季; 季 :mod 本; 本; 淘汰-01 :aspect performance; 豁免-01 :aspect state; 获得-01 :aspect performance
+Sentence 21 (设计师 须 以 两人 一队 ， 每队 设计师 须 以 所罗门·R·古根汉美术馆 为 灵感 ， 运用 惠普公司 提供 的 布料 设计 软件 设计 花纹 布料 ， )
+  the gold has, you do not: 须-01 :ARG1 implicit-predicate; implicit-predicate; implicit-predicate :ARG0 人; implicit-predicate :ARG2 队; 队 :quant 1; implicit-predicate :aspect state; 须-01 :ARG1 and; and :op1 为-01; 为-01; 为-01 :ARG0 museum; 为-01 :ARG1 灵感; 为-01 :aspect state; and :op2 运用-01; 软件 :topic 设计-01 ... (9 more)
+  you have, the gold does not: 须-01 :ARG1 分-01; 分-01; 分-01 :ARG1 设计师; 分-01 :ARG2 队; 队 :mod 人; 分-01 :aspect performance; 须-01 :ARG0 设计师; 设计师; 设计师 :part 每队; 每队; 须-01 :ARG1 consecutive; consecutive; consecutive :op1 为-02; 为-02 ... (10 more)
+Sentence 22 (每队 设计师 并会 有 200 美元 的 预算 购买 其他 布料 和 两天 的 时间 完成 作品)
+  the gold has, you do not: and :op1 have-91; have-91 :ARG2 预算; have-91 :purpose 购买-01; 购买-01 :ARG0 设计师; and :op2 have-91; have-91; have-91 :ARG1 设计师; have-91 :ARG2 时间; have-91 :aspect state
+  you have, the gold does not: have-91 :ARG2 and; and :op1 预算; 预算 :purpose 购买-01; and :op2 时间
+Sentence 23 (而 优胜者 会 获得 一部 笔记本 计算机 以及 由 惠普公司 提供 的 一 万美元)
+  the gold has, you do not: monetary-quantity :value 10000; monetary-quantity :unit 美元; 美元
+  you have, the gold does not: monetary-quantity :quant 1; monetary-quantity :unit 万美元; 万美元
+Sentence 24 (剩下 的 五强 设计师 被 告知 由 本次 挑战 起 所有 挑战 不会 以 队制 形式 进行 ， 但 鉴于 本季 为 团体 赛季 ， 设计师 在 其后 的 挑战)
+  the gold has, you do not: 告知-01 :ARG1 and; and; and :op1 进行-04; 进行-04; 进行-04 :ARG0 挑战; have-manner-91 :ARG1 进行-04; have-manner-91; have-manner-91 :ARG2 队制; have-manner-91 :polarity -; have-manner-91 :aspect state; 进行-04 :range 起; 进行-04 :aspect performance; and :op2 协助-02; 助手 :topic 缝纫 ... (13 more)
+  you have, the gold does not: contrast-91; contrast-91 :ARG1 but-91; but-91; but-91 :ARG1 告知-01; 告知-01 :ARG1 进行-01; 进行-01; 进行-01 :ARG0 挑战; 进行-01 :manner 形式; 形式; 形式 :mod 队制; 进行-01 :range 起; 进行-01 :polarity -; 进行-01 :aspect state; but-91 :ARG2 have-91 ... (17 more)
+Sentence 25 (本次 挑战 设计师 要 为 美丽佳人 设计 一套 杂志 封面 时装 ， 而 每位 设计师 会 有 250 美元 的 预算 及 一天 的 时间 完成 作品)
+  the gold has, you do not: 封面 :part 杂志; 设计-01 :affectee publication; publication; publication :name name; 预算 :mod monetary-quantity; 时间 :mod temporal-quantity
+  you have, the gold does not: 设计-01 :affectee magazine; magazine; magazine :name name; 封面 :mod 杂志; identity-91 :ARG1 预算; identity-91; identity-91 :ARG2 monetary-quantity; identity-91 :aspect state; identity-91 :ARG1 时间; identity-91; identity-91 :ARG2 temporal-quantity; identity-91 :aspect state
+Sentence 26 (而 优胜 设计 会 由 乔丹娜·布鲁斯特 穿着 并 刊载 在 2013 年 5 月 号 美丽佳人 美国版 的 封面 上)
+  the gold has, you do not: 封面 :part magazine; name :op2 "美国版"; magazine :time date-entity; 刊载-01 :ARG1 穿-01
+  you have, the gold does not: magazine :part 封面; magazine :mod 版; 版; 版 :mod 美国; 美国; magazine :mod 号; 号; 号 :mod date-entity; 刊载-01 :ARG1 设计
+Sentence 27 (设计师 须 分别 联同 其 缝纫 助手 前往 欧洲 的 时尚之都 ： 伦敦 、 巴黎 、 柏林 以及 巴塞罗那 汲取 灵感 设计 一款 高级 定制 时装)
+  the gold has, you do not: 前往-01 :ARG1 时尚之都; 时尚之都; 时尚之都 :place continent; include-91 :ARG1 时尚之都; include-91; include-91 :ARG2 and; 助手 :topic 缝纫; implicit-predicate :ARG1 助手; implicit-predicate; implicit-predicate :ARG0 设计师; 前往-01 :purpose and; and; and :op1 汲取-01; and :op2 设计-01 ... (2 more)
+  you have, the gold does not: 助手 :mod 缝纫; 助手 :possessor 设计师; 前往-01 :ARG1 and; identity-91 :ARG1 and; identity-91; identity-91 :ARG2 之都; 之都; 之都 :mod 时尚; 时尚; 之都 :place continent; identity-91 :aspect state; 前往-01 :mod 分别; 分别; 前往-01 :purpose 汲取-01 ... (4 more)
+Sentence 28 (而 本次 挑战 同样 是 在 上场 挑战中 险 被 淘汰 的 Michelle 运用 评审们 给予 其 第 2 次 机会 的 生死战 ， 而 她 却 须 留在 )
+  the gold has, you do not: identity-91; identity-91 :ARG1 挑战; identity-91 :ARG2 生死战; 生死战; identity-91 :ARG1 生死战; identity-91; identity-91 :ARG2 and; and; and :op1 运用-01; 运用-01 :ARG1 机会; and :op2 须-01; 留-01 :mod 却; 却; 留-01 :aspect state ... (2 more)
+  you have, the gold does not: contrast-91; contrast-91 :ARG1 运用-01; 淘汰-01 :place 挑战; 挑战 :mod 上场; 上场; 运用-01 :ARG1 战; 战; 战 :mod 生死; 生死; 给予-01 :ARG1 战; 给予-01 :aspect performance; 运用-01 :place 挑战; 挑战; 运用-01 :mod 同样 ... (5 more)
+Sentence 29 (而 每位 设计师 会 有 1000 美元 的 预算 及 两天 的 时间 完成 作品)
+  the gold has, you do not: have-91 :ARG0 设计师; have-91 :ARG1 and
+  you have, the gold does not: have-91 :ARG1 设计师; have-91 :ARG2 and
+Sentence 30 (本次 挑战 同样 是 本季 最后 一场 挑战 ， 评审们 并 会 在 本次 挑战 中 选出 能够 晋身 时装周 的 设计师)
+  the gold has, you do not: ordinal-entity :range 本季; 本季; 设计师 :ARG1 晋身-00
+  you have, the gold does not: ordinal-entity :range 季; 季; 季 :mod 本; 本; 晋身-00 :ARG0 设计师
+Sentence 31 (剩下 的 四强 设计师 须 在 四个月内 运用 一万美元 的 预算 设计 一个 包含 12 款 设计 的 秋装 系列 ， 而 工作 期间 提姆·冈恩 并 会 亲)
+  the gold has, you do not: monetary-quantity :unit 美元; 美元; monetary-quantity :quant 10000; 系列 :topic 秋装; 设计-01 :range 内; 内; 内 :op1 temporal-quantity; and :op2 拜访-01; 拜访-01 :manner 亲自; 拜访-01 :temporal 期间; 期间 :op1 工作-01; 工作-01; 工作-01 :ARG0 设计师; and :op3 指导-01 ... (10 more)
+  you have, the gold does not: monetary-quantity :quant 1; monetary-quantity :unit 万美元; 万美元; 运用-01 :duration temporal-quantity; 系列 :mod 秋装; 须-01 :aspect state; and :op2 and; and; and :op1 拜访-01; 拜访-01 :mod 亲自; and :op2 指导-02; 指导-02; 指导-02 :ARG0 individual-person; 指导-02 :ARG1 设计师 ... (14 more)
+Sentence 32 (但 鉴于 只有 3 人 晋身 时装周 关系 ， 四强 设计师 于 回到 纽约 后 须 向 评审们 展示 其 系列 当中 的 3 款 设计 ， 并 由 评审们 选)
+  the gold has, you do not: and :op1 须-01; 须-01 :ARG2 展示-00; 展示-00; 展示-00 :ARG0 设计师; 展示-00 :ARG1 设计-01; 设计-01; 设计-01 :ARG0 设计师; 设计-01 :quant 3; 设计-01 :unit 款; include-91 :ARG1 设计-01; include-91; include-91 :ARG2 系列; include-91 :aspect state; 设计-01 :aspect performance ... (10 more)
+  you have, the gold does not: but-91; but-91 :ARG2 须-01; 须-01 :ARG1 and; and :op1 展示-01; 展示-01; 展示-01 :ARG0 设计师; 展示-01 :ARG1 设计; 设计; 设计 :quant 3; 设计 :unit 款; 系列 :part 设计; 展示-01 :recipient 评审; 展示-01 :temporal 后; 展示-01 :aspect performance ... (3 more)
+Sentence 33 (三强 设计师 须 运用 剩下 的 时间 继续 完成 最后 时装周 系列 的 准备 工作 ， 为 模特儿 试衣 ， 与 造型师 讨论 发型 和 化妆 的 设计 ，)
+  the gold has, you do not: 须-01 :ARG1 and; and :op1 运用-01; 时间 :mod 剩下; 剩下; include-91 :ARG1 工作; include-91; include-91 :ARG2 and; and; and :op1 试-01; 试-01; 试-01 :ARG0 模特儿; 试-01 :ARG1 衣; 衣; 试-01 :aspect performance ... (19 more)
+  you have, the gold does not: 须-01 :ARG1 consecutive; consecutive; consecutive :op1 运用-01; 剩下-01 :ARG0 时间; 剩下-01; 剩下-01 :aspect state; 工作 :mod 准备; 准备; 工作 :topic 系列; 系列 :mod 时装周; 完成-01 :mod 继续; 继续; consecutive :op2 试衣-00; 试衣-00 ... (12 more)
+Sentence 34 (最后 ， 评审们 会 透过 点出 其 系列 的 优缺点 ， 并 选出 本季 的 冠军)
+  the gold has, you do not: 冠军 :mod 本季; 本季; 点出-01 :purpose 选出-01; and :part 系列; 系列 :mod 其; 其; 选出-01 :temporal 最后
+  you have, the gold does not: and :op1 点出-01; and; 系列 :part and; 系列 :possessor 评审; and :op2 选出-01; 冠军 :place 季; 季; 季 :mod 本; 本; 选出-01 :manner 点出-01; 选出-01 :mod 最后
+Sentence 35 (本集 为 第十一季 回顾 ， 所有 第十一季 的 设计师 会 联同 美丽佳人 高级 时尚 编辑 一同 回顾 本季 往事)
+  the gold has, you do not: identity-91 :ARG1 本集; 本集; identity-91 :ARG2 回顾-01; 回顾-01 :ARG1 implicit-argument; implicit-argument; implicit-argument :ord ordinal-entity; ordinal-entity :unit 季; 回顾-01; 设计师 :part implicit-argument; 回顾-01 :manner 一同; 编辑 :topic 时尚; 回顾-01 :aspect performance
+  you have, the gold does not: identity-91 :ARG1 集; 集; 集 :mod 本; 本; identity-91 :ARG2 回顾; 回顾; 回顾 :topic 季; 季 :ord ordinal-entity; 季 :part 设计师; 编辑 :mod 时尚; have-org-role-91 :aspect state; 回顾-01 :mod 一同
+Document-level relations (a node is written concept(sentence))
+  the gold has, you do not: (document-creation-time :overlap identity-91(s1)); (author :full-affirmative 竞赛-01(s1)); (document-creation-time :before 有别-01(s2)); (identity-91(s2) :overlap 进行-04(s2)); (author :full-affirmative 进行-04(s2)); (show(s1) :same-entity 本季(s2)); (document-creation-time :before identity-91(s3)); (author :full-affirmative 指导-02(s3)); (本季(s2) :same-entity 本季(s3)); (document-creation-time :before 争取-01(s4)); (本季(s3) :same-entity 本季(s4)); (document-creation-time :before 得到-01(s5)); (得到-01(s5) :overlap 提供-01(s5)); (得到-01(s5) :overlap 价值-01(s5)); (得到-01(s5) :overlap 提供-01(s5)); (得到-01(s5) :overlap 获得-01(s5)); (获得-01(s5) :overlap 销售-01(s5)); (销售-01(s5) :before 设计-01(s5)); (author :neutral-affirmative 得到-01(s5)); (author :neutral-affirmative 获得-01(s5)); (document-creation-time :before 得到-01(s6)); (得到-01(s6) :overlap 刊登-01(s6)); (得到-01(s6) :overlap 提供-01(s6)); (设计师(s5) :same-entity 设计师(s6)); (来到-01(s7) :overlap 告知-01(s7)); (本季(s4) :same-entity 本季(s7)); (设计师(s4) :same-entity 设计师(s7)); (document-creation-time :before 须-01(s8)) ... (295 more)
+  you have, the gold does not: (document-creation-time :before 首播-01(s1)); (首播-01(s1) :overlap identity-91(s1)); (document-creation-time :overlap 有别-01(s2)); (有别-01(s2) :overlap 进行-01(s2)); (author :full-affirmative identity-91(s2)); (author :full-affirmative 进行-01(s2)); (show(s1) :same-entity 季(s2)); (document-creation-time :overlap identity-91(s3)); (author :full-affirmative have-org-role-91(s3)); (author :full-affirmative 指导-01(s3)); (季(s2) :same-entity 季(s3)); (individual-person(s3) :same-entity individual-person(s3)); (document-creation-time :overlap exist-91(s4)); (exist-91(s4) :overlap 争取-01(s4)); (author :full-affirmative exist-91(s4)); (季(s3) :same-entity 季(s4)); (document-creation-time :overlap 得到-01(s5)); (author :full-affirmative 得到-01(s5)); (magazine(s3) :same-entity magazine(s5)); (document-creation-time :overlap 得到-01(s6)); (得到-01(s6) :overlap 胜出-01(s6)); (author :full-affirmative identity-91(s6)); (来到-01(s7) :before 告知-01(s7)); (author :full-affirmative identity-91(s7)); (季(s4) :same-entity 季(s7)); (document-creation-time :overlap 须-01(s8)); (须-01(s8) :overlap 设计-01(s8)); (document-creation-time :overlap have-91(s9)) ... (179 more)
+
+## Practice document 3 (zh-t0013)
+
+The document, one sentence per line: the sentence number, a tab, its words.
+
+1	2024 年 4 月 3 日 上午 7 时 58 分 09 秒 ， 台湾 花莲 县 近海 发生 逆冲 地震 。
+2	据 中央 气象署 的 观测 资料 显示 ， 震中 位于 北纬 23.77 度 、 东经 121.66 度 ， 其 地震 里氏 震级 达到 ML 7.2 级 ， 震源 深度 为 15.5 千米 ， 并 在 花莲 县 秀林 乡 和平 村 观测 到 中央 气象署 地震 分级 中 最大 烈度 6 强 的 地震 和 麦加利 地震 烈度 表 中 的 8 （VIII） 度 。
+3	地震 期间 ， 全 台 共 发布 2 则 国家 级 警报 ， 分别 为 上午 7 时 58 分 18 秒 及 24 秒 。
+4	截至 2024 年 4 月 13 日 11 时 45 分 ， 该 次 地震 在 全 台 造成 17 人 罹难 、 1,155 人 受伤 、 37 人 留置 及 2 人 失联 ， 另有 多 栋 房屋 倒塌 或 半倒 ， 许多 道路 、 桥梁 、 维生 流水线 、 学校 等 基建 受到 不同 程度 的 损毁 ， 其中 又 以 台湾 东部 的 灾情 最为 严重 。
+5	另外 ， 因 地震 发生 时 适逢 通勤 高峰 时段 ， 台铁 北回线 、 高铁 以及 各 捷运 系统 一度 全面 停驶 ， 后续 多家 客运 业者 启动 临时 接驳 疏运 通勤 人潮 。
+6	中横公路 及 苏花公路 、 苏花改 均 受 地震 影响 而 封闭 。
+7	过去 50 年 间 台湾 共 发生 7 次 规模 达 7.0 以上 的 地震 ， 最近 一次 震级 7.0 以上 的 地震 为 2006 年 恒春 地震 。
+8	争议 ：
+9	中国 国民党 籍 花莲 县 立法 委员 傅崐萁 于 4 月 5 日 在 Facebook 上 贴 出 自家 灾情 状况 ， 屋中 物品 散落 一 地 ， 他 只好 与 妻子 花莲 县长 徐榛蔚 外宿 。
+10	视频 发布 后 遭 大批 网友 批评 其 “ 收礼 收到 手软 ” 、“ 都 是 民脂民膏 ” 等 ， 随后 傅崐萁 将 视频 移除 ， 并 于 6 日 接受 媒体 访问 时 表示 “ 自古 以来 大灾 大难 ， 我们 要 惜福 ， 才能 息灾 ， 造 任何 口业 ， 都 会 祸延 子孙 。”
+11	新北市 议会 民主 进步 党 党团 总召 张维倩 等 28 位 议员 于 4 月 5 日 宣布 每人 捐出 薪资 2000 元 ， 共 5.6 万元 。
+12	台湾 民众 党 立法 委员 张启楷 国会 办公室 主任 王如意 则 以 金门县 议会 全体 职员 捐 一日 薪资 所得 等 进行 对比 ， 称 “ 5.6 万元 的 金额 真的 是 太 离谱 了 ！” 其 发言 其后 广受 公众 质疑 为 道德 勒索 ， 更有 网民 引用 其 党 主席 柯文哲 过往 于 台北市长 任内 之 言论 批评 ： “ 最 讨厌 遇到 地震 等 灾难 就要 捐 一个月 的 薪水 ， ‘ 我 又 没 贪污 ， 我 怎么 （ 有 ） 那么 多 钱 ？ ’ ” 。
+13	张启楷 本人 称 “ 在 这 救灾 节骨眼 ， 每个 人 捐 多少 ， 都 是 一份 心意 ； 没有 多少 的 问题 ， 不管 物质 、 精神 ， 咱 台湾 人 大家 一心 。 ”
+
+### The annotator's annotation, run 1
+
+# ::snt 1
+# sentence level graph:
+(s1f / 发生-01
+    :ARG0 (s1d / 地震-01
+        :mod (s1n2 / 逆冲)
+        :aspect performance)
+    :place (s1j / 近海
+        :place (s1x / county
+            :name (s1n / name :op1 "花莲" :op2 "县")
+            :place (s1c / country
+                :name (s1n3 / name :op1 "台湾"))))
+    :temporal (s1e / date-entity
+        :year 2024
+        :month 4
+        :day 3
+        :dayperiod (s1s / 上午)
+        :time "7h58m09s")
+    :aspect performance)
+
+# ::snt 2
+# sentence level graph:
+(s2x / 显示-01
+    :ARG0 (s2z / 资料
+        :mod (s2g / 观测)
+        :possessor (s2o / organization
+            :name (s2n / name :op1 "中央" :op2 "气象署")))
+    :ARG1 (s2a / and
+        :op1 (s2w / 位于-01
+            :ARG0 (s2zz / 震中)
+            :ARG1 (s2b / and
+                :op1 (s2b1 / 北纬 :quant 23.77 :unit (s2u1 / 度))
+                :op2 (s2b2 / 东经 :quant 121.66 :unit (s2u2 / 度)))
+            :aspect state)
+        :op2 (s2d / 达到-01
+            :ARG0 (s2m / 震级
+                :mod (s2r / 里氏)
+                :part-of (s2dz / 地震
+                    :possessor (s2q / thing :refer-person 3rd :refer-number singular)))
+            :ARG1 (s2k / 级 :quant 7.2 :mod (s2ml / ML))
+            :aspect state)
+        :op3 (s2i / identity-91
+            :ARG1 (s2sd / 深度 :mod (s2sy / 震源))
+            :ARG2 (s2km / 千米 :quant 15.5)
+            :aspect state)
+        :op4 (s2ob / 观测-01
+            :ARG1 (s2and / and
+                :op1 (s2e1 / 地震
+                    :mod (s2lv / 烈度
+                        :mod (s2zd / 最大)
+                        :ord (s2oe / ordinal-entity :value 6 :mod (s2qq / 强))
+                        :place (s2fj / 分级
+                            :mod (s2dz2 / 地震)
+                            :possessor s2o)))
+                :op2 (s2e2 / 地震
+                    :mod (s2lv2 / 烈度
+                        :quant 8
+                        :unit (s2u3 / 度)
+                        :place (s2tb / 表
+                            :mod (s2mj / 麦加利 :mod (s2dz3 / 地震))))))
+            :place (s2cun / 村
+                :name (s2n5 / name :op1 "和平")
+                :place (s2xi / 乡
+                    :name (s2n4 / name :op1 "秀林")
+                    :place s1x))
+            :aspect performance))
+    :aspect state)
+
+# ::snt 3
+# sentence level graph:
+(s3f / 发布-01
+    :ARG1 (s3j / 警报
+        :quant 2
+        :unit (s3z / 则)
+        :mod (s3g / 级 :mod (s3gj / 国家)))
+    :place (s3t / 全台)
+    :temporal (s3q / 期间 :op1 (s3d / 地震))
+    :ARG1-of (s3i / identity-91
+        :ARG2 (s3a / and
+            :op1 (s3e1 / date-entity :dayperiod (s3s / 上午) :time "7h58m18s")
+            :op2 (s3e2 / date-entity :time "7h58m24s")))
+    :mod (s3fb / 分别)
+    :aspect performance)
+
+# ::snt 4
+# sentence level graph:
+(s4a / and
+    :op1 (s4z / 造成-01
+        :ARG0 (s4d / 地震
+            :mod (s4h / 该次))
+        :ARG1 (s4b / and
+            :op1 (s4l / 罹难-01 :ARG0 (s4r1 / 人 :quant 17) :aspect performance)
+            :op2 (s4s / 受伤-01 :ARG0 (s4r2 / 人 :quant 1155) :aspect performance)
+            :op3 (s4y / 留置-01 :ARG1 (s4r3 / 人 :quant 37) :aspect performance)
+            :op4 (s4m / 失联 :ARG0 (s4r4 / 人 :quant 2)))
+        :place (s4t / 全台)
+        :temporal (s4j / 截至
+            :op1 (s4e / date-entity :year 2024 :month 4 :day 13 :time "11h45m"))
+        :aspect performance)
+    :op2 (s4c / and
+        :op1 (s4dt / 倒塌-01
+            :ARG0 (s4f / 房屋 :quant (s4dq / 多) :unit (s4dz / 栋))
+            :aspect performance)
+        :op2 (s4bd / 半倒-01
+            :ARG0 s4f
+            :aspect performance)
+        :mod (s4ling / 另))
+    :op3 (s4sd / 受到-01
+        :ARG0 (s4i / and
+            :op1 (s4i1 / 道路 :quant (s4xd / 许多))
+            :op2 (s4i2 / 桥梁)
+            :op3 (s4i3 / 维生流水线)
+            :op4 (s4i4 / 学校)
+            :op5 (s4i5 / 等))
+        :ARG1 (s4ss / 损毁
+            :mod (s4cd / 程度 :mod (s4bt / 不同)))
+        :aspect state
+        :ARG1-of (s4ex / have-condition-91))
+    :op4 (s4yz / 严重
+        :ARG1 (s4zq / 灾情
+            :place (s4dbu / 东部 :part-of (s4tw / country :name (s4tn / name :op1 "台湾"))))
+        :degree (s4zz / 最为)
+        :mod (s4qz / 其中)
+        :aspect state))
+
+# ::snt 5
+# sentence level graph:
+(s5a / and
+    :op1 (s5t / 停驶-01
+        :ARG0 (s5s / and
+            :op1 (s5s1 / 北回线 :possessor (s5tt / 台铁))
+            :op2 (s5s2 / 高铁)
+            :op3 (s5s3 / 系统 :mod (s5jy / 捷运) :mod (s5ge / 各)))
+        :mod (s5yd / 一度)
+        :mod (s5qm / 全面)
+        :cause (s5sf / 适逢-01
+            :ARG0 (s5fs / 发生-01 :ARG0 (s5dz / 地震))
+            :ARG1 (s5sd / 时段 :mod (s5gf / 通勤高峰))
+            :aspect state)
+        :aspect performance)
+    :op2 (s5q / 启动-01
+        :ARG0 (s5y / 业者 :mod (s5k / 客运) :quant (s5dj / 多家))
+        :ARG1 (s5jb / 接驳 :mod (s5ls / 临时)
+            :purpose (s5sy / 疏运
+                :ARG1 (s5rc / 人潮 :mod (s5tq / 通勤))))
+        :temporal (s5hx / 后续)
+        :aspect performance)
+    :mod (s5lw / 另外))
+
+# ::snt 6
+# sentence level graph:
+(s6f / 封闭-01
+    :ARG1 (s6a / and
+        :op1 (s6z / 中横公路)
+        :op2 (s6s / 苏花公路)
+        :op3 (s6g / 苏花改))
+    :mod (s6d / 均)
+    :cause (s6y / 影响-01
+        :ARG0 (s6dz / 地震))
+    :aspect performance)
+
+# ::snt 7
+# sentence level graph:
+(s7a / and
+    :op1 (s7f / 发生-01
+        :ARG0 (s7d / 地震
+            :quant 7
+            :unit (s7c / 次)
+            :ARG0-of (s7da / 达到-01
+                :ARG1 (s7gm / 规模 :quant 7.0 :mod (s7yu / 以上))
+                :aspect state))
+        :ARG1 (s7t / country :name (s7n / name :op1 "台湾"))
+        :mod (s7gg / 共)
+        :temporal (s7gq / 过去
+            :duration (s7du / temporal-quantity :quant 50 :unit (s7ni / 年)))
+        :aspect performance)
+    :op2 (s7i / identity-91
+        :ARG1 (s7d2 / 地震
+            :mod (s7zj / 最近)
+            :quant 1
+            :unit (s7c2 / 次)
+            :ARG0-of (s7zl / 达到-01
+                :ARG1 (s7zm / 震级 :quant 7.0 :mod (s7yu2 / 以上))
+                :aspect state))
+        :ARG2 (s7hc / 地震
+            :name (s7n2 / name :op1 "恒春")
+            :temporal (s7e / date-entity :year 2006))
+        :aspect state))
+
+# ::snt 8
+# sentence level graph:
+(s8z / 争议
+    :aspect state)
+
+# ::snt 9
+# sentence level graph:
+(s9a / and
+    :op1 (s9t / 贴出-01
+        :ARG0 (s9f / individual-person
+            :name (s9n / name :op1 "傅崐萁")
+            :ARG1-of (s9r / have-org-role-91
+                :ARG2 (s9p / political-party :name (s9pn / name :op1 "中国" :op2 "国民党"))
+                :ARG3 (s9lw / 立法委员))
+            :place (s9x / county :name (s9xn / name :op1 "花莲" :op2 "县")))
+        :ARG1 (s9z / 状况
+            :mod (s9zq / 灾情)
+            :possessor (s9zj / 自家)
+            :ARG1-of (s9i / identity-91
+                :ARG2 (s9s / 散落-01
+                    :ARG1 (s9w / 物品 :place (s9wu / 屋中))
+                    :place (s9yd / 地 :quant 1))))
+        :place (s9fb / website :name (s9fn / name :op1 "Facebook"))
+        :temporal (s9e / date-entity :month 4 :day 5)
+        :aspect performance)
+    :op2 (s9w2 / 外宿-01
+        :ARG0 (s9a2 / and
+            :op1 s9f
+            :op2 (s9q / individual-person
+                :name (s9qn / name :op1 "徐榛蔚")
+                :ARG1-of (s9fr / have-rel-role-92
+                    :ARG2 s9f
+                    :ARG3 (s9qz / 妻子))
+                :ARG1-of (s9xz / have-org-role-91
+                    :ARG2 (s9xc / county :name (s9xcn / name :op1 "花莲" :op2 "县"))
+                    :ARG3 (s9xzh / 县长))))
+        :mod (s9zh / 只好)
+        :aspect performance))
+
+# ::snt 10
+# sentence level graph:
+(s10a / consecutive
+    :op1 (s10p / 批评-01
+        :ARG0 (s10w / 网友 :quant (s10d / 大批))
+        :ARG1 (s10v / 视频
+            :ARG1-of (s10fb / 发布-01)
+            :possessor (s10q / individual-person :refer-person 3rd :refer-number singular))
+        :ARG2 (s10e / and
+            :op1 (s10l1 / 收礼收到手软)
+            :op2 (s10l2 / 民脂民膏)
+            :op3 (s10l3 / 等))
+        :temporal (s10h / 后 :op1 (s10fb2 / 发布-01 :ARG1 s10v))
+        :aspect performance)
+    :op2 (s10y / 移除-01
+        :ARG0 (s10f / individual-person :name (s10n / name :op1 "傅崐萁"))
+        :ARG1 s10v
+        :temporal (s10sh / 随后)
+        :aspect performance)
+    :op3 (s10b / 表示-01
+        :ARG0 s10f
+        :ARG1 (s10x / and
+            :op1 (s10xf / 惜福-01
+                :ARG0 (s10w2 / individual-person :refer-person 1st :refer-number plural)
+                :temporal (s10zg / 自古以来 :op1 (s10dz / 大灾大难))
+                :aspect performance)
+            :op2 (s10xz / 息灾
+                :ARG1 s10xf)
+            :op3 (s10zk / 祸延-01
+                :ARG0 (s10kk / 口业 :mod (s10rh / 任何))
+                :ARG1 (s10zs / 子孙)
+                :aspect habitual))
+        :temporal (s10sj / 时 :op1 (s10jr / 接受-01
+            :ARG0 s10f
+            :ARG1 (s10fx / 访问 :mod (s10mt / 媒体))
+            :temporal (s10e2 / date-entity :day 6)))
+        :aspect state))
+
+# ::snt 11
+# sentence level graph:
+(s11x / 宣布-01
+    :ARG0 (s11z / and
+        :op1 (s11c / individual-person
+            :name (s11n / name :op1 "张维倩")
+            :ARG1-of (s11r / have-org-role-91
+                :ARG2 (s11d / political-organization
+                    :name (s11dn / name :op1 "新北市" :op2 "议会" :op3 "民主进步党" :op4 "党团"))
+                :ARG3 (s11zz / 总召)))
+        :op2 (s11y / 议员 :quant 28 :unit (s11w / 位) :mod (s11dd / 等)))
+    :ARG1 (s11j / 捐出-01
+        :ARG0 s11z
+        :ARG1 (s11xs / 薪资
+            :quant (s11m / monetary-quantity :quant 2000 :unit (s11yu / 元))
+            :mod (s11mr / 每人))
+        :mod (s11g / 共 :quant (s11m2 / monetary-quantity :quant 5.6 :unit (s11wy / 万元)))
+        :aspect performance)
+    :temporal (s11e / date-entity :month 4 :day 5)
+    :aspect performance)
+
+# ::snt 12
+# sentence level graph:
+(s12a / and
+    :op1 (s12c / 称-01
+        :ARG0 (s12w / individual-person
+            :name (s12n / name :op1 "王如意")
+            :ARG1-of (s12r / have-org-role-91
+                :ARG2 (s12o / 办公室 :mod (s12gh / 国会)
+                    :possessor (s12k / individual-person
+                        :name (s12kn / name :op1 "张启楷")
+                        :ARG1-of (s12lw / have-org-role-91
+                            :ARG2 (s12pp / political-party :name (s12pn / name :op1 "台湾" :op2 "民众党"))
+                            :ARG3 (s12lwy / 立法委员))))
+                :ARG3 (s12zr / 主任)))
+        :ARG1 (s12l / 离谱
+            :ARG1 (s12je / 金额 :mod (s12m1 / monetary-quantity :quant 5.6 :unit (s12wy / 万元)))
+            :degree (s12t / 太)
+            :aspect state)
+        :manner (s12d / 进行-01
+            :ARG0 s12w
+            :ARG1 (s12db / 对比
+                :ARG1 (s12jt / 捐-01
+                    :ARG0 (s12zy / 职员 :mod (s12qt / 全体) :place (s12jm / 议会 :place (s12jmx / county :name (s12jn / name :op1 "金门县"))))
+                    :ARG1 (s12xz / 所得 :mod (s12xz2 / 薪资 :quant 1 :unit (s12yr / 日)))))
+            :aspect performance)
+        :aspect performance)
+    :op2 (s12g / 质疑-01
+        :ARG0 (s12gz / 公众)
+        :ARG1 (s12fy / 发言 :possessor s12w)
+        :ARG2 (s12dl / 勒索 :mod (s12dd / 道德))
+        :mod (s12gf / 广)
+        :aspect performance)
+    :op3 (s12p / 批评-01
+        :ARG0 (s12wm / 网民 :quant (s12gd / 更有))
+        :ARG1 s12w
+        :manner (s12y / 引用-01
+            :ARG0 s12wm
+            :ARG1 (s12yl / 言论
+                :possessor (s12kw / individual-person
+                    :name (s12kn2 / name :op1 "柯文哲")
+                    :ARG1-of (s12dz / have-org-role-91 :ARG3 (s12dzw / 主席)
+                        :ARG2 s12pp)
+                    :ARG1-of (s12tb / have-org-role-91 :ARG3 (s12szh / 台北市长)))
+                :ARG1-of (s12cs / identity-91
+                    :ARG2 (s12tl / 讨厌-01
+                        :ARG0 s12kw
+                        :ARG1 (s12jj / 捐-01
+                            :ARG1 (s12xs / 薪水 :quant 1 :unit (s12yg / 月))
+                            :temporal (s12yu / 遇到-01 :ARG1 (s12zz / 灾难 :mod (s12dm / 地震)))
+                            :aspect habitual)
+                        :degree (s12zui / 最)
+                        :ARG1-of (s12xx / 说-01
+                            :ARG1 (s12tan / 贪污 :polarity - :ARG0 s12kw)
+                            :aspect state)
+                        :aspect state))))
+        :aspect performance))
+
+# ::snt 13
+# sentence level graph:
+(s13c / 称-01
+    :ARG0 (s13z / individual-person
+        :name (s13n / name :op1 "张启楷")
+        :mod (s13bz / 本人))
+    :ARG1 (s13a / and
+        :op1 (s13i / identity-91
+            :ARG1 (s13j / 捐-01
+                :ARG0 (s13r / 人 :mod (s13m / 每个))
+                :ARG1 (s13dd / 多少)
+                :place (s13jg / 节骨眼 :mod (s13jz / 救灾) :mod (s13zh / 这))
+                :aspect habitual)
+            :ARG2 (s13xy / 心意 :quant 1 :unit (s13fn / 份))
+            :aspect state)
+        :op2 (s13w / 问题
+            :polarity -
+            :mod (s13ds / 多少)
+            :aspect state)
+        :op3 (s13y / 一心
+            :ARG1 (s13tw / 人 :mod (s13tz / 台湾) :mod (s13zan / 咱) :mod (s13dj / 大家))
+            :mod (s13wz / 物质)
+            :mod (s13jsh / 精神)
+            :aspect state))
+    :aspect state)
+
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :before s1f)
+               (s1e :overlap s1f)
+               (document-creation-time :before s3f)
+               (s1f :overlap s3f)
+               (document-creation-time :before s4z)
+               (s4z :after s4l)
+               (s4z :overlap s4dt)
+               (s4z :overlap s4sd)
+               (document-creation-time :before s5t)
+               (s5t :overlap s5q)
+               (document-creation-time :before s6f)
+               (document-creation-time :before s7f)
+               (document-creation-time :before s9t)
+               (s9e :overlap s9t)
+               (s9t :overlap s9w2)
+               (document-creation-time :before s10p)
+               (s10p :before s10y)
+               (s10y :before s10b)
+               (document-creation-time :before s11x)
+               (s11e :overlap s11x)
+               (s11x :overlap s11j)
+               (document-creation-time :before s12c)
+               (s12c :overlap s12g)
+               (s12g :before s12p)
+               (document-creation-time :before s13c))
+    :modal ((root :modal author)
+            (author :full-affirmative s1f)
+            (author :full-affirmative s2x)
+            (author :full-affirmative s2w)
+            (author :full-affirmative s2d)
+            (author :full-affirmative s2i)
+            (author :full-affirmative s2ob)
+            (author :full-affirmative s3f)
+            (author :full-affirmative s4z)
+            (author :full-affirmative s4l)
+            (author :full-affirmative s4s)
+            (author :full-affirmative s4y)
+            (author :full-affirmative s4dt)
+            (author :full-affirmative s4bd)
+            (author :full-affirmative s4sd)
+            (author :full-affirmative s5t)
+            (author :full-affirmative s5q)
+            (author :full-affirmative s6f)
+            (author :full-affirmative s7f)
+            (author :full-affirmative s7i)
+            (author :full-affirmative s9t)
+            (author :full-affirmative s9w2)
+            (author :full-affirmative s10p)
+            (author :full-affirmative s10y)
+            (author :full-affirmative s10b)
+            (author :full-affirmative s10xf)
+            (author :full-affirmative s10zk)
+            (author :full-affirmative s11x)
+            (author :full-affirmative s11j)
+            (author :full-affirmative s12c)
+            (author :full-affirmative s12l)
+            (author :full-affirmative s12g)
+            (author :full-affirmative s12p)
+            (author :full-affirmative s12tl)
+            (author :full-negative s12tan)
+            (author :full-affirmative s13c)
+            (author :full-affirmative s13j)
+            (author :full-negative s13w))
+    :coref ((s1d :same-event s2e1)
+            (s1d :same-event s3d)
+            (s3d :same-event s4d)
+            (s4d :same-event s5dz)
+            (s5dz :same-event s6dz)
+            (s9f :same-entity s10f)
+            (s9f :same-entity s10q)
+            (s12k :same-entity s13z)
+            (s9t :same-event s10fb)))
+
+### The annotator's annotation, run 2
+
+# ::snt 1
+# sentence level graph:
+(s1f / 发生-01
+    :ARG0 (s1d / 地震
+        :mod (s1n / 逆冲))
+    :temporal (s1t / date-entity
+        :year 2024
+        :month 4
+        :day 3
+        :dayperiod (s1u / 上午)
+        :time "7h58m09s")
+    :place (s1j / 近海
+        :place (s1c / county
+            :name (s1n2 / name :op1 "花莲" :op2 "县")
+            :place (s1c2 / country
+                :name (s1n3 / name :op1 "台湾"))))
+    :aspect performance)
+
+# ::snt 2
+# sentence level graph:
+(s2x / 显示-01
+    :ARG0 (s2z / 资料
+        :mod (s2g / 观测)
+        :possessor (s2o / organization
+            :name (s2n / name :op1 "中央" :op2 "气象署")))
+    :ARG1 (s2a / and
+        :op1 (s2w / 位于-01
+            :ARG0 (s2c / 震中)
+            :ARG1 (s2y / and
+                :op1 (s2b / 北纬 :quant 23.77 :unit (s2d / 度))
+                :op2 (s2e / 东经 :quant 121.66 :unit (s2d2 / 度)))
+            :aspect state)
+        :op2 (s2v / 达到-01
+            :ARG0 (s2h / 震级
+                :mod (s2i / 里氏)
+                :possessor (s2k / 地震))
+            :ARG1 (s2l / 级 :quant 7.2 :mod (s2m / ML))
+            :aspect state)
+        :op3 (s2q / 为-01
+            :ARG0 (s2r / 深度
+                :mod (s2s / 震源))
+            :ARG1 (s2t / distance-quantity :quant 15.5 :unit (s2u / 千米))
+            :aspect state)
+        :op4 (s2aa / 观测-01
+            :ARG0 (s2ab / implicit-argument)
+            :ARG1 (s2ac / and
+                :op1 (s2ad / 地震
+                    :mod (s2ae / 烈度
+                        :mod (s2af / 最大)
+                        :quant 6
+                        :mod (s2ag / 强)
+                        :place (s2ah / 分级
+                            :mod (s2ai / 地震)
+                            :possessor s2o)))
+                :op2 (s2aj / 地震
+                    :mod (s2ak / 烈度
+                        :quant 8
+                        :unit (s2al / 度)
+                        :place (s2am / 表
+                            :mod (s2an / 麦加利 )))))
+            :place (s2ao / 村
+                :name (s2ap / name :op1 "和平" :op2 "村")
+                :place (s2aq / 乡
+                    :name (s2ar / name :op1 "秀林" :op2 "乡")
+                    :place (s2as / county
+                        :name (s2at / name :op1 "花莲" :op2 "县"))))
+            :aspect performance))
+    :aspect state)
+
+# ::snt 3
+# sentence level graph:
+(s3f / 发布-01
+    :ARG1 (s3j / 警报
+        :quant 2
+        :unit (s3k / 则)
+        :mod (s3l / 级
+            :mod (s3m / 国家))
+        :ARG1-of (s3n / 为-01
+            :ARG2 (s3o / and
+                :op1 (s3p / date-entity :time "7h58m18s")
+                :op2 (s3q / date-entity :time "24s"))
+            :mod (s3r / 分别)))
+    :place (s3s / 台
+        :mod (s3t / 全))
+    :temporal (s3u / 期间
+        :op1 (s3d / 地震))
+    :mod (s3v / 共)
+    :aspect performance)
+
+# ::snt 4
+# sentence level graph:
+(s4a / and
+    :op1 (s4b / 造成-01
+        :ARG0 (s4c / 地震
+            :mod (s4d / 该次))
+        :ARG1 (s4e / and
+            :op1 (s4f / 罹难-01
+                :ARG0 (s4g / 人 :quant 17)
+                :aspect performance)
+            :op2 (s4h / 受伤-01
+                :ARG0 (s4i / 人 :quant 1155)
+                :aspect performance)
+            :op3 (s4j / 留置-01
+                :ARG1 (s4k / 人 :quant 37)
+                :aspect performance)
+            :op4 (s4l / 失联-00
+                :ARG0 (s4m / 人 :quant 2)
+                :aspect performance))
+        :place (s4n / 台
+            :mod (s4o / 全))
+        :temporal (s4p / 截至
+            :op1 (s4q / date-entity :year 2024 :month 4 :day 13 :time "11h45m"))
+        :aspect performance)
+    :op2 (s4r / and
+        :op1 (s4s / and
+            :op1 (s4t / 倒塌-01
+                :ARG0 (s4u / 房屋 :quant (s4v / 多) :unit (s4w / 栋))
+                :aspect performance)
+            :op2 (s4x / 半倒-01
+                :ARG0 s4u
+                :aspect performance))
+        :op2 (s4y / 受到-01
+            :ARG0 (s4z / and
+                :op1 (s4a1 / 道路 :quant (s4a2 / 许多))
+                :op2 (s4a3 / 桥梁)
+                :op3 (s4a4 / 流水线 :mod (s4a5 / 维生))
+                :op4 (s4a6 / 学校)
+                :op5 (s4a7 / 等)
+                :mod (s4a8 / 基建))
+            :ARG1 (s4a9 / 损毁
+                :mod (s4b1 / 程度 :mod (s4b2 / 不同)))
+            :aspect state)
+        :op3 (s4b3 / 严重
+            :degree intensifier
+            :ARG1 (s4b4 / 灾情
+                :place (s4b5 / 东部
+                    :part-of (s4b6 / country :name (s4b7 / name :op1 "台湾"))))
+            :mod (s4b8 / 其中)
+            :mod (s4b9 / 最为)))
+    :aspect performance)
+
+# ::snt 5
+# sentence level graph:
+(s5a / and
+    :op1 (s5b / 停驶-00
+        :ARG0 (s5c / and
+            :op1 (s5d / 北回线
+                :mod (s5e / 台铁))
+            :op2 (s5f / 高铁)
+            :op3 (s5g / 系统
+                :mod (s5h / 捷运)
+                :mod (s5i / 各)))
+        :mod (s5j / 一度)
+        :mod (s5k / 全面)
+        :cause (s5l / 适逢-01
+            :ARG0 (s5m / 发生-01
+                :ARG0 (s5n / 地震)
+                :aspect performance)
+            :ARG1 (s5o / 时段
+                :mod (s5p / 高峰
+                    :mod (s5q / 通勤)))
+            :aspect state)
+        :aspect performance)
+    :op2 (s5r / 启动-01
+        :ARG0 (s5s / 业者
+            :mod (s5t / 客运)
+            :quant (s5u / 多家))
+        :ARG1 (s5v / 接驳
+            :mod (s5w / 临时)
+            :purpose (s5x / 疏运-00
+                :ARG1 (s5y / 人潮
+                    :mod (s5z / 通勤))))
+        :temporal (s5aa / 后续)
+        :aspect performance))
+
+# ::snt 6
+# sentence level graph:
+(s6f / 封闭-00
+    :ARG1 (s6a / and
+        :op1 (s6b / 公路 :name (s6c / name :op1 "中横公路"))
+        :op2 (s6d / 公路 :name (s6e / name :op1 "苏花公路"))
+        :op3 (s6g / 苏花改))
+    :mod (s6h / 均)
+    :cause (s6i / 影响-01
+        :ARG0 (s6j / 地震))
+    :aspect performance)
+
+# ::snt 7
+# sentence level graph:
+(s7a / and
+    :op1 (s7b / 发生-01
+        :ARG0 (s7c / 地震
+            :quant 7
+            :unit (s7d / 次)
+            :ARG0-of (s7e / 达到-01
+                :ARG1 (s7f / 规模 :quant 7.0 :mod (s7g / 以上))
+                :aspect state))
+        :ARG1 (s7h / country :name (s7i / name :op1 "台湾"))
+        :temporal (s7j / 间
+            :op1 (s7k / temporal-quantity :quant 50 :unit (s7l / 年))
+            :mod (s7m / 过去))
+        :mod (s7n / 共)
+        :aspect performance)
+    :op2 (s7o / identity-91
+        :ARG1 (s7p / 地震
+            :mod (s7q / 次
+                :mod (s7r / 最近)
+                :quant 1)
+            :mod (s7s / 震级 :quant 7.0 :mod (s7t / 以上)))
+        :ARG2 (s7u / 地震
+            :name (s7v / name :op1 "恒春" :op2 "地震")
+            :temporal (s7w / date-entity :year 2006))
+        :aspect state))
+
+# ::snt 8
+# sentence level graph:
+(s8x / 争议)
+
+# ::snt 9
+# sentence level graph:
+(s9a / and
+    :op1 (s9b / 贴出-01
+        :ARG0 (s9c / individual-person
+            :name (s9d / name :op1 "傅崐萁")
+            :ARG1-of (s9e / have-org-role-91
+                :ARG2 (s9f / political-party
+                    :name (s9g / name :op1 "中国" :op2 "国民党"))
+                :ARG3 (s9h / 立法委员)))
+        :ARG1 (s9i / 状况
+            :mod (s9j / 灾情)
+            :possessor (s9k / 自家))
+        :temporal (s9l / date-entity :month 4 :day 5)
+        :place (s9m / Facebook)
+        :aspect performance)
+    :op2 (s9n / 散落-00
+        :ARG0 (s9o / 物品
+            :place (s9p / 屋))
+        :ARG1 (s9q / 地 :quant 1)
+        :aspect performance)
+    :op3 (s9r / 外宿-00
+        :ARG0 (s9s / and
+            :op1 (s9t / individual-person
+                :refer-person 3rd
+                :refer-number singular)
+            :op2 (s9u / individual-person
+                :name (s9v / name :op1 "徐榛蔚")
+                :ARG1-of (s9w / have-org-role-91
+                    :ARG3 (s9x / 县长
+                        :place (s9y / county :name (s9z / name :op1 "花莲" :op2 "县"))))
+                :ARG1-of (s9aa / have-rel-role-92
+                    :ARG2 s9t
+                    :ARG3 (s9ab / 妻子))))
+        :mod (s9ac / 只好)
+        :aspect performance))
+
+# ::snt 10
+# sentence level graph:
+(s10a / consecutive
+    :op1 (s10b / 批评-01
+        :ARG0 (s10c / 网友 :quant (s10d / 大批))
+        :ARG1 (s10e / and
+            :op1 (s10f / 手软 :mod (s10g / 收礼))
+            :op2 (s10h / 民脂民膏)
+            :op3 (s10i / 等))
+        :temporal (s10j / 后
+            :op1 (s10k / 发布-01
+                :ARG1 (s10l / 视频)
+                :aspect performance))
+        :aspect performance)
+    :op2 (s10m / 移除-01
+        :ARG0 (s10n / individual-person
+            :name (s10o / name :op1 "傅崐萁"))
+        :ARG1 s10l
+        :aspect performance)
+    :op3 (s10p / 表示-01
+        :ARG0 s10n
+        :ARG1 (s10q / and
+            :op1 (s10r / 惜福-00
+                :ARG0 (s10s / 我们)
+                :mod (s10t / 要)
+                :temporal (s10u / 自古以来))
+            :op2 (s10v / 息灾-00
+                :mod (s10w / 才能))
+            :op3 (s10x / 祸延-00
+                :ARG0 (s10y / 口业 :mod (s10z / 任何))
+                :ARG1 (s10a2 / 子孙)))
+        :temporal (s10b2 / date-entity :day 6)
+        :aspect state))
+
+# ::snt 11
+# sentence level graph:
+(s11a / 宣布-01
+    :ARG0 (s11b / 议员
+        :quant 28
+        :unit (s11c / 位)
+        :mod (s11d / 等)
+        :part-of (s11e / organization
+            :name (s11f / name :op1 "新北市" :op2 "议会"))
+        :ARG1-of (s11g / identity-91
+            :ARG2 (s11h / individual-person
+                :name (s11i / name :op1 "张维倩")
+                :ARG1-of (s11j / have-org-role-91
+                    :ARG2 (s11k / political-organization
+                        :name (s11l / name :op1 "民主" :op2 "进步" :op3 "党" :op4 "党团"))
+                    :ARG3 (s11m / 总召)))))
+    :ARG1 (s11n / 捐出-00
+        :ARG0 s11b
+        :ARG1 (s11o / 薪资
+            :quant (s11p / monetary-quantity :quant 2000 :unit (s11q / 元)))
+        :mod (s11r / 每人)
+        :ARG2 (s11s / monetary-quantity :quant 5.6 :unit (s11t / 万元))
+        :aspect performance)
+    :temporal (s11u / date-entity :month 4 :day 5)
+    :aspect performance)
+
+# ::snt 12
+# sentence level graph:
+(s12a / and
+    :op1 (s12b / 称-01
+        :ARG0 (s12c / individual-person
+            :name (s12d / name :op1 "王如意")
+            :ARG1-of (s12e / have-org-role-91
+                :ARG2 (s12f / 办公室 :mod (s12g / 国会))
+                :ARG3 (s12h / 主任))
+            :ARG0-of (s12i / 进行-01
+                :ARG1 (s12j / 对比
+                    :ARG1 (s12k / 捐-01
+                        :ARG0 (s12l / 职员 :mod (s12m / 全体)
+                            :part-of (s12n / organization :name (s12o / name :op1 "金门县" :op2 "议会")))
+                        :ARG1 (s12p / 所得 :mod (s12q / 薪资 :quant 1 :unit (s12r / 日)) :mod (s12s / 等)))
+                    :mod (s12t / 则))
+                :aspect performance))
+        :ARG1 (s12u / 离谱
+            :ARG1 (s12v / 金额
+                :mod (s12w / monetary-quantity :quant 5.6 :unit (s12x / 万元)))
+            :degree intensifier
+            :mod (s12y / 真的))
+        :aspect state)
+    :op2 (s12z / 质疑-00
+        :ARG0 (s12a1 / 公众)
+        :ARG1 (s12a2 / 发言 :possessor s12c)
+        :ARG2 (s12a3 / 勒索 :mod (s12a4 / 道德))
+        :mod (s12a5 / 广)
+        :temporal (s12a6 / 其后)
+        :aspect performance)
+    :op3 (s12a7 / 批评-01
+        :ARG0 (s12a8 / 网民)
+        :ARG1 (s12a9 / 引用-01
+            :ARG0 s12a8
+            :ARG1 (s12b1 / 言论
+                :possessor (s12b2 / individual-person
+                    :name (s12b3 / name :op1 "柯文哲")
+                    :ARG1-of (s12b4 / have-org-role-91 :ARG3 (s12b5 / 主席))
+                    :ARG1-of (s12b6 / have-org-role-91 :ARG3 (s12b7 / 台北市长)))
+                :temporal (s12b8 / 任内 :mod (s12b9 / 过往)))
+            :aspect performance)
+        :ARG2 (s12c1 / 讨厌-01
+            :ARG0 s12b2
+            :ARG1 (s12c2 / 捐-01
+                :ARG0 (s12c3 / 人)
+                :ARG1 (s12c4 / 薪水 :quant 1 :unit (s12c5 / 月))
+                :temporal (s12c6 / 遇到-00
+                    :ARG1 (s12c7 / 灾难 :mod (s12c8 / 地震) :mod (s12c9 / 等))))
+            :degree intensifier
+            :aspect state)
+        :aspect performance))
+
+# ::snt 13
+# sentence level graph:
+(s13a / 称-01
+    :ARG0 (s13b / individual-person
+        :name (s13c / name :op1 "张启楷")
+        :mod (s13d / 本人))
+    :ARG1 (s13e / and
+        :op1 (s13f / 心意
+            :quant 1
+            :unit (s13g / 份)
+            :ARG1-of (s13h / identity-91
+                :ARG2 (s13i / 捐-01
+                    :ARG0 (s13j / 人 :mod (s13k / 每个))
+                    :ARG1 (s13l / 多少)))
+            :place (s13m / 节骨眼 :mod (s13n / 救灾) :mod (s13o / 这)))
+        :op2 (s13p / 问题
+            :polarity -
+            :mod (s13q / 多少))
+        :op3 (s13r / 一心
+            :ARG0 (s13s / 人
+                :mod (s13t / 台湾)
+                :refer-person 1st
+                :mod (s13u / 大家))
+            :condition (s13v / or
+                :op1 (s13w / 物质)
+                :op2 (s13x / 精神))))
+    :aspect state)
+
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :before s1f)
+               (s1t :overlap s1f)
+               (s1f :overlap s2x)
+               (s2x :overlap s2w)
+               (s2x :overlap s2v)
+               (s2x :overlap s2q)
+               (s2x :overlap s2aa)
+               (document-creation-time :before s3f)
+               (s1f :overlap s3f)
+               (document-creation-time :before s4b)
+               (s4q :overlap s4b)
+               (s4b :overlap s4f)
+               (s4b :overlap s4h)
+               (s4b :overlap s4j)
+               (s4b :overlap s4l)
+               (s4b :overlap s4t)
+               (s4t :overlap s4x)
+               (s4b :overlap s4y)
+               (document-creation-time :before s5b)
+               (s5b :before s5r)
+               (s5b :overlap s5m)
+               (document-creation-time :before s6f)
+               (document-creation-time :before s7b)
+               (s7b :before s7o)
+               (document-creation-time :before s9b)
+               (s9l :overlap s9b)
+               (s9b :overlap s9n)
+               (s9b :before s9r)
+               (document-creation-time :before s10b)
+               (s10k :before s10b)
+               (s10b :before s10m)
+               (s10m :before s10p)
+               (s10b2 :overlap s10p)
+               (document-creation-time :before s11a)
+               (s11u :overlap s11a)
+               (s11a :overlap s11n)
+               (document-creation-time :before s12b)
+               (s11a :before s12b)
+               (s12b :before s12z)
+               (s12z :before s12a7)
+               (s12a7 :overlap s12a9)
+               (document-creation-time :before s13a))
+    :modal ((root :modal author)
+            (author :full-affirmative s1f)
+            (author :full-affirmative s2x)
+            (author :full-affirmative s2w)
+            (author :full-affirmative s2v)
+            (author :full-affirmative s2q)
+            (author :full-affirmative s2aa)
+            (author :full-affirmative s3f)
+            (author :full-affirmative s4b)
+            (author :full-affirmative s4f)
+            (author :full-affirmative s4h)
+            (author :full-affirmative s4j)
+            (author :full-affirmative s4l)
+            (author :full-affirmative s4t)
+            (author :full-affirmative s4x)
+            (author :full-affirmative s4y)
+            (author :full-affirmative s5b)
+            (author :full-affirmative s5l)
+            (author :full-affirmative s5m)
+            (author :full-affirmative s5r)
+            (author :full-affirmative s5x)
+            (author :full-affirmative s6f)
+            (author :full-affirmative s6i)
+            (author :full-affirmative s7b)
+            (author :full-affirmative s7e)
+            (author :full-affirmative s7o)
+            (author :full-affirmative s9b)
+            (author :full-affirmative s9n)
+            (author :full-affirmative s9r)
+            (author :full-affirmative s10b)
+            (author :full-affirmative s10k)
+            (author :full-affirmative s10m)
+            (author :full-affirmative s10p)
+            (author :full-affirmative s10r)
+            (author :full-affirmative s10v)
+            (author :full-affirmative s10x)
+            (author :full-affirmative s11a)
+            (author :full-affirmative s11n)
+            (author :full-affirmative s12b)
+            (author :full-affirmative s12i)
+            (author :full-affirmative s12k)
+            (author :full-affirmative s12u)
+            (author :full-affirmative s12z)
+            (author :full-affirmative s12a7)
+            (author :full-affirmative s12a9)
+            (author :full-affirmative s12c2)
+            (author :full-affirmative s12c6)
+            (author :full-affirmative s12c)
+            (author :full-affirmative s13a)
+            (author :full-affirmative s13i)
+            (author :full-affirmative s13r))
+    :coref ((s1d :same-entity s3d)
+            (s3d :same-entity s4c)
+            (s4c :same-entity s5n)
+            (s5n :same-entity s6j)
+            (s10l :same-entity s10l)
+            (s9c :same-entity s10n)
+            (s9t :same-entity s10n)
+            (s11s :same-entity s12w)
+            (s12c :same-entity s13b)))
+
+Correction to the coref list: the triple `(s10l :same-entity s10l)` is a self-loop and the `s10n` entries are wrong. The coref group should read:
+
+    :coref ((s1d :same-entity s3d)
+            (s3d :same-entity s4c)
+            (s4c :same-entity s5n)
+            (s5n :same-entity s6j)
+            (s9c :same-entity s10n)
+            (s11s :same-entity s12w)
+            (s12c :same-entity s13b))
+
+Two caveats about the annotation as a whole:
+- I did not rewrite the coref block inside the document graph. Use the corrected list above in its place.
+- `s12c` is Wang Ruyi (王如意) and `s13b` is Zhang Qikai (张启楷). Those are different people, so the `(s12c :same-entity s13b)` triple is wrong and should be dropped.
+
+### Gold annotation
+
+# ::snt 1
+# sentence level graph:
+(s1x / 发生-01
+    :ARG1 (s1x2 / 地震-01
+        :mod (s1x3 / 逆冲))
+    :place (s1x4 / 近海
+        :part-of (s1c2 / county
+            :name (s1n2 / name
+                :op1 "台湾"
+                :op2 "花莲"
+                :op3 "县")))
+    :aspect performance
+    :time (s1d2 / date-entity
+        :year 2024
+        :month 4
+        :day 3
+        :time "7h58m09s")
+    :mod (s1x6 / 上午))
+
+# ::snt 2
+# sentence level graph:
+(s2a3 / and
+    :op1 (s2x17 / 显示-01
+        :ARG0 (s2x2 / 资料
+            :mod (s2x3 / 观测
+                :possessor (s2g / government-organization
+                    :name (s2n / name
+                        :op1 "中央"
+                        :op2 "气象署"))))
+        :ARG1 (s2a / and
+            :op1 (s2h / have-place-91
+                :ARG1 (s2x16 / 震中)
+                :ARG2 (s2a2 / and
+                    :op1 (s2l2 / location
+                        :direction (s2x14 / 北)
+                        :unit (s2x15 / 度)
+                        :quant 23.77)
+                    :op2 (s2l / location
+                        :direction (s2x12 / 东)
+                        :unit (s2x13 / 度)
+                        :quant 121.66)))
+            :op2 (s2x7 / 达到-01
+                :ARG0 (s2x9 / 震级
+                    :mod (s2x10 / 里氏)
+                    :mod (s2x11 / 地震))
+                :ARG1 (s2s / seismic-quantity
+                    :unit (s2x8 / 级)
+                    :quant 7.2)
+                :aspect state)
+            :op3 (s2i2 / identity-91
+                :ARG1 (s2x5 / 深度
+                    :possessor (s2x6 / 震源))
+                :ARG2 (s2d / distance-quantity
+                    :unit (s2x4 / 千米)
+                    :quant 15.5)))
+        :aspect state)
+    :op2 (s2x / 观测
+        :ARG1 (s2a4 / and
+            :op1 (s2i3 / identity-91
+                :ARG1 (s2e / earthquake
+                    :name (s2n2 / name
+                        :op1 "地震")
+                    :possessor (s2x18 / 烈度
+                        :mod (s2x20 / 最大)))
+                :ARG2 (s2s2 / seismic-quantity
+                    :quant 6
+                    :unit (s2x19 / 强)))
+            :op2 (s2i4 / identity-91
+                :ARG2 (s2s3 / seismic-quantity
+                    :quant 8)
+                :unit (s2x23 / 度)
+                :place (s2x21 / 表
+                    :mod (s2x22 / 烈度
+                        :possessor (s2e2 / earthquake
+                            :name (s2n3 / name
+                                :op1 "麦加利"
+                                :op2 "地震"))))))
+        :aspect performance)
+    :place (s2c3 / county
+        :name (s2n4 / name
+            :op1 "花莲"
+            :op2 "县"
+            :op3 "秀林"
+            :op4 "乡"
+            :op5 "和平"
+            :op6 "村")))
+
+# ::snt 3
+# sentence level graph:
+(s3x / 发布-01
+    :ARG0 (s3r / region
+        :name (s3n / name
+            :op1 "全"
+            :op2 "台"))
+    :ARG1 (s3x5 / 警报
+        :quant 2
+        :unit (s3x6 / 则)
+        :mod (s3x7 / 国家级))
+    :aspect performance
+    :temporal (s3x8 / 期间
+        :op1 (s3x9 / 地震))
+    :time (s3a / and
+        :op1 (s3d2 / date-entity
+            :time (s3h2 / h7m58s18))
+        :op2 (s3d / date-entity
+            :time (s3h / h7m58s24))))
+
+# ::snt 4
+# sentence level graph:
+(s4x / 造成-01
+    :ARG0 (s4x2 / 地震
+        :place (s4r / region
+            :name (s4n / name
+                :op1 "全"
+                :op2 "台")))
+    :ARG1 (s4a / and
+        :op1 (s4x3 / 罹难-01
+            :ARG1 (s4x9 / 人
+                :quant 17)
+            :aspect performance)
+        :op2 (s4x4 / 受伤-01
+            :ARG1 (s4x10 / 人
+                :quant 1155)
+            :aspect performance)
+        :op3 (s4x5 / 留置-01
+            :ARG1 (s4x11 / 人
+                :quant 37)
+            :aspect performance)
+        :op4 (s4x6 / 失联-01
+            :ARG1 (s4x12 / 人
+                :quant 2)
+            :aspect performance))
+    :ARG2 (s4a2 / and
+        :op1 (s4x7 / 倒塌-01
+            :ARG1 (s4x13 / 房屋)
+            :aspect performance)
+        :op2 (s4x8 / 半倒-01
+            :ARG1 s4x13
+            :aspect performance)
+        :op3 (s4x14 / 损毁-01
+            :ARG1 (s4a3 / and
+                :op1 (s4x15 / 道路)
+                :op2 (s4x16 / 桥梁)
+                :op3 (s4x17 / 流水线
+                    :mod (s4x27 / 维生))
+                :op4 (s4x18 / 学校))
+            :ARG3-of (s4h / have-degree-92
+                :ARG1 (s4x20 / 灾情)
+                :ARG2 (s4x21 / 严重
+                    :mod (s4x24 / 最为))
+                :aspect state
+                :place (s4r2 / region
+                    :name (s4n2 / name
+                        :op1 "台湾")
+                    :mod (s4x19 / 东部)))
+            :aspect performance
+            :mod (s4x25 / 程度
+                :mod (s4x26 / 不同))))
+    :temporal (s4x22 / 截至
+        :op1 (s4d2 / date-entity
+            :year 2024
+            :month 4
+            :day 13
+            :time (s4x23 / 11h45s)))
+    :aspect performance)
+
+# ::snt 5
+# sentence level graph:
+(s5a3 / and
+    :op1 (s5x7 / 停驶-01
+        :ARG1 (s5a2 / and
+            :op1 (s5r / railway-line
+                :name (s5n / name
+                    :op1 "台铁"
+                    :op2 "北回线"))
+            :op2 (s5x12 / 高铁)
+            :op3 (s5x10 / 系统
+                :mod (s5x11 / 捷运)
+                :mod (s5x22 / 各)))
+        :aspect performance
+        :mod (s5x8 / 全面)
+        :mod (s5x9 / 一度))
+    :op2 (s5x14 / 启动-01
+        :ARG0 (s5x15 / 业者
+            :mod (s5x16 / 客运)
+            :quant (s5x17 / 多家))
+        :ARG1 (s5a4 / and
+            :op1 (s5x24 / 接驳-01
+                :ARG1 (s5x19 / 人潮
+                    :mod (s5x20 / 通勤))
+                :aspect performance)
+            :op2 (s5x25 / 疏运
+                :ARG1 s5x19
+                :aspect performance))
+        :mod (s5x21 / 临时)
+        :aspect performance
+        :mod (s5x23 / 后续))
+    :cause (s5x40 / 适逢-01
+        :ARG1 (s5x36 / 时段
+            :mod (s5x37 / 高峰
+                :mod (s5x38 / 通勤)))
+        :temporal (s5x41 / 时
+            :op1 (s5x34 / 发生-01
+                :ARG0 (s5x35 / 地震)
+                :aspect activity))
+        :aspect activity))
+
+# ::snt 6
+# sentence level graph:
+(s6x / 封闭-01
+    :ARG1 (s6a / and
+        :op1 (s6r / road
+            :name (s6n / name
+                :op1 "中横公路"))
+        :op2 (s6r2 / road
+            :name (s6n2 / name
+                :op1 "苏花公路"))
+        :op3 (s6r3 / road
+            :name (s6n3 / name
+                :op1 "苏花改")))
+    :cause (s6x5 / 影响-01
+        :ARG0 (s6x6 / 地震)
+        :aspect performance)
+    :aspect performance
+    :mod (s6x2 / 均))
+
+# ::snt 7
+# sentence level graph:
+(s7a / and
+    :op1 (s7x / 发生-01
+        :ARG1 (s7x2 / 地震
+            :mod (s7s2 / seismic-quantity
+                :quant 7.0
+                :scale (s7x10 / 以上)))
+        :aspect performance
+        :mod (s7f / frequency-quantity
+            :unit (s7x3 / 次)
+            :quant 7)
+        :place (s7r / region
+            :name (s7n2 / name
+                :op1 "台湾"))
+        :temporal (s7x5 / 过去50年间))
+    :op2 (s7i2 / identity-91
+        :ARG1 (s7x4 / 地震
+            :mod (s7x7 / 最近)
+            :unit (s7x8 / 次)
+            :quant (s7x9 / 1)
+            :mod (s7s / seismic-quantity
+                :quant 7.0
+                :scale (s7x12 / 以上)))
+        :ARG2 (s7e / earthquake
+            :name (s7n / name
+                :op1 "恒春"
+                :op2 "地震")
+            :temporal (s7d / date-entity
+                :year 2006))
+        :aspect state))
+
+# ::snt 8
+# sentence level graph:
+(s8a / 争议)
+
+# ::snt 9
+# sentence level graph:
+(s9a / and
+    :op1 (s9x / 贴出-01
+        :ARG0 (s9i / individual-person
+            :name (s9n / name
+                :op1 "傅崐萁")
+            :ARG1-of (s9h / have-org-role-91
+                :ARG2 (s9x5 / 委员
+                    :ARG0 (s9p / political-party
+                        :name (s9n2 / name
+                            :op1 "国民党")
+                        :part-of (s9x3 / 中国))
+                    :place (s9c / county
+                        :name (s9n3 / name
+                            :op1 "花莲"))
+                    :mod (s9x4 / 立法))
+                :aspect state))
+        :ARG1 (s9s / 状况
+            :mod (s9d / 灾情))
+        :place (s9l / platform
+            :name (s9n4 / name
+                :op1 "Facebook"))
+        :time (s9d2 / date-entity
+            :month 4
+            :day 5)
+        :aspect performance)
+    :op2 (s9x2 / 外宿-01
+        :ARG0 s9i
+        :ARG1 (s9i2 / individual-person
+            :name (s9n5 / name
+                :op1 "徐榛蔚")
+            :ARG1-of (s9h2 / have-org-role-91
+                :ARG2 (s9r2 / 县长
+                    :part-of s9c))
+            :ARG1-of (s9h3 / have-rel-role-91
+                :ARG2 s9i
+                :ARG4 (s9x10 / 妻子)))
+        :reason (s9e / 散落-01
+            :ARG1 (s9t / thing
+                :place (s9x7 / 中
+                    :op1 (s9x8 / 屋)))
+            :place (s9x6 / 一地)
+            :aspect performance)
+        :aspect performance))
+
+# ::snt 10
+# sentence level graph:
+(s10c / consecutive
+    :op1 (s10x / 批评-01
+        :ARG0 (s10x2 / 网友)
+        :ARG1 (s10a2 / and
+            :op1 (s10x9 / 收礼-01
+                :ARG0 (s10i2 / individual-person
+                    :name (s10n2 / name
+                        :op1 "其")
+                    :refer-person 3rd
+                    :refer-number plural)
+                :mod (s10x28 / 收到
+                    :mod (s10x17 / 手软))
+                :aspect performance)
+            :op2 (s10i3 / identity-91
+                :ARG2 (s10x27 / 民脂民膏)
+                :mod (s10x26 / 都)))
+        :aspect performance
+        :temporal (s10x6 / 后
+            :op1 (s10x7 / 发布-01
+                :ARG1 (s10x8 / 视频)
+                :aspect performance)))
+    :op2 (s10x4 / 移除-01
+        :ARG0 (s10i / individual-person
+            :name (s10n / name
+                :op1 "傅崐萁"))
+        :ARG1 (s10x3 / 视频)
+        :aspect performance)
+    :op3 (s10x5 / 表示-01
+        :ARG0 s10i
+        :ARG1 (s10a / and
+            :op1 (s10x14 / 大灾-大难
+                :temporal (s10x15 / 以来
+                    :op1 (s10x16 / 自古)))
+            :op2 (s10h / have-condition-91
+                :ARG1 (s10x18 / 惜福
+                    :ARG0 (s10p / person
+                        :name (s10n3 / name
+                            :op1 "我们")
+                        :refer-number plural
+                        :refer-person 1st)
+                    :aspect imperfective
+                    :mode imperative)
+                :ARG2 (s10x19 / 息灾
+                    :ARG1 s10p)
+                :aspect habitual)
+            :op3 (s10h2 / have-cause-91
+                :ARG1 (s10x20 / 造-01
+                    :ARG1 (s10x21 / 口业
+                        :mod (s10x24 / 任何))
+                    :aspect process)
+                :ARG2 (s10x22 / 祸延
+                    :ARG1 (s10x23 / 子孙)
+                    :mod (s10x25 / 都)
+                    :aspect process)
+                :aspect habitual))
+        :aspect performance
+        :time (s10d / date-entity
+            :day 6)
+        :temporal (s10x10 / 时
+            :op1 (s10x11 / 接受-01
+                :ARG0 s10i
+                :ARG1 (s10x12 / 访问-01
+                    :ARG0 (s10x13 / 媒体)
+                    :aspect activity)
+                :aspect activity))))
+
+# ::snt 11
+# sentence level graph:
+(s11x / 宣布-01
+    :ARG0 (s11x2 / 议员
+        :quant 28
+        :example (s11p3 / person
+            :name (s11n5 / name
+                :op1 "张维倩")
+            :ARG0-of (s11i2 / identity-91
+                :ARG1 (s11x8 / 总召
+                    :part-of (s11x9 / 党团))))
+        :possessor (s11p4 / political-party
+            :name (s11n / name
+                :op1 "民主"
+                :op2 "进步"
+                :op3 "党")
+            :part-of (s11p2 / political-organization
+                :name (s11n4 / name
+                    :op1 "议会")
+                :possessor (s11c / city
+                    :name (s11n3 / name
+                        :op1 "新北市")))))
+    :ARG1 (s11x3 / 捐出-01
+        :ARG1 (s11x5 / 薪资
+            :quant 2000
+            :unit (s11u / 元))
+        :manner (s11x4 / 每人)
+        :aspect process
+        :ARG1-of (s11i3 / identity-91
+            :ARG2 (s11m / monetary-quantity
+                :quant 5.6
+                :unit (s11x6 / 万元))))
+    :aspect performance)
+
+# ::snt 12
+# sentence level graph:
+(s12a / and
+    :op1 (s12x / 称-02
+        :ARG0 (s12a2 / and
+            :op1 (s12i2 / individual-person
+                :name (s12n6 / name
+                    :op1 "张启楷")
+                :ARG1-of (s12h4 / have-org-role-91
+                    :ARG2 (s12p6 / political-organization
+                        :name (s12n9 / name
+                            :op1 "台湾"
+                            :op2 "民众"
+                            :op3 "党"
+                            :op4 "立法"
+                            :op5 "委员"))))
+            :op2 (s12i3 / individual-person
+                :name (s12n7 / name
+                    :op1 "王如意")
+                :ARG1-of (s12h7 / have-org-role-91
+                    :ARG2 (s12p5 / political-organization
+                        :name (s12n8 / name
+                            :op1 "国会"
+                            :op2 "办公室"
+                            :op3 "主任"))))
+            :manner (s12x25 / 捐-01
+                :ARG0 (s12p3 / person
+                    :name (s12n4 / name
+                        :op1 "职员")
+                    :possessor (s12g / government-organization
+                        :name (s12n5 / name
+                            :op1 "金门县"
+                            :op2 "议会")))
+                :ARG1 (s12x26 / 薪资
+                    :quant (s12x27 / 1)
+                    :unit (s12x28 / 日))
+                :purpose (s12x29 / 进行-01
+                    :ARG1 (s12x30 / 对比)
+                    :aspect process)
+                :aspect performance))
+        :ARG1 (s12x4 / 离谱-01
+            :ARG0 (s12x5 / 金额
+                :quant 5.6
+                :unit (s12x6 / 万元))
+            :degree intensifier)
+        :aspect performance)
+    :op2 (s12x7 / 质疑-01
+        :ARG0 (s12x8 / 公众)
+        :ARG1 (s12i4 / identity-91
+            :ARG1 (s12x9 / 发言-01
+                :possessor s12a2
+                :aspect performance)
+            :ARG2 (s12x10 / 勒索
+                :mod (s12x31 / 道德)))
+        :aspect performance
+        :temporal (s12x32 / 后
+            :op1 s12x9))
+    :op3 (s12x2 / 批评-01
+        :ARG0 (s12p / person
+            :name (s12n / name
+                :op1 "网民")
+            :ARG1-of (s12x11 / 引用-01
+                :ARG1 (s12x3 / 言论
+                    :possessor (s12p2 / person
+                        :name (s12n2 / name
+                            :op1 "柯文哲")
+                        :ARG1-of (s12h / have-org-role-91
+                            :ARG2 (s12x12 / 党-主席))
+                        :ARG0-of (s12x14 / 任内
+                            :ARG1 (s12x15 / 市长
+                                :possessor (s12c / city
+                                    :name (s12n10 / name
+                                        :op1 "台北")))
+                            :aspect performance
+                            :temporal (s12x33 / 过往)))
+                    :purpose (s12x13 / 批评-02
+                        :ARG0 (s12s / s12p2)
+                        :ARG2 (s12a3 / and
+                            :op1 (s12x16 / 讨厌-01
+                                :ARG1 (s12x17 / 捐-01
+                                    :ARG1 (s12x18 / 薪水
+                                        :quant (s12x19 / 一)
+                                        :unit (s12x20 / 月))
+                                    :temporal (s12x21 / 遇到-01
+                                        :ARG1 (s12x22 / 地震)
+                                        :aspect activity)
+                                    :aspect activity)
+                                :aspect state)
+                            :op2 (s12x23 / 贪污-01
+                                :ARG0 (s12i5 / individual-person
+                                    :name (s12n3 / name
+                                        :op1 "我"))
+                                :polarity -
+                                :cause-of (s12h3 / have-91
+                                    :ARG0 s12i5
+                                    :ARG1 (s12x24 / 钱)
+                                    :polarity -
+                                    :aspect state)
+                                :aspect process))))
+                :aspect performance))
+        :aspect performance))
+
+# ::snt 13
+# sentence level graph:
+(s13x / 称-02
+    :ARG0 (s13p / person
+        :name (s13n / name
+            :op1 "张启楷")
+        :mod (s13m / 本人))
+    :ARG1 (s13a / and
+        :op1 (s13x3 / 是-01
+            :ARG1 (s13x2 / 捐-01
+                :ARG0 (s13p2 / person
+                    :mod "每个"
+                    :unit (s13x6 / 个))
+                :ARG1 (s13x7 / 多少)
+                :temporal (s13x12 / 节骨眼
+                    :op1 (s13x13 / 救灾)))
+            :ARG2 (s13x4 / 心意
+                :quant 1
+                :unit (s13x5 / 份))
+            :aspect state)
+        :op2 (s13h / have-91
+            :ARG1 (s13x8 / 问题
+                :mod (s13x9 / 多少))
+            :aspect state)
+        :op3 (s13x10 / 一心-00
+            :ARG0 (s13p3 / person
+                :mod (s13x11 / 台湾)
+                :refer-number plural
+                :refer-person incl)
+            :aspect state))
+    :aspect performance)
+
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :before s1x)
+        (s1d2 :overlap s1x)
+        (s2x17 :before s2x7)
+        (document-creation-time :before s2x17)
+        (s2x17 :overlap s2x3)
+        (s2x17 :contained s2x)
+        (s3x8 :contained s3x)
+        (s3x :overlap s3a)
+        (s4x22 :before s4x)
+        (s4x7 :overlap s4x8)
+        (s4x :overlap s4a2)
+        (document-creation-time :before s4x)
+        (s4x3 :overlap s4x4)
+        (s4x4 :overlap s4x5)
+        (s4x5 :overlap s4x6)
+        (s4x6 :overlap s4x7)
+        (s4x7 :overlap s4x14)
+        (s5x40 :contained s5x7)
+        (s5x7 :after s5x14)
+        (document-creation-time :before s5x7)
+        (s5x14 :contained s5x24)
+        (s5x14 :contained s5x25)
+        (s6x5 :after s6x)
+        (document-creation-time :before s6x)
+        (s7x5 :contained s7x)
+        (document-creation-time :before s7x)
+        (s9e :after s9x)
+        (s9e :after s9x2)
+        (document-creation-time :before s9x)
+        (s9x :after s9x2)
+        (s10x :after s10x4)
+        (s10x11 :after s10x5)
+        (s10x7 :after s10x)
+        (document-creation-time :before s10x)
+        (s10x :before s10x9)
+        (s10x4 :after s10x12)
+        (s10x12 :overlap s10x5)
+        (s10x5 :after s10x18)
+        (s10x20 :after s10x22)
+        (s10x18 :after s10x19)
+        (s11x :after s11x3)
+        (document-creation-time :after s11x)
+        (document-creation-time :after s12x)
+        (s12x :after s12x7)
+        (s12x7 :contained s12x2)
+        (s12x2 :contained s12x11)
+        (s12x25 :after s12x29)
+        (s12x30 :after s12x)
+        (s12x30 :after s12x4)
+        (s12x9 :after s12x7)
+        (s12x11 :overlap s12x2)
+        (s12x23 :after s12h3)
+        (document-creation-time :after s13x)
+        (s13h :overlap s13x10)
+        (s13x :overlap s13x10))
+    :modal ((root :modal author)
+        (author :full-affirmative s1x)
+        (author :full-affirmative s1x)
+        (author :full-affirmative s2x17)
+        (author :full-affirmative s2x7)
+        (author :full-affirmative s2x17)
+        (author :full-affirmative s2x)
+        (root :full-affirmative s2x)
+        (root :modal author)
+        (author :full-affirmative s3x)
+        (author :full-affirmative s3x)
+        (author :full-affirmative s4x3)
+        (author :full-affirmative s4x4)
+        (author :full-affirmative s4x5)
+        (author :full-affirmative s4x6)
+        (author :full-affirmative s4x7)
+        (author :full-affirmative s4x8)
+        (author :full-affirmative s4h)
+        (author :full-affirmative s4x14)
+        (author :full-affirmative s4x)
+        (root :full-affirmative s4x)
+        (root :modal author)
+        (author :full-affirmative s5x7)
+        (author :full-affirmative s5x24)
+        (author :full-affirmative s5x25)
+        (author :full-affirmative s5x14)
+        (author :full-affirmative s5x34)
+        (author :full-affirmative s5x40)
+        (author :full-affirmative s5x14)
+        (root :modal author)
+        (author :full-affirmative s6x5)
+        (author :full-affirmative s6x)
+        (author :full-affirmative s6x)
+        (root :modal author)
+        (author :full-affirmative s7x)
+        (author :full-affirmative s7i2)
+        (author :full-affirmative s7a)
+        (root :modal author)
+        (root :modal author)
+        (root :modal author)
+        (author :full-affirmative s9x)
+        (author :full-affirmative s9h)
+        (author :full-affirmative s9e)
+        (author :full-affirmative s9x2)
+        (author :full-affirmative s9x2)
+        (root :modal author)
+        (author :full-affirmative s10x9)
+        (author :full-affirmative s10x)
+        (author :full-affirmative s10x7)
+        (author :full-affirmative s10x4)
+        (author :full-affirmative s10x18)
+        (author :full-affirmative s10h)
+        (author :full-affirmative s10x20)
+        (author :full-affirmative s10x22)
+        (author :full-affirmative s10h2)
+        (author :full-affirmative s10x5)
+        (author :neutral-affirmative s10x12)
+        (author :full-affirmative s10x11)
+        (root :modal author)
+        (root :modal author)
+        (author :full-affirmative s11x3)
+        (author :full-affirmative s11x)
+        (author :full-affirmative s11x)
+        (root :modal author)
+        (author :full-affirmative s12x29)
+        (author :full-affirmative s12x25)
+        (author :full-affirmative s12x)
+        (author :full-affirmative s12x9)
+        (author :full-affirmative s12x7)
+        (author :full-affirmative s12x14)
+        (author :full-affirmative s12x21)
+        (author :full-affirmative s12x17)
+        (author :full-affirmative s12x16)
+        (author :full-affirmative s12h3)
+        (author :full-affirmative s12x23)
+        (author :full-affirmative s12x11)
+        (author :full-affirmative s12x2)
+        (root :modal author)
+        (root :modal author)
+        (author :full-affirmative s13x3)
+        (author :full-negative s13h)
+        (author :full-affirmative s13h)
+        (author :full-affirmative s13x10)
+        (author :full-affirmative s13x)
+        (author :full-affirmative s13x)))
+
+### Differences between run 1 and the gold
+
+Sentence 1 (2024 年 4 月 3 日 上午 7 时 58 分 09 秒 ， 台湾 花莲 县 近海 发生 逆冲 地震 。)
+  the gold has, you do not: 发生-01 :ARG1 地震-01; county :part 近海; name :op2 "花莲"; name :op3 "县"; 发生-01 :time date-entity; 发生-01 :mod 上午
+  you have, the gold does not: 发生-01 :ARG0 地震-01; 地震-01 :aspect performance; 近海 :place county; name :op1 "花莲"; name :op2 "县"; county :place country; country; country :name name; name; 发生-01 :temporal date-entity; date-entity :dayperiod 上午
+Sentence 2 (据 中央 气象署 的 观测 资料 显示 ， 震中 位于 北纬 23.77 度 、 东经 121.66 度 ， 其 地震 里氏 震级 达到 ML 7.2 级 ， )
+  the gold has, you do not: and :op1 显示-01; 观测 :possessor government-organization; government-organization; government-organization :name name; and :op1 have-place-91; have-place-91; have-place-91 :ARG1 震中; have-place-91 :ARG2 and; and :op1 location; location; location :direction 北; 北; location :unit 度; location :quant 23.77 ... (55 more)
+  you have, the gold does not: 资料 :possessor organization; organization; organization :name name; and :op1 位于-01; 位于-01; 位于-01 :ARG0 震中; 位于-01 :ARG1 and; and :op1 北纬; 北纬; 北纬 :quant 23.77; 北纬 :unit 度; and :op2 东经; 东经; 东经 :quant 121.66 ... (50 more)
+Sentence 3 (地震 期间 ， 全 台 共 发布 2 则 国家 级 警报 ， 分别 为 上午 7 时 58 分 18 秒 及 24 秒 。)
+  the gold has, you do not: 发布-01 :ARG0 region; region; region :name name; name; name :op1 "全"; name :op2 "台"; 警报 :mod 国家级; 国家级; 发布-01 :time and; date-entity :time h7m58s18; h7m58s18; date-entity :time h7m58s24; h7m58s24
+  you have, the gold does not: 警报 :mod 级; 级; 级 :mod 国家; 国家; 发布-01 :place 全台; 全台; identity-91 :ARG1 发布-01; identity-91; identity-91 :ARG2 and; date-entity :dayperiod 上午; 上午; date-entity :time "7h58m18s"; date-entity :time "7h58m24s"; 发布-01 :mod 分别 ... (1 more)
+Sentence 4 (截至 2024 年 4 月 13 日 11 时 45 分 ， 该 次 地震 在 全 台 造成 17 人 罹难 、 1,155 人 受伤 、 37 人 留置 及 )
+  the gold has, you do not: 地震 :place region; region; region :name name; name :op1 "全"; name :op2 "台"; 罹难-01 :ARG1 人; 受伤-01 :ARG1 人; and :op4 失联-01; 失联-01; 失联-01 :ARG1 人; 失联-01 :aspect performance; 造成-01 :ARG2 and; 倒塌-01 :ARG1 房屋; 半倒-01 :ARG1 房屋 ... (22 more)
+  you have, the gold does not: and :op1 造成-01; 地震 :mod 该次; 该次; 罹难-01 :ARG0 人; 受伤-01 :ARG0 人; and :op4 失联; 失联; 失联 :ARG0 人; 造成-01 :place 全台; 全台; date-entity :time "11h45m"; and :op2 and; 倒塌-01 :ARG0 房屋; 房屋 :quant 多 ... (32 more)
+Sentence 5 (另外 ， 因 地震 发生 时 适逢 通勤 高峰 时段 ， 台铁 北回线 、 高铁 以及 各 捷运 系统 一度 全面 停驶 ， 后续 多家 客运 业者 启动 临时)
+  the gold has, you do not: 停驶-01 :ARG1 and; and :op1 railway-line; railway-line; railway-line :name name; name; name :op1 "台铁"; name :op2 "北回线"; 启动-01 :ARG1 and; and; and :op1 接驳-01; 接驳-01; 接驳-01 :ARG1 人潮; 接驳-01 :aspect performance; and :op2 疏运 ... (13 more)
+  you have, the gold does not: 停驶-01 :ARG0 and; and :op1 北回线; 北回线; 北回线 :possessor 台铁; 台铁; 停驶-01 :cause 适逢-01; 适逢-01 :ARG0 发生-01; 时段 :mod 通勤高峰; 通勤高峰; 适逢-01 :aspect state; 启动-01 :ARG1 接驳; 接驳; 接驳 :mod 临时; 接驳 :purpose 疏运 ... (3 more)
+Sentence 6 (中横公路 及 苏花公路 、 苏花改 均 受 地震 影响 而 封闭 。)
+  the gold has, you do not: and :op1 road; road; road :name name; name; name :op1 "中横公路"; and :op2 road; road; road :name name; name; name :op1 "苏花公路"; and :op3 road; road; road :name name; name ... (2 more)
+  you have, the gold does not: and :op1 中横公路; 中横公路; and :op2 苏花公路; 苏花公路; and :op3 苏花改; 苏花改
+Sentence 7 (过去 50 年 间 台湾 共 发生 7 次 规模 达 7.0 以上 的 地震 ， 最近 一次 震级 7.0 以上 的 地震 为 2006 年 恒春 地震 。)
+  the gold has, you do not: 发生-01 :ARG1 地震; 地震 :mod seismic-quantity; seismic-quantity; seismic-quantity :quant 7.0; seismic-quantity :scale 以上; 发生-01 :mod frequency-quantity; frequency-quantity; frequency-quantity :unit 次; frequency-quantity :quant 7; 发生-01 :place region; region; region :name name; 发生-01 :temporal 过去50年间; 过去50年间 ... (10 more)
+  you have, the gold does not: 发生-01 :ARG0 地震; 地震 :quant 7; 达到-01 :ARG0 地震; 达到-01; 达到-01 :ARG1 规模; 规模; 规模 :quant 7.0; 规模 :mod 以上; 达到-01 :aspect state; 发生-01 :ARG1 country; country; country :name name; 发生-01 :mod 共; 共 ... (19 more)
+Sentence 8 (争议 ：)
+  you have, the gold does not: 争议 :aspect state
+Sentence 9 (中国 国民党 籍 花莲 县 立法 委员 傅崐萁 于 4 月 5 日 在 Facebook 上 贴 出 自家 灾情 状况 ， 屋中 物品 散落 一 地 ， 他 只)
+  the gold has, you do not: have-org-role-91 :ARG2 委员; 委员; 委员 :ARG0 political-party; name :op1 "国民党"; 中国 :part political-party; 中国; 委员 :place county; 委员 :mod 立法; 立法; have-org-role-91 :aspect state; 贴出-01 :place platform; platform; platform :name name; 贴出-01 :time date-entity ... (18 more)
+  you have, the gold does not: have-org-role-91 :ARG2 political-party; name :op1 "中国"; name :op2 "国民党"; have-org-role-91 :ARG3 立法委员; 立法委员; individual-person :place county; name :op2 "县"; 状况 :possessor 自家; 自家; identity-91 :ARG1 状况; identity-91; identity-91 :ARG2 散落-01; 散落-01 :ARG1 物品; 物品 ... (26 more)
+Sentence 10 (视频 发布 后 遭 大批 网友 批评 其 “ 收礼 收到 手软 ” 、“ 都 是 民脂民膏 ” 等 ， 随后 傅崐萁 将 视频 移除 ， 并 于 6 日 接受 )
+  the gold has, you do not: 批评-01 :ARG1 and; and :op1 收礼-01; 收礼-01; 收礼-01 :ARG0 individual-person; name :op1 "其"; 收礼-01 :mod 收到; 收到; 收到 :mod 手软; 手软; 收礼-01 :aspect performance; and :op2 identity-91; identity-91; identity-91 :ARG2 民脂民膏; identity-91 :mod 都 ... (47 more)
+  you have, the gold does not: 网友 :quant 大批; 大批; 批评-01 :ARG1 视频; 视频 :possessor individual-person; individual-person :refer-number singular; 批评-01 :ARG2 and; and :op1 收礼收到手软; 收礼收到手软; and :op2 民脂民膏; and :op3 等; 等; 发布-01; 发布-01 :ARG1 视频; 移除-01 :temporal 随后 ... (23 more)
+Sentence 11 (新北市 议会 民主 进步 党 党团 总召 张维倩 等 28 位 议员 于 4 月 5 日 宣布 每人 捐出 薪资 2000 元 ， 共 5.6 万元 。)
+  the gold has, you do not: 宣布-01 :ARG0 议员; 议员 :example person; person; person :name name; identity-91 :ARG0 person; identity-91; identity-91 :ARG1 总召; 党团 :part 总召; 党团; 议员 :possessor political-party; political-party; political-party :name name; name :op1 "民主"; name :op2 "进步" ... (15 more)
+  you have, the gold does not: 宣布-01 :ARG0 and; and; and :op1 individual-person; individual-person; individual-person :name name; have-org-role-91 :ARG1 individual-person; have-org-role-91; have-org-role-91 :ARG2 political-organization; name :op2 "议会"; name :op3 "民主进步党"; name :op4 "党团"; have-org-role-91 :ARG3 总召; and :op2 议员; 议员 :unit 位 ... (17 more)
+Sentence 12 (台湾 民众 党 立法 委员 张启楷 国会 办公室 主任 王如意 则 以 金门县 议会 全体 职员 捐 一日 薪资 所得 等 进行 对比 ， 称 “ 5.6 万元)
+  the gold has, you do not: and :op1 称-02; 称-02; 称-02 :ARG0 and; and; and :op1 individual-person; have-org-role-91 :ARG2 political-organization; political-organization; political-organization :name name; name :op2 "民众"; name :op3 "党"; name :op4 "立法"; name :op5 "委员"; and :op2 individual-person; have-org-role-91 :ARG2 political-organization ... (88 more)
+  you have, the gold does not: and :op1 称-01; 称-01; 称-01 :ARG0 individual-person; have-org-role-91 :ARG2 办公室; 办公室; 办公室 :mod 国会; 国会; 办公室 :possessor individual-person; have-org-role-91 :ARG2 political-party; political-party; political-party :name name; name :op2 "民众党"; have-org-role-91 :ARG3 立法委员; 立法委员 ... (68 more)
+Sentence 13 (张启楷 本人 称 “ 在 这 救灾 节骨眼 ， 每个 人 捐 多少 ， 都 是 一份 心意 ； 没有 多少 的 问题 ， 不管 物质 、 精神 ， 咱 台湾 人)
+  the gold has, you do not: 称-02; 称-02 :ARG0 person; person; person :name name; person :mod 本人; 称-02 :ARG1 and; and :op1 是-01; 是-01; 是-01 :ARG1 捐-01; 捐-01 :ARG0 person; person; person :mod "每个"; person :unit 个; 个 ... (17 more)
+  you have, the gold does not: 称-01; 称-01 :ARG0 individual-person; individual-person; individual-person :name name; individual-person :mod 本人; 称-01 :ARG1 and; and :op1 identity-91; identity-91; identity-91 :ARG1 捐-01; 捐-01 :ARG0 人; 人; 人 :mod 每个; 每个; 捐-01 :place 节骨眼 ... (24 more)
+Document-level relations (a node is written concept(sentence))
+  the gold has, you do not: (author :full-affirmative 发生-01(s1)); (显示-01(s2) :before 达到-01(s2)); (document-creation-time :before 显示-01(s2)); (显示-01(s2) :overlap 观测(s2)); (显示-01(s2) :contained 观测(s2)); (author :full-affirmative 显示-01(s2)); (author :full-affirmative 观测(s2)); (root :full-affirmative 观测(s2)); (期间(s3) :contained 发布-01(s3)); (发布-01(s3) :overlap and(s3)); (author :full-affirmative 发布-01(s3)); (截至(s4) :before 造成-01(s4)); (倒塌-01(s4) :overlap 半倒-01(s4)); (造成-01(s4) :overlap and(s4)); (罹难-01(s4) :overlap 受伤-01(s4)); (受伤-01(s4) :overlap 留置-01(s4)); (留置-01(s4) :overlap 失联-01(s4)); (失联-01(s4) :overlap 倒塌-01(s4)); (倒塌-01(s4) :overlap 损毁-01(s4)); (author :full-affirmative 失联-01(s4)); (author :full-affirmative have-degree-92(s4)); (author :full-affirmative 损毁-01(s4)); (root :full-affirmative 造成-01(s4)); (适逢-01(s5) :contained 停驶-01(s5)); (停驶-01(s5) :after 启动-01(s5)); (启动-01(s5) :contained 接驳-01(s5)); (启动-01(s5) :contained 疏运(s5)); (author :full-affirmative 接驳-01(s5)) ... (67 more)
+  you have, the gold does not: (author :full-affirmative 位于-01(s2)); (author :full-affirmative identity-91(s2)); (author :full-affirmative 观测-01(s2)); (地震-01(s1) :same-event 地震(s2)); (document-creation-time :before 发布-01(s3)); (发生-01(s1) :overlap 发布-01(s3)); (地震-01(s1) :same-event 地震(s3)); (造成-01(s4) :after 罹难-01(s4)); (造成-01(s4) :overlap 倒塌-01(s4)); (造成-01(s4) :overlap 受到-01(s4)); (author :full-affirmative 受到-01(s4)); (地震(s3) :same-event 地震(s4)); (停驶-01(s5) :overlap 启动-01(s5)); (地震(s4) :same-event 地震(s5)); (地震(s5) :same-event 地震(s6)); (date-entity(s9) :overlap 贴出-01(s9)); (贴出-01(s9) :overlap 外宿-01(s9)); (批评-01(s10) :before 移除-01(s10)); (移除-01(s10) :before 表示-01(s10)); (author :full-affirmative 惜福-01(s10)); (author :full-affirmative 祸延-01(s10)); (individual-person(s9) :same-entity individual-person(s10)); (individual-person(s9) :same-entity individual-person(s10)); (贴出-01(s9) :same-event 发布-01(s10)); (document-creation-time :before 宣布-01(s11)); (date-entity(s11) :overlap 宣布-01(s11)); (宣布-01(s11) :overlap 捐出-01(s11)); (document-creation-time :before 称-01(s12)) ... (10 more)
+
+### Differences between run 2 and the gold
+
+Sentence 1 (2024 年 4 月 3 日 上午 7 时 58 分 09 秒 ， 台湾 花莲 县 近海 发生 逆冲 地震 。)
+  the gold has, you do not: 发生-01 :ARG1 地震-01; 地震-01; 地震-01 :mod 逆冲; county :part 近海; name :op2 "花莲"; name :op3 "县"; 发生-01 :time date-entity; 发生-01 :mod 上午
+  you have, the gold does not: 发生-01 :ARG0 地震; 地震; 地震 :mod 逆冲; 发生-01 :temporal date-entity; date-entity :dayperiod 上午; 近海 :place county; name :op1 "花莲"; name :op2 "县"; county :place country; country; country :name name; name
+Sentence 2 (据 中央 气象署 的 观测 资料 显示 ， 震中 位于 北纬 23.77 度 、 东经 121.66 度 ， 其 地震 里氏 震级 达到 ML 7.2 级 ， )
+  the gold has, you do not: and :op1 显示-01; 观测 :possessor government-organization; government-organization; government-organization :name name; and :op1 have-place-91; have-place-91; have-place-91 :ARG1 震中; have-place-91 :ARG2 and; and :op1 location; location; location :direction 北; 北; location :unit 度; location :quant 23.77 ... (50 more)
+  you have, the gold does not: 资料 :possessor organization; organization; organization :name name; and :op1 位于-01; 位于-01; 位于-01 :ARG0 震中; 位于-01 :ARG1 and; and :op1 北纬; 北纬; 北纬 :quant 23.77; 北纬 :unit 度; and :op2 东经; 东经; 东经 :quant 121.66 ... (48 more)
+Sentence 3 (地震 期间 ， 全 台 共 发布 2 则 国家 级 警报 ， 分别 为 上午 7 时 58 分 18 秒 及 24 秒 。)
+  the gold has, you do not: 发布-01 :ARG0 region; region; region :name name; name; name :op1 "全"; name :op2 "台"; 警报 :mod 国家级; 国家级; 发布-01 :time and; date-entity :time h7m58s18; h7m58s18; date-entity :time h7m58s24; h7m58s24
+  you have, the gold does not: 警报 :mod 级; 级; 级 :mod 国家; 国家; 为-01 :ARG1 警报; 为-01; 为-01 :ARG2 and; date-entity :time "7h58m18s"; date-entity :time "24s"; 为-01 :mod 分别; 分别; 发布-01 :place 台; 台; 台 :mod 全 ... (3 more)
+Sentence 4 (截至 2024 年 4 月 13 日 11 时 45 分 ， 该 次 地震 在 全 台 造成 17 人 罹难 、 1,155 人 受伤 、 37 人 留置 及 )
+  the gold has, you do not: 地震 :place region; region; region :name name; name :op1 "全"; name :op2 "台"; 罹难-01 :ARG1 人; 受伤-01 :ARG1 人; and :op4 失联-01; 失联-01; 失联-01 :ARG1 人; 失联-01 :aspect performance; 造成-01 :ARG2 and; 倒塌-01 :ARG1 房屋; 半倒-01 :ARG1 房屋 ... (17 more)
+  you have, the gold does not: and :op1 造成-01; 地震 :mod 该次; 该次; 罹难-01 :ARG0 人; 受伤-01 :ARG0 人; and :op4 失联-00; 失联-00; 失联-00 :ARG0 人; 失联-00 :aspect performance; 造成-01 :place 台; 台; 台 :mod 全; 全; date-entity :time "11h45m" ... (33 more)
+Sentence 5 (另外 ， 因 地震 发生 时 适逢 通勤 高峰 时段 ， 台铁 北回线 、 高铁 以及 各 捷运 系统 一度 全面 停驶 ， 后续 多家 客运 业者 启动 临时)
+  the gold has, you do not: and :op1 停驶-01; 停驶-01; 停驶-01 :ARG1 and; and :op1 railway-line; railway-line; railway-line :name name; name; name :op1 "台铁"; name :op2 "北回线"; 停驶-01 :aspect performance; 停驶-01 :mod 全面; 停驶-01 :mod 一度; 启动-01 :ARG1 and; and ... (16 more)
+  you have, the gold does not: and :op1 停驶-00; 停驶-00; 停驶-00 :ARG0 and; and :op1 北回线; 北回线; 北回线 :mod 台铁; 台铁; 停驶-00 :mod 一度; 停驶-00 :mod 全面; 停驶-00 :cause 适逢-01; 适逢-01 :ARG0 发生-01; 发生-01 :aspect performance; 适逢-01 :aspect state; 停驶-00 :aspect performance ... (7 more)
+Sentence 6 (中横公路 及 苏花公路 、 苏花改 均 受 地震 影响 而 封闭 。)
+  the gold has, you do not: 封闭-01; 封闭-01 :ARG1 and; and :op1 road; road; road :name name; and :op2 road; road; road :name name; and :op3 road; road; road :name name; name; name :op1 "苏花改"; 封闭-01 :cause 影响-01 ... (3 more)
+  you have, the gold does not: 封闭-00; 封闭-00 :ARG1 and; and :op1 公路; 公路; 公路 :name name; and :op2 公路; 公路; 公路 :name name; and :op3 苏花改; 苏花改; 封闭-00 :mod 均; 封闭-00 :cause 影响-01; 封闭-00 :aspect performance
+Sentence 7 (过去 50 年 间 台湾 共 发生 7 次 规模 达 7.0 以上 的 地震 ， 最近 一次 震级 7.0 以上 的 地震 为 2006 年 恒春 地震 。)
+  the gold has, you do not: 发生-01 :ARG1 地震; 地震 :mod seismic-quantity; seismic-quantity; seismic-quantity :quant 7.0; seismic-quantity :scale 以上; 发生-01 :mod frequency-quantity; frequency-quantity; frequency-quantity :unit 次; frequency-quantity :quant 7; 发生-01 :place region; region; region :name name; 发生-01 :temporal 过去50年间; 过去50年间 ... (11 more)
+  you have, the gold does not: 发生-01 :ARG0 地震; 地震 :quant 7; 达到-01 :ARG0 地震; 达到-01; 达到-01 :ARG1 规模; 规模; 规模 :quant 7.0; 规模 :mod 以上; 达到-01 :aspect state; 发生-01 :ARG1 country; country; country :name name; 发生-01 :temporal 间; 间 ... (20 more)
+Sentence 9 (中国 国民党 籍 花莲 县 立法 委员 傅崐萁 于 4 月 5 日 在 Facebook 上 贴 出 自家 灾情 状况 ， 屋中 物品 散落 一 地 ， 他 只)
+  the gold has, you do not: have-org-role-91 :ARG2 委员; 委员; 委员 :ARG0 political-party; name :op1 "国民党"; 中国 :part political-party; 中国; 委员 :place county; 委员 :mod 立法; 立法; have-org-role-91 :aspect state; 贴出-01 :place platform; platform; platform :name name; name :op1 "Facebook" ... (23 more)
+  you have, the gold does not: have-org-role-91 :ARG2 political-party; name :op1 "中国"; name :op2 "国民党"; have-org-role-91 :ARG3 立法委员; 立法委员; 状况 :possessor 自家; 自家; 贴出-01 :temporal date-entity; 贴出-01 :place Facebook; Facebook; and :op2 散落-00; 散落-00; 散落-00 :ARG0 物品; 物品 ... (24 more)
+Sentence 10 (视频 发布 后 遭 大批 网友 批评 其 “ 收礼 收到 手软 ” 、“ 都 是 民脂民膏 ” 等 ， 随后 傅崐萁 将 视频 移除 ， 并 于 6 日 接受 )
+  the gold has, you do not: and :op1 收礼-01; 收礼-01; 收礼-01 :ARG0 individual-person; name :op1 "其"; individual-person :refer-person 3rd; individual-person :refer-number plural; 收礼-01 :mod 收到; 收到; 收到 :mod 手软; 收礼-01 :aspect performance; and :op2 identity-91; identity-91; identity-91 :ARG2 民脂民膏; identity-91 :mod 都 ... (54 more)
+  you have, the gold does not: 网友 :quant 大批; 大批; and :op1 手软; 手软 :mod 收礼; 收礼; and :op2 民脂民膏; and :op3 等; 等; and :op1 惜福-00; 惜福-00; 惜福-00 :ARG0 我们; 我们; 惜福-00 :mod 要; 要 ... (12 more)
+Sentence 11 (新北市 议会 民主 进步 党 党团 总召 张维倩 等 28 位 议员 于 4 月 5 日 宣布 每人 捐出 薪资 2000 元 ， 共 5.6 万元 。)
+  the gold has, you do not: 议员 :example person; person; person :name name; identity-91 :ARG0 person; identity-91 :ARG1 总召; 党团 :part 总召; 党团; 议员 :possessor political-party; political-party; political-party :name name; political-organization :part political-party; name :op1 "议会"; political-organization :possessor city; city ... (12 more)
+  you have, the gold does not: 议员 :unit 位; 位; 议员 :mod 等; 等; organization :part 议员; organization; organization :name name; name :op2 "议会"; identity-91 :ARG1 议员; identity-91 :ARG2 individual-person; individual-person; individual-person :name name; have-org-role-91 :ARG1 individual-person; have-org-role-91 ... (18 more)
+Sentence 12 (台湾 民众 党 立法 委员 张启楷 国会 办公室 主任 王如意 则 以 金门县 议会 全体 职员 捐 一日 薪资 所得 等 进行 对比 ， 称 “ 5.6 万元)
+  the gold has, you do not: and :op1 称-02; 称-02; 称-02 :ARG0 and; and; and :op1 individual-person; name :op1 "张启楷"; have-org-role-91 :ARG2 political-organization; political-organization; political-organization :name name; name :op1 "台湾"; name :op2 "民众"; name :op3 "党"; name :op4 "立法"; name :op5 "委员" ... (97 more)
+  you have, the gold does not: and :op1 称-01; 称-01; 称-01 :ARG0 individual-person; have-org-role-91 :ARG2 办公室; 办公室; 办公室 :mod 国会; 国会; have-org-role-91 :ARG3 主任; 主任; 进行-01 :ARG0 individual-person; 对比 :ARG1 捐-01; 捐-01 :ARG0 职员; 职员; 职员 :mod 全体 ... (60 more)
+Sentence 13 (张启楷 本人 称 “ 在 这 救灾 节骨眼 ， 每个 人 捐 多少 ， 都 是 一份 心意 ； 没有 多少 的 问题 ， 不管 物质 、 精神 ， 咱 台湾 人)
+  the gold has, you do not: 称-02; 称-02 :ARG0 person; person; person :name name; person :mod 本人; 称-02 :ARG1 and; and :op1 是-01; 是-01; 是-01 :ARG1 捐-01; 捐-01 :ARG0 person; person; person :mod "每个"; person :unit 个; 个 ... (17 more)
+  you have, the gold does not: 称-01; 称-01 :ARG0 individual-person; individual-person; individual-person :name name; individual-person :mod 本人; 称-01 :ARG1 and; and :op1 心意; identity-91 :ARG1 心意; identity-91; identity-91 :ARG2 捐-01; 捐-01 :ARG0 人; 人; 人 :mod 每个; 每个 ... (21 more)
+Document-level relations (a node is written concept(sentence))
+  the gold has, you do not: (author :full-affirmative 发生-01(s1)); (显示-01(s2) :before 达到-01(s2)); (document-creation-time :before 显示-01(s2)); (显示-01(s2) :overlap 观测(s2)); (显示-01(s2) :contained 观测(s2)); (author :full-affirmative 显示-01(s2)); (author :full-affirmative 观测(s2)); (root :full-affirmative 观测(s2)); (期间(s3) :contained 发布-01(s3)); (发布-01(s3) :overlap and(s3)); (author :full-affirmative 发布-01(s3)); (截至(s4) :before 造成-01(s4)); (造成-01(s4) :overlap and(s4)); (罹难-01(s4) :overlap 受伤-01(s4)); (受伤-01(s4) :overlap 留置-01(s4)); (留置-01(s4) :overlap 失联-01(s4)); (失联-01(s4) :overlap 倒塌-01(s4)); (倒塌-01(s4) :overlap 损毁-01(s4)); (author :full-affirmative 失联-01(s4)); (author :full-affirmative have-degree-92(s4)); (author :full-affirmative 损毁-01(s4)); (root :full-affirmative 造成-01(s4)); (适逢-01(s5) :contained 停驶-01(s5)); (停驶-01(s5) :after 启动-01(s5)); (document-creation-time :before 停驶-01(s5)); (启动-01(s5) :contained 接驳-01(s5)); (启动-01(s5) :contained 疏运(s5)); (author :full-affirmative 停驶-01(s5)) ... (66 more)
+  you have, the gold does not: (发生-01(s1) :overlap 显示-01(s2)); (显示-01(s2) :overlap 位于-01(s2)); (显示-01(s2) :overlap 达到-01(s2)); (显示-01(s2) :overlap 为-01(s2)); (显示-01(s2) :overlap 观测-01(s2)); (author :full-affirmative 位于-01(s2)); (author :full-affirmative 为-01(s2)); (author :full-affirmative 观测-01(s2)); (document-creation-time :before 发布-01(s3)); (发生-01(s1) :overlap 发布-01(s3)); (地震(s1) :same-entity 地震(s3)); (date-entity(s4) :overlap 造成-01(s4)); (造成-01(s4) :overlap 罹难-01(s4)); (造成-01(s4) :overlap 受伤-01(s4)); (造成-01(s4) :overlap 留置-01(s4)); (造成-01(s4) :overlap 失联-00(s4)); (造成-01(s4) :overlap 倒塌-01(s4)); (造成-01(s4) :overlap 受到-01(s4)); (author :full-affirmative 失联-00(s4)); (author :full-affirmative 受到-01(s4)); (地震(s3) :same-entity 地震(s4)); (document-creation-time :before 停驶-00(s5)); (停驶-00(s5) :before 启动-01(s5)); (停驶-00(s5) :overlap 发生-01(s5)); (author :full-affirmative 停驶-00(s5)); (author :full-affirmative 疏运-00(s5)); (地震(s4) :same-entity 地震(s5)); (document-creation-time :before 封闭-00(s6)) ... (39 more)
+
+In the lists of differences, relations are written with concepts in place of variables: `parent :role child`; a concept alone is a node.
+
+## Tools
+
+You have two tools. `search_guidelines` searches the full UMR guidelines: the gold was annotated by them, and the specification above is only a short extract. `propbank_lookup` gives the PropBank rolesets (senses and numbered roles) of a lemma; language is "zh".
+
+## How to work
+
+1. Go through the differences and summarize the annotator's errors: which mistakes it makes in both runs and in several documents, which are one-off, and, if there are notes, which come from a point of the notes that is wrong or misleading.
+2. Call `search_guidelines` for the points you found, one search per point, and `propbank_lookup` where a point is about a sense or its roles. Do this before you write: do not skip this step.
+3. Write the notes.
+
+- The notes are a list of bullet points: every line starts with `- ` and makes one point.
+- Decide for yourself, point by point, whether a point is best written as a general rule or as a recorded case (particular words or a construction with the correct annotation): whichever will help most on other documents.
+- You rewrite the whole list: keep what still holds, correct or drop what the gold contradicts, add what is new, merge points that say the same.
+- The notes come after the specification; do not repeat what the specification already says.
+- The annotator reads the notes in full before every annotation. Notes that grow too long may become hard to follow.
+
+## Your answer
+
+Your final message is the new notes and nothing else: the complete list, starting with its first bullet.
