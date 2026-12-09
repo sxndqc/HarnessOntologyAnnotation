@@ -1,0 +1,82 @@
+[
+ {
+  "op": "modify",
+  "why": "the Gaza gold itself uses :part for these examples; both runs wrote :part and matched it",
+  "old": "- Part and whole: the smaller thing is the parent and the larger area or group is its `:part-of` child, nested (`:part` would mean the child is the part). Gold: 花莲县近海 → `(近海 :part-of (county …))`; 美国西岸 → `(西岸 :part-of (country 美国))`. Write the examples below with `:part-of` in place of `:part`:",
+  "new": "- Part and whole: the smaller thing is the parent and the larger area or group is nested under it. Gold documents differ on the relation. 花莲县近海 → `(近海 :part-of (county …))` and 美国西岸 → `(西岸 :part-of (country 美国))`. But the Gaza document's gold uses `:part`, exactly as below; keep these as written:",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "run 2 gave modal triples only to the main clauses; the gold lists every event",
+  "old": "- Attach every event directly to author: `(author :full-affirmative X)`. This includes events inside reported speech, quotations, demands (要求), plans, purpose clauses and what a speaker claims (坚持, 称, 以为).",
+  "new": "- Attach every event node of the graph directly to author: `(author :full-affirmative X)`. That means every one, not only the main clauses: event nouns used as modifiers (援助-01, 救援-01), 事发-01 inside 前, relative-clause verbs, and events inside reported speech, quotations, demands (要求), plans, purpose clauses and claims (坚持, 称, 以为).",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "the runs anchored nearly every event to the document creation time; the gold uses date :contained plus chains between events",
+  "old": "- Within a sentence, relate events to each other with `:after` / `:before` / `:overlap`. Leave out triples you are unsure of.",
+  "new": "- If a sentence has a date or time expression (date-entity, 事发前3天): first `(document-creation-time :before DATE)`, then `(DATE :contained EVENT)`. Relate the other events of the sentence to that event, or to each other, with `:overlap` / `:after` / `:before` (`(A :after B)` = B is after A, e.g. `(袭击 :after 身亡)`). Do not give every event its own document-creation-time triple. Leave out triples you are unsure of.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "both runs wrote have-org-role-92 or :mod 工作; the gold has 工作-01 in sentences 7, 12 and 26",
+  "old": "",
+  "new": "- 工作人员 / 工作者 described as staff of an organization → `(人员 :ARG0-of (工作-01 :place org))`; without an organization, `人员 :ARG0-of (工作-01)`. Not have-org-role-92 and not `:mod 工作`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "both runs used polarity umr-unknown; the gold and the guidelines use truth-value",
+  "old": "",
+  "new": "- 是否 / embedded yes-no questions (调查事件是否涉及战争罪行) → `调查-01 :ARG1 (truth-value :polarity-of (涉及-01 …))`, not `:polarity umr-unknown`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "both runs wrote one nationality named 美加",
+  "old": "",
+  "new": "- A combined nationality (美加籍) → `:mod (and :op1 (nationality :name 美国) :op2 (nationality :name 加拿大))`; never a single name \"美加\".",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "the gold typed 啤令猫 and 红新月会 as organization; the runs used association",
+  "old": "- Never use the general types `organization`, `location` or `geographic-entity` when a narrower type fits.",
+  "new": "- Never use the general types `location` or `geographic-entity` when a narrower type fits. NGOs and media groups without a clear narrower type take `organization`, not association: 啤令猫, 巴勒斯坦红新月会. A descriptor before the name (调查报导组织 啤令猫) → `:ARG1-of (identity-91 :ARG2 (组织 :mod …))`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "the runs used 要求-02 everywhere, nested 要求 under 通过, and made the mover ARG1",
+  "old": "",
+  "new": "- 要求: with a person asked plus the action demanded → 要求-02 (ARG1 person, ARG2 action). With only the thing demanded (要求调查 X) → 要求-01 :ARG1 thing. 法官通过裁决，要求以色列… → `(and :op1 (通过-01 …) :op2 (要求-02 :ARG0 法官 …))`, not 要求 as `:ARG0-of` of 通过/裁决. 移动-01: the person moving is ARG0.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "run 1 wrote 诉-01 with the charge as ARG1; the gold has 诉-00 with three arguments",
+  "old": "",
+  "new": "- A 诉 B 犯下 X 罪 → `诉-00 :ARG0 A :ARG1 B :ARG2 (犯下-01 :ARG0 B …)`. 种族灭绝 → `灭绝-01 :ARG1 种族`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "in sentence 11 both runs dropped identity-91 under the coin rule; the gold keeps it",
+  "old": "",
+  "new": "- The coin rule (first verb as root, no identity-91) applies only when the predicate noun just restates the subject's category. If the predicate noun has its own modifier, keep identity-91 and hang the relative clause on the noun: 世界中央厨房是由…创办的人道主义组织 → `identity-91 :ARG1 org :ARG2 (组织 :mod 人道主义 :ARG1-of (创办-01 …))`. Professions before a name (著名厨师和餐馆老板 何塞) → `person :ARG1-of (have-role-91 :ARG3 (and …))`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ }
+]

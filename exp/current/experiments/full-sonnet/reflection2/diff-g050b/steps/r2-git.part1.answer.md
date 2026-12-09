@@ -1,0 +1,37 @@
+## Errors
+
+- **Possession written the wrong way round.** In both runs and both documents the annotator copied the notes' `:possessor-of` pattern and got the direction reversed: `资料 :possessor-of 气象署`, `女神 :possessor-of 头像`, `铸造量 :possessor-of 版本`. Both the gold and the guidelines put the possessed noun as the parent with `:possessor`: `头饰 :possessor 公主`, `铸造量 :possessor 版本`, `观测 :possessor org`. The note itself is the cause.
+- **Part and whole written the wrong way round.** The note tells the annotator to write the smaller thing as the parent with a `:part` child. That is the inverse of what the guidelines say. The gold writes `近海 :part-of county` and `西岸 :part-of country`, while the runs wrote `近海 :part county` and `地区 :part 西岸 :part country`. Again the note is the cause.
+- **Locative subjects made into arguments.** The runs made 硬币正面, 背面的中间 and 周围 the ARG1 (or `exist-91` location) of 刻有, 是 and 有, in both runs. The gold makes the object the argument and puts the location on `:place`.
+- **Several relative-clause verbs before one head noun.** In "…设计，…获得授权，于…生产的一种金币" both runs built `and` over three clauses. The gold makes the first verb the root and attaches the other verbs to the noun with `:ARGn-of`.
+- **据 X 显示.** Run 2 used `have-source-91`, from the note about 根据. The gold makes `显示-01 :ARG0 X` the predicate.
+- **Sense errors.** The runs wrote 授权-02 :ARG2 where the gold has 授权-01 :ARG1 (no authorized party is expressed), and 需要-04 where the gold has 需要-01.
+- **One 造成 split into many clauses.** For "地震造成 A、B、C，另有房屋倒塌…" both runs split the sentence into an `and` of separate clauses. The gold keeps one `造成-01` and puts all the results under it.
+- **"X 是为了 Y".** Run 1 put `:purpose` directly on the noun, and run 2 used `have-purpose-91`. The gold has `identity-91 :ARG1 X :purpose Y`.
+- **Wrong connectives.**
+  - Run 1 used `and-but` for 不但…而且, which is plain `and`.
+  - Both runs used `and` for "…1889年停产，国会在次年中止…", where the gold has `consecutive`.
+- **Implicit cause missed.** "物品散落一地，他只好…外宿": both runs used `and`. The gold puts the first clause on the second as `:reason`.
+- **Taiwan and place names.**
+  - The runs typed 台湾/台 as `country`; the gold uses `region`.
+  - The gold writes a place written as one consecutive string as a single name, one op per token: 台湾 花莲 县 → one county with three ops. The runs nested it into separate named entities.
+- **Too much coreference.** The runs linked every 地震 mention and every repeated organization. The gold has no links in document 2 and three in document 1.
+- **Number + 人.** Run 2 wrote `person :quant 17`; the gold keeps `人`.
+
+## Edits
+
+```json
+[
+{"op": "modify", "old": "- Possession (\"X 的 Y\"): the gold usually writes the possessed noun as the parent with `:possessor-of`: `(车队 :possessor-of (世界中央厨房))`, `(汽车 :possessor-of org)`, `(家属 :possessor-of 工作者)`, `(遗体 :possessor-of 人员)`, `(安全 :possessor-of 人员)`, `(特征 :possessor-of 以色列)`, `(国防军 :possessor-of 以色列)`.", "new": "- Possession (\"X 的 Y\"): the possessed noun Y is the parent and the possessor X is its `:possessor` child (guidelines; gold 头饰 :possessor 公主, 铸造量 :possessor 版本, 言论 :possessor 柯文哲, 资料/观测 :possessor 气象署). Never write `:possessor-of` under the possessed noun: that reverses the relation.", "why": "the :possessor-of advice made the runs reverse every possession; the gold and the guidelines use Y :possessor X"},
+{"op": "modify", "old": "- Part and whole as written in the gold: the smaller thing is the parent, and the larger area or group is its `:part` child, nested.", "new": "- Part and whole: the smaller thing is the parent and the larger area or group is its `:part-of` child, nested (`:part` would mean the child is the part). Gold: 花莲县近海 → `(近海 :part-of (county …))`; 美国西岸 → `(西岸 :part-of (country 美国))`. Write the examples below with `:part-of` in place of `:part`:", "why": "the guidelines define :part-of with the part as parent; the gold uses :part-of and the runs' :part was reversed"},
+{"op": "modify", "old": "- \"X 是 由 … 设计 … 的 一种 金币\" (the predicate noun only restates the subject's category): make the verb of the relative clause the root, with X as its argument, and add no identity-91.", "new": "- \"X 是 由 … 设计 … 的 一种 金币\" (the predicate noun only restates the subject's category): make the first verb of the relative clause the root, with X as its argument, and add no identity-91. If several verbs modify the same noun (…设计，…获得授权，于…生产的金币), attach the others to X as `:ARG0-of (获得-01 …)` and `:ARG1-of (生产-01 …)`, not as an `and` of clauses.", "why": "both runs built and over the three relative-clause verbs; the gold has one root with the others hung on the noun"},
+{"op": "add", "new": "- A locative noun as the subject of 刻有/是/有 (硬币正面刻有 Y; 背面的中间是 Y; 周围有 Y) goes on `:place` of the predicate, and the object (and the coin, if named) are the arguments: `(刻有-01 :ARG1 硬币 :ARG2 头像 :place (正面))`, `(identity-91 :ARG1 硬币 :ARG2 (and …) :place (背面 …))`.", "why": "the runs made 正面/中间/周围 core arguments"},
+{"op": "add", "new": "- 据 X 显示 / X 显示 → `显示-01 :ARG0 X :ARG1 (content)` as the predicate. Keep have-source-91 only for 根据.", "why": "run 2 turned 据…资料显示 into have-source-91; the gold uses 显示-01"},
+{"op": "add", "new": "- Senses: 授权 发行 X with no authorized party expressed → 授权-01 :ARG1 (发行-01 …), not 授权-02 :ARG2. 不需要 使用 → 需要-01 :ARG1 使用-01.", "why": "both runs wrote 授权-02 and 需要-04 where the gold has -01"},
+{"op": "add", "new": "- X 造成 A、B、C，另有 D、E: keep one 造成-01 with all the results under it (`:ARG1 (and casualties…)`, plus `:ARG2 (and damage…)` for the 另有 part), not an `and` of separate clauses. Keep 人 as the concept for N 人: `(人 :quant 17)`, not person.", "why": "both runs split the result list of 造成 into separate top-level clauses and wrote person"},
+{"op": "add", "new": "- \"X 是为了 Y\" → `identity-91 :ARG1 X :purpose Y`. Do not put :purpose directly on a noun, and do not use have-purpose-91.", "why": "the runs used a bare noun :purpose or have-purpose-91; the gold uses identity-91 :purpose"},
+{"op": "add", "new": "- More connectives: 不但…而且 → `and` (never and-but). \"X 于 1889 年 停产，Y 在 次年 中止…\" and other dated successive events → `consecutive`. A clause that forces the next one (…散落一地，他只好外宿) → `:reason` on the later event, not `and`.", "why": "the runs used and-but, used and for a dated sequence, and missed the implicit reason"},
+{"op": "add", "new": "- Taiwan (台湾, 台, 全台) → `region`, not country. A place written as one consecutive string is one named entity with one op per token: 台湾 花莲 县 → `(county :name (name :op1 \"台湾\" :op2 \"花莲\" :op3 \"县\"))`; 花莲 县 秀林 乡 和平 村 → one county name with six ops.", "why": "the runs typed Taiwan as country and nested place names that the gold writes as one name"},
+{"op": "modify", "old": "- Coreference: the gold keeps very few links, about 5–10 per document, mostly the same event mentioned again (空袭 … 这场袭击 … 本次空袭; 事发 in later sentences). Do not link every repeated organization or vehicle mention. Never link a node to itself, and never list a triple twice.", "new": "- Coreference: the gold keeps very few links, about 0–5 per document, mostly an anaphoric mention (这场袭击, 这种金币, 该次地震) linked to its antecedent. Do not link every repeated mention of the same event, organization, person or vehicle. When in doubt, leave the link out. Never link a node to itself, and never list a triple twice.", "why": "the gold had 0 and 3 links; the runs chained every 地震 and organization mention"}
+]
+```
