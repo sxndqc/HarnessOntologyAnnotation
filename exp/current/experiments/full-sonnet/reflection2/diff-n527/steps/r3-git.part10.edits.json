@@ -1,0 +1,58 @@
+[
+ {
+  "op": "modify",
+  "why": "Both runs put have-cause-91 at the root of a clause + 致使 sentence; gold used :cause-of",
+  "old": "- X 致使/造成 Y as the main verb → `(have-cause-91 :ARG1 Y-event :ARG2 X)` at the root, never 致使-01 (gold doc 10 s2: 这场 袭击 致使 … 身亡 → `(have-cause-91 :ARG1 (身亡-01 …) :ARG2 (袭击-01 :mod (这场)))`). But 导致 keeps its own predicate: X 导致 Y → `(导致-01 :ARG1 X :ARG2 Y)` (gold zh-t0017 s8).",
+  "new": "- X 致使/造成 Y with a noun subject → `(have-cause-91 :ARG1 Y-event :ARG2 X)` at the root, never 致使-01 (gold doc 10 s2: 这场 袭击 致使 … 身亡 → `(have-cause-91 :ARG1 (身亡-01 …) :ARG2 (袭击-01 :mod (这场)))`). When 致使 follows a full clause (…发生爆炸 ，致使 23 人 死亡 119 人伤) → the clause's event is the root with `:cause-of (and :op1 (死亡-01 …) :op2 (伤-01 …))`, no have-cause-91 (gold zh-t0002 s2). 导致 keeps its own predicate: X 导致 Y → `(导致-01 :ARG1 X :ARG2 Y)` (gold zh-t0017 s8).",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "modify",
+  "why": "Gold zh-t0002 (wiki article on the Manchester attack) uses :quote throughout; both runs wrote none",
+  "old": "- Exception to 'no :quote': in wiki articles that retell tabloid or hearsay stories (X 引用 报导 …, 被 指, 表示, 称, 形容; gold zh-t0001 s15-s51), every content event takes `:quote <the reporting event>` inside the graph, e.g. `(报导-01 :ARG1 (拍-01 … :quote 报导-01))`, `(指-02 :ARG1 (有-03 … :quote 指-02))`. The source entity is still the conceiver in the modal triples.",
+  "new": "- Exception to 'no :quote': in wiki articles that retell tabloid or hearsay stories (gold zh-t0001 s15-s51) and in wiki articles about an incident such as a bombing (gold zh-t0002), every content event of 表示/称/宣布/写道/声明/告诉/报道/发表 takes `:quote <the reporting event>` inside the graph, e.g. `(报导-01 :ARG1 (拍-01 … :quote 报导-01))`, `(宣布-01 :ARG1 (举行-01 … :quote 宣布-01))`, `(写道-01 :ARG1 (and (碎-01 … :quote 写道-01) …))`. The source entity is still the conceiver in the modal triples. Short wire-style news reports keep no :quote.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "modify",
+  "why": "Both runs dropped the 《 》 ops for 《 纽约时报 》 in zh-t0002",
+  "old": "- Exception for wiki articles about a newspaper or tabloid (gold zh-t0001): where the text writes 《 》 around a newspaper's name, the marks are ops: 《 世界 新闻 周报 》 → `(newspaper :name (name :op1 \"《\" :op2 \"世界\" :op3 \"新闻\" :op4 \"周报\" :op5 \"》\"))`; the same for 《 大纪元 时报 》, 《 时代 商报 》, 《 文汇报 》. A name written without the marks gets none (美国 世界 新闻 周报, 新浪网).",
+  "new": "- In wiki articles (gold zh-t0001, zh-t0002), where the text writes 《 》 around a newspaper's name, the marks are ops: 《 世界 新闻 周报 》 → `(newspaper :name (name :op1 \"《\" :op2 \"世界\" :op3 \"新闻\" :op4 \"周报\" :op5 \"》\"))`; the same for 《 纽约时报 》, 《 大纪元 时报 》, 《 文汇报 》. A name written without the marks gets none (美国 世界 新闻 周报, 新浪网).",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "modify",
+  "why": "Both runs wrote 接触-00 from this list; gold has 接触-01",
+  "old": "- Gold `-00`: 神隐, 通信, 扣减, 得分, 礼拜, 布告, 认领, 制伏, 诱使, 编剧, 出演, 植入, 转寄, 领养, 创始, 晋身, 接触, 尽显, 遇袭, 葬, 撰, 送院.",
+  "new": "- Gold `-00`: 神隐, 通信, 扣减, 得分, 礼拜, 布告, 认领, 制伏, 诱使, 编剧, 出演, 植入, 转寄, 领养, 创始, 晋身, 尽显, 遇袭, 葬, 撰, 送院. 接触 is 接触-01 (gold zh-t0002 s25).",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Both runs used wrong senses and roles for these verbs",
+  "old": "",
+  "new": "- Senses from gold zh-t0002: 提供 庇护/帮助 (an event) → 提供-02 (ARG0 the provider, ARG2 the receiver, ARG3 the event: `(提供-02 :ARG2 儿童 :ARG3 (庇护-01 …))`); 跟 X 有 联系 → `(联系-02 :ARG1 X :ARG1 person)`, with no 有-03; 与 X 存在 关联 → `(关联-01 :ARG1 X)`; 抵 (arrive) → 抵-02; 破门 → 破-02; 献给-01; 系上-01; 推向-01 (ARG2 the direction); 指定-02; 投入-02; 疑似-01 (ARG0 the entity, ARG1 what it is suspected to be). Words with no entry (憔悴, 浮肿) → `(have-mod-91 :ARG1 (神情 :possessor X) :ARG2 (憔悴))`.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Both runs wrote :temporal 以来 and :mod 首起",
+  "old": "",
+  "new": "- Superlatives and firsts limited by 自 X 以来: 自 X 以来 … 死伤 最 惨重 的 袭击 → `(袭击-01 :place-of (and (死-01) (伤-01) :ARG1-of (have-degree-91 :ARG2 (惨重-01) :ARG3 (最) :range (以来 :op1 X))))`; 自 Y 以来 的 首起 袭击 → `(袭击-01 :ord (ordinal-entity :value 1 :range (以来 :op1 Y)))`. Never `:temporal (以来 …)` and never `:mod (首起)` here (gold zh-t0002 s6).",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Runs mistyped UEFA, named 政府, and wrapped bare 父母 in have-rel-role-91",
+  "old": "",
+  "new": "- 欧洲 足球 协会 (UEFA) and other football associations → `sports-organization`, never association or international-organization. 英国 政府 / 当地 政府 / 多国 政府 in zh-t0002 → plain `(政府 :place (country \"英国\"))`, `(政府 :place (当地))`, `(政府 :mod 国)`, not a government-organization named \"政府\". A bare 父母 with no possessor written → plain `(父母)`, with no have-rel-role-91.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ }
+]
