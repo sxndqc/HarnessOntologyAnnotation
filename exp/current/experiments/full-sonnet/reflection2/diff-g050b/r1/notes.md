@@ -1,0 +1,115 @@
+- One graph per sentence, with a single root. Never put a second top-level graph, a stray `:mod (...)` outside the root, or a `multi-sentence` inside one sentence: if a sentence holds several clauses, join them with `and`, `consecutive`, `but-91` and so on. Every concept needs its own variable: write `:mod (s2x / 人道主义)`, `:temporal (s3x / 事先)`, `:manner (s4x / 立刻)`, never `:mod 人道主义`. The only bare values are numbers, strings, `-` and `umr-unknown`.
+- Do not use `:domain`, `:poss`, `:location` or `:quote-of`. Do not put `:modal-strength` on nodes in the graph; modal strength goes only in the document-level `:modal` triples.
+- Possession ("X 的 Y"): the gold usually writes the possessed noun as the parent with `:possessor-of`: `(车队 :possessor-of (世界中央厨房))`, `(汽车 :possessor-of org)`, `(家属 :possessor-of 工作者)`, `(遗体 :possessor-of 人员)`, `(安全 :possessor-of 人员)`, `(特征 :possessor-of 以色列)`, `(国防军 :possessor-of 以色列)`.
+- Part and whole as written in the gold: the smaller thing is the parent, and the larger area or group is its `:part` child, nested.
+  - 加沙地带中部城市代尔拜莱赫 → `(city 代尔拜莱赫 :part (中部 :part (加沙地带)))`
+  - 加沙南部的医院 → `(医院 :part (南部 :part 加沙))`
+  - 车队的7名工作者 → `(工作者 :part 车队)`
+  - 北部港口 → `(港口 :part (北部 :part 加沙地带))`
+- Membership and office:
+  - Members or officials of an organization → have-org-role-92 :ARG2 org, not `:part-of` or `:mod`.
+  - 国际法院法官, 联合国观察员 → `(法官 :ARG3-of (have-org-role-92 :ARG2 org))`.
+  - 哈马斯成员 → `(成员 :ARG1-of (have-org-role-92 :ARG2 哈马斯))`.
+  - In have-org-role-92 and have-rel-role-92 the person is ARG1. Do not add `:ARG0`.
+- Named-entity types used by the gold:
+  - 世界中央厨房 → international-organization. Any 联合国 body (联合国国际法院, UNRWA, OCHA) → international-organization.
+  - Gaza (加沙, 加沙地带) → local-region.
+  - Armed groups (以色列国防军, 哈马斯, 英国皇家海军陆战队) → armed-organization. Write 以色列国防军 as `(armed-organization :name "国防军" :possessor-of (country 以色列))`.
+  - 以军 → `(军队 :possessor-of (country 以色列))`.
+  - A hospital name → facility.
+  - 东部 as a region → country-region.
+  - 国会 → government-organization.
+  - Never use the general types `organization`, `location` or `geographic-entity` when a narrower type fits.
+  - Nationality modifiers: 澳大利亚籍 and the countries of 国籍 are `nationality`. "巴勒斯坦 雇员/人" took `country`.
+- Names: one `:opN` per token of the text, punctuation tokens included: 何塞 · 安德烈斯 → :op1 "何塞" :op2 "·" :op3 "安德烈斯"; 以色列 — 哈马斯 战争 → four ops.
+  - Quoted descriptive labels are plain concepts, not names: 去冲突地带, 人道主义援助可用道路.
+  - A parenthetical abbreviation or English gloss is `:ARG1-of (identity-91 :ARG2 (ocha))`, lower-case and hyphenated (deconflicted-zone). After 简称 use 简称-01 :ARG2 (unrwa).
+- Concepts are the words as the text segments them. Keep compounds whole: 刻有-01, 贴出-01, 捐出-01, 收礼-01, 印有-01, 长达-01, 写道-01, 致力于-01, 不治身亡-01, 营养不良-01, 原居国.
+- Chinese verb senses: look the word up before writing `-00`. Event nouns also take a sense: 空袭-01, 袭击-01, 援助-01, 救援-01, 行动-01, 裁决-01, 事发-01, 工作-01, 武装-01. Many other words have a -01 sense too, e.g. 罹难-01, 受伤-01, 投产-01, 头戴-01, 留置-01, 失联-01, 半倒-01, 适逢-01, 散落-01, 移除-01, 指出-01, 开火-01, 投诉-01, 表示-01, 饶恕-01. If a word is really missing from PropBank, the gold often uses the bare word with no sense number (观测, 争议, 流通, 疏运, 惜福, 区别).
+- Some senses and argument numbers from PropBank and the gold:
+  - 发生-01: the event is ARG0, the place is ARG1.
+  - 罹难-01 and 身亡-01: the dead person is ARG0.
+  - 死亡-01: the dead person is ARG1, the cause is ARG0.
+  - 来自-01: `person :ARG0-of (来自-01 :ARG1 country)`.
+  - 离-02 (X 离 Y N米): ARG0 X, ARG1 Y, ARG2 the distance-quantity.
+  - 运-02: ARG2 destination, ARG3 origin. 运回-01 :ARG2 destination.
+  - 移动-01 :ARG2 the destination.
+  - 要求-02: ARG1 the person asked, ARG2 the thing demanded.
+  - 作为-02 (将 A 作为 B): ARG0 A, ARG1 B.
+  - 想 办法 ("figure out a method"): 想-04 :ARG1 办法.
+  - 方便-01: ARG0 the person helped, ARG1 the activity (是为了方便人们购买 → 方便-01 :ARG0 人们 :ARG1 购买-01).
+  - 有限-01: ARG0 the thing described.
+  - 少-01: ARG1 what is few.
+- Adjectives used as predicates (有限, 少, 不同, 离谱, 薄, 别具一格, 严重) are the predicate itself (`-01` if PropBank has it), with the subject as ARG0 or ARG1. Do not wrap them in have-mod-91. 非常/很/太 become `:degree intensifier` (or the word itself).
+- Copulas and light verbs:
+  - "X 是指 Y", "X 是 Y", "X 为 Y" (equating two referents) → identity-91 :ARG1 X :ARG2 Y, not 指-01 or 为-01.
+  - 进行 + an event noun (连续进行的空袭, 进行影像分析) → the event noun alone is the predicate.
+  - Keep 予以-01 :ARG1 反击-01, 获-01 (获…指定), 发动-01 :ARG1 袭击-01, 用于-01, 用以-01 and 位于-01 as predicates.
+- "X 是 由 … 设计 … 的 一种 金币" (the predicate noun only restates the subject's category): make the verb of the relative clause the root, with X as its argument, and add no identity-91.
+- Subsets:
+  - 其中27人为儿童 → `(人 :quant 31 :ARG2-of (include-91 :ARG1 (人 :quant 27 :ARG1-of (identity-91 :ARG2 儿童))))`.
+  - 遇难者中1人…，1人…，另外3人… → `include-91 :ARG1 (and :op1 (person …) :op2 …) :ARG2 遇难者`.
+  - …等缘故 → `:cause (缘故 :ARG2-of (include-91 :ARG1 event))`.
+- Possession and existence:
+  - 这种硬币存在多种版本 and "X 具有/有 Y" (possession) → have-91 :ARG1 X :ARG2 Y.
+  - 具有…特征 → exist-91 :ARG1 X :ARG2 特征.
+- Cause:
+  - 致使/导致 when the result clause is the point → `have-cause-91 :ARG1 result :ARG2 cause` (这场袭击致使…身亡 → have-cause-91 :ARG1 身亡-01 :ARG2 袭击-01).
+  - 由于…缘故 → `:cause`.
+  - Drop 全员.
+- Number + unit + noun: put `:quant` and `:unit` directly on the noun. This includes measures: 340 公吨 粮食 → `(粮食 :quant 340 :unit "公吨")`, and "3 美元 金币" → `(金币 :quant 3 :unit (美元))`. Use a `*-quantity` concept only for a free-standing amount or measure: a distance in 离…900米 / 长达2.43公里, a 5.6 万元 total, a 15.5 千米 depth, 7.2 级 as seismic-quantity.
+- 约 N → `:quant (约 :op1 N)`, never `:mod 约`.
+- Classifiers are always `:unit`:
+  - 7 名 工作者 → :quant 7 :unit 名
+  - 一辆货车 → :quant 1 :unit 辆
+  - 第一辆汽车 → `:ord (ordinal-entity :value 1 :unit 辆)`
+  - 这种金币 → 金币 :mod 这 :unit 种
+  - 多种办法 → 办法 :quant 多 :unit 种
+  - 2 则警报 → :quant 2 :unit 则
+  - 一份心意 → :quant 1 :unit 份
+  - 3 次 空袭 → `:frequency 3 :unit (次)`
+- 银质/铜质 ("made of silver/copper") → `:material`.
+- Locative and temporal nouns used like prepositions are concepts with `:op1`. Never use English `after`/`before`, and never relative-position:
+  - X 后 → `:temporal (后 :op1 X)`
+  - 此后 → `(后 :op1 (此))`
+  - X 前 → `(前 :op1 X)`
+  - X 时 / 在 X 时 → `(时 :op1 X)`
+  - X 中 → `(中 :op1 X)`
+  - X 期间 → `(期间 :op1 X)`
+  - 截至 DATE → `(截至 :op1 date-entity)`
+  - 至 DATE → `(至 :op1 date-entity)`
+  - 事发前3天 → `:temporal (temporal-quantity :quant 3 :unit (天) :mod (前 :op1 (事发-01)))`
+  - 两年后 → `(后 :op1 (两年))`
+- Dates and times:
+  - Attach a date-entity with `:temporal` (the gold also uses `:time`).
+  - Write clock times like `:time "7h58m09s"`.
+  - Put 上午 as `:mod (上午)` on the event. 晚 is `:dayperiod (晚)`.
+  - 立刻, 随即 and 当时 are `:temporal (…)`, not `:manner`. 今后, 次年 and 过往 also take `:temporal`.
+- Discourse connectives. The annotator kept writing and-but and and-contrast: never use them for 但, 而 or 则.
+  - 但/但是, including 虽然…但 → but-91, written with `:ARG1` and `:ARG2` (the gold also writes `:op1`/`:op2`).
+  - 即使…还是 → but-91 :ARG1 (the 即使 clause) :ARG2 (the main clause). Do not use have-concession-91.
+  - 而/则 contrasting two parallel facts → contrast-91.
+  - 不是…而是 → and-but.
+  - A sequence of events (…，随后…; 尔后; 在…后…，…; X, Y 随即反击, war broke out) → `consecutive`, with the ops in time order. The gold uses it often.
+  - Plain coordination → `and`.
+- Sources and quotes:
+  - 根据 X / 根据 X 的说法 → `:ARG1-of (have-source-91 :ARG2 X)` on the clause, not 根据-01.
+  - 据 X 报告 → 报告-01 as the root.
+  - Quoted content after 写道 or 称: link it with `:quote` to the reporting event.
+- Do not add arguments the sentence leaves unexpressed (pro-drop agents of 暂停, 确保, 使用, 发行, 保证, 展开 and similar). Use a re-entrancy only where the same participant is overtly shared.
+- Aspect:
+  - Completed past events, including 想办法 and 生产 over a span, are performance.
+  - Properties, descriptions and relative-clause modifiers (持有, 位于, 用于) are state.
+  - Repeated or general events are habitual.
+  - Ongoing efforts such as 逃命, 行驶 and planned 供应 are endeavor.
+  - 援助/救援 used as modifiers are process.
+  - Use activity only for a past event that is ongoing and unbounded.
+- Modal triples. Both runs broke these rules; follow them strictly:
+  - Attach every event directly to author: `(author :full-affirmative X)`. This includes events inside reported speech, quotations, demands (要求), plans, purpose clauses and what a speaker claims (坚持, 称, 以为).
+  - Negated events (不 / 没 / 没有 / 再也没有 / 不受阻碍) are `(author :full-negative X)`, even inside a quote.
+  - Never write a triple whose first element is an event, such as `(s3b :full-affirmative s3e)` or `(s8r :partial-affirmative s8t)`, and never make speakers the conceivers.
+- Temporal triples:
+  - Past events: `(document-creation-time :before X)`.
+  - Descriptions that still hold now (a coin's design, existing versions, where a person comes from): `(present-reference :overlap X)`.
+  - Within a sentence, relate events to each other with `:after` / `:before` / `:overlap`. Leave out triples you are unsure of.
+- Coreference: the gold keeps very few links, about 5–10 per document, mostly the same event mentioned again (空袭 … 这场袭击 … 本次空袭; 事发 in later sentences). Do not link every repeated organization or vehicle mention. Never link a node to itself, and never list a triple twice.

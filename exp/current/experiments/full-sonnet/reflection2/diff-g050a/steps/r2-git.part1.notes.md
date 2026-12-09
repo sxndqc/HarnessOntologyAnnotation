@@ -1,0 +1,46 @@
+- Look up every predicate in PropBank (zh) before you choose a sense. Do not invent `-00` when a frame exists: 废除-01, 执政-01, 区分-01, 同-01, 恪守-01, 达到-01, 引发-01, 遭到-01 and 浸-01 all exist. 达不到 = `达到-01 :polarity -`. 水浸 = `浸-01 :ARG2 (水)`. 区分 为 = 区分-01 (:ARG0 the thing divided, :ARG1 the categories). The gold uses numbered `:ARG0`/`:ARG1` on every predicate, `-00` ones included (染疫-00 :ARG0, 撰-00 :ARG0, 停驶-00 :ARG1, 送院-00 :ARG0, 奏请-00 :ARG1). Never put `:actor`, `:theme`, `:undergoer` or `:experiencer` on an event. Participant-style roles are only for circumstances (`:temporal`, `:place`, `:manner`, `:cause`, ...). If the lemma has several senses and nothing decides between them, prefer `-01`.
+- Concepts follow the token boundaries of the input. One spaced token is one concept: write 贞孝 and 节烈 as two `:mod` nodes, 极端 as a `:mod` of 情况, 扶手 as a `:mod` of 电梯, 地下 as a `:mod` of 底层. Do not glue tokens into one concept (no 极端情况, 五百年一遇, 几乎所有). A token that is already written as one word stays one concept (贞孝节烈, 节孝祠, 下定决心).
+- Every lexical modifier is its own node with a variable, e.g. `:mod (x / 普遍)`. Never write a bare Chinese word as an attribute value (`:degree 非常` and `:mod 仍` are wrong).
+  - Degree words (非常, 很, 十分, 更) become `:degree (x / 非常)` nodes.
+  - Superlatives use `have-degree-91`: 最高 = `:ARG1-of (h / have-degree-91 :ARG2 (高) :ARG3 (最))`.
+- Keep the adverbs and modal words of the sentence as `:mod` nodes. The gold keeps 亦, 仍, 又, 也, 还, 都, 均, 同样, 已经, 只, 相继, 其实, 必须, 才能, 无法, 只能, 不得不, 可 (必须 and 无法 are not turned into modal strength). "X 后" is `:temporal X` with X carrying `:mod (后)`. "直至 X" is `(直至 :op1 X)`.
+- For a numeral with a classifier, write the numeral word as `:quant` and the classifier as `:unit`, even when they are written as one token (一个, 一件, 多个, 两小时). Examples: 一种 = `:quant (一) :unit (种)`; 一座 = `:quant (一) :unit (座)`; 一个 = `:quant (一) :unit (个)`; 这座 = `:quant (这) :unit (座)`; 每个 = `:quant (每) :unit (个)`; 10 座 = `:quant 10 :unit (座)`; 两小时 内 = `(内 :quant 2 :unit (小时))`. Arabic digits stay numbers.
+- 是 / 为 between two nominals is `identity-91`. This includes "X 为 Y 的一种" (ARG2 = Y with `:quant 一 :unit 种`) and "…是…其中一种": do not use `include-91` for these. 包括 is the verb 包括-01, not `include-91`. "如 …" (for example) is `(have-example-91 :ARG1 (implicit-predicate) :ARG2 <event>)`.
+- 因为/由于 X，所以 Y (also "由于 X 而 Y") is `(have-cause-91 :ARG1 Y :ARG2 X)` at the top. Do not put `:cause` on Y. A causal noun phrase like "因为…制度而衍生的产物" in a copula sentence becomes `identity-91 :cause (制度 …)`.
+- Contrast:
+  - 但 / 但是 / 虽然…但 is `but-91` (`:ARG1` main, `:ARG2` contrastive clause), not `and-but`.
+  - 而 / 则 contrasting two parallel clauses is `and-contrast`.
+  - 然后 / 于是 / 最后 sequences are `consecutive`.
+- A line with two sentences (two 。) gets top `and` with `:snt1` / `:snt2` children, not `multi-sentence`.
+- Negated predicates:
+- 不同 / 有不同 = `同-01 :ARG0 <the thing that differs> :polarity -` (ARG0, not ARG1).
+  - 无需上班 = `上班-01 :polarity -`.
+  - 没有/并未 + V = V `:polarity -`.
+  - In the modal list, a negated event gets `full-negative`.
+- Named entities:
+  - A named human is `individual-person` (廖黄氏, 徐世昌, 黄绶, 陈国基, 卓永兴).
+  - 维基新闻 / 厦门晚报 are `newspaper`; 港府 and 政务司 are `government-organization`.
+  - Typhoons and storms (苏拉, 海葵) are `natural-disaster`; 圣诞 and 元旦 are `festival`.
+  - Office: `:ARG1-of (have-org-role-92 :ARG2 org :ARG3 title)`. The holder is ARG1, never ARG0.
+- Pronouns (他, 其, 我们, 它) stay as their own nodes, e.g. `(x / 他 :refer-person 3rd :refer-number singular)`, or `person` with `:refer-person` for 我 / 我们. Do not replace them with a re-entrancy to the named antecedent.
+- Possession: use `:possessor`, never `:poss` (`:poss` is not a UMR role). The gold writes the possessor under the possessed noun as `:possessor-of`, e.g. 女子的自由 = `(自由 :possessor-of (女子))`, 妇女贞操和孝义 = `(and … :possessor-of (妇女))`.
+- Historical periods modifying a noun or event (古代, 封建, 清代, 封建时代) are written `:era` in the gold: 产物 `:era` 古代, 当局 `:era` 清代, 看重-01 `:era` 时代.
+- Date entities:
+  - Times go in the form `:time 23h44m`, `05h30m`, `00h15m`. Never write `23:44` or `0:15`: the colon breaks the graph.
+  - Weekday and day period stay in Chinese: `:weekday 星期五 :dayperiod 下午`.
+  - Convert a Republican-era year only if asked. Otherwise write it the way the gold did: `民国` with `:year 十三 :month 十一`.
+- Aspect:
+  - Completed bounded events, including construction and mass construction (兴建, 束缚 as a fact), are `performance`, not `activity`.
+  - 是 / identity and lasting properties are `state`.
+  - Habits (常用) are `habitual`.
+- Document-level temporal triples:
+  - A past event is `(document-creation-time :before X)`. `(document-creation-time :after X)` would put X in the future, so never use `:after` for the past.
+  - Generic present facts are `(document-creation-time :overlap X)`.
+  - Give every event a temporal parent, preferring DCT for main events. Relate subordinate events to their main event.
+- Document-level modal triples:
+  - The gold usually hangs events in reported speech directly under `author :full-affirmative` (or `:full-negative`), not under the speech verb.
+  - For direct quotes (“…”) after 说 / 表示, the content node may carry `:quote` back to the speech verb, as in doc 3 sentence 13.
+- Coreference goes only in the document-level `:coref` list. Never write `:subset-of` or `:same-entity` inside a sentence graph. Link a repeated entity (牌坊, 制度, 暴雨, a person) to its first mention. Link only true repeated mentions of the same referent. Never link a node to itself, and never link an entity to something of a different kind (雨势 to a city, 云带 to a typhoon). When unsure, leave the triple out.
+- Approximators and bounds stay as word nodes, not abstract concepts: 至少 10 座 = `:quant 10 :unit (座) :mod (至少)` (no `at-least`); 约 一百 人 = `(人 :quant (约 :quant 100))`; 超过 16 小时 = `(超过-01 :ARG1 (temporal-quantity :quant 16 :unit (小时)))` (no `more-than`). A measured amount goes directly on its noun: 158.1 毫米 的 雨量 = `(雨量 :quant 158.1 :unit (毫米))`, with no distance-quantity.
+- A sentence that opens with 但 / 但是 and has no contrasted clause of its own is `(but-91 :ARG2 <the clause>)` with no :ARG1. Do not drop the 但.
+- "X 必须 得到 Y 准许 才能 V" = `(V :condition (准许-01 :ARG0 Y :ARG1-of (得到-01 :mod (必须))) :mod (才能))`, not have-condition-91 with 得到 as head.
