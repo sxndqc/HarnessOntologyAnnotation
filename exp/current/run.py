@@ -1,4 +1,5 @@
 """Run the conditions of an experiment (experiments/<name>/config.json) with the claude CLI, subscription login.
+(With "harness": "codex exec" in config.json the call goes to the Codex CLI instead: lib/harness_codex.py.)
 
     python3 run.py --exp full-sonnet --system p1 --conds g1-spec,g3-search [--docs zh-0029] [--run name] [--jobs 6] [--show]
 
@@ -85,6 +86,9 @@ def check(doc, text):
 
 
 def call(prompt, tools, log, doc_path, timeout, system):
+    if CONFIG.get("harness", "claude -p") == "codex exec":       # the Codex CLI: everything about it is in lib/harness_codex.py
+        import harness_codex
+        return harness_codex.call(prompt, tools, log, doc_path, timeout, read(HERE, "prompts", "system", system + ".md"), CONFIG)
     work = tempfile.mkdtemp(prefix="r4-")
     cmd = ["claude", "-p", "--model", CONFIG["model"], "--effort", CONFIG["effort"], "--tools", "",
            "--strict-mcp-config", "--setting-sources", "", "--output-format", "json",
@@ -165,7 +169,7 @@ def one(job):
     open(base + ".umr", "w", encoding="utf-8").write(umr)
     calls = [json.loads(l) for l in open(log, encoding="utf-8")] if os.path.exists(log) else []
     json.dump({"doc": name, "condition": cond["name"], "run": run, "model": CONFIG["model"], "effort": CONFIG["effort"],
-               "harness": "claude -p", "system_prompt": system, "prompt_chars": len(prompt), "problem": problem, "lookups": len(calls),
+               "harness": CONFIG.get("harness", "claude -p"), "system_prompt": system, "prompt_chars": len(prompt), "problem": problem, "lookups": len(calls),
                "parse": {k: report[k] for k in ("sentences", "sentences_found", "relations")}, "parse_problems": report["problems"],
                "attempts": len(attempts), **meta}, open(base + ".meta.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if os.path.exists(base + ".failed.json"):

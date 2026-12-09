@@ -624,6 +624,8 @@ def main():
         pid = stages(R.mat)[0][1][0]
         gold = os.path.join(R.mat, "reflection", "gold", pid + ".umr")
         item = {"passage": pid, "answer": gold_text(R.mat, pid), "pred": gold}
+        if a.show[0] == "git":                       # the git method has its own prompt
+            return print(edit_prompt(R, a.show[1], "", item, []))
         print(reflection_prompt(R, a.show[0], a.show[1], "", [item]))
         return
     if a.train:
