@@ -204,7 +204,8 @@ The three models are independent and may run at the same time (separate folders)
 - Rate limits: a call whose error mentions a limit waits 10 minutes and retries, for up to 12 hours, without
   using up an attempt. Watch `logs/main.log`: if the same non-transient error repeats (for example a context
   window error worded with "limit"), stop and look instead of waiting.
-- A document gets up to 3 attempts; an incomplete answer (missing sentences, no document-level relations) is
+- A document gets up to 3 attempts; an incomplete answer (missing sentences, no document-level relations, or an
+  annotation the scorer cannot read at all: it is scored against itself, no gold involved) is
   kept with `"problem"` set if no attempt was clean; no answer at all leaves `<doc>.failed.json`. Rerunning the
   script retries the documents that have no `.umr`. Do not repair outputs by hand.
 - `g2-full-ctx` puts the complete guidelines into the prompt (about 360,000 characters). If a model cannot

@@ -1,0 +1,32 @@
+## Errors
+
+- **Named roads and rail lines written as common nouns (both runs).** In doc 5, 中横公路, 苏花公路 and 苏花改 should each be `road` with a `:name`, and 台铁 北回线 should be `railway-line` named "台铁" "北回线". Both runs wrote bare concepts or joined tokens such as 台铁北回线. The current note only covers streets.
+- **Wrong sense for lemmas PropBank has as written.** The runs wrote 贴-01 for 贴出 and 捐-01 for 捐出. Run 2 also wrote 捐出-01 correctly but put the total under `:extent`. Other -00 senses that PropBank has: 收礼-00, 做好-00, 散落-00 and 异常-00 (run 2). The lookup confirms 贴出-01, 捐出-01, 收礼-01, 做好-01, 散落-01, 易-01, 容易-01 and 异常-01.
+- **易 / 容易 + verb dropped (both runs, doc 7).** The runs wrote only 感冒-01 with partial-affirmative. The gold makes 易-01 / 容易-01 the predicate, with the event under it.
+- **Existential 有 before a subject ("some").** For 有 学校 强制, 有 学生 发 视频 and 有 中学生 家长 投诉, the gold always writes `:quant (有)` on the noun. Run 1 dropped it every time; run 2 got most cases.
+- **强制 要求 wrapped as two predicates (both runs).** The runs wrote 强制-01 with 要求-02 under it. The gold, three times, writes 要求 with `:manner` / `:mod` (强制), and `:polarity -` for 不 / 不要.
+- **教育局 as a named government-organization (both runs).** The runs wrote government-organization "广州" "市" "教育局". In four sentences the gold writes (教育局 :place (city :name "广州")).
+- **婚姻 是 一 男 一 女 之间 as identity-91 (both runs).** The gold uses exist-91 :ARG1 (之间 …) :ARG2 婚姻, both for 是 and for 视 … 为.
+- **Sentence-initial 例如 dropped, and parallel 但 … 却 / 而 written as but-91 or `and` (both runs).** The gold roots doc 6 sentence 13 in have-example-91 :ARG2 and uses contrast-91 for "X 不是 罪, 但 Y 是". It also uses contrast-91 for the 而 clause in doc 6 sentence 2, where both runs wrote `and`.
+- **Aspect of rules and permissions.** The runs gave `process` to what is required, forbidden or allowed (强迫, 重视, 祝福 under 允许). The gold mostly wrote `habitual` for these general rules.
+- **只好 relation lost (doc 5, sentence 9).** The runs used `and` plus a 只好 :mod node. The gold makes the preceding clause the `:reason` of 外宿.
+- **Doc 5, sentence 10: clauses in time order written with `and` (both runs).** The gold used `consecutive` for 发布 后 … 随后 … 并 于 6 日, which the notes already require. The rule needs a stronger example.
+
+## Edits
+
+```json
+[
+{"op": "modify", "old": "  - Streets → `road`. Malls and buildings → `building`. Hospitals → facility.", "new": "  - Streets and named highways → `road` (中横公路 → (road :name (name :op1 \"中横公路\")); 苏花公路, 苏花改 likewise). Named rail lines → `railway-line`: 台铁 北回线 → (railway-line :name (name :op1 \"台铁\" :op2 \"北回线\")). Malls and buildings → `building`. Hospitals → facility.", "why": "both runs wrote doc 5 roads and rail lines as common nouns or glued tokens"},
+{"op": "add", "new": "- More senses that PropBank has as written (runs wrote the bare verb or -00): 贴出-01 (ARG0 agent, ARG1 thing posted, ARG2 place), 捐出-01 (ARG0 donor, ARG1 donation), 收礼-01, 做好-01, 散落-01 (ARG0 thing scattered), 异常-01 (ARG0 thing described), 易-01, 容易-01. 移除, 外宿, 失联 and 急骤 are not in PropBank → -00.", "why": "the runs wrote 贴-01, 捐-01, 收礼-00, 做好-00 and 异常-00 in docs 5 and 7"},
+{"op": "add", "new": "- 易 / 容易 + verb is a predicate, not a modal: 首批 返校生 易 感冒 → (易-01 :ARG0 返校生 :ARG1 (感冒-01)); 学生 容易 感冒 → (容易-01 :ARG0 学生 :ARG1 (感冒-01)).", "why": "both runs dropped 易 / 容易 in doc 7; the gold kept the predicate"},
+{"op": "add", "new": "- Existential 有 before a subject (\"some\") → `:quant (有)` on that noun: 有 学校 强制 … → (学校 :quant (有)); 有 学生 发 视频; 有 中学生 家长 投诉 → (家长 :quant (有)).", "why": "the gold used :quant 有 four times in doc 7; run 1 dropped it"},
+{"op": "add", "new": "- 强制 要求 (+ 不 / 不要 / 非) → one 要求 predicate with `:manner (强制)` and `:polarity -`, never 强制-01 wrapping 要求: 不 强制 要求 校服 → (要求-02 :ARG1 校服 :manner (强制) :polarity -). 强制 alone with an object stays 强制-01.", "why": "both runs nested 要求 under 强制-01; the gold used a manner modifier three times"},
+{"op": "add", "new": "- A bureau named only by its place (广州 市 教育局, 泉州 教育局) → (教育局 :place (city :name (name :op1 \"广州\"))), not a government-organization with the place in its name.", "why": "the doc 7 gold used 教育局 :place city in four sentences"},
+{"op": "add", "new": "- 婚姻 是 / 视 婚姻 为 一 男 一 女 之间 → (exist-91 :ARG1 (之间 :op1 (and 男 女)) :ARG2 婚姻), not identity-91.", "why": "the doc 6 gold used exist-91 twice; both runs wrote identity-91"},
+{"op": "modify", "old": "  - 其中 N → include-91 (:ARG1 subset, :ARG2 superset). 如 / 例如 → have-example-91.", "new": "  - 其中 N → include-91 (:ARG1 subset, :ARG2 superset). 如 / 例如 → have-example-91; a sentence that opens with 例如 is rooted in it: 例如 ， 教会 教导 … → (have-example-91 :ARG2 (教导-01 …)).", "why": "both runs dropped sentence-initial 例如; the gold rooted the sentence in have-example-91"},
+{"op": "add", "new": "- Two parallel statements set against each other (X 不 是 罪 ， 但 Y 却 是; X 只能 …, 而 Y 不应 …) → `contrast-91` :ARG1 X :ARG2 Y, also inside reported content. Use but-91 for 但 / 不过 that opposes a whole claim to an earlier one.", "why": "the doc 6 gold used contrast-91 for 而 and 但…却; the runs wrote and or but-91"},
+{"op": "add", "new": "- Aspect of rules, policies and permissions (what schools must or may not do, what priests may do in general: 强迫, 重视, 允许 祝福) → `habitual`, not process. Use process only for one specific planned event.", "why": "the gold used habitual for rule content in docs 6 and 7; the runs wrote process"},
+{"op": "add", "new": "- X ， (他) 只好 Y → Y is the head and X its `:reason`, with no 只好 node: 屋中 物品 散落 一 地 ， 他 只好 外宿 → (外宿-00 :ARG0 … :reason (散落-01 …)).", "why": "both runs wrote an and-list with 只好 :mod; the gold used :reason"},
+{"op": "modify", "old": "- Sequences (随即, 然后, 于是, …后 …) → `consecutive`. This also applies with no connective, when the clauses report events one after another: 金币 于 1889 年 停产 ， 国会 在 次年 中止 其 发行 授权 → (consecutive :op1 停产-01 :op2 中止-01); 染疫 ， 不得不 于 检疫 中心 渡过 圣诞 → consecutive. Use `and` only for clauses with no time order.", "new": "- Sequences (随即, 随后, 然后, 于是, …后 …) → `consecutive`. This also applies with no connective, when the clauses report events one after another: 金币 于 1889 年 停产 ， 国会 在 次年 中止 其 发行 授权 → (consecutive :op1 停产-01 :op2 中止-01); 染疫 ， 不得不 于 检疫 中心 渡过 圣诞 → consecutive; 视频 发布 后 遭 批评 ， 随后 X 将 视频 移除 ， 并 于 6 日 表示 … → (consecutive :op1 批评-01 :op2 移除-00 :op3 表示-01). Use `and` only for clauses with no time order.", "why": "both runs again wrote and for the doc 5 sequence"}
+]
+```

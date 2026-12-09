@@ -157,7 +157,12 @@ class Runner:
         """The model's annotation of a passage with these notes -> (answer text, comp score 0-100, pred path)."""
         doc = umrdoc.load_blind(os.path.join(self.mat, "reflection", "input", pid + ".txt"))
         prompt = self.run.task({"name": "practice", "guideline": "spec", "extra": "notes", "tools": list(tools)}, doc, notes=notes)
-        text, meta = self.claude(prompt, tools=tools, log=os.path.join(self.dir, "steps", "%s.%s.calls.jsonl" % (tag, pid)) if tools else None)
+        for attempt in range(3):                      # as run.py does on the test documents: a bad answer is asked for again
+            text, meta = self.claude(prompt, tools=tools, log=os.path.join(self.dir, "steps", "%s.%s.calls.jsonl" % (tag, pid)) if tools else None)
+            problem = self.run.check(doc, text)[0]
+            if problem is None:
+                break
+            self.log(event="bad answer", tag=tag, passage=pid, attempt=attempt + 1, problem=str(problem)[:200])
         umr, report = umrdoc.parse_answer(doc, text)
         pred = os.path.join(self.dir, "steps", "%s.%s.umr" % (tag, pid))
         open(pred, "w", encoding="utf-8").write(umr)

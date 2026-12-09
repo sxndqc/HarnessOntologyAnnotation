@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 import sys
+import shutil
 import tempfile
 import threading
 import time
@@ -83,7 +84,24 @@ def check(doc, text):
         return "%d of %d sentences" % (report["sentences_found"], report["sentences"]), report
     if report["relations"] == 0:
         return "no document-level relations", report
+    if not readable(doc, text):
+        return "the scorer cannot read the annotation", report
     return None, report
+
+
+def readable(doc, text):
+    """Whether AnCast++ can read the annotation at all: it is scored against itself (no gold is involved). An answer
+    whose graphs are malformed throughout scores 0 against anything; such an answer is asked for again."""
+    import scoring
+    work = tempfile.mkdtemp(prefix="r4c-")
+    try:
+        p = os.path.join(work, "a.umr")
+        open(p, "w", encoding="utf-8").write(umrdoc.parse_answer(doc, text)[0])
+        return ((scoring.ancast(p, p).get("doc") or {}).get("comp") or 0.0) >= 50
+    except Exception:
+        return True                       # the check itself failed: do not hold it against the answer
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def call(prompt, tools, log, doc_path, timeout, system, model=None, effort=None):
