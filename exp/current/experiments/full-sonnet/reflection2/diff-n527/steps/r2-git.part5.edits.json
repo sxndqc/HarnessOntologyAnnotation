@@ -1,0 +1,114 @@
+[
+ {
+  "op": "add",
+  "why": "Both runs wrote have-reason-91 for 由于…所以 in doc 11",
+  "old": "",
+  "new": "- 因为/由于 X ，所以 Y (two full clauses with an explicit 所以/因此 before Y) → `(have-cause-91 :ARG1 Y :ARG2 X)` at the root, never have-reason-91 (gold doc 11 s3, s4, s8). With no 所以, keep `:cause X` on Y.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 merged separate tokens into one mod throughout doc 11",
+  "old": "",
+  "new": "- Modifier words follow the tokenization: words written as separate tokens get one `:mod` each (贞孝 节烈 牌坊 → `(牌坊 :mod (贞孝) :mod (节烈))`); a single token stays one node (贞孝节烈 牌坊 → `:mod (贞孝节烈)`).",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Gold doc 12 wrote every language as a language entity with :medium; run 1 wrote bare nouns",
+  "old": "",
+  "new": "- Languages are named entities: 普通话, 粤语, 韩语, 中文 → `(language :name (name :op1 \"普通话\"))`. Attach them with `:medium`: 以 普通话 广播 → `(广播-01 :medium (language …))`; 中文 电视 → `(电视 :medium (language \"中文\"))`; 韩语 节目 时段 → `(时段 :mod (节目) :medium (language \"韩语\"))`. Never write a bare 普通话 node.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Gold doc 12 s1, s2, s3, s6, s7, s23, s24",
+  "old": "",
+  "new": "- 启播 (start broadcasting) → `(启-01 :ARG0 station :ARG1 (播-01))`, never 启播-00. 总部 设于 X / 并设 Y → `(设-01 :ARG1 总部 :ARG3 X)` / `(设-01 :ARG1 Y)`, not 设有-01 and not `:place`.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Gold doc 12 used broadcast-program for TV channels and programs",
+  "old": "- Never invent a role name or an entity type. Use only the roles and named-entity types of the specification. Never write `broadcast-program`, `television-network`, `film`, `village`, `statue`, `team` or `place` as an entity type.",
+  "new": "- Never invent a role name or an entity type. Use only the roles and named-entity types of the specification. Never write `television-network`, `film`, `village`, `statue`, `team` or `place` as an entity type.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Gold doc 12 s3, s24, s30; the runs wrote show, book or company",
+  "old": "",
+  "new": "- A broadcaster's named channel or program (城市 2 高清 台, Talentvision II, 《 在 加 学 英语 》) → `broadcast-program`, with 《 》 kept as ops. TV stations themselves (城市 电视, 世界 电视) → `company`. `show` stays for drama episodes in plot summaries.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 put ( CRTC ) and the whole 简称 aside inside the name ops",
+  "old": "",
+  "new": "- An abbreviation in parentheses is never a name op. 加拿大 视讯 委员会 （ CRTC ） → `(government-organization :name (name \"加拿大\" \"视讯\" \"委员会\") :ARG1-of (identity-91 :ARG2 (organization :name (name :op1 \"CRTC\"))))`. （ 简称 「 中文 电视 」 ） → `:ARG1-of (简称-01 :ARG2 (name :op1 \"中文\" :op2 \"电视\"))`.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Both runs wrote implicit-argument :example for 如 + clause",
+  "old": "- 比如 X → `(implicit-argument :example X)`. A sentence-initial 例如 ，clause → `(have-example-91 :ARG2 clause)`.",
+  "new": "- 比如 X (a noun) → `(implicit-argument :example X)`. A sentence that opens with 如/例如/比如 and gives an example of the previous sentence → `(have-example-91 :ARG1 (implicit-predicate) :ARG2 clause)` (gold doc 11 s20).",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 wrote :ARG1-of 位于-01 on the located buildings",
+  "old": "",
+  "new": "- 位于 as a relative clause on the located thing: 位于 金门 县 的 X → `(X :ARG0-of (位于-01 :ARG1 (county …)))`, never `:ARG1-of`, because the thing is ARG0 and the place is ARG1.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Gold doc 12 s3 and s5 and doc 11 s16 used neutral-affirmative; the runs wrote full or partial",
+  "old": "- 能/可以 → `(author :neutral-affirmative …)` on the enabling predicate (让-02). Write no possible-01 node.",
+  "new": "- 能/可以/可 + V (可 追溯, 可 接收) and 可能 + V → `(author :neutral-affirmative V)`, on the enabling predicate (让-02) when there is one. Write no possible-01 node, and never full- or partial-affirmative.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Run 2 wrote unspecified for 计划 complements in wiki doc 12",
+  "old": "- In news, complements of 要求, 计划 and 致力于 are also `(author :full-affirmative …)` (gold doc 10 s8, s12, s28, s29), not `:unspecified`. Never make 指出, 写道, 报导 or 称 a conceiver.",
+  "new": "- In news and wiki text, complements of 要求, 计划 and 致力于 are also `(author :full-affirmative …)` (gold doc 10 s8, s12, s28, s29; doc 12 s14, s15), not `:unspecified`. Never make 指出, 写道, 报导, 称, 宣布 or 认为 a conceiver.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Both runs put :quote and 认为 as conceiver in doc 11 s24 and s25; run 2 did the same under 宣布",
+  "old": "",
+  "new": "- 认为 (belief, not speech) takes no `:quote` on its content. Content events of 认为 and 宣布 in wiki or news are `(author :full-affirmative …)`.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Run 2 kept 进行-01 in doc 12 s12 and s17",
+  "old": "",
+  "new": "- 进行 + event noun anywhere (进行 改革, 进行 改组) → the noun's predicate with the subject as its argument (`(改革-01 :ARG1 company)`), with no 进行-01 node.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Gold doc 12 s20 and s28; the runs wrote bare clock nodes, h11m30 and 同年 nodes",
+  "old": "",
+  "new": "- Clock times sit inside a date-entity, in 24-hour form when evening or night is clear: 当晚 11 : 30 → `(date-entity :time (h23m30))`; 星期六 11 : 40 → `(date-entity :weekday (星期六) :time (h23m40))`; 每晚 7 : 30 → `:frequency (rate-entity-91 :ARG2 (date-entity :time (h19m30)))`. 同年 秋季 → `(date-entity :year 2001 :season (秋季))`, with the year repeated.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ }
+]
