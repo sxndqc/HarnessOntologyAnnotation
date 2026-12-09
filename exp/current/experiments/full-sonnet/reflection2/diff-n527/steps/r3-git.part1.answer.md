@@ -1,0 +1,27 @@
+## Errors
+
+- **Degree words written the wrong way (both runs, docs 1, 2, 4).** 非常, 十分, 更 and 极为 were written as `:mod (非常)` or as the bare attribute `:degree intensifier`. The gold writes a degree node on the property: `有限-01 :degree (非常)`, `痛苦-01 :degree (十分)`, `痛苦-01 :degree (更)`. The guidelines (Part 3-3-6) allow `:degree (very)` as a node. Only 最为 got the attribute (`罕见 :degree intensifier`).
+- **只能 cut down (both runs, docs 1 s8 and 4 s2).** The runs wrote `:mod (只)`. The gold keeps the token whole: `:mod (只能)`.
+- **Wrong type for universities (doc 4).** The notes send a university to `school`, so the runs wrote `school` for 香港中文大学, 中大 and 城大. The gold has `university`, which is in the specification's list.
+- **Wrong sense for 授权 (run 1, doc 1 s3, s4, s9).** Run 1 wrote 授权-02 with ARG2. The gold has 授权-01 with `:ARG1 (发行-01 …)`; the lookup gives 授权-01 ARG1 as "thing authorized".
+- **Wrong sense for 下跌 (both runs, doc 2 s8).** The notes say 下跌-02, so both runs wrote it. The gold has 下跌-01, because the sentence gives no end level; PropBank's 下跌-02 is for "falls to X".
+- **Roles of 搭载/配有 (both runs, doc 2 s3, s5).** The runs followed PropBank (ARG0 the carrier, ARG1 the parts). The gold has ARG1 the device and ARG2 the parts for both verbs.
+- **Product introduction turned around (run 2, doc 2 s1).** The gold puts the common noun 装置 as ARG1 of 推出 and links it with `identity-91 :ARG2 (product "Apple" "Vision" "Pro")`. Run 2 made the product the head and the noun the identity.
+- **Defining sentence analysed as identity-91 (both runs, doc 1 s1).** For "X 是 由 B 设计 … 的 一种 金币" both runs put identity-91 at the root. The gold makes 设计-01 the root, with B as ARG0 and X as ARG1.
+- **Contrast written as `and` (both runs, doc 2 s9).** "Others steadily joined the race; Apple released nothing" is `contrast-91` with ARG1/ARG2 in the gold. The note on contrast-91 only covers 而 … 则 and uses :op1/:op2.
+- **Self-links in coref (both runs, doc 2).** Both wrote `(s7m :same-entity s7m)`, although the notes forbid it.
+- **One-offs, left alone.** Some gold choices are noisy and contradict one another, so I did not turn them into notes: `person` for named people, `:value`/`money-quantity`, 除开 as `:condition`, the 这种/部分 variants, and :quote in doc 4.
+
+## Edits
+
+```json
+[
+  {"op": "modify", "old": "  - Stadiums → `sports-facility`; clubs → `sports-organization`; a mosque → `religious-organization`; a university → `school`; 白宫/帝国大厦 → `building`; 中央公园 and squares → `park`.", "new": "  - Stadiums → `sports-facility`; clubs → `sports-organization`; a mosque → `religious-organization`; a university (香港 中文 大学, 中大, 城大) → `university`, not school; 白宫/帝国大厦 → `building`; 中央公园 and squares → `park`.", "why": "Gold doc zh-t0012 uses university for 中大/城大/香港中文大学; runs wrote school per the note"},
+  {"op": "modify", "old": "  - 下降-02 (ARG0 the thing, ARG1 the level reached); 下跌-02 (ARG0, ARG1 the level); 排行-01 (ARG0, ARG1 the rank).", "new": "  - 下降-02 (ARG0 the thing, ARG1 the level reached); 下跌-02 only when an end level is given (跌 到 X); plain 下跌 / 由 X 下跌 → 下跌-01 (gold zh-t0009 s8); 排行-01 (ARG0, ARG1 the rank).", "why": "Both runs wrote 下跌-02 where gold has 下跌-01 (no end point)"},
+  {"op": "add", "new": "- Degree adverbs on a property or state become a node under `:degree`: 非常 有限 → `(有限-01 :degree (非常))`; 十分 痛苦 → `(痛苦-01 :degree (十分))`; 更 让 他 痛苦 → `:degree (更)`. Never write them as `:mod`, and never as bare `:degree intensifier`, except 最为 X → `(X :degree intensifier)`. Keep 只能 as one node, `:mod (只能)`, not `:mod (只)`.", "why": "Both runs wrote :mod (非常)/:degree intensifier and :mod (只); gold has :degree (word) and :mod (只能)"},
+  {"op": "add", "new": "- Senses from gold zh-t0008/zh-t0009: 授权 X 做 V → `(授权-01 :ARG0 X :ARG1 (V …))`, not 授权-02. The gold shifts the roles of 搭载 and 配有 up by one: 显示器 搭载 传感器 → `(搭载-01 :ARG1 显示器 :ARG2 传感器)`; 头盔 配有 处理器 → `(配有-01 :ARG1 头盔 :ARG2 处理器)`.", "why": "Runs wrote 授权-02 and ARG0/ARG1 for 搭载/配有; gold differs"},
+  {"op": "add", "new": "- A defining opening sentence \"X 是 由 B 设计/制造 … 的 一种 N\" → the root is the event: `(设计-01 :ARG0 B :ARG1 X …)`, with the other relative clauses as `:ARG0-of`/`:ARG1-of` on X; no identity-91 root and no second N node. Company 推出 首款 N “Name” → `(推出-01 :ARG1 (N :mod (首款) :ARG1-of (identity-91 :ARG2 (product :name …))))`: the common noun is the head and the name is ARG2.", "why": "Both runs put identity-91 at the root of zh-t0008 s1; run 2 inverted product/装置 in zh-t0009 s1"},
+  {"op": "modify", "old": "- 而 X 则 Y, contrasting what two parties did (遗体 运回 …，而 雇员 则 葬 …) → `(contrast-91 :op1 X :op2 Y)` (gold doc 10 s26). Do not use `and` for it.", "new": "- Two clauses contrasting what two parties did, with or without 而 … 则 (遗体 运回 …，而 雇员 则 葬 …; 微软 等 陆续 投入 竞逐 ， 苹果 就 没有 新 产品 发布) → `contrast-91` (ARG1 first clause, ARG2 the contrasted clause; doc 10 wrote :op1/:op2). Do not use `and` for it.", "why": "Both runs wrote and in zh-t0009 s9; gold contrast-91 ARG1/ARG2"},
+  {"op": "modify", "old": "  - Never relate a node to itself in `:coref`.", "new": "  - Never relate a node to itself in `:coref` (both runs again wrote `(s7m :same-entity s7m)`). Check every coref triple: the two variables must differ and come from different sentences.", "why": "Self-coref repeated in both runs of zh-t0009"}
+]
+```

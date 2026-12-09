@@ -1,0 +1,98 @@
+[
+ {
+  "op": "add",
+  "why": "Both runs turned character numerals into digits; gold keeps them as nodes in two docs",
+  "old": "",
+  "new": "- A numeral written in Chinese characters as its own word stays a concept node: 一 小时 → `:quant (一) :unit (小时)`; 前 两天 → `:quant (两) :unit (天)`; 明清 二代 → `(明清 :quant (二) :unit (代))`; 四 大 字 → `:quant (四)`; 第二 任 → `(第二)`; 民国 十三 年 → `(十三)`. Arabic digits stay bare (3 天 → `:quant 3`), and classifier compounds 一辆/一款/一名 → `:quant 1` (gold zh-t0018, zh-t0011).",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Both runs used :temporal where gold uses :era",
+  "old": "",
+  "new": "- Historical periods take `:era`, not `:temporal`: 中国 古代 的 产物 → `(产物 :era (古代 …))`; 封建 时代 → `:era (时代 :mod (封建))`; 在 清代 → `:era (清代)`; 清代 当局 → `(当局 :era (清代))`; 民国 十三 年 十一 月 → `:era (民国 :year (十三) :month (十一))` (gold zh-t0011).",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Gold zh-t0011 s17 and zh-t0018 s8 have no 须-01; both runs wrote one",
+  "old": "",
+  "new": "- Exception to 须-01: 必须 X 才能 Y → `(Y :condition X :mod (才能))`, with `:mod (必须)` on X and no 须 node: 牌坊 必须 得到 官方 准许 才能 兴建 → `(兴建-01 :ARG1 牌坊 :condition (准许-01 :ARG1-of (得到-01 :mod (必须))) :mod (才能))`. Under 要求 in news (要求 以色列 必须 保证 …), drop 必须 and write `要求-02 :ARG2 (保证-01 …)`. Keep 须-01 for the token 须 and in show-rule texts.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Both runs invented 北纬/东经 structures; gold uses geographical-coordinate-entity",
+  "old": "",
+  "new": "- Map coordinates → `(geographical-coordinate-entity :lat 31.4118 :long 34.3231)`, attached as `:place` of the event (第一次 空袭 的 坐标 是 北纬 … 东经 …). Never write 北纬/东经 nodes with :quant, :unit (°) or :value.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Both runs split subset statements into separate clauses; gold uses include-91",
+  "old": "",
+  "new": "- 31 人 死亡 ， 其中 27 人 为 儿童 → one graph: `(死亡-01 :ARG1 (人 :quant 31 :ARG2-of (include-91 :ARG1 (人 :quant 27 :ARG1-of (identity-91 :ARG2 (儿童))))))`. 遇难者 中 1 人 为 A ， 1 人 来自 B … → root `(include-91 :ARG1 (and :op1 (person :quant 1 …) :op2 (person :quant 1 :ARG0-of (来自-01 :ARG1 B)) …) :ARG2 (遇难者))`. Never a separate identity-91 clause with `:mod (其中)`.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Both runs wrote :quant on the event",
+  "old": "",
+  "new": "- N 次 + event (连续 进行 的 3 次 无人机 空袭) → `(空袭-01 :frequency 3 :unit (次) …)`, never `:quant 3`. 头 两次 遇袭 → `(遇袭-00 :ARG1-of (have-frequency-91 :ARG2 2 :ord (ordinal-entity :value 1)))`.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "Both runs wrote :mod (非常) on the verb 看重",
+  "old": "- Degree adverbs on a property or state become a node under `:degree`: 非常 有限 → `(有限-01 :degree (非常))`; 十分 痛苦 → `(痛苦-01 :degree (十分))`; 更 让 他 痛苦 → `:degree (更)`. Never write them as `:mod`, and never as bare `:degree intensifier`, except 最为 X → `(X :degree intensifier)`. Keep 只能 as one node, `:mod (只能)`, not `:mod (只)`.",
+  "new": "- Degree adverbs on a property, a state or a verb become a node under `:degree`: 非常 有限 → `(有限-01 :degree (非常))`; 非常 看重 → `(看重-01 :degree (非常))`; 十分 痛苦 → `(痛苦-01 :degree (十分))`; 更 让 他 痛苦 → `:degree (更)`. Never write them as `:mod`, and never as bare `:degree intensifier`, except 最为 X → `(X :degree intensifier)`. Keep 只能 as one node, `:mod (只能)`, not `:mod (只)`.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Both runs typed Hamas as political-organization and dropped 缘故",
+  "old": "",
+  "new": "- 哈马斯 as an actor (发动 行动, 宣战 target) → `(armed-organization :name (name :op1 \"哈马斯\"))`, never political-organization. 由于 X 等 缘故 ，Y → `(Y :cause (缘故 :ARG2-of (include-91 :ARG1 X)))`, with no `:example (等)`.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Both runs used have-org-role-92 for 工作 人员",
+  "old": "",
+  "new": "- Staff of a named organization (UNRWA 有 173 名 工作 人员 身亡) → `(人员 :quant 173 :unit (名) :ARG0-of (工作-01 :place (international-organization …)))`, not have-org-role-92. Keep have-org-role-92 for the role nouns 法官, 观察员 and 成员.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Runs split 大饥荒/营养不良 and named 去 冲突 地带",
+  "old": "",
+  "new": "- In news, one-token compounds stay whole: 大饥荒 → `(大饥荒)`, 营养不良 → `营养不良-01`, 遇难者 → `(遇难者)`, 去冲突地带 → `(去冲突地带)`. A quoted designation with an English gloss in parentheses is not a name: `(去冲突地带 :ARG1-of (identity-91 :ARG2 (deconflicted-zone)))`.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Run 2 invented a concept; both runs mishandled dual nationality",
+  "old": "",
+  "new": "- Never invent a concept such as `truth-value-placeholder`: 是否 V is always `(truth-value :polarity-of V)`. 具有 X 国籍 → `(have-91 :ARG1 person :ARG2 (国籍 …))`, not 具有-01. 美加 籍 → `(and :op1 (nationality \"美国\") :op2 (nationality \"加拿大\"))`, never one name \"美加\".",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 wrote 认为-02 for a clause complement; recurring role and sense slips in zh-t0018",
+  "old": "",
+  "new": "- 认为 + a whole clause (社会 认为 ， 牌坊 束缚 …) → `认为-01` (ARG0, ARG1 the clause). Use 认为-02 only for 认为 X 是/为 Y with the regarded entity as ARG1 and Y as ARG2. Other senses: 移动 到 X → X as `:goal` (or ARG2), never ARG1; 用于 → `用于-01` (ARG1 the thing, ARG2 the use); 运回 → `运回-01`, not 运-02.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ }
+]

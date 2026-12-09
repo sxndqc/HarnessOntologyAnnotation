@@ -1,0 +1,82 @@
+[
+ {
+  "op": "modify",
+  "why": "Gold and guidelines link events to their time expression with :contained",
+  "old": "- A date → `(document-creation-time :before date)` plus `(date :overlap X)`.",
+  "new": "- A date → `(document-creation-time :before date)` plus `(date :contained X)` for each event that happens within it (gold zh-t0016 s3, s5, s6, s9, s10, s11, s14), not `:overlap`. The same goes for 在 两小时 内 (`(内 :contained 发出-01)`).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Runs used h23m44 format; news gold uses 23h44m",
+  "old": "- Weekday and part of day go into one date-entity: 星期五 下午 → `(date-entity :weekday (星期五) :dayperiod (下午))`; 清晨 五时半 → `(date-entity :dayperiod (清晨) :time (05h30m))`. Gold doc 8 wrote clock times as `23h44m`, `00h15m`, `07h00m`.",
+  "new": "- Weekday and part of day go into one date-entity: 星期五 下午 → `(date-entity :weekday (星期五) :dayperiod (下午))`; 清晨 五时半 → `(date-entity :dayperiod (清晨) :time (05h30m))`. In news reports write clock times hours-first: 7 日 23 时 44 分 → `(date-entity :day 7 :time (23h44m))`; 0 时 15 分 → `(00h15m)`; 零时 → `(00h00m)`. Never `h23m44` in news (both runs did in zh-t0016).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Both runs wrote have-cause-91 roots where gold has have-reason-91",
+  "old": "",
+  "new": "- X ，所以/因此 Y with no 因为 before X → `(Y … :ARG1-of (have-reason-91 :ARG2 X))`, nested for chains (雨 又 大 又 突然 ， 可 预测 程度 很 低 ， 所以 无法 提早 预告 → 低-01 has-reason the 大/突然 clauses, and 预告-01 has-reason 低-01). Never have-cause-91 at the root for these (gold zh-t0016 s12, s13, s15).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Both runs flattened cause-consequence into consecutive/and",
+  "old": "",
+  "new": "- In news, a clause followed by its direct consequences (政府 启动 极端 情况 ， 学校 停课 ， 上班族 无需 上班; 出入口 遭遇 水浸 ， 人 被 困 ， 列车 停驶) → `(X … :cause-of (and :op1 Y :op2 Z))`, not consecutive or a flat and (gold zh-t0016 s6, s8).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Both runs created 创下-01 events for records",
+  "old": "",
+  "new": "- X 创下 (有) 纪录 以来 的 最高 / 新高 → no 创下-01 node: `(X :ARG1-of (have-degree-91 :ARG2 (高) :ARG3 (最) :range (以来 :op1 (纪录 :ARG1-of (have-start-91 :ARG2 (date-entity :year 1884))))))`; for 新高 write `:ARG3 (新)` (gold zh-t0016 s7, s9).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 kept 五百年一遇 bare with 形容-01 :manner",
+  "old": "",
+  "new": "- 形容 X 为 / 是 Y → `形容-03` (ARG2 the description). 五百年一遇 → `(遇-01 :aspect habitual :frequency (temporal-quantity :quant 500 :unit (年)))` with `(present-reference :overlap 遇-01)`; never a single bare node `(五百年一遇)`.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Both runs wrote 需要-02 with the stations as needer",
+  "old": "- 需要-02 (ARG0 the needer, ARG2 the action); 作为-02 (ARG0 the persons, ARG1 the role, ARG2 where); 协助-02 (ARG1 the person helped, ARG2 the action).",
+  "new": "- 需要-02 (ARG0 the needer, ARG2 the action) when a needer is written; with no needer (港铁 多个 站点 需要 关闭) → `(需要-01 :ARG1 (关闭-01 :ARG1 站点))` (gold zh-t0016 s4). 作为-02 (ARG0 the persons, ARG1 the role, ARG2 where); 协助-02 (ARG1 the person helped, ARG2 the action).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Both runs turned 导致 into have-cause-91; gold keeps 导致-01",
+  "old": "- X 致使/造成 Y as the main verb → `(have-cause-91 :ARG1 Y-event :ARG2 X)` at the root, never 致使-01 (gold doc 10 s2: 这场 袭击 致使 … 身亡 → `(have-cause-91 :ARG1 (身亡-01 …) :ARG2 (袭击-01 :mod (这场)))`).",
+  "new": "- X 致使/造成 Y as the main verb → `(have-cause-91 :ARG1 Y-event :ARG2 X)` at the root, never 致使-01 (gold doc 10 s2: 这场 袭击 致使 … 身亡 → `(have-cause-91 :ARG1 (身亡-01 …) :ARG2 (袭击-01 :mod (这场)))`). But 导致 keeps its own predicate: X 导致 Y → `(导致-01 :ARG1 X :ARG2 Y)` (gold zh-t0017 s8).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Both runs wrote event for operations and a bare noun for 政变",
+  "old": "",
+  "new": "- Wars and named military operations → `war`: 缅甸 内战 → `(war :name (name :op1 \"缅甸\" :op2 \"内战\"))`; 1027 行动, 1111 行动 → `(war :name (name :op1 \"1027\" :op2 \"行动\"))`. Never `event`. 政变 is an event: `(政变-01 :mod (军事) :aspect performance)`, never a bare noun.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Gold zh-t0016 writes bare 政府 as a plain node",
+  "old": "- Government bodies are named entities even when written as common nouns: 国会 → `(government-organization :name (name :op1 \"国会\"))`; 联邦 国会 → `\"联邦\" \"国会\"`; 中国 政府 → `(government-organization :name (name :op1 \"政府\") :mod (country :name (name :op1 \"中国\")))`.",
+  "new": "- Government bodies are named entities even when written as common nouns: 国会 → `(government-organization :name (name :op1 \"国会\"))`; 联邦 国会 → `\"联邦\" \"国会\"`; 中国 政府 → `(government-organization :name (name :op1 \"政府\") :mod (country :name (name :op1 \"中国\")))`. But a bare 政府 with no country written → plain `(政府)` (gold zh-t0016 s6, s14), while 港府 stays `(government-organization :name (name :op1 \"港府\"))`.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ }
+]

@@ -1,0 +1,82 @@
+[
+ {
+  "op": "add",
+  "why": "Both runs wrote 跌/下降 where the text has 急骤 至",
+  "old": "",
+  "new": "- Never replace the written words with a verb that is not in the sentence. 气温 急骤 至 3.3 度 → `(急骤-01 :ARG1 (气温 :ARG1-of (至-02 :ARG2 (度 :quant 3.3))))`, never 跌-01 or 下降-02 (gold zh-t0015 s1; both runs invented the verb).",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Both runs again split 只能 into 只",
+  "old": "- **Write these as `:mod (word)` on the event:** 也, 亦, 已/已经, 曾, 均, 都, 仍, 又, 还, 才, 就, 便, 却, 则, 更, 共, 并, 甚至, 不仅, 分别, 成功, 幸好, 重新, 再次, 主要, 只, 原本, 正好, 事实上.",
+  "new": "- **Write these as `:mod (word)` on the event:** 也, 亦, 已/已经, 曾, 均, 都, 仍/仍然, 又, 还, 才, 就, 便, 却, 则, 更, 共, 并, 甚至, 不仅, 分别, 成功, 幸好, 重新, 再次, 主要, 只, 原本, 正好, 事实上, 同样, 一度. **只能 is one node, `:mod (只能)`**: 婚姻 只能 是 … → `:mod (只能)`, never `:mod (只)` (both runs did in zh-t0014 s2).",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Runs wrote 视-02, 结合-02, 半倒-00/倒-01, 做-01+好 against gold",
+  "old": "",
+  "new": "- Gold senses that override the lookup: 视 X 为 Y → `视-01` (ARG0, ARG1 X, ARG2 Y), never 视-02. A union of partners (同性 伴侣 结合, 民事 结合) → `(结合-01 :ARG1 (伴侣 …))`; keep 结合-02 only for combining things into a result. 半倒 → `半倒-01` (ARG1 the building, like 倒塌-01), never 半 + 倒. 做好 → `做好-01` as one predicate, never `(做-01 :mod (好))`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Runs wrote a new thing pronoun where gold re-enters the event or writes (这)",
+  "old": "",
+  "new": "- 这 referring to a clause earlier in the same sentence → reuse that clause's event variable: 神父 将 被 允许 …，这 对 … 具有 重要 意义 → `(允许-01 … :ARG0-of (具有-01 :ARG1 (意义 …)))` (gold zh-t0014 s3). A 这 with no such clause in the sentence → a plain `(这)` node, not `(thing :refer-person 3rd)` (gold s6, s11).",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Both runs put the count of occurrences on 地震",
+  "old": "",
+  "new": "- A number of occurrences of an event (共 发生 7 次 地震) → `(发生-01 :ARG1 (地震 …) :mod (frequency-quantity :quant 7 :unit (次)))`, not `:quant 7 :unit (次)` on the noun.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Run 2 turned 国民党 籍 into a nationality",
+  "old": "- X 籍 / 国籍 (nationality of a person) → `(nationality :name …)`: 澳大利亚 籍 的 工作者 → `(工作者 :mod (nationality :name (name :op1 \"澳大利亚\")))`.",
+  "new": "- X 籍 / 国籍 (nationality of a person) → `(nationality :name …)`: 澳大利亚 籍 的 工作者 → `(工作者 :mod (nationality :name (name :op1 \"澳大利亚\")))`. But a party followed by 籍 (中国 国民党 籍 立法 委员 X) means party membership, not nationality: `(X :ARG1-of (have-org-role-91 :ARG2 (political-party :name (name \"国民党\")) :ARG3 (委员 :mod (立法))))`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Gold has no implicit-predicate for 另外/此外 in two news docs",
+  "old": "- 此外/另外/然后 → `(and :op1 (implicit-predicate) :op2 clause)`.",
+  "new": "- 然后 opening a sentence → `(and :op1 (implicit-predicate) :op2 clause)`. 另外/此外 in news → no implicit-predicate: drop it at the start of a sentence (gold zh-t0013 s5), and inside a sentence join the two clauses with `(and :op1 X :op2 Y)` (gold zh-t0015 s12).",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Self-coref, coref inside one sentence and a dangling variable recurred",
+  "old": "- Never relate a node to itself in `:coref` (both runs again wrote `(s7m :same-entity s7m)`). Check every coref triple: the two variables must differ and come from different sentences.",
+  "new": "- Never relate a node to itself in `:coref` (run 2 again wrote `(s10l :same-entity s10l)`). Check every coref triple: the two variables must differ and come from different sentences. A second mention inside the same sentence reuses the first variable. Before you finish, also check that every variable you use is defined; run 1 left a placeholder `w12dummy`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Run 2 chained the news sentences of zh-t0015",
+  "old": "- In news reports of one incident (gold doc 17), do not chain sentences with `:after`. Anchor each sentence's main event as `(document-creation-time :before X)` and order the events inside the sentence.",
+  "new": "- In all news text (one incident or several reports, gold doc 17, zh-t0013, zh-t0015), do not chain sentences with `:after`. Anchor each sentence's main event as `(document-creation-time :before X)` and order the events inside the sentence.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Gold has a region name for 全台 and keeps 宜-01 as a node; the runs did neither",
+  "old": "",
+  "new": "- 全 台 (all of Taiwan) → `(region :name (name :op1 \"全\" :op2 \"台\"))` (gold zh-t0013 s3, s4), never `(台 :mod (全))` or `(全台)`. 宜 + V (it is advisable to V) → its own node `(宜-01 :ARG1 (V …))`, like 须-01.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ }
+]
