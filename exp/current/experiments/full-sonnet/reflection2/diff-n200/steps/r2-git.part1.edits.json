@@ -1,0 +1,82 @@
+[
+ {
+  "op": "modify",
+  "why": "both runs wrote · and quote marks as name tokens; product names were split into noun + mod",
+  "old": "- **Named entities.** One `:opN` per token of the name; punctuation and title marks count as tokens (the gold wrote 《 and 》 as :op1 / :opN for the program titles in a list). Never glue tokens into one string. A word written as one token stays one :op (\"新\" \"时代集团\"). A trailing generic word that is part of the name is kept: \"大\" \"温哥华\" \"地区\", \"温哥华\" \"市\", \"列治文\" \"时代坊\" \"商场\".",
+  "new": "- **Named entities.** One `:opN` per word token of the name. Quote marks “ ” and the middle dot · are NOT name tokens: 詹姆斯 · 巴顿 · 朗埃克 → :op1 \"詹姆斯\" :op2 \"巴顿\" :op3 \"朗埃克\"; “ Apple Vision Pro ” → \"Apple\" \"Vision\" \"Pro\". Only the 《 》 title marks of program titles were kept once. Never glue tokens into one string. A word written as one token stays one :op (\"新\" \"时代集团\"). A trailing generic word that is part of the name is kept: \"大\" \"温哥华\" \"地区\", \"温哥华\" \"市\", \"列治文\" \"时代坊\" \"商场\". A model name plus its generic noun is one product name: (product :name (name :op1 \"M2\" :op2 \"处理器\")), \"Mac\" \"电脑\", \"连花清瘟\" \"胶囊\". Do not write 处理器 :mod M2.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "维基 新闻 was company in both runs, newspaper in two golds; holidays were left as plain nouns",
+  "old": "",
+  "new": "- More named-entity types used by the gold: 维基 新闻 (a news outlet) → `newspaper`, not company. Holidays (圣诞, 元旦) → `festival` with a name.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "the runs made the part (正面) the argument via exist-91 or :part-of; the gold kept the object and put the part under :place",
+  "old": "- 拥有 / 具有 → `have-91`. 某地 有 N 座 X → exist-91.",
+  "new": "- 拥有 / 具有 → `have-91`. 某地 有 N 座 X → exist-91. When the location is a part of an object (X 的 正面 / 背面 / 周围 有 Y), the gold used have-91 :ARG1 X :ARG2 Y :place (正面); 中国 民间 有 一种 习俗 → have-91 :ARG1 习俗 :place (民间). - Part-locations (正面, 背面, 周围, 中间, 下方) go under `:place` on the event, and the whole object stays the argument: 硬币 正面 刻有 Y → (刻有-01 :ARG1 硬币 :ARG2 Y :place (正面)). Do not make 正面 :part-of 硬币 the argument.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "both runs made the price a separate clause; the gold attached have-value-91 to the item in two sentences",
+  "old": "",
+  "new": "- **Prices.** X 定价 N 美元 / 价格 为 N 美元, said of a product → (X :ARG1-of (have-value-91 :ARG2 (monetary-quantity :quant N :unit (美元)))) on the product node. Do not make a separate and-clause with 定价-01 or identity-91.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "the gold used :example without 等 in two documents; include-91 with an 等 op was marked wrong",
+  "old": "- 包括 A、B … → `(X :ARG0-of (包括-01 :ARG1 (and …)))`. X 等 / 等 语言 → `(语言 :ARG2-of (include-91 :ARG1 (and … :opN (等))))`.",
+  "new": "- 包括 A、B … → `(X :ARG0-of (包括-01 :ARG1 (and …)))`. A、B 等 X (examples of a category) → `(X :example (and A B))`, with no node for 等: 微软 、 Google 等 科技 巨擎 → (巨擎 :mod (科技) :example (and company company)).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "the runs left out the 时 / 来 localizer nodes that the gold keeps",
+  "old": "- 改组 后 → :temporal (后 :op1 (改组-01)); 卑诗省 以内 → (以内 :op1 province); 启播 初期 → (初期 :op1 (启-01 …)); 两年 内 → (内 :op1 (temporal-quantity :quant 2 :unit (年))); 此后 → (后 :op1 此).",
+  "new": "- 改组 后 → :temporal (后 :op1 (改组-01)); 卑诗省 以内 → (以内 :op1 province); 启播 初期 → (初期 :op1 (启-01 …)); 两年 内 → (内 :op1 (temporal-quantity :quant 2 :unit (年))); 此后 → (后 :op1 此). 在/当 X 时 → :temporal (时 :op1 X); 近年 来 → :temporal (来 :op1 (近年)). Do not put the event directly under :temporal.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "the gold used :material; both runs wrote :mod",
+  "old": "",
+  "new": "- Material adjectives (银质, 铜质, 金质, 木制) → `:material`: (硬币 :material (银质)), not :mod.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "the gold split 这种 / 多种; the runs kept one concept and lost the classifier",
+  "old": "- Ordinals keep their classifier: 第三次 袭击 → `:ord (ordinal-entity :value 3 :unit (次))`.",
+  "new": "- Ordinals keep their classifier: 第三次 袭击 → `:ord (ordinal-entity :value 3 :unit (次))`. - A demonstrative or number fused with its classifier is split: 这种 金币 → (金币 :mod (这) :unit (种)); 多种 办法 → (办法 :quant (多) :unit (种)).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "the gold kept 导致-01 as the predicate, and PropBank has 导致-01 (ARG0 cause, ARG1 result)",
+  "old": "- Cause: 因为 / 由于 / 致使 / 导致 → `have-cause-91` (:ARG1 result, :ARG2 cause).",
+  "new": "- Cause: 因为 / 由于 / 因 … 而 → `have-cause-91` (:ARG1 result, :ARG2 cause). When 导致 / 致使 is the verb of the clause (X 导致 Y), keep the verb: 导致-01 :ARG0 X :ARG1 Y.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "the runs produced 14–28 links where the gold had 1–4, including cross-type and in-sentence links",
+  "old": "",
+  "new": "- **Coref in short documents:** the gold linked only 1–4 pairs in each 8–12-sentence document. Link only the clearly same individual or named entity (the person interviewed, the product, the coin) once or twice. Do not chain a generic noun repeated in every sentence (彩礼, 头盔, 政府). Do not link different events (推出 / 发布), an entity to an event, or two nodes in the same sentence.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]

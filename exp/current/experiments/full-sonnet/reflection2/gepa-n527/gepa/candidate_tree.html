@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEPA Candidate Tree</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; width: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f9fa; display: flex; flex-direction: column; }
+  #header { background: #fff; border-bottom: 1px solid #dee2e6; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+  #header h1 { font-size: 18px; font-weight: 600; color: #212529; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: #495057; }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #adb5bd; }
+  #graph-container { flex: 1 1 auto; width: 100%; overflow: auto; padding: 20px; text-align: center; }
+  #graph-container svg { width: 100%; height: 100%; }
+  #tooltip {
+    display: none; position: fixed; background: #fff; border: 1px solid #dee2e6;
+    border-radius: 8px; padding: 14px 16px; max-width: 560px; max-height: 70vh; overflow-y: auto;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18); z-index: 1000; font-size: 13px; line-height: 1.5;
+  }
+  #tooltip .tt-header { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #212529; }
+  #tooltip .tt-meta { color: #6c757d; margin-bottom: 4px; }
+  #tooltip .tt-hint { color: #adb5bd; font-size: 11px; font-style: italic; margin-bottom: 10px; }
+  #tooltip .tt-comp-name { font-weight: 600; color: #495057; margin-top: 10px; border-bottom: 1px solid #e9ecef; padding-bottom: 2px; }
+  #tooltip .tt-comp-text {
+    white-space: pre-wrap; word-break: break-word; background: #f8f9fa;
+    border: 1px solid #e9ecef; border-radius: 4px; padding: 8px 10px; margin-top: 4px;
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+    max-height: 200px; overflow-y: auto;
+  }
+  .role-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .role-best { background: #00e5ff33; color: #006064; }
+  .role-pareto { background: #ff980033; color: #e65100; }
+  .role-seed { background: #e0e0e0; color: #424242; }
+</style>
+</head>
+<body>
+<div id="header">
+  <h1>GEPA Candidate Tree</h1>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:cyan"></div> Best</div>
+    <div class="legend-item"><div class="legend-dot" style="background:orange"></div> Pareto Front</div>
+    <div class="legend-item"><div class="legend-dot" style="background:lightgray"></div> Other</div>
+  </div>
+</div>
+<div id="graph-container"><p>Loading graph&hellip;</p></div>
+<div id="tooltip"></div>
+
+<script type="module">
+const NODES = [{"idx": 0, "score": 0.3763, "parents": "seed", "role": "Pareto Front", "components": {"self": "(no notes yet)"}},
+{"idx": 1, "score": 0.4224, "parents": "0", "role": "Best", "components": {"self": "Notes for Chinese (zh) UMR document annotation. These come from comparing earlier outputs with gold annotations. Read them after the specification and apply them throughout. The scorer compares every triple, so concept choice, role names, role direction and document-level coverage all count.\n\n== 1. Named entities ==\n1. Entity types. Choose the most specific UMR NE type. The gold used these:\n   - Persons are `individual-person`, never `person`.\n   - Companies and TV stations are `company`. Example: \u57ce\u5e02\u7535\u89c6 and \u65b0\u65f6\u4ee3\u7535\u89c6 are (company :name ...), not \u7535\u89c6\u53f0.\n   - NGOs and UN bodies are `international-organization`. Examples: \u4e16\u754c\u4e2d\u592e\u53a8\u623f, \u8054\u5408\u56fd\u56fd\u9645\u6cd5\u9662, UNRWA.\n   - Regulators and agencies are `government-organization`. Examples: CRTC / \u52a0\u62ff\u5927\u89c6\u8baf\u59d4\u5458\u4f1a, NASA.\n   - Armies and militant groups are `armed-organization`. Examples: \u54c8\u9a6c\u65af; \u4ee5\u8272\u5217\u56fd\u9632\u519b is (armed-organization :name (name :op1 \"\u56fd\u9632\u519b\")) with country \u4ee5\u8272\u5217 linked by :possessor.\n   - Other types:\n     - Gaza and similar regions: `local-region`. Example: \u52a0\u6c99 / \u52a0\u6c99\u5730\u5e26.\n     - Mainland China, Taiwan, \u524d\u82cf\u8054, \u52a0\u897f: `country-region`.\n     - Earth: `planet`.\n     - Ethnic groups such as \u72b9\u592a: `ethnic-group`.\n     - Shopping centres and complexes: `building`. Example: \u5217\u6cbb\u6587\u65f6\u4ee3\u574a.\n     - TV shows such as \u300a\u665a\u95f4\u65b0\u95fb\u300b: `show`.\n     - Planned channels or programs: `broadcast-program`.\n     - Learned societies: `academic-organization`.\n     - News outlets: `newspaper`. This includes web portals such as \u73af\u7403\u7f51 and \u51e4\u51f0\u7f51.\n     - Named articles or headlines: `publication`.\n     - Named events: `event`.\n   - Do not use a common noun such as \u7535\u89c6\u53f0, \u516c\u53f8 or \u96c6\u56e2 as the head of a named entity.\n2. Name tokens follow the document's own tokenization. Make one :opN per space-separated token, including punctuation inside the name:\n   - Book-title brackets: \u300a\u4e16\u754c\u65b0\u95fb\u5468\u62a5\u300b is (name :op1 \"\u300a\" :op2 \"\u4e16\u754c\" :op3 \"\u65b0\u95fb\" :op4 \"\u5468\u62a5\" :op5 \"\u300b\").\n   - Quoted headlines in \u300c\u300d keep the brackets as ops.\n   - The interpunct \u00b7 in foreign names is its own op: \"\u4f55\u585e\" \"\u00b7\" \"\u5b89\u5fb7\u70c8\u65af\".\n   - Never merge tokens. Example: \u5df4\u52d2\u65af\u5766 \u7ea2 \u65b0\u6708 \u4f1a gives four ops: \"\u7ea2\" \"\u65b0\u6708\" \"\u4f1a\".\n3. Language-medium modifiers use :medium (language :name ...). Examples:\n   - \u4e2d\u6587\u7535\u89c6 is \u7535\u89c6 :medium (language ...).\n   - \u4e2d\u6587\u5a92\u4f53 is \u5a92\u4f53 :medium \u4e2d\u6587.\n   - \u97e9\u8bed\u8282\u76ee is \u8282\u76ee :medium (language ...).\n\n== 2. Concepts: follow the tokens ==\n4. Demonstratives stay as modifiers on the split noun. Do not use :refer-person for them:\n   - \u8be5\u53f0 is (\u53f0 :mod \u8be5).\n   - \u8be5\u520a is (\u520a :mod \u8be5).\n   - \u8be5\u6587 is (\u6587 :mod \u8be5).\n   - \u8fd9\u6b21 and \u6b64 are :mod.\n5. Pronouns are annotated like this:\n   - \u4ed6\u4eec is (person or thing :refer-person 3rd :refer-number plural).\n   - \u5b83 / \u4e4b is (thing :refer-person 3rd :refer-number singular).\n6. The gold often decomposes derivational compounds into a head plus an event:\n   - \u8bfb\u8005 is \u8005 + \u8bfb-01.\n   - \u597d\u4e8b\u8005 is \u8005 + \u597d\u4e8b-00.\n   - \u521b\u59cb\u4eba is \u4eba + \u521b\u59cb-00.\n   - \u53d1\u884c\u91cf is \u91cf + \u53d1\u884c-01, with have-quant-91 :ARG1 \u91cf :ARG2 number :unit \u4efd.\n   - \u542f\u64ad is \u542f-01 :ARG1 \u64ad-01.\n   - \u83b7\u6279 is \u6279-01.\n   - \u8dcc\u81f3 is \u8dcc-01.\n   - Keep fixed nouns such as \u5de5\u4f5c\u8005, \u5e78\u5b58\u8005 and \u4eba\u5458 whole.\n7. Do not invent glued or space-free concepts that the document does not contain. Examples to avoid: \u4eba\u9053\u63f4\u52a9, \u79cd\u65cf\u706d\u7edd, \u6536\u8d39\u7535\u89c6, \u65b0\u95fb\u8282\u76ee. Annotate each token separately, e.g. \u79cd\u65cf \u706d\u7edd \u7f6a is \u7f6a :mod (\u706d\u7edd-01 :ARG1 \u79cd\u65cf).\n8. Event senses:\n   - Default to -01 for ordinary verbs and eventive nouns. Examples: \u7a7a\u88ad-01, \u88ad\u51fb-01, \u63f4\u52a9-01, \u884c\u52a8-01, \u6307\u51fa-01, \u8868\u793a-01, \u5f00\u706b-01.\n   - Use -00 only for rare items, e.g. \u597d\u4e8b-00, \u544a\u5439-00, \u8bc9-00.\n   - Annotate eventive nouns as events: \u7a7a\u88ad, \u88ad\u51fb, \u6551\u63f4, \u8c03\u67e5, \u62a5\u5bfc, \u6536\u8d39-01.\n\n== 3. Constructions and abstract predicates ==\n9. Copulas:\n   - \u662f / \u4e3a / \u662f\u6307 / \u5373 / \u5206\u522b\u662f \u2192 identity-91 :ARG1 :ARG2. Do not use \u6307-01, have-role-91 or have-mod-91 for these.\n   - \u5176\u4e2d N \u4eba \u4e3a \u513f\u7ae5 \u2192 include-91.\n   - Locative \u5728 X \u65c1\u8fb9 \u2192 have-place-91, or (\u65c1\u8fb9 :part X).\n10. Causal and purpose markers:\n   - \u56e0\u4e3a / \u7531\u4e8e / \u6709\u89c1\u4e8e / \u56e0\u6b64 / \u4e8e\u662f \u2192 have-reason-91 :ARG1 result :ARG2 reason. Do not use have-cause-91, cause-01 or :cause.\n   - \u81f4\u4f7f / \u5bfc\u81f4 \u2192 have-cause-91 :ARG1 effect :ARG2 cause, or keep \u5bfc\u81f4-01.\n   - \u4e3a\u4e86 / \u4ee5 (purpose) \u2192 have-purpose-91, or :purpose.\n11. Contrast, sequence and related markers:\n   - \u4f46 / \u4e0d\u8fc7 / \u7136\u800c / \u867d\u7136\u2026\u4f46 / \u5c3d\u7ba1\u2026\u4ecd \u2192 but-91 :ARG1 :ARG2, or contrast-91 :op1 :op2. Never use and-but, and-contrast or have-concession-91.\n   - \u800c / \u5219 (contrast) \u2192 contrast-91.\n   - Sequential events (\u968f\u5373, \u5c14\u540e, \u518d, \u540e\u6765, \u2026\u540e ordering, \u5e76 in a chain) \u2192 consecutive :op1 :op2 :op3.\n   - \u5982 / \u4f8b\u5982 \u2192 have-example-91.\n   - \u9664\u4e86\u2026\u5916 \u2192 subtract-91.\n   - \u2026\u65f6 / \u540c\u65f6 \u2192 have-temporal-91.\n   - Plain \u548c / \u5e76 / \u3001 \u2192 and.\n   - A trailing \u7b49 in a list becomes a final :opN \u7b49.\n12. Never use multi-sentence. Join run-on clauses with and, consecutive, or the appropriate reason or contrast predicate.\n13. Degree: \u6700\u5927 / \u6700\u5bcc \u2192 have-degree-91 :ARG1 entity :ARG2 adjective or \u5bcc-01 :ARG3 \u6700, with :ARG5 for the comparison set (e.g. \u5176\u4e2d).\n14. Roles and relations:\n   - Organisational roles \u2192 have-org-role-91 :ARG1 person :ARG2 org/country :ARG3 role noun. Example: \u603b\u7edf :mod \u524d.\n   - Relational roles (\u7b2c\u4e00\u592b\u4eba, \u59ca\u59b9\u53f0, \u7236) \u2192 have-rel-role-91 :ARG1 :ARG2 :ARG3.\n   - Do not use :ARG0 on these.\n   - Appositives such as \u5546\u4eba \u51af\u6c38\u53d1 and \u6bcd\u516c\u53f8 \u7f8e\u56fd\u5a92\u4f53\u516c\u53f8 \u2192 identity-91.\n15. Quantities:\n   - Classifiers become :unit on the counted noun: 7 \u540d \u5de5\u4f5c\u8005 is (\u5de5\u4f5c\u8005 :quant 7 :unit \u540d). This also applies to \u8f86, \u6761, \u95f4, \u4efd, \u7bc7, \u9879, \u5f20 and \u67b6.\n   - Measure words work the same way: 100 \u516c\u5428 \u7cae\u98df is (\u7cae\u98df :quant 100 :unit \u516c\u5428). Do not use mass-quantity for these.\n   - \u7ea6 N \u2192 :quant (\u7ea6 :op1 N).\n   - Times are date-entity :time h19m30.\n   - Ranges (\u4ecb\u4e4e A \u548c B) \u2192 (range :op1 A :op2 B), not between.\n16. Localizers stay as concepts with :op1. Do not convert them to before, until or relative-position. Examples:\n   - \u4ee5\u524d :op1 (date-entity ...).\n   - \u76f4\u5230 :op1 date.\n   - (\u540e :op1 \u884c\u9a76-01).\n   - (\u4e0a :op1 \u5386\u53f2).\n   - (\u4e2d :op1 \u65b0\u95fb).\n   - \u5899\u4e0a / \u53f3\u4e0b\u89d2 are kept as tokens.\n17. Peripheral role choices:\n   - Use :possessor, not :poss.\n   - Use :part for whole\u2013part.\n   - Use :temporal for time adverbs (\u7acb\u523b, \u66fe\u7ecf, \u76ee\u524d, \u73b0\u65f6, \u5f53\u65f6).\n   - Use :duration for \u77ed\u6682.\n   - Use :frequency for \u7ecf\u5e38, \u6bcf\u5929 and \u91cd\u590d.\n   - Use :mod for \u4e5f, \u4ea6, \u8fd8, \u4ecd, \u751a\u81f3, \u5df2\u7ecf, \u9042 and \u518d\u5ea6.\n   - Use :manner for \u6e05\u695a, \u516c\u5f00 and \u7cbe\u786e.\n   - Do not put :modal-strength or :modal inside sentence graphs. Modality belongs only in the document-level :modal block.\n18. Negation:\n   - \u4e0d / \u672a / \u65e0 / \u4ece\u4e0d \u2192 :polarity - on the event, plus full-negative in the modal block.\n   - \u672a\u7ecf \u2192 \u7ecf-01 :polarity -.\n   - \u65e0\u610f \u2192 \u65e0\u610f-01.\n   - \u662f\u5426 (whether-clauses) \u2192 :polarity truth-value. Do not use umr-unknown.\n19. Direct quotes (\u201c\u2026\u201d / \u300c\u2026\u300d): the quoted content node carries :quote pointing to the speech verb, e.g. (and-but \u2026 :quote \u5199\u9053-01). The speech verb also keeps :ARG1. Reported claims (\u5f15\u7528\u62a5\u5bfc, \u636e\u2026\u62a5\u5bfc, \u79f0, \u6307) use the token verb, e.g. \u5f15\u7528-01 and \u62a5\u5bfc-01.\n20. Aspect values. Use the gold value for each situation type:\n   - performance: completed, bounded events.\n   - state: states, copulas and possessions.\n   - habitual: repeated or characteristic events, e.g. \u64ad\u653e, \u5e7f\u64ad, \u53d1\u884c.\n   - process: ongoing or unbounded events such as \u62a5\u5bfc, \u8c03\u67e5, \u6551\u63f4, \u53d1\u5c55. The gold used process far more than activity.\n   - endeavor: begun but not completed events, e.g. \u9003\u547d, \u884c\u9a76, \u534f\u8c03 in a plan.\n   - Every event node must carry :aspect.\n\n== 4. Document level (scores here were near zero; cover every event) ==\n21. Temporal block:\n   - Format is (parent :relation child). (document-creation-time :before e) means e happened before the DCT. Never write (document-creation-time :after X).\n   - Link every event to a reference:\n     - Use (date-entity :contained e) when a date is given.\n     - Otherwise use (document-creation-time :before e) for past events.\n     - Use (document-creation-time :depends-on e) or :overlap for current states.\n     - Link the date node itself with (document-creation-time :before date).\n   - Chain the events within a sentence with :overlap / :before / :after, and connect each sentence to the previous one.\n   - Aim for one or more links per event. Sparse temporal blocks scored about 0.\n22. Modal block:\n   - Start with (root :modal author).\n   - Every event, including nominal events and identity-91 / have-* predicates, gets a link: (author :full-affirmative e), or :full-negative if negated.\n   - Embedded events under speech, belief, report, \u8981\u6c42 or \u8ba1\u5212 hang from that verb, e.g. (\u79f0-01 :full-affirmative e) and (\u8981\u6c42-01 :partial-affirmative e). Use :neutral-affirmative for \u53ef\u80fd / \u53ef.\n   - Never use :unspecified.\n23. Coreference block:\n   - Link every repeated mention with :same-entity or :same-event, chaining consecutive mentions. Repeated mentions include named entities, \u8be5\u53f0, \u8be5\u520a, \u5b83, \u4ed6\u4eec and repeated events such as \u7a7a\u88ad / \u88ad\u51fb / \u9047\u88ad.\n   - Use (part :subset-of whole) for subsets, e.g. 27\u4eba \u2282 31\u4eba, or 1\u4eba from \u9047\u96be\u8005.\n   - Every variable referenced anywhere must exist. Undefined variables such as `na` break scoring.\n   - Avoid duplicate pairs.\n\n== 5. Recorded cases ==\n24. Specific cases from the gold:\n   - \u81f4\u4f7f X \u5168\u5458\u8eab\u4ea1 \u2192 have-cause-91 :ARG1 \u8eab\u4ea1-01 :ARG2 \u88ad\u51fb-01.\n   - \u83b7 CRTC \u6279\u51c6 \u2192 \u6279\u51c6-01 :ARG0 (government-organization ...).\n   - \u83b7 \u4ee5\u8272\u5217 \u6307\u5b9a \u4e3a \u2192 \u83b7-01 :ARG1 \u6307\u5b9a-01.\n   - \u6389\u5f80 (= \u8c03\u5f80) \u2192 \u8c03\u5f80-01.\n   - \u5199\u9053 \u2192 \u5199\u9053-01.\n   - \u81f4\u529b\u4e8e \u2192 \u81f4\u529b\u4e8e-01.\n   - \u4ee5 \u666e\u901a\u8bdd \u5e7f\u64ad \u2192 \u5e7f\u64ad-01 :medium (language :name ...).\n   - \u52a0\u6c99 \u5e73\u6c11 \u2192 exist-91 / :place (local-region).\n   - \u5357\u90e8 / \u5317\u90e8 of a region \u2192 (\u5357\u90e8 :part (local-region ...)), with the hospital or city having :part \u5357\u90e8."}}];
+const DOT = `digraph G {
+    rankdir=TB;
+    node [style=filled, shape=circle, fontsize=14, width=0.6, height=0.6];
+    0 [label="0\\n(0.38)", fillcolor=orange, tooltip=" "];
+    1 [label="1\\n(0.42)", fillcolor=cyan, tooltip=" "];
+    0 -> 1;
+}`;
+
+const nodeMap = {};
+NODES.forEach(n => { nodeMap[n.idx] = n; });
+
+let pinnedIdx = null;   // non-null when tooltip is click-pinned (scrollable)
+let hoverIdx = null;    // non-null when hovering over a node
+
+function renderTooltip(idx) {
+  const n = nodeMap[idx];
+  if (!n) return "";
+  let roleBadge = "";
+  if (n.role === "Best") roleBadge = '<span class="role-badge role-best">BEST</span>';
+  else if (n.role === "Pareto Front") roleBadge = '<span class="role-badge role-pareto">PARETO</span>';
+  else if (n.role === "Seed") roleBadge = '<span class="role-badge role-seed">SEED</span>';
+
+  let comps = "";
+  for (const [name, text] of Object.entries(n.components)) {
+    const escaped = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    comps += '<div class="tt-comp-name">' + name + '</div><div class="tt-comp-text">' + escaped + '</div>';
+  }
+
+  return '<div class="tt-header">Candidate ' + n.idx + roleBadge + '</div>' +
+    '<div class="tt-meta">Score: <strong>' + n.score + '</strong>&nbsp;&nbsp;|&nbsp;&nbsp;Parent(s): ' + n.parents +
+    '</div><div class="tt-hint">' + (pinnedIdx === idx ? 'Click node again to dismiss' : 'Click to pin &amp; scroll') + '</div>' +
+    comps;
+}
+
+function positionTooltip(x, y) {
+  const tt = document.getElementById("tooltip");
+  let tx = x + 16, ty = y + 16;
+  const r = tt.getBoundingClientRect();
+  if (tx + r.width > window.innerWidth - 8) tx = x - r.width - 16;
+  if (ty + r.height > window.innerHeight - 8) ty = y - r.height - 16;
+  if (tx < 8) tx = 8;
+  if (ty < 8) ty = 8;
+  tt.style.left = tx + "px";
+  tt.style.top = ty + "px";
+}
+
+function showTooltip(idx, x, y) {
+  const tt = document.getElementById("tooltip");
+  tt.innerHTML = renderTooltip(idx);
+  tt.style.display = "block";
+  positionTooltip(x, y);
+}
+
+function hideTooltip() {
+  pinnedIdx = null;
+  hoverIdx = null;
+  document.getElementById("tooltip").style.display = "none";
+}
+
+// Click outside tooltip and outside nodes dismisses pinned tooltip
+document.addEventListener("mousedown", function(e) {
+  const tt = document.getElementById("tooltip");
+  if (pinnedIdx !== null && tt.style.display === "block"
+      && !tt.contains(e.target) && !e.target.closest(".node")) {
+    hideTooltip();
+  }
+});
+
+async function render() {
+  const { instance } = await import("https://cdn.jsdelivr.net/npm/@viz-js/viz@3.11.0/lib/viz-standalone.mjs");
+  const viz = await instance();
+  const svg = viz.renderSVGElement(DOT);
+  const container = document.getElementById("graph-container");
+  container.innerHTML = "";
+  container.appendChild(svg);
+
+  // Attach hover listeners and strip native <title> tooltips to avoid double tooltips
+  svg.querySelectorAll(".node").forEach(node => {
+    const title = node.querySelector("title");
+    if (!title) return;
+    const idx = parseInt(title.textContent, 10);
+    if (isNaN(idx)) return;
+    title.remove();  // remove native SVG tooltip
+    node.style.cursor = "pointer";
+    // Hover: show tooltip following the mouse (non-interactive)
+    node.addEventListener("mouseenter", e => {
+      if (pinnedIdx !== null) return;  // don't override a pinned tooltip
+      hoverIdx = idx;
+      showTooltip(idx, e.clientX, e.clientY);
+    });
+    node.addEventListener("mousemove", e => {
+      if (pinnedIdx !== null || hoverIdx !== idx) return;
+      positionTooltip(e.clientX, e.clientY);
+    });
+    node.addEventListener("mouseleave", () => {
+      if (pinnedIdx !== null) return;
+      hoverIdx = null;
+      document.getElementById("tooltip").style.display = "none";
+    });
+    // Click: pin the tooltip so user can scroll it
+    node.addEventListener("click", e => {
+      e.stopPropagation();
+      if (pinnedIdx === idx) { hideTooltip(); return; }
+      pinnedIdx = idx;
+      showTooltip(idx, e.clientX, e.clientY);
+    });
+  });
+  // Also strip <title> from edges and the graph itself
+  svg.querySelectorAll(".edge title").forEach(t => t.remove());
+  const graphTitle = svg.querySelector(":scope > title");
+  if (graphTitle) graphTitle.remove();
+}
+
+render().catch(err => {
+  document.getElementById("graph-container").innerHTML =
+    "<p style='color:red'>Failed to render graph: " + err.message + "</p>" +
+    "<pre>" + DOT.replace(/</g,"&lt;") + "</pre>";
+});
+</script>
+</body>
+</html>

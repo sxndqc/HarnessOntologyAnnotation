@@ -1,0 +1,66 @@
+[
+ {
+  "op": "modify",
+  "why": "zh-t0017: runs wrote (earlier :before later), reversing the order",
+  "old": "- **Temporal links:** give every main clause event a DCT triple ((document-creation-time :before X) for past events, :overlap for ongoing states), including the events reported under 写道/估计/表示; link them to DCT, not to the speech verb. In addition, chain the events of one sentence to each other: (first-event :overlap second-event), (second :overlap third), and so on; also link each subordinate event (播放 under 开始, 收购 under 斥资) to its head with :overlap. Use :before/:after instead where the text gives an order. Link a date to the event in its clause with (date :overlap event).",
+  "new": "- **Temporal links:** give every main clause event a DCT triple ((document-creation-time :before X) for past events, :overlap for ongoing states), including the events reported under 写道/估计/表示; link them to DCT, not to the speech verb. In addition, chain the events of one sentence to each other: (first-event :overlap second-event), (second :overlap third), and so on; also link each subordinate event (播放 under 开始, 收购 under 斥资) to its head with :overlap. Use :before/:after instead where the text gives an order. DIRECTION: (A :after B) = B happens after A. For 'earlier A, then later B' write (A :after B), never (A :before B). Gold: (政变 :after 镇压), (夺取 :after 占领), (袭击 :after 驱逐). Both runs of zh-t0017 inverted this. Link a date to the event in its clause with (date :overlap event).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "zh-t0017: runs used state/performance/process where gold had activity",
+  "old": "",
+  "new": "- Ongoing, lasting actions take :aspect activity in the gold: 持续的内战 (持续-01), 伴随-01, 联合起来, 控制着 (an ongoing control), 发动攻势, 1027行动继续进行 (进行-01). Use performance only for completed single acts (占领了, 夺取了, 摧毁) and state for adjectives, identity and possession.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "zh-t0017 s6, s9, s11: runs added re-entrant ARG0s that the gold lacks",
+  "old": "",
+  "new": "- Do not add arguments the text leaves unexpressed. Do not re-enter a variable as ARG0 of an embedded verb when no word states it: 敏昂莱承认失去了对镇区的控制 → 失去-01 :ARG1 (控制-01 :ARG1 镇区), with no :ARG0 on 失去/控制; 向军政府发起进攻 → 进攻-01 :ARG1 军政府 only.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "zh-t0017 s10: runs nested have-concession-91 inside and; gold used :concession",
+  "old": "- 尽管 → :concession or have-concession-91 (ARG1 main clause, ARG2 the 尽管 clause).",
+  "new": "- 尽管 → have-concession-91 (ARG1 main clause, ARG2 the 尽管 clause) only when it is the root of the sentence (zh-t0017 s11). When the clauses sit inside an `and` or under a speech verb, put :concession (the 尽管 event) on the main event instead (s10: 控制-01 … :concession (包括-01 …)).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "zh-t0017: runs chained again and linked an entity to an event and within one sentence",
+  "old": "- **Coreference:** link each later mention in a LATER sentence to the FIRST mention (s1x :same-entity s3x, s1x :same-entity s5x …), not as a chain. A mention that is one member or part of an earlier set takes :subset-of. Event mentions take :same-event. Two mentions in the same sentence (内乱…内乱, 该国…该国, 他们…自己) are one variable reused, never a :coref triple. Never use name nodes, and never write coref roles inside graphs.",
+  "new": "- **Coreference:** link each later mention in a LATER sentence to the FIRST mention (s1x :same-entity s3x, s1x :same-entity s5x …). NEVER write a chain (s3m→s10j, s10j→s11m is wrong: write s3m→s10j and s3m→s11m). Both runs of zh-t0017 still chained. A mention that is one member or part of an earlier set takes :subset-of. Event mentions take :same-event. :same-entity joins two entities only, never an entity and an event. Two mentions in the same sentence (内乱…内乱, 该国…该国, 他们…自己) are one variable reused, never a :coref triple. Never use name nodes, and never write coref roles inside graphs. Link only clear coreference; the gold lists are short.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "zh-t0017 s13: run 1 wrote :mod 恰逢, run 2 dropped it",
+  "old": "",
+  "new": "- 恰逢 (coinciding with) + a clause → :temporal (恰逢 :op1 <event>) on the clause or `and` it follows. Never :mod 恰逢, and never drop it (zh-t0017 s13).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "zh-t0017 s8: both runs put :place on 导致 and 许多 on the first conjunct",
+  "old": "",
+  "new": "- A place phrase opening a clause (在许多村庄和城镇，军政府的袭击导致…) attaches to the event it locates, here 袭击-01 :place (and :op1 村庄 :op2 城镇 :quant (许多)), not to the root 导致. A quantifier shared by coordinated nouns goes on the `and`.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "zh-t0017 s4, s6, s14 forms the runs got wrong",
+  "old": "",
+  "new": "- Small forms: digits are written without commas (55,000 → 55000). 2023年10月和11月 → one (date-entity :year 2023 :month (and :op1 10 :op2 11)). 政变后的几个月里 → :duration (temporal-quantity :quant (几) :unit (个月) :temporal (后 :op1 政变-01)).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ }
+]
