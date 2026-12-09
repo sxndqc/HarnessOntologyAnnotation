@@ -62,6 +62,36 @@ AnCast++ comp F, mean over the documents. *train*: the practice documents seen u
 | n527 | 1 | 21 | 8340 | 18 | 40.7 | 43.5 | 39.2 | 1 |
 | n527 | 2 | 21 | 8340 | 18 | 40.7 | 39.7 | 38.8 | 3 |
 
+## git-free
+
+36 reflections, 63 guideline lookups (1.8 per reflection).
+
+| stage | round | bullets | characters | train docs | train without notes | train | test | test runs |
+|---|---|---|---|---|---|---|---|---|
+| n050 | 1 | 17 | 4735 |  |  |  |  |  |
+| n050 | 2 | 31 | 10035 | 5 | 34.5 | 44.0 | 35.2 | 1 |
+| n100 | 1 | 44 | 15095 |  |  |  |  |  |
+| n100 | 2 | 53 | 18943 |  |  |  | 38.7 | 1 |
+| n200 | 1 | 69 | 25611 |  |  |  |  |  |
+| n200 | 2 | 83 | 30861 |  |  |  | 39.3 | 1 |
+| n527 | 1 | 107 | 41324 |  |  |  |  |  |
+| n527 | 2 | 126 | 49362 | 18 | 40.7 | 51.6 | 40.8 | 1 |
+
+## git-induce
+
+36 reflections, 67 guideline lookups (1.9 per reflection).
+
+| stage | round | bullets | characters | train docs | train without notes | train | test | test runs |
+|---|---|---|---|---|---|---|---|---|
+| n050 | 1 | 14 | 4320 |  |  |  |  |  |
+| n050 | 2 | 31 | 9711 | 5 | 34.5 | 48.9 | 39.7 | 1 |
+| n100 | 1 | 39 | 12319 |  |  |  |  |  |
+| n100 | 2 | 49 | 15785 |  |  |  | 40.0 | 1 |
+| n200 | 1 | 61 | 19027 |  |  |  |  |  |
+| n200 | 2 | 74 | 22310 |  |  |  | 40.0 | 1 |
+| n527 | 1 | 97 | 29388 |  |  |  |  |  |
+| n527 | 2 | 113 | 34190 | 18 | 40.7 | 47.2 | 40.3 | 1 |
+
 ## read-free
 
 36 reflections, 110 guideline lookups (3.1 per reflection).
