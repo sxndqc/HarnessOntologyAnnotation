@@ -588,7 +588,10 @@ def on_training(R, jobs=4):
             plan.append(("%s-r%d" % (stage, r), list(seen)))
     if os.path.basename(R.dir) == "none":
         plan = [("all", list(seen))]
+    only = os.environ.get("TRAIN_ONLY", "")              # e.g. "n050-r2,n527-r2": only these sets of notes
     for label, ids in plan:
+        if only and label not in only.split(","):
+            continue
         out = os.path.join(R.dir, label, "train.json")
         path = os.path.join(R.dir, label, "notes.md")
         if os.path.exists(out) or (label != "all" and not os.path.exists(path)):
