@@ -1,0 +1,154 @@
+[
+ {
+  "op": "modify",
+  "why": "Turn the failed length instruction into a procedure for completing repetitive long documents.",
+  "old": "- Annotate the whole numbered document, including the document graph. Length is a formatting constraint, not a reason to refuse, request a shorter input, or reduce each line to one verb and two names. Use compact PENMAN, short IDs and one line per graph if needed; omit commentary, not clauses or triples.",
+  "new": "- For a long document, start directly with sentence 1. Work in short consecutive batches, using compact one-line PENMAN and recording document triples as each batch is built. For recurring constructions, reuse the checked analysis with fresh local IDs, quantities, actors and purposes. Output every numbered graph and the combined document graph; no feasibility assessment, apology, request to split, or template placeholders.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Prevent whole-document English AMR substitution, not just isolated wrong frames.",
+  "old": "",
+  "new": "- Apply a language check to the FIRST graph and each later batch: aside from listed UMR concepts/types, attributes and literal names, can each lexical concept be pointed to in the Chinese text? For 《X》创刊 use `创刊-01`, not `start-01`; for 该周报 use `周报 :mod (… / 该)`, not `newspaper :mod this`. Look up Chinese, not translated lemmas. This applies equally to event nouns, units, adjectives and spatial words.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Fix pervasive clause splitting and sibling attachment failures.",
+  "old": "",
+  "new": "- Before using `multi-sentence`, identify two independent sentence boundaries. In episode descriptions, comma + 而/并 commonly joins parallel facts with `and`; clear 不过/虽然…但 contrast can use `but-91`. A punctuation break inside the same reported explanation need not break its semantic scope. `:sntN` belongs only to `multi-sentence`; after each `:opN` verify the next operand attaches to the same coordinator.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Recover the correct participant and its membership or companion relation across repeated constructions.",
+  "old": "",
+  "new": "- Use the participant head itself: `设计师`, `优胜者`, `模特儿 :mod 女`, `编辑`, `评审 :refer-number plural` for 评审们. 每队设计师 are designers belonging to each team (`设计师 :part-of 每队`); 两队 counts the teams, not designers. Preserve a named team as a separate organization from its members. 联同/与B一同V normally puts B on V as `:companion`; retain B's own title and affiliation.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Keep title, season, episode, and position within a season distinct.",
+  "old": "",
+  "new": "- Separate a work's title from its installment: X第十一季 → `show :name <X> :ord (ordinal-entity :value 11 :unit 季)`. 本季 and 本集 can be lexical nodes in their own right. 本集为第十一季回顾，众人回顾往事 has both an identity classifying the episode and the participants' reviewing event. 本季最后一场挑战 retains 最后, unit 场 and range 本季 on the ordinal.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Restore the missing governing predicates and their scope.",
+  "old": "",
+  "new": "- Mark every overt 须/必须 before assigning the main verb. Release directives use `须-01 :ARG0 <obligated party> :ARG1 <required action or and> :aspect state`, and lexical `必须-01` for a stated necessity. Reuse the actor inside controlled actions. A second 须 can introduce a second requirement; a following 而评审们会选出… is an independent selection, not another duty of the contestants.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Disambiguate roles that were repeatedly collapsed into 设计 ARG2.",
+  "old": "",
+  "new": "- Distinguish three constructions with 为: 为B设计X gives 设计-01 an `:affectee B`; 以A为灵感 gives `为-02 :ARG0 A :ARG1 灵感`; 以A作为材料 gives `作为-01 :ARG1 A :ARG2 材料`. In the latter two, designing can be the purpose. Compare `X作为制服` (X serves as the uniform, 作为-02). 运用软件设计布料，再运用布料设计服装 has TWO uses, each with its resource ARG1 and producing action as purpose; don't list software, fabric and garments as arguments of one design.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Supply a reusable allocation analysis while preserving differences in purpose and count scope.",
+  "old": "",
+  "new": "- For ‘有N元的预算和D天的时间完成Y’, use ONE `have-91` (ARG1 holder, ARG2 `and` of 预算 and 时间, `:purpose 完成-01`). Each measured noun can take `:ARG1-of (identity-91 :ARG2 <monetary-/temporal-quantity> :aspect state)`. If the budget is for buying and the time for finishing, use two possessions with separate purposes. In ‘一个包含六款设计的系列’, count 系列 once; 包含-01 links it to the six designs.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Keep prize relatives and the content or use of each prize at the right head.",
+  "old": "",
+  "new": "- In ‘得到A、由S提供的B，以及获得C’, 得到 takes coordinated prizes A and B; B is ARG1 of 提供-01 with S as ARG0. Make a second receipt only for the separately expressed 获得C. 价值N characterizes the valued item(s) with 价值-01; an opportunity to V can be `机会 :ARG1-of (identity-91 :ARG2 V)`. A garment 用作V instead takes `:ARG1-of (用作-01 :ARG2 V)`.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Recover two consistently missing predicates and their modal dependency.",
+  "old": "",
+  "new": "- ‘获得下一场挑战的淘汰豁免权’ takes 权 as the thing obtained, modified by `豁免-01 :ARG1 (淘汰-01 :ARG1 <winner> :place <next challenge>)`. Exemption and potential elimination are processes; gaining the right is a performance. In the modal graph the exemption governs `:unspecified` elimination: the winner was not asserted to have been eliminated.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Separate rationale, permission, selected participant and realized outcome.",
+  "old": "",
+  "new": "- ‘鉴于P，A可选择B加入A，结果A选了C’ gives `consecutive` of two choices. Attach P as reason for the first; its object is B, the actor of 加入, with A as destination group. The result choice takes C (or coordinated names). The permitted choice gets neutral-affirmative; the actual choice gets full-affirmative. Do not make the reason a standalone condition or the named result another argument of 加入.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Correct systematic operand shifts in cited titles without incorporating unrelated descriptions.",
+  "old": "- Preserve all words of the actual name including subtitle, abbreviation and integral model/type words (e.g. `product` named “M2 处理器”, “Mac 电脑”). A described device followed by its model name can be `装置 :ARG1-of (identity-91 :ARG2 <named product>)`; the name never belongs on 推出. Don't expand short forms or stop at operand 10. Transliterated personal-name separator dots need not be operands; cited titles sometimes retain meaningful punctuation. Later 此游戏 is `游戏 :mod 此`, not the title again.",
+  "new": "- Preserve the name as supplied, including integral model/type words, subtitle or edition. A described device can take `装置 :ARG1-of (identity-91 :ARG2 <named product>)`; don't name 推出. For newspaper titles explicitly enclosed in 《 》 and cited article titles in 「 」, retain the delimiting tokens as quoted operands; do not add them to unmarked mentions. Preserve punctuation internal to names, including a supplied separate middle dot where retained; don't split a single name token mechanically or expand short forms. Later 此游戏 is `游戏 :mod 此`.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish titles used as names from words used as messages.",
+  "old": "",
+  "new": "- Test what the quotation denotes. ‘刊登一篇「…」’ takes a counted named `publication`; ‘一篇新闻「…」被贴到墙上’ can identify 新闻 with that named publication. In contrast, ‘新闻表示P’, ‘消息：P’, ‘标语是P’ and ‘警语：请V’ need the proposition itself (imperative on V). Do not parse the words of a cited title as an independent asserted event, or discard the content of a quoted directive.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Fix recurring reversals of source, site, message and depicted subject.",
+  "old": "",
+  "new": "- Check the publishing verb before placing medium and content: 刊登-01 ARG0 publisher, ARG1 position/venue, ARG2 published item; 刊载-01 ARG0 venue, ARG1 content; 贴到-01 ARG0 poster, ARG1 destination, ARG2 posted item. A right-hand corner is part of the article; a dated cover is part of the magazine edition. For 得知-01, the 消息 is ARG1, the photos it was learned FROM are ARG2, not a news–photo identity.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Prevent loss of the substantive story or misattribution of subsequent coverage.",
+  "old": "",
+  "new": "- Parse ‘媒体引用报导，P’ in Chinese: if citing a report, `引用-01 :ARG0 <outlet(s)> :ARG1 (报导-01 :ARG1 P)`; if the outlet cites and then reports, use both predicates with the shared outlet as agent. Check the last clause: ‘公布消息，P’ identifies the message with P; ‘公布发现，声称P’ keeps both announcing and claiming inside the report; ‘新闻并置于头版，其他媒体跟进’ adds placement and follow-up OUTSIDE its content. Named news sites acting as press sources are often `newspaper`, not a lexical website name.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Separate level, percentage of a property, and set membership.",
+  "old": "",
+  "new": "- Keep the measured variable when the text describes a publication's circulation: `量 :quant-of (发行-01 :ARG1 <paper>)` participates in 达到-01 or 跌-01, with the resulting count and unit 份 on the quantification. ‘100%是虚构的’ modifies 虚构-01 with `percentage-entity :value 100`, not 新闻 :quant 100. ‘十大…之一’ selects a member of a set of ten via include-91; it does not rank the member first.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Replace the mechanical sentence-root chain with event-level ordering.",
+  "old": "",
+  "new": "- Build document clusters for episode summaries and citations from the actual predicate IDs. A past round can start `(document-creation-time :before allocation)`; completion overlaps allocation, prize follows it. A new round need not follow the previous sentence root. For a historical citation use `(citation :before earlier-report)` and `(earlier-report :before earlier-occurrence)` where appropriate; the occurrence's date anchors the occurrence, not the citing act. Never address a temporal or commitment triple to a multi-sentence wrapper.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Replace blanket sentence-level strengths with scoped commitment for requirements and allegations.",
+  "old": "",
+  "new": "- In a retrospective summary 会 often states what the rules provided, not the author's uncertainty. Contrast 可获得 (neutral-affirmative) with 会获得 as stated outcome. For an overt obligation, distinguish `(author :full-affirmative participant)`, `(participant :full-affirmative requirement)`, `(requirement :unspecified required-action)`. For tabloid claims affirm citing/reporting separately; a reported source can have partial-affirmative commitment to the alleged events. Keep `:quote` directed from those events to the report, not to the source entity or to themselves.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Recover identifiable chains beyond the overall topic without linking unrelated participants.",
+  "old": "",
+  "new": "- Maintain a most-recent mention for each continuing referent: newspaper → 该周报 → 该刊 → 它; magazine, named host, judges, each team and surviving cohort have separate chains. Do not equate all entrants with one winner, the final four with the final three, or the paper with its print edition. Track the particular article, photos, depicted object, and event too: successive 摄/拍 may be the same event, and an implicit reporting predicate in continuing quoted material can resume the prior 报导 via :same-event.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ }
+]

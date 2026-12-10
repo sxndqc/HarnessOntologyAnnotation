@@ -1,0 +1,98 @@
+[
+ {
+  "op": "modify",
+  "why": "Make the parse check concrete enough to prevent whole-sentence losses.",
+  "old": "- On long documents, use compact PENMAN from sentence 1, not a length disclaimer or abbreviated last sentences. Budget by clause and reserve space for triples. Close and check each graph before moving on: each variable defined once, bare variable for reuse, no spaces in concepts, no reference to another sentence's variable until the document layer. A malformed graph can lose the entire sentence.",
+  "new": "- Write compact PENMAN from the first sentence and reserve space for the document layer. Finish one subtree at a time. Before the next header check parentheses balance to zero, every `(v` starts a definition `(v / concept`, every definition is unique, and every reuse is a bare `v` (not `(v)`, `(v :role …)` or `(w / v)`). Split multiword descriptions into linked nodes; only name strings go in quoted name operands. Never abbreviate the last graphs.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Prevent both flat lists of dependents and arbitrary chains of binary conjunctions.",
+  "old": "",
+  "new": "- Bracket the clauses before choosing conjunctions. A，也称为 B，是 C，D 因 E 而 F asserts two peers: identity(A,C) with the alias on A, and cause(F,E). In 宣布 A，要求 B，但只呼吁 C，直至 T 才 D, contrast B with C, not C with D. Use one flat conjunction for peers of equal scope; nest only where a relation, shared modifier or sentence break groups some of them.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Correct reversed roles and distinguish a passive assertion from a causal adjunct.",
+  "old": "",
+  "new": "- For a passive first restate who did what to whom: X 受 Y 重创 → `重创-01 :ARG0 Y :ARG1 X`; 人被困于站内 → `困-01 :ARG1 人 :ARG2 站内`. For a fronted 受 Y 影响，P attach the influence as P's `:cause`, with Y's head as its source. Do not infer that the speaker in 承认失去控制 personally controlled the territory.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Recover embedded events while avoiding spurious predicates based on nominal homographs.",
+  "old": "",
+  "new": "- Keep the predicate selected by the construction: 发生 takes the happening as ARG1; `进行-01 :ARG1 operation` is what continues; `联合-01 :ARG0 group` is what begins when the group unites. In 装备精良, 装备 is the equipment, 精良-01 the state; in X 和 Y 的情况极为普遍, 普遍-01 is predicated of the 情况 characterized by X and Y. Do not supply an invented equipper, equipment or experiencer.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish shared heads and their examples from separate participants or assertions.",
+  "old": "",
+  "new": "- Test a coordinated NP by substituting it into each governing verb. In 巴士和电车服务暂停，随后恢复, one `服务-01 :mod (and 巴士 电车)` fills ARG1 of both 暂停 and 恢复; scope 几乎所有 over both vehicle types. In A、B 等邻国, it is 邻国 that fills the destination slot. In 一系列事件，包括 A 和 B, attach `:example (and A B)` to the series of events, not to 发生 or to an example.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Separate name-internal tokens from external descriptions and inline acronyms from alias assertions.",
+  "old": "- Use the supplied word tokens inside names, including integral parts of a bureau or company title; do not silently merge 新 / 时代 or 有限 / 公司. Never put a bare `name` in the speaker, addressee or university slot. For a separately stated acronym use an equated named entity; for 简称 retain the naming predicate and its short name, not invented `:alias`/`:acronym` roles. Keep external descriptions (e.g. founder, widow, office) outside `name`.",
+  "new": "- Use supplied word tokens inside names, including integral title words (黄大仙 / 中心, 1027 / 行动); keep an operator such as 港铁, a direction such as 北部 and external titles outside the name when they describe the referent. An immediately parenthesized acronym can be the final name operand of the same entity (联合国 / UN, 人民 / 防卫军 / PDF); use an equation for a separately asserted equivalence and a naming predicate for 简称. The participant is the typed entity, never its `name`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Recognize named events and institutions even where the surface looks compositional.",
+  "old": "",
+  "new": "- Distinguish a name from a classification even when both end in the same common noun: 缅甸内战 as the named conflict is `war :name …`; 一场持续的内战 as its description is lexical 内战. Likewise 1027 is part of an operation name, not a count, while 该行动 is an anaphoric NP. A named bureau (港府、医管局) or weather institution (天文台) is an organization; a preceding description such as 公立医疗机构 can classify it without replacing its type.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Expose the comparison target, reference range and scope of quantitative bounds.",
+  "old": "",
+  "new": "- Preserve the internal comparison or bound, rather than labeling everything ordinal or normalizing away the wording: 最高级别 characterizes 级别 with `have-degree-91` (ARG2 高, ARG3 最); 新高 can use ARG3 新. 有纪录以来 gives `:range (以来 :op1 纪录)` on the degree, with the start year on 纪录. 超过16小时 can use `:duration (超过-01 :ARG1 temporal-quantity)`; 不到40% can use `:quant (不到-01 :ARG0 percentage-entity)`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Retain magnitude and denominator without duplicating the counted head.",
+  "old": "",
+  "new": "- In counts distinguish a lexical noun from a measure unit: `人 :quant 110` or, for 万-scale headless counts, `have-quant-91 :ARG2 (… / 4万多) :unit (… / 人)`, not 人 with both quant and unit 人. Use bare digits for exact simple counts, not `(v / 6)`. Keep Chinese fractional expressions such as 三分之一 as quantities when appropriate; in 330个乡镇的约三分之二 preserve both the fraction and the set size.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Keep independent negative scopes and the questioned element inside report content.",
+  "old": "",
+  "new": "- For an embedded 为何, supply `umr-unknown` in the reason slot, not `truth-value`, an invented question event or a word 为何 taking numbered arguments. 没有正面回应为何不一并作出要求: 回应-01 is negated with :manner 正面; its ARG2 is the unknown reason for negated 作出-01, whose ARG1 is 要求. Likewise 没有必要告知 negates 必要-01, not 知道 or 告知. In a direct quote, if using `:quote`, put it on the content pointing back to the speech act.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Replace a sparse DCT spine with oriented event-to-event and window-to-event links.",
+  "old": "- Give the temporal layer event endpoints, not just a timeline of dates. For a dated historical act connect DCT → date and date → act (`:overlap` is common for a year/month, `:contained` for a bounded occurrence within a period). Anchor undated definitions/current conditions with `(document-creation-time :overlap predicate)`, historical acts with `:before`. Read triples as placing the child: `(withdrawal :before enrollment)` puts enrollment earlier; `(withdrawal :after retaking)` puts retaking later. Check embedded events and simultaneous states, not just roots; never use `:contains`.",
+  "new": "- Build the timeline locally, not as one DCT link per sentence. Anchor an explicit time/window, then the event inside it, then related events: `(DCT :before morning) (morning :contained announcement) (announcement :after activation)` (DCT here abbreviates document-creation-time). A pause followed by recovery gives `(pause :after recovery)`; concurrent effects overlap their trigger. Date an earlier notification separately from the announcement and its future content. Anchor general recurrences/geographic states to present-reference with :overlap; an undated historical report and its historical contents can each be :before DCT (DCT is the parent). Do not add an unstated month, calendar or year.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Trade speculative mention chains for checked entity and event identity.",
+  "old": "- Maintain a mention index as you go: include the recurring common-noun topic as well as companies, short names, offices, places, pronouns and events. Link earlier → later (`company :same-entity 台`; `申请-01 :same-event 申请` in 申请获批); individual deals or instances can be `:subset-of` a later counted set. Distinguish a broadcaster from its owner, assets or channel, and a test from taking the test. No self-links; use local reentrancy within a graph and new local nodes plus document links across sentences.",
+  "new": "- Index mentions by referent, not topic. Before emitting a link read both variable definitions and test identity: 深圳 → 当地 and a particular 暴雨 → 这场大雨 can pass; a storm → its measured 雨量, one city's station → another city's station, a country → its government or the UN, and an operation → its launch do not. For counted sets check which members are meant, not just the head noun. Link only supported identities/subsets, earlier → later for identity; no self-links or document links within a sentence.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ }
+]

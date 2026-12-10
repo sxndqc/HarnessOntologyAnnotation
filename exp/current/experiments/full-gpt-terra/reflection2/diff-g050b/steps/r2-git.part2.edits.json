@@ -1,0 +1,130 @@
+[
+ {
+  "op": "modify",
+  "why": "Distinguish the noun, its content, and the named referent rather than merely retaining all three.",
+  "old": "- Keep content nouns such as 案、事件、行为、情报、危机、办法 when the text identifies their content. `……遇袭案是指……空袭事件` equates an 案 with an 事件; analyze the descriptive phrases, not the whole title as one `name`. `X 和 Y 的行为` can be `(行为 :ARG1-of (identity-91 :ARG2 (and …)))`. The same pattern works for an appositive description such as `调查报导组织 [name]`.",
+  "new": "- Test for identity at each level of a definition: `遇袭案是指……空袭事件` → `(identity-91 :ARG1 (案 :ARG1-of (identity-91 :ARG2 遇袭-00)) :ARG2 (事件 :mod 空袭-01))`; 遇袭-00 has ARG0 affected party. 行为、危机、情报 can take `:ARG1-of (identity-91 :ARG2 content)`. In `调查报导组织 [name]`, the named organization is the actor and ARG1 of identity; ARG2 is `(组织 :mod (and 调查-01 报导-01))`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Both runs nested a matrix request inside a ruling and flattened coordinated reactions.",
+  "old": "",
+  "new": "- Bracket the speech acts before assigning arguments. `法官通过裁决，要求……` coordinates 通过 and 要求 with 法官 as ARG0 of both; the three requested actions form a separate `and` under 要求. `A宣布，并指出，B表示……并谴责` has three outer operands, the last an `and` for B's two acts. `家属则拒绝……，他们要求……并要求……` similarly groups the two requests inside the second family's response.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "The runs treated narrated preliminary actions as an adjunct but used a sequence root for a coordinated response.",
+  "old": "",
+  "new": "- Separate a narrative stage from a temporal frame: `在 A 并 B 后，C，D 并 E` can narrate `(consecutive (and A B) C (and D E))`, whereas `事件发生后` can simply date a group of responses. Sentence-initial 尔后 can introduce `consecutive` with just the new stage as op1. An immediately ensuing complaint need not change `and` to `consecutive`; link the actions by `:after` at document level.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "A chronological reading hid one contrast; an adversative marker was allowed to govern unrelated elaboration elsewhere.",
+  "old": "",
+  "new": "- Test each contrast separately. `移动……，但遭到……，全员身亡` has `contrast-91` with op1 移动 and op2 `(consecutive 遭到 身亡)`. `原本计划……但折返，第二批是 X，而第一批是 Y` coordinates TWO units: `(but-91 :ARG1 计划 :ARG2 折返)` and a contrast of two identities. Simple juxtaposition with 则 (two families' reactions, or two location descriptions) can still be `and`. Chinese `contrast-91` often has `:op1/:op2` in text order.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "The original coordinate note gave the node type but neither run recovered the aggregate, report scope and ellipsis together.",
+  "old": "- Coordinates are structured places, not quoted strings. For enumerated GPS positions the release uses `:place (geographical-coordinate-entity :lat N :long E)` on each occurrence; another attested latitude/longitude analysis uses coordinated `location` nodes with direction, quantity and unit. For parallel ellipses `第二次是……`, `第一批即是……`, release `implicit-predicate` or `implicit-argument` can bear the ordinal rather than inventing another fully expressed noun. Magnitude/intensity uses `seismic-quantity`, depth `distance-quantity`.",
+  "new": "- For `报导这次 X 具有……特征，第一次……，第二次是……` keep the enumeration INSIDE 报导: `:ARG1 (exist-91 :ARG1 (X :ARG2-of (include-91 :ARG1 (and occurrence1 occurrence2 occurrence3))) :ARG2 特征)`. Each occurrence takes its ordinal and `:place (geographical-coordinate-entity :lat N :long E)` directly; use `implicit-predicate` for the elided occurrences, not three coordinate identities. An asserted epicenter location can instead use coordinated latitude/longitude nodes; intensity uses `seismic-quantity`, depth `distance-quantity`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Both runs confused counted members, ordinal rank and the nouns omitted in parallel descriptions.",
+  "old": "",
+  "new": "- In comparisons with ellipsis, reconstruct the missing kind of *argument*, not an extra asserted event. `第二次空袭发生位置离第一次……` compares `(位置 :place-of 空袭-01)` with an ordinal `implicit-argument`; reuse the second location when it becomes the reference. In `援助粮中的第二批……第一批次……那一批`, each batch is an `implicit-argument` with ordinal or count and unit; use include-91 with the common aid supply as ARG2. `头两次` is count 2 starting at rank 1: `遇袭-00 :ARG1-of (have-frequency-91 :ARG2 2 :ord (ordinal-entity :value 1))`, not rank 2.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Specifies the heads of the subset list and distinguishes citizenship from place of origin.",
+  "old": "",
+  "new": "- Enumerate entities if the superset denotes people: in `遇难者中1人……，1人来自……` the operands are counted `person` nodes, with inverse 居-02、来自-01、have-91 links, not a conjunction of propositions. `1人为巴勒斯坦人` needs only one counted person modified by `country` here. 双重国籍 includes two `nationality` members; expand explicit 美加籍 to nationalities named 美国 and 加拿大. Do not repeat British origin or death on the subset if already supplied by its supersets.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Turns a frequently overlooked direction warning into a concrete final edge check.",
+  "old": "- Watch Chinese release edge direction: in this reportage `X 的 Y` frequently appears as `(Y :possessor-of X)` (organization's vehicle, worker's family), and geographic nesting as `(医院 :part (南部 :part local-region))`. Retain the lexical 北部／中部／南部 node rather than modifying a fabricated region. Worker or vehicle membership also appears as `(成员 :part 集体)`; these are attested directions, not a universal inversion rule.",
+  "new": "- Audit 的 phrases in the serialized graph: this reportage has `汽车 :possessor-of 组织`, `家属 :possessor-of 工作者`, `标志 :possessor-of 团体`, `遗体 :possessor-of 人员`, and `(armed-organization :name 国防军-name :possessor-of country)`; 以军 is `军队 :possessor-of country`. Membership instead uses `工作者 :part 车队/组织`, and geographic nesting `医院/港口 :part 南部/北部 :part region`. Attach a shared owner once to a conjunction of possessions. These release directions are not a universal inversion rule.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Qualifies the earlier 要求-02 advice without treating a missing addressee as decisive for sense.",
+  "old": "",
+  "new": "- Read 要求 by construction. `家属要求调查是否……` is `要求-01 :ARG1 调查-01` (the investigation is what is asked for); `要求美国停止……` is `要求-02 :ARG1 美国 :ARG2 停止-01`. In `向 X 投诉并要求保障……`, X is 投诉-01's ARG2 and the understood addressee of 要求 (release: 要求-01 ARG1 X, ARG2 保障). Do not repeat the addressee on every 保证 or repeat the agent of 停止 on 提供.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Both runs lost predicates or attached their arguments as loose modifiers.",
+  "old": "",
+  "new": "- Retain predicates *inside* descriptive phrases: `基本生活所需水电` → `水电 :ARG1-of (需-01 :ARG0 (生活 :mod 基本))`; `不受任何阻碍地进入` → `进入 :ARG1-of (阻碍-01 :mod 任何 :polarity -)`; `种族灭绝罪` → `罪 :mod (灭绝-01 :ARG1 种族)`. Compare `保障人员的安全` (noun 安全) with `确保路线安全` (`确保-01 :ARG1 (安全-01 :ARG0 路线)`) and `可用道路` (`道路 :ARG0-of 可用-01`).",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Separates content-introducing wording from predicates that actually describe the manner and prior authorization.",
+  "old": "",
+  "new": "- `得到情报称当时发现 A，B` can identify 情报 with `发现-01 :ARG1 (and A B)`, not make 情报 the sayer or assert B outside the finding. `根据 X 的说法` can identify this acquisition claim with 说法 sourced to X. Conversely keep overt 按照 and 获得 in `按照事先获得 X 批准的路线离开`: `离开 :manner (按照-01 :ARG1 (路线 :ARG0-of (获得-01 :ARG1 批准-01 :ARG2 X :temporal 事先)))`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Both runs mistook locations for themes and propagated the human subject into the next clause.",
+  "old": "",
+  "new": "- Check location and movement roles lemma by lemma: `混在 L 中` in the sense of slipping in is 混-03 (ARG0 person, `:place` L), whereas 停留-01 takes L as ARG1 and 驶离-01 takes the place left as ARG2. Voluntary 移动 has ARG0 mover, destination `:goal` (also attested ARG2), not ARG1 destination. A distance covered can be `距离 :extent-of 逃离-01` and a route traveled `路线 :path-of 行驶-01`. Recheck the subject at a clause boundary: people move to a vehicle, but the vehicle can be ARG0 of 遭到.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Both runs created many unsupported state attributes, judgments and timelines for graph structure.",
+  "old": "",
+  "new": "- Do not infer event status from the suffix alone. In the release, structural include-91, have-org-role-92, source reification, appositive identity-91 and discourse but/contrast often have no aspect or independent modal/temporal edges. Distinguish these from an asserted identity (`X 是 Y`, often `state`). Time the cause and result, not an extra occurrence of their causal relation.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Counters mechanical aspect choices and records two repeatedly missed lexical analyses.",
+  "old": "",
+  "new": "- Judge aspect independently of embedding. A reported plan can itself be `performance` while its coordinated-then-supplied actions are `endeavor`; completed participation, adjudication and rescue can be `performance` even in a relative or purpose clause. 工作 at one's regular employer can be `habitual` (`工作-01 :place employer`); providing a continuing supply can also be habitual. A document that ‘reads’ 写道 can be `state`. `不可饶恕` uses 饶恕-01 ARG1 conduct, polarity minus and document full-negative; role/function `X作为Y` can be 作为-02 ARG0 X, ARG1 Y.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Both runs narrated from structural nodes or the paragraph's first event instead of anchoring the relevant claims.",
+  "old": "",
+  "new": "- Start a fresh DCT anchor when a sentence restates a past occurrence or changes the reporting frame; coreference is not its temporal parent. Prefer short chains such as DCT → past report → earlier condition → resulting death, or earlier work → subsequent death, over making every modifier overlap the report or death. For a biographical list, anchor former residence and completed service before DCT but `来自` and citizenship to present-reference, not to include-91.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Refines the earlier sparse-coreference advice for event anaphors and numbered subevents.",
+  "old": "",
+  "new": "- For an anaphoric `事发前` choose the recent specific event predicate, not the article's opening 事件 noun: `这次空袭 → 事发 → 事发` is a same-event chain. `此后` can pick up the preceding occurrence with same-event on 此. Distinguish an aggregate event from its numbered occurrences (subset, not same-event), and do not duplicate a clear within-sentence reentrancy as a document triple.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ }
+]

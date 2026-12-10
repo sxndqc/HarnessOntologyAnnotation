@@ -1,0 +1,114 @@
+[
+ {
+  "op": "modify",
+  "why": "Address the empty long-document response and reserve space proportional to events rather than sentences.",
+  "old": "- Return one graph for **every numbered line**, then the document relations. Start with `# ::snt 1`. For a long document, use short variables and compact PENMAN; save space on formatting, not by dropping clauses, translating concepts, or returning only root-level triples. Work in internal batches; do not ask to split the document.",
+  "new": "- Start directly with `# ::snt 1`, even for 25–30 long lines; length alone is not a reason to decline. Budget for all numbered graphs AND roughly two short document triples per predicate. Use compact branches, no repeated boilerplate or prose. In each internal batch finish the graphs, check their syntax and retain their predicate IDs for the final document block. Do not spend the document budget on indentation.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Detect the specific token and extra-root errors that made whole graphs effectively empty.",
+  "old": "- Final mechanical scan: compare header numbers to input line numbers exactly once; two sentences on one line still need one rooted block. Scan for `ARGM-` (replace by UMR :temporal/:place/:manner/:purpose etc.), `(s… )` without a slash, duplicate definitions, and any child following an attribute value without its own role. Never write an unquoted fraction containing `/` as a PENMAN value; 三分之一 is a usable lexical quantity. Read both endpoint concepts of every coref triple aloud: 该国 may resolve to the named country; its government, people, army and opponents cannot.",
+  "new": "- Parse-test each slash as you write: after `/` consume exactly ONE concept token; the next nonblank character must be `:` or `)`. `/ 人道 工作者` fails: write `(s2w / 工作者 :mod (s2h / 人道))`; `/ 世界 中央 厨房` needs a typed entity with three quoted name operands. Do the same after each role value: no second bare word. Nest dates under their event, never in a separate top-level block. Scan for `(s…)` instead of a bare reference, `/ s…` instead of a concept, `ARGM-`, raw fractions containing `/`, and missing or duplicated sentence numbers.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Replace a repeatedly ignored root-count shortcut with an endpoint coverage test.",
+  "old": "- Start the document ledger **while defining each event**, with one row `variable | aspect | temporal parent + relation | conceiver + strength`. Emit aspect on that variable and turn the last two cells into triples. For “估计有些人需要援助，有些人流离失所，建筑被摧毁” there are four rows: 估计 performance, 需要 state, 流离失所 state, 摧毁 performance; none for `and`. In an attributed report the release often judges each reported predicate under `author`; do not substitute one `unspecified` edge to the content group. Mark expressed uncertainty on its target, and a negated judgment separately from the affirmative report of it. Reserve output space for the rows.",
+  "new": "- Generate document relations from event IDs, NEVER from header/root IDs. At the end of each sentence walk every branch, including relative clauses, temporal anchors, purposes, nominal events and identities. For each event store its ID, aspect, time link and modal link. At emission check the IDs as CHILDREN of both sets of triples, not merely endpoints somewhere. E.g. `认为 [束缚…，是…]` needs 认为, 束缚 and identity-91, not `and`; a present judgment can overlap DCT independently of past events it discusses. `可能 A 或 B` needs a neutral-affirmative judgment on each possible event, never `:aspect neutral-affirmative`. In news, reported predicates often have author judgments too. A modal list of one triple per sentence signals missing branches.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Prevent late-document sense collapse and correct the misleading claim about 考查.",
+  "old": "- Look up Chinese predicates in batches spanning the **whole** document, including embedded predicates, predicative adjectives, and ambiguous compounds. Try both the compound and its meaningful parts. Spacing can split one lemma (放上、致力于、购自、迁至) or mask two: 启播 can be `启-01`/`启-02 :ARG1 播-01`, 批予 can be `批-01 :ARG1 予-01`. 获批 often predicates just `批-01`. A genuinely unlisted predicate stays Chinese (`告吹-00`, `回放-00`, `考查-00`, `遇袭-00`).",
+  "new": "- Batch distinct predicate lemmas (up to 20 per lookup), continue through the last sentence, and reuse the sense/role results. A streak of `-00` on common verbs such as 离开、运送、分析、接受 is a cue to run the next lookup, not a time-saving convention. Try joined tokens (放上、致力于、不治身亡) as well as meaningful components (启→播、批→予). Distinguish lookup misses from release precedents: the release uses 考查-00 in `考查发现`, despite a 考查-01 entry; keep both 考查 and 发现-01 with the same investigator. 考证时间 uses 考证-01.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Resolve repeated participant inversions without inventing an additional event.",
+  "old": "",
+  "new": "- Check roles on near-synonyms rather than carrying numbers across: 身亡-01 ARG0 deceased, but 死亡-01 ARG0 cause, ARG1 deceased. For `31人因 A 或 B 死亡，其中27人为儿童`, make ONE death with `or` of causes and the subset nested on the 31 people. 投诉-01 ARG2 is the party complained TO; 印有-01 ARG0 the printed matter, ARG1 the surface(s); 涉及-01 ARG0 the matter under discussion, ARG1 what it involves.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Qualify the geographic-name warning and make the English type choice concrete.",
+  "old": "",
+  "new": "- Keep name spans and identifying descriptions distinct at every mention. 世界中央厨房 and UN agencies are `international-organization`, a named hospital `facility` including 医院 in its name, a named operation may be `event` distinct from a named `war`. Type 中国 as `country` even in 中国社会. An official title ending in 文物局 may include country/province/county in the name itself; a surrounding locative phrase does not. `简称-01` has ARG1 full referent, ARG2 short form; do not invent an English `acronym` type.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Keep coordinated and contrasted propositions, including their polarity, under the actual conceiver.",
+  "old": "",
+  "new": "- Test the whole complement of a judgment by prefixing each clause with ‘the speaker thinks that’. `普遍认为 P，是 Q` gives 认为-01 :mod 普遍, ARG1 both P and the classification; `亦认为其实是 X，并未真正 Y` gives ARG1 an and-contrast, 其实 on the identity, negative polarity and 真正 on Y. A corrective quote `不是 P，而是 Q` contrasts the two predicates inside the quotation; the first judgment is negative, not an English `not-00` or an identity of the subject with negation.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Recover intermediate causes and negative results obscured by the motivation shortcut.",
+  "old": "",
+  "new": "- Distinguish a factual explanation from a reason for a decision. `A 致使 B` can be `have-cause-91 :ARG1 B :ARG2 A`; `因为…所以…` explaining how something came about often likewise takes cause, not automatically have-reason-91. For `由于资金有限而达不到效果，所以设立 X`, retain 有限-01 of 数目 AND negated 达到-01 of 效果 as the causal sequence for 设立. The money is what is disbursed; construction is the purpose of disbursement, not its recipient or the sum disbursed.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Use predication and shared-head tests instead of mechanically splitting or joining input tokens.",
+  "old": "",
+  "new": "- For noun clusters distinguish cumulative descriptions, alternatives and participants. 贞孝节烈 can be one lexical modifier (also separate :mod 贞孝 and :mod 节烈), not a list of two arches; `区分为贞节、贞寿…等牌坊` can use ONE result head 牌坊 with coordinated subtype modifiers. 实行/废除贞节旌表 takes nominal 旌表 :mod 贞节. Conversely 工作人员 can be 人员 :ARG0-of 工作-01, and 提供食品援助 can give 提供-01 an ARG1 援助-01 with 食品 as its ARG1. Do not flatten the activity into its participant or turn every modifier into an event.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Supply the missing offset construction and link orientation for both graph layers.",
+  "old": "",
+  "new": "- For `X 前 N 天/小时` the release uses main event `:temporal (temporal-quantity :quant N :unit 天/小时 :mod (前 :op1 X))`; X can be 事发-01 or a full 发生-01 clause. This is an offset, not a date range or the event's duration. In document order `(X :before offset-time)` places the offset earlier, `(offset-time :contained main-event)` places the action there. Conversely `在行驶数十秒后…` gives 行驶 a :duration, 后 scopes over 行驶. Attach a dated scene to its action, never as the first operand of `consecutive`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Replace the overly restrictive degree-unit instruction with the observed coordinate representation.",
+  "old": "- Choose the measurement type before encoding the number: magnitude/intensity uses `seismic-quantity`, named quakes `earthquake`, source depth `distance-quantity`, change in percent `percentage-entity`. Latitude AND longitude identify one location, not endpoints of `between`: retain both directions, degree units and values. A count of occurrences in a period is a frequency, not the magnitude or the duration of one event.",
+  "new": "- Choose the measurement type before the number: magnitude/intensity `seismic-quantity`, named quake `earthquake`, source depth `distance-quantity`, percent change `percentage-entity`. For explicit GPS coordinates the release uses `:place (g / geographical-coordinate-entity :lat … :long …)` on each located occurrence. Preserve the coordinate pair, never a date, interval or extra reporting predicate. Repeated occurrences take :frequency; the nth occurrence takes :ord, not :quant.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish measured locations, extents, origins and paths without inventing spatial predicates.",
+  "old": "",
+  "new": "- Separate travel from separation. `离-02 :ARG0 entity/site :ARG1 reference site :ARG2 distance-quantity` is a state; release 相隔-00/隔-00 likewise measure between sites. `事件发生的位置` is 位置 :place-of event. For distance traveled use :extent; `距离长达 N` actually predicates 长达-01 of 距离. Approximation can be `:quant (约 :op1 N)` with :unit on the measured head. In transport, 运-02 ARG1 cargo, ARG2 destination; 经某国 is :path. In unloading from a ship at a port, the ship is :source and port its :place.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Represent anaphoric examples, ordinal ellipsis and nested lists without duplication.",
+  "old": "",
+  "new": "- Use release `implicit-predicate`/`implicit-argument` for recoverable ellipsis, not as universal missing-role fillers. `如，某人撰写碑文` after a general statement can be `have-example-91 :ARG1 implicit-predicate :ARG2 撰写-01`, linking the implicit generalization to the preceding predicate. `第一次 V…，第二次…，第三次…` can give each elided occurrence an ordinal on an implicit-predicate. Keep their places distinct. In a partitive list, group all parallel subsets under one include-91 ARG1 and attach an inner 其中 only to its own superset.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Keep genuine recurring topics and temporal anaphors while rejecting cross-level identity chains.",
+  "old": "",
+  "new": "- Track separate referent keys for a kind, a particular specimen, a quantified local population, and a numbered member. When an exposition repeatedly denotes exactly the introduced kind, link later kind mentions to its first clear mention; start a separate chain at `最后一座…这座`. Do not join a monument to the commemorative policy, two batches to each other, or a family to its member's nationality. Also resolve EVENT pointers: 此 in 此后 and 事发 in 事发前 can pick out an earlier occurrence. Do not use same-event for the location, measurement or just one constituent of an aggregate event.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ }
+]

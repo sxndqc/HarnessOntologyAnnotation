@@ -1,0 +1,138 @@
+[
+ {
+  "op": "modify",
+  "why": "Prevent first-clause-only summaries and entity-rooted biographies.",
+  "old": "- Draft one root and its immediate children first. Read the text after the last comma before expanding them. “X为A的一种，是B” needs both classifications; “P，但Q，另X即是Y，而U即是V” can be and(contrast(P,Q),contrast(identity(X,Y),identity(U,V))). Dates attach to assertions, not as operands before them. Never open a separate root for the date, subject or first clause; never use multi-sentence with only snt1.",
+  "new": "- Before expanding the first NP, count the assertions through the final punctuation. A profile opening ‘X，L人，职业A，职称B，军衔C，毕业于U，考入O’ needs parallel origin, occupation, title, rank, graduation and admission predications sharing X. ‘X是一间收费台，大部分时段广播，并设节目时段’ needs identity, broadcasting AND provision. Root at their coordination, not X or its first identity. Commas, semicolons and colons alone do not warrant multi-sentence.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Fix high-cost serialization failures and leakage of lookup syntax.",
+  "old": "",
+  "new": "- Treat a parse failure as loss of the whole sentence. Check that immediately after `/` there is exactly ONE concept token: never `/ 全国 政协` or `/ 中国 人民`. A multiword proper name uses a typed node with one quoted operand per supplied word, each with its own :opN; a description uses a head and dependents. Translate PropBank example labels (:ARGM-PUR/TMP/MNR etc.) to UMR roles; do not output :type. Close the name before adding relations of its bearer, and balance each full graph before continuing.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Correct recurring type and name boundaries in both genres.",
+  "old": "",
+  "new": "- In media histories, keep separate typed anchors for the operator (`company`, including a short brand), its named channel (`broadcast-program`), a titled show (`show` or `broadcast-program`), and the regulator (`government-organization`, including its acronym). Named languages, including 中文、粤语、国语, take `language :name`. Keep 台 :mod 该 for the common anaphoric mention. A province, metropolitan region, city, street and building can each have its own name and nesting; 山东日照 is city 日照 in province 山东, not one name.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish overt individual pronouns from zero arguments.",
+  "old": "",
+  "new": "- For one known biographical subject distinguish 姓名 → `individual-person :name …`; 他 → `individual-person :refer-person 3rd :refer-number singular`; understood subject/recipient with no word → local `implicit-argument`. Chain these actual mention IDs across sentences. In institutional history, 将之 can similarly need `thing` with singular 3rd-person features. Don't supply the proper name again to resolve ellipsis.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Recover institutions, term scope and career chronology without discarding overt verbs.",
+  "old": "",
+  "new": "- Preserve both the lexical holding/election event and the affiliation of the role: `任-01`/`现任-01`/`当选-01 :ARG0 holder :ARG1 (title :ARG3-of (have-org-role-92 :ARG2 institution …))`. Under one 是, simultaneous offices may coordinate inside identity's ARG2; distinguish institutions even when both titles are 委员. For successive posts keep all of them, including 副团长 AND 团长, and separate the subsequent current appointment. 第十一、十二届 orders the institution's terms, with 届 on each ordinal, not two different officeholders.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Make ordering informative and retain both overview and elaboration.",
+  "old": "",
+  "new": "- Use `consecutive` when clauses narrate successive milestones (passed examination → gained admission; elected → entered politics → reelected), `and` for parallel facts. A heading before a colon may itself assert an event: ‘两台随后改组：原属A的牌照改组为B，原属C的牌照改组为D’ keeps the overall reorganization AND the two particular changes, each with its former affiliation and result; they are not static identities.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Avoid flattening multi-stage explanations and mis-scoping contrast.",
+  "old": "",
+  "new": "- Bracket the competing explanations before building a contrast. ‘虽然P，但因R未Q’ → but-91(P, negated Q :reason R); ‘因R而P，但由于S而Q’ contrasts two explained outcomes. ‘见P、认为Q，因此加条款限制R’ puts seeing and judging on the reason side, adding and restricting on the result side. Preserve intermediate facts (e.g. symptom → finding in lung → nonselection), not just first cause and last result. ‘除了P外亦Q’ can use subtract-91(ARG1 Q, ARG2 P).",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Recover roles and relative-clause attachments in media descriptions.",
+  "old": "",
+  "new": "- For communications distinguish carrier from content. A channel can be ARG0 of 播放-01, a show ARG1; ‘以标清/高清’ is :manner, language, signal or reception system is :medium, and satellite technology used to acquire content is :instrument. Alternative reception systems can be `or` even with 和. ‘主要播放普通话节目的频道’ is the broadcaster of the relative; ‘三套电视剧，主要购自A和B’ gives the series `:ARG1-of (购自-01 :ARG2 and(A,B))`. Eleven languages counts 语言, not 节目.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish lexical compounds, approval, receipt and event complements.",
+  "old": "",
+  "new": "- Check the smaller predicate when a surface compound is missing: 启播 → 启-01 governing 播-01 (bounded start vs habitual broadcast); 获批 → 批-01 :ARG1 申请; 批予 → 批-01 governing 予-01 (item ARG1, recipient ARG2); 售予 → 售-01 with buyer ARG2. But 获某机构发放的牌照 asserts 获-01 AND 发放-01 on the license. Check actual compound frames for 设有、改为、迁至、购自、自制、定下. 表决通过 a law likewise keeps 表决-01 with 通过-01 as its content.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Separate prior form, resulting form, range and destination.",
+  "old": "",
+  "new": "- Keep change-of-state arguments distinct: 转型-01 takes the transforming entity ARG0, with former category :source and result :end-state in release examples; 改为-01 takes item ARG1 and new form ARG2, not two modifiers on the same kind. 迁至-01 takes moved entity ARG1, destination ARG2, old site :source and fellow mover :companion. 限于-01 limits a theme to a range; 限于-02 can take restricted entity ARG0, range ARG1 and restricted activity ARG2.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Preserve reporting, planning and intention scope with correct actors and aspect.",
+  "old": "",
+  "new": "- Identify the predicate above the coordinated actions: ‘A联同B宣布斥资N收购C，并同时收购D’ has joint announcers and two acts inside the announcement; 斥资-01 takes the acquisition ARG1 and money ARG2. ‘计划转型并加入节目’ keeps both intended changes inside 计划. Planning here is endeavor, its unrealized operations process; compare a dated completed change (performance). 无意-01 governs 放弃; lack of intent is not a negated license.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Correct repeated test, age and task-assignment analyses.",
+  "old": "",
+  "new": "- Distinguish passing a test (通过-03, passer ARG0, test ARG1) from adopting a law (通过-01). 未满年龄/要求 negates 满-02, not a guessed 未满 frame; 13岁的X gives X :age a temporal-quantity with unit 岁. In 分配-01, ARG1 is the assigned task, ARG2 the person to whom it is assigned. 凭借努力而V can give V :reason (凭借-01 :ARG0 person :ARG1 努力).",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Prevent systematic role reversal and over-naming of honors.",
+  "old": "",
+  "new": "- Check honor and selection frames individually: 获评为 → 评为-01 ARG1 person, ARG2 distinction; 评选-01 ARG1 honor, ARG2 person; 授予-01 ARG1 thing bestowed, ARG2 recipient; 聘为 → 聘-01 ARG1 hire, ARG2 role. 第四届 may be an award's :ord outside its :name. Quoted ‘德艺双馨的名师名家’ can be two common descriptions with a shared modifier, not one award name.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Recover eventive nominal content without duplicating or promoting it.",
+  "old": "",
+  "new": "- Identify what an example or content clause describes. ‘出现一些乱象，如P；Q；R’ gives 乱象 :example and(P,Q,R) inside 出现; ‘作出…行为，例如P’ attaches P to 行为. ‘提出为X立法的提案’ can take 提案-01 with proposer and content 立法-01 :affectee X. ‘看到音乐家发现错误的新闻’ takes 新闻 identified with a discovery whose content is that errors exist in a cited version; 新闻 isn't what the musician discovered. ‘写下感慨：“P、Q、R”’ takes 感慨 identified with the coordinated content exactly once.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Disentangle recurrence, clock readings, tenure and length.",
+  "old": "",
+  "new": "- Separate schedule questions: 现时 = :temporal; 每天 = :frequency; 每天两次 = :frequency (rate-entity-91 :ARG1 2 :ARG2 one-day temporal-quantity). 连续十年 has a ten-year :duration; 多次/经常 are frequencies. Weekday/weekend lengths give two identities sharing 长度, each qualified by its day and equated to its own duration. A replay at alternative clock times can be ONE 回放 with coordinated date-entities carrying their weekday/time. 介乎 takes the scheduled item ARG0 and the two-ended range ARG1.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "Match dated historical anchors and correct the recurring reversal of temporal dependency.",
+  "old": "- Build temporal triples from the predicate inventory, not adjacent sentence numbers. In a dated report: `(document-creation-time :before date) (date :contained report) (report :before earlier-event)`. In a directive: `(reminder :after later-notice) (later-notice :after return)` if ordered, or `(directive :depends-on requested-act)` if only relative timing is known. For historical facts use DCT :before; for ongoing descriptions use :overlap. Include accompanying states, outcomes, relative clauses and times *within* the cluster. The second endpoint is the item placed; never reverse :contained or add both directions of an ordering.",
+  "new": "- Build a temporal cluster per assertion, not a list of years. For an ordinary historical ‘于D获批，同年秋开始播放’, use `(document-creation-time :before D) (D :overlap approval) (autumn :overlap beginning) (beginning :overlap broadcasting)`. Use :contained for explicit temporal inclusion. Connect concurrent facts by :overlap and place a recalled prerequisite before its result `(result :before prerequisite)`. 翌年 stays a relative time linked as `(previous-year :after 翌年)`. DCT is the reference, not the item placed. Neither a chain of dates nor DCT :depends-on each root locates the embedded events.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Recover local commitments and event resumptions missed by topic-only document graphs.",
+  "old": "",
+  "new": "- When crossing off event IDs for document modality, check the trigger beside EACH ID: 可追溯/可接收/能演奏 → neutral-affirmative on that predicate; 难以支持 → partial-negative on 支持; 未录取、未满要求、不被允许 → full-negative on the denied predicates. The passing of the tests, the subsequent notice and the historical decision are still affirmed. Check event coreference separately: prior application → 申请 in ‘申请获批’; adoption → 通过 in ‘宣布通过后’; an event resumed by 为此 can link to its local thing node. Keep the regulator/当局 chain distinct from licensee, license and subsidiary.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ }
+]

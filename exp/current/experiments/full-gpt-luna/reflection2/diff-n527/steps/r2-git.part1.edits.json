@@ -1,0 +1,146 @@
+[
+ {
+  "op": "modify",
+  "why": "Catch parse failures locally before they invalidate both the sentence and its document links.",
+  "old": "- Before returning, check each line against the input through its final word, especially after commas, 即, 包括, 分别 and 但. Repeated constructions may reuse a **pattern**, never another sentence's variable. Reentrancies are bare IDs, not `(s8b)` or `(x / s8b)`. Verify balanced graphs, unique IDs, aspect, and all temporal/modal/coreference endpoints against the working records. Return only the annotations.",
+  "new": "- Validate each sentence *before* starting the next. Allocate fresh IDs in definition order (`s8x`, `s8x2`, …); on reuse write only the bare ID. After each sibling, close back to the same parent. Scan for a second `/` definition of an ID, a bare `var / concept`, spaces in an unquoted concept, repeated `:op2`, self-links, and references without a local definition. Check the final clause against the input. Build document endpoints from these validated IDs; return only the annotations.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Represent all conjuncts while distinguishing actual rhetorical structure from punctuation.",
+  "old": "- Mark the boundary of **every** proposition before building the root. Independent assertions are siblings: `and` for parallel assertions, `consecutive` for narrated steps, `but-91 :ARG1 P :ARG2 Q` for “P，但Q”. An initial 但/可是 can have a one-sided `but-91` (often ARG1 in Chinese narratives); don't invent a local contrasting event. Distinguish contrastive parallels (`and-contrast`), correction (`and-but`) and a mere shift of subject with 而.",
+  "new": "- Use one flat `and :op1 P :op2 Q :op3 R …` for parallel assertions; neither `multi-sentence` nor a right-branching chain of binary `and`s is a comma operator. Nest only for scope: “P，但Q，于是R” can be `consecutive(but-91(P,Q),R)`; “虽然A且B，但C，特别是D” can contrast `and(A,B)` with C elaborated by `:example D`. Use `contrast-91` for a substantive juxtaposition even without 但 (others enter the competition; this company releases nothing). An initial 但 alone does not make the cause and effect in its clause contrast with each other.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover noun elaboration instead of promoting every continuation to a new main event.",
+  "old": "",
+  "new": "- Test a comma continuation against the preceding *noun* as well as the preceding verb. “想了多种办法确保P，不但X而且Y”: 想-01 takes 办法; ensuring P is the methods' `:purpose`, and X and Y identify the methods. “A和B有显著区别” asserts existence of a 区别 concerning the pair, not identity of A with B. “推出产品，定价N” can give the product a value rather than place launching at the time of pricing.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Keep evidential sources, interview content and structured quotations intact.",
+  "old": "",
+  "new": "- Bracket the full message of 表示/直言/称/显示 before resolving its internal relations. An interviewee can report five coordinated facts under one 表示-01, with the news outlet ARG2. In “据机构的观测资料显示P、Q、R，并在L观测到S”, 资料 is ARG0 of 显示-01, P–R its coordinated content, and observing S a further predicate. A standalone quoted policy excerpt plus “——…关于…的意见” needs graphs for its directives (including headings with verbs) AND its source/title; don't invent English `report-01` or a self-quotation edge.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct recurrent omissions and attachment errors in purpose and temporal clauses.",
+  "old": "",
+  "new": "- For 以便/为了/以用于, attach `:purpose` to the act, object or whole coordination whose purpose is specified. Keep a lexical intermediary: 方便人们购买 includes 方便-01 and 购买-01; 用于购置A或B includes one purchase with coordinated goods. “在V时不再需要W” places the 时 clause inside the purpose, not alongside W. “要求签署以抵制X” can give resisting as the purpose of the requirement. Never use the document constant `purpose` as a sentence predicate.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Fix role reversal and loss of shared causes, results and participants.",
+  "old": "",
+  "new": "- Use the semantic head despite word order: 市场由收购B的A主导 → 主导-01 ARG0 A, ARG1 市场, with 收购 on A; 刻有 takes the inscribed object ARG1, depicted item ARG2 and face as place; 由A、B组成的X → X :ARG0-of (组成-01 :ARG1 and). In “受地震影响而封闭”, one 封闭 takes all the named roads as patient and 影响 as `:cause`. In a casualty tally keep each affected group with its own outcome and keep *both* partial and total collapse under the damage account.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Record the equipment construction and distinguish distributor, instrument, location and patient.",
+  "old": "",
+  "new": "- Device descriptions are especially prone to wrong agents. One 搭载 governs the coordinated components; 配有-01 relates the equipped object and component (release equipment descriptions use ARG1/ARG2). 为两眼各配置一面屏 counts ONE per eye, not two on the screen node. A separate front screen is possessed by the device and is the place of display. In 可透过X控制, the device is controlled and X is the means; 连线并操作Y shares Y as object, not the device as object.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish attested lexical predicates and recorded release cases from function words.",
+  "old": "",
+  "new": "- Check lexical heads on both sides of auxiliaries: 感到痛苦 can be 痛苦-01 with experiencer and cause; 不感兴趣的专业 is 专业 :ARG1-of 感兴趣-01 with negation. 有限-01 characterizes circulation/its degree, 少-01 ARG1 the small output. Preserve 头戴-01, 贴出-01, 震荡-01, 捐-01. Release cases not reliably retrieved by lookup include 开考-01, 重考-01, 移除-01, 失联-01 and 停驶-01; this is not license to assign -01 to every new word. Do not make 不, 只, 因为 or 不得不 into guessed -00 frames.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Extend typing to recurrent news entities without forcing a single human type.",
+  "old": "- Named human individuals, including fictional characters and shortened names, normally take `individual-person`; pronouns take `person`. Use narrow types: named island `island`, Japan `country`, developer/broadcaster `company`, video game `game`, named console `product` (the game's `:medium`), periodical `magazine`, sports club `sports-organization`, stadium `sports-facility`, named band `social-group`, series/episode `show`. Don't turn an unnamed description into a name.",
+  "new": "- Use `individual-person` for named individuals, but news also commonly uses `person :name` for an interviewee or speaker; do not expand a pronoun into its antecedent's proper name. Type each *named mention*: company for 苹果/Meta, government-organization for 国会/铸币局/气象署, newspaper for 维基新闻, university also for abbreviated university names, road, railway-line, earthquake and festival for named roads, lines, quakes and holidays. Keep island, country, game, product, magazine, sports-organization, sports-facility, social-group and show where applicable. An overt ordinary 公司/记者/考生 remains a lexical description.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Preserve model names and apposition without mechanically naming punctuation.",
+  "old": "- Copy each named mention as presented, one `:opN` per input name word, including internal punctuation and the entire subtitle. Do not stop at operand 10, expand a short form, or silently resegment a name. Title delimiters are often external, but some cited mastheads, tours and game titles retain the marks. Treat later ordinary “此游戏” as `游戏 :mod 此` linked to the earlier named game, not a repetition of its title.",
+  "new": "- Preserve all words of the actual name including subtitle, abbreviation and integral model/type words (e.g. `product` named “M2 处理器”, “Mac 电脑”). A described device followed by its model name can be `装置 :ARG1-of (identity-91 :ARG2 <named product>)`; the name never belongs on 推出. Don't expand short forms or stop at operand 10. Transliterated personal-name separator dots need not be operands; cited titles sometimes retain meaningful punctuation. Later 此游戏 is `游戏 :mod 此`, not the title again.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Prevent affiliations and title chains from displacing the actual participants.",
+  "old": "",
+  "new": "- Parse long title strings from the names outward: the designer is the named engraver, not the mint; the representative who posts and the named spouse who holds another office are two people; a legislator and a named office director do not form one person's name. Attach each office and organization to its holder. In `职衔 + 姓名 + 等 + 28位议员宣布`, the announcing subject is the counted 议员, the named office holder its `:example`, not the party or the council.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Keep every amount with what it measures and avoid double scaling.",
+  "old": "",
+  "new": "- Separate item count, denomination, value and total. 3美分邮票/3美元金币 can carry :quant 3 and currency :unit (or a denomination modifier `monetary-quantity`), not a concept `/ 3`; 银质/铜质 are `:material`. A device's stated price is `:ARG1-of (have-value-91 :ARG2 monetary-quantity)`; for acts of selling/repricing keep the item and resulting `:value`. 每人捐薪资2000元，共5.6万元 has distributive manner, quantified salary and a *distinct* aggregate monetary quantity; preserve a compound unit such as 万元 if the digit is unscaled. Do not identify the total with the donors.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish scale readings, coordinates, frequency and head counts.",
+  "old": "",
+  "new": "- Use the specialized measure, not a name or rank: magnitude/intensity → `seismic-quantity`, depth → `distance-quantity`; 北纬/东经 are two coordinated locations with direction, degree unit and decimal quantity. “发生7次” counts occurrences (frequency-quantity or :frequency); 二度参加 modifies participation's frequency, not the person's ordinal. “17人” is 人 :quant 17, not 人 with a second 人 as classifier.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Prevent fabricated dates, nested clocks and attachment to the wrong event.",
+  "old": "",
+  "new": "- Keep deictic time relative to the text, never the machine clock: 明年初 → 初 :op1 明年, 次年 stays 次年, 去年修饰考试, 第一年度 is an ordinal year rather than calendar year 1. 今日（4月21日） conveys both the deictic and calendar expression. Encode a full timestamp in ONE date-entity with year/month/day and one clock string (e.g. `:time \"7h58m09s\"`); 18秒及24秒 may give two full timestamps, not durations. In “星期一的活动上发布”, 活动 is the release's :place and bears the weekday/date setting.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Ground aspect in what is being asserted, not surface verb form or graph position.",
+  "old": "",
+  "new": "- Use `habitual` for customary giving, returning and regional practices, `state` for equipment configuration and standing abilities, `process`/`imperfective` for ongoing work prescribed in a directive, `performance` for a reported launch, completed historical production or particular damage outcome. Do not assign aspect to structural `and`/`consecutive`, counts or bare nouns; a section heading like “争议：” is just 争议.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Fix reversed ordering and cover intra-sentence dependencies rather than just datelines.",
+  "old": "",
+  "new": "- In expository news, build a local temporal cluster per sentence rather than one chain in reading order. Anchor the reported past assertion `(document-creation-time :before report)`; for retrospective content `(report :before prior-event)`, for an announced later launch `(report :after launch)`. Link simultaneous specifications or damage outcomes with `:overlap`; `(期间 :contained event)` for the interval, `(date :overlap event)` for a dated occurrence. Read every triple aloud as “the SECOND endpoint is ___ the FIRST”; DCT :depends-on is not a generic date link.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Attach commitment to the right events and distinguish possibility and negation.",
+  "old": "",
+  "new": "- Audit document modality against the actual predicate inventory, including conjuncts in reported content, relative clauses and list items. 没有发布/并未得到/无法入读 → full-negative on publishing/obtaining/enrolling, not full-affirmative on a negative sentence; 难得一见 → partial-negative on seeing; 能够连线并操作 → neutral-affirmative on both possible actions. The ban, claim or announcement itself can be fully affirmed. Do not indiscriminately add both author affirmation and reporting-event unspecified to every complement.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Favor high-confidence anaphora over speculative and ill-typed coreference chains.",
+  "old": "- Keep a last-mention index by **referent**, not by lemma or type. Chain short names, aliases, groups, ordinary descriptions, sites and the document subject over intervening sentences. Link each item introduced in a list to the later sentence defining it. Distinguish a game from copies sold; distinct people called 真凶 need not be coreferent. Use `:same-event` for resumed investigations, occurrences, releases, etc., including anaphoric reasons that refer to a proposition; use `:subset-of` only for genuine membership.",
+  "new": "- Index referents, but emit links for identifiable anaphora, not every topic recurrence. Strong links include a counted interviewee resumed by alias/pronoun, a named device resumed by 头盔, or a listed item later defined. Distinguish different denominations, product models, versions/copies, generic customs and tokens, country and government, company and its shares. For a resumed event use :same-event; for genuine membership :subset-of. Check both endpoints exist and denote the same intended referent; no self-links, redundant stars or sentence-level :coref-of.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]

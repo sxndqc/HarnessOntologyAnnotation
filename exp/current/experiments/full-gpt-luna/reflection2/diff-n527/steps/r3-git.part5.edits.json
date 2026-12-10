@@ -1,0 +1,114 @@
+[
+ {
+  "op": "modify",
+  "why": "Give the opening graph a usable skeleton that prevents both detached roots and accidental nesting.",
+  "old": "- Before expanding the first NP, count the assertions through the final punctuation. A profile opening ‘X，L人，职业A，职称B，军衔C，毕业于U，考入O’ needs parallel origin, occupation, title, rank, graduation and admission predications sharing X. ‘X是一间收费台，大部分时段广播，并设节目时段’ needs identity, broadcasting AND provision. Root at their coordination, not X or its first identity. Commas, semicolons and colons alone do not warrant multi-sentence.",
+  "new": "- Sketch the profile root first: and(identity(X,人 :place city), identity(X,occupation), identity(X,title), rank-predication(X,军衔 identified with rank), 毕业-01(X,and(U1,U2)), 考入-01(X,O)). Define X inside the first ARG1; X itself is never an operand. Close each assertion before opening the next :opN. Likewise ‘X是一间收费台，大部分时段广播，并设节目时段’ asserts classification, broadcasting AND provision.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Apply the three-way mention distinction even in passives and consecutive subjectless sentences.",
+  "old": "- For one known biographical subject distinguish 姓名 → `individual-person :name …`; 他 → `individual-person :refer-person 3rd :refer-number singular`; understood subject/recipient with no word → local `implicit-argument`. Chain these actual mention IDs across sentences. In institutional history, 将之 can similarly need `thing` with singular 3rd-person features. Don't supply the proper name again to resolve ellipsis.",
+  "new": "- For each biography line, mark the subject mention before expanding verbs: 姓名 → named individual-person; 他/他的 → individual-person with 3rd/singular, no name; omitted but identifiable holder, organizer or award recipient → implicit-argument. Thus ‘D自办O，并被推举为主席’ has one implicit founder who is also the nominee; ‘D被授予T’ has an implicit recipient. Reuse locally and link the latest actual mention across lines, including consecutive omitted mentions. Do not fill a gap in the text by repeating the name.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Preserve shared affiliation, ordered appointments and the distinction between a tenure and its cutoff.",
+  "old": "",
+  "new": "- For a résumé, separate office, institution and period: ‘A至B间任O的T1、T2…，现任T’ gives 任-01 a :duration (间 or between with two date operands) and the former titles as ARG1; use consecutive for a progression of posts. Titles can share `:ARG3-of` one have-org-role-92 with O as ARG2. 现任-01 is a separate state. ‘至D不再担任’ gives 不再-01 ARG0 the holding event, :temporal (至 :op1 D); it does not deny that the earlier tenure occurred.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Correct the blanket delimiter instruction and type cultural and institutional names by referent.",
+  "old": "- Preserve the name as supplied, including integral model/type words, subtitle or edition. A described device can take `装置 :ARG1-of (identity-91 :ARG2 <named product>)`; don't name 推出. For newspaper titles explicitly enclosed in 《 》 and cited article titles in 「 」, retain the delimiting tokens as quoted operands; do not add them to unmarked mentions. Preserve punctuation internal to names, including a supplied separate middle dot where retained; don't split a single name token mechanically or expand short forms. Later 此游戏 is `游戏 :mod 此`.",
+  "new": "- Preserve the name's words, integral model/type terms and internal punctuation such as a segmented middle dot. External 《 》/「 」 vary by document: cited titles sometimes retain them, but in biographical prose newspaper and law names normally contain only the title words. A named 展演 can be show, music festivals festival, a named military band armed-organization, a learned society association. Do not duplicate an integral 首届 inside a show name as an ordinal; distinguish an award's separately numbered edition. A described device can be identified with a named product; 此游戏 stays 游戏 :mod 此.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Recover the first action, its destination and the controlled purpose rather than substituting one for another.",
+  "old": "",
+  "new": "- Test a serial verb with ‘in order to’: 到山东招生 → 到-01(ARG0 recruiter, ARG1 province, :purpose 招生-01); 赴国外担任评委 → 赴-01(ARG1 国外, :frequency 多次, :purpose 担任-01); 报名参加 → 报名-01 :purpose 参加-01. 经常带队在各地演出 keeps 带队, with frequency on leading, performance as its purpose, sites on performing. A favorable reception can characterize the performance rather than the leader.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Preserve events that describe periods and the two distinct uses made of one period.",
+  "old": "",
+  "new": "- Test a time noun by asking ‘time for what?’ versus ‘time occupied by what?’ 专业学习时间 → 时间 :purpose 学习-01; 别人休息的时间 → 时间 :duration-of (休息-01 :ARG0 别人); 院校学习阶段 → 阶段 :duration-of (学习-01 :place 院校). ‘利用休息时间练习A、学习B’ gives 利用 the time ARG1 and BOTH activities as purposes. A historical period explaining the limited study time is a reason, not a condition or an inferred year.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Keep partial dates and unmet thresholds distinct from exact calendar or age values.",
+  "old": "",
+  "new": "- Distinguish three age/time readings: 年底 is 底 :part-of date-entity(year), not necessarily December; 13岁的X puts :age on X, not on the registration or the age reported; 当时未满15岁的X gives X :ARG0-of (满-02 :ARG1 a 15-year age :temporal 当时 :polarity - :aspect state). Compare 未满年龄要求: 年龄 is ARG0 and 要求 ARG1 of negated 满-02.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Put counts and nonexhaustive lists on their semantic heads without multiplying the officeholder or role.",
+  "old": "",
+  "new": "- In ‘A、B等十余所大学的兼职教授’ build ONE 教授 :mod 兼职 :place 大学; 大学 takes :quant 十余, :unit 所 and :example and(named A,named B,…). The same test works for ‘策划A、B等大型活动，并任艺术总监’: 活动 is ARG1 of planning and the site of holding office, not another example. In ‘担任许多全国性比赛的评委’, 许多 counts 比赛. In ‘自学A、B等民族乐器’ the object is 乐器, not a coordination of the examples and their class.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Recognize event-valued subjects and complements instead of equating a person with an activity.",
+  "old": "",
+  "new": "- In ‘对X的学习和了解以自己的摸索为主，之后天赋尽显’, 为主-01 takes and(学习-01,了解-02) as ARG0 and exploratory 摸索-02 as ARG1. Follow with a separate stative 尽显-00 whose subject is 天赋 possessed by the learner. In ‘对X的要领有了掌握’, possession can take 掌握-01 as its complement; 凭借-01 gives the grounds, not a second object mastered.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Keep a chain of reasons inside the attributed judgment and distinguish a statement's setting from its content.",
+  "old": "",
+  "new": "- Test scope in ‘为此，X认为A是B、是C，理应P，所以必须Q’: the reasoning through Q is INSIDE the belief. Build have-reason-91(conclusion 必须Q, grounds have-reason-91(理应P, and(identity(A,B),identity(A,C)))); 为此 supplies the belief's anaphoric reason. For ‘在报上发表文章时表示P’ publishing times the statement and the paper locates publishing; ‘意识存在问题’ uses lexical 存在-01 ARG0 意识, ARG1 问题.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish action from addressee, medium from agent, and recover the shared relative predicate.",
+  "old": "",
+  "new": "- Check the type of the complement in advocacy. 呼吁-01 takes an appealed-to party ARG1 but requested action ARG2, e.g. 让-02 governing 喜欢-01. ‘希望通过立法把X中渗透的A、B反映出来’ takes 反映-02 (reflect, not report) under 希望; 立法-01 is its :medium. The coordinated A/B are both what is reflected and what permeates X (ARG0 of 渗透-01, X ARG1).",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Recover the institutional levels, both decision predicates and the later event resumption.",
+  "old": "",
+  "new": "- In a nested legislative designation distribute ordinals before naming: 第N届 belongs on the political body, 第M次 on its 会议, 第K次全体 on the plenary proceeding. The meeting votes (表决-01 ARG0), its decision to adopt the law is ARG1 (通过-01 ARG1 law). On a later ‘宣布通过后’, define a local 通过-01 under 宣布 rather than copying the law name or using a prior sentence's ID.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Separate sources and preserve all the property predications of a long review.",
+  "old": "",
+  "new": "- For ‘D出版的报纸以T为题评价X，称其P，被评论界誉为Y’, first write three siblings: evaluation by the paper, 称-01(ARG0 paper, ARG1 X, ARG2 characterization P), 誉为-01(ARG0 critics, ARG1 X, ARG2 Y). The paper is the dated patient of 出版; 题 is the means of evaluation. In P, coordinate predicate adjectives sharing 动作; ‘柔中有刚，刚中有柔’ describes two existentials, not one adjective modifying another. Do not put the critics inside the newspaper's quotation.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Make the recurring document omissions detectable on a small complete factual and negative cluster.",
+  "old": "",
+  "new": "- Test the aspect/time/commitment ledger on a biographical transition before continuing. ‘D到L招生，L只有N个名额’ has three predicate rows: arrival performance, recruiting performance, availability state; date overlaps arrival, arrival overlaps recruiting and availability, author affirms each. In ‘通过体检，但因未满要求未被录取’, passing precedes the admission decision; affirm passing, mark BOTH 满 and 录取 full-negative. Use the same row check on embedded proposals, relatives and reported properties. Output compact triples with bare IDs, not a date list or just `(root :modal author)`.",
+  "status": "applied",
+  "step": "r3-git.part5"
+ }
+]

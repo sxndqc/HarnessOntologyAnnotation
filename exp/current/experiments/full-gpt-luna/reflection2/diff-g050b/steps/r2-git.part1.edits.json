@@ -1,0 +1,106 @@
+[
+ {
+  "op": "modify",
+  "why": "Make lookup and document coverage scale beyond the first batch.",
+  "old": "- For a long document, budget space for **every numbered sentence and the document graph** before starting. Batch Chinese predicate lookups, use short variables and compact PENMAN, and omit commentary. Length is not a reason to return a promise, a refusal, or only the first few richly annotated sentences.",
+  "new": "- Before drafting, collect distinct predicate candidates across the document, including those inside quotations, noun phrases and time clauses. Look them up in successive `language: zh` batches of at most 20 and reuse the results. An unqueried lemma is not a missing entry. Reserve output space for all sentence graphs AND roughly one temporal and one modal triple per event; use compact PENMAN rather than cutting off later clauses.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish lexical compounds from compositional phrases without translating either.",
+  "old": "- Keep Chinese lexical heads. 来源、人们、资料、警报、房屋、网友 and a heading such as 争议 are bare concepts, not English paraphrases or `-00` predicates. Distinguish a nominal mention (地震期间 → 地震) from an occurrence predication (地震-01). Look up the *whole* lexical predicate, including resultative compounds such as 贴出、捐出、卸下 and predicates of properties such as 有限. Use `-00` only for a predicate without a frame.",
+  "new": "- For Chinese, copy the lexical head in Chinese, including nouns, properties, modifiers and units; do not switch to English PropBank or translate 人们 to `person`, 美元 to `dollar`, etc. Distinguish reference (地震期间 → 地震; 观测资料 → 资料 :mod 观测; heading 争议) from an event (发生逆冲地震 → 地震-01 :mod 逆冲). Recover dictionary words even across token spaces (贴 出、致力 于); do not fuse a predicate with its complement (用以-01 → 存放-01) or a noun with its modifier (系统 :mod 捷运).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Give role contrasts that cannot be recovered from word order or an English gloss.",
+  "old": "",
+  "new": "- Match the frame to the construction: 死亡-01 takes cause ARG0 and deceased ARG1, whereas 身亡-01 takes deceased ARG0. 要求某方做某事 → 要求-02 with requester ARG0, addressee ARG1, requested proposition ARG2; do not put the addressee on the embedded verb in place of the request content. 运-02 takes cargo ARG1 and destination ARG2; 经 a transit country is :path. Dates and durations are not agents.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Avoid both right-branching lists and unary coordination wrappers.",
+  "old": "- Coordinate at the level of what varies. In “A、B 和 C 均封闭”, make **one** 封闭 event with `:ARG1` pointing to an `and` of three entities. Conversely, several consequences of 造成 are distinct predicates under a coordinated argument. Attach a shared cause or time to the whole coordination if it scopes over all conjuncts.",
+  "new": "- Coordinate at the level of what varies, using a flat :op1/:op2/:op3/... list for peers. A、B 和 C 均封闭 → root 封闭-01, :mod 均, :ARG1 one `and` with three roads; no outer `and`. A tally with 造成 can have one list of casualty predicates and a second list of damage predicates, each with its own affected entity. Nest only for distinct scope, e.g. `but-91(and(A,B),and(C,D))`; a shared :cause or :temporal can modify the entire coordination.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Repair inverted, duplicated and lost relative-clause roles.",
+  "old": "",
+  "new": "- Read the head *after* 的 before linking a relative clause. 运送物资的货车 → 货车 :ARG0-of 运送-01; 打造的版本 → the version/product :ARG1-of 打造-01; 发生事件的地点 → 地点 :place-of the event. The inverse edge already supplies the missing role: do not repeat it inside the predicate. In an equation with a relative-clause NP, equate the NP head, not its modifying event.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Preserve the judgment, question and polarity instead of only the embedded actions.",
+  "old": "",
+  "new": "- In quoted content, first identify the predicate *over* the quoted material: “做A和做B的行为不可饶恕” asserts negative 饶恕-01 about the behavior; “捐多少都是一份心意” equates the giving with 心意. Neither is just an `and` of its component words. For 调查是否P, the object investigated is `truth-value :polarity-of P`. Keep negation on the judged predicate: 不受阻碍地进入 negates obstruction, not entry; 不治身亡 affirms death.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct repeated entity-type, location-head and office-role errors.",
+  "old": "",
+  "new": "- Distinguish the name-bearing type from the lexical description: an international aid organization or UN agency → `international-organization`; a named defense force → `armed-organization`, with its country distinct; 加沙地带 → named `local-region`; a named hospital → `facility`, an unnamed hospital → 医院. Preserve locative heads (县近海 → 近海 :part-of the named county). For an office holder use `person :ARG1-of have-org-role-92` (organization ARG2, title ARG3); for a title such as 法官 itself the inverse is :ARG3-of.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate the measured entity, comparison or frequency, value and unit.",
+  "old": "",
+  "new": "- A measured noun normally carries the value and a lexical unit node directly: `(s1g / 金币 :quant 3 :unit (s1m / 美元))`, not :unit monetary-quantity and not the amount twice. Approximation can occupy the value slot (`:quant (s1y / 约 :op1 100)`). In 第三辆车 retain 辆 on the ordinal-entity; in 共发生七次 use frequency-quantity on the occurrence. For 离B有N公里 use 离-02 with measured entity ARG0, reference B ARG1, distance-quantity ARG2; 长达 also predicates a measure, not necessarily a duration.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Preserve totals, subsets and what is predicated of each subset.",
+  "old": "",
+  "new": "- Test 其中 and X中 for a subset reading. In “31人，其中27人为儿童”, attach `include-91` to the 31 as :ARG2-of, put the 27 in ARG1 and equate that group with 儿童. A breakdown by origin similarly has one quantified person/group per category under the subset argument, not an `and` of country names or a family-role relation.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Specify how the offset, direction and reference event fit together.",
+  "old": "",
+  "new": "- For an offset measured from an event, a useful pattern is `:temporal (t / temporal-quantity :quant 3 :unit (u / 天) :mod (p / 前 :op1 (e / 事发-01)))` (use sentence-prefixed variables). Distinguish this from 两年后 → 后 :op1 两年, and bare 次年. Do not invent a calendar anchor in the sentence or replace a temporal predicate with a single long date string.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Replace the root-only document pass with a local event ledger and directional tests.",
+  "old": "- Build document dependencies from a sentence-by-sentence inventory of events and times, not one triple per sentence root. Anchor a historical episode to DCT (`document-creation-time :before E` for a past E), then use the closest informative local anchor. `(A :after B)` means **B follows A**: publication followed by criticism is `(publication :after criticism)`. Use `:overlap` for simultaneous descriptions, `:contained` for the event within a stated interval. Include subordinate and coordinated events; do not chain sentences in print order or use `:depends-on` as a generic date link.",
+  "new": "- For each sentence keep a ledger of predicate variables (main, coordinated, reported, relative, temporal, purpose) and times as you assign aspect. Use it for BOTH document passes. Anchor a past episode or its date with `(document-creation-time :before X)`; continuing descriptions can use `(present-reference :overlap E)`. For a succession write the earlier anchor FIRST and use :after: `(publication :after criticism)`, `(criticism :after removal)`. Read every triple as “child is RELATION to parent”. Use `(interval :contained E)`, `(deadline :before E)` for effects already realized by a deadline, and :overlap for coincident subevents. Do not anchor every sentence to the first event or its predecessor in print order.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Keep sentence graphs self-contained while recording genuine entity and event resumptions.",
+  "old": "- Keep document coreference conservative: prioritize clear anaphors such as 该组织、这种硬币、这场事件 and their specific antecedents. A common noun repeated in a list, a different denomination, a historical example, a consequence, and a subset are not identities. Within a sentence reuse the same variable for a shared participant rather than adding a coreference triple.",
+  "new": "- Reset the variable table each sentence. Represent 该组织 locally as 组织 :mod 该, not a copied proper name or a previous sentence's variable. Link that local node to its antecedent only in document coreference. Prioritize such anaphors and clear event resumptions (这场袭击, 事发); distinguish a whole episode from its subevents. Do not chain every mention of the topic, equate a speaker with their report, or equate an object with its owner.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Catch the specific parse and serialization errors that invalidate otherwise useful graphs.",
+  "old": "- Before returning, check every sentence number and every graph boundary. Define each variable once, reuse it **bare** (not `(s2x)`, `(y / s2x)`, or a second definition), balance parentheses, and verify that every document triple refers to the intended defined nodes. One malformed definition can lose an entire otherwise useful sentence.",
+  "new": "- Validate each sentence before starting the next: one number, one root, parenthesis depth returns to zero only at the end. Use fresh short variables even for similar concepts (mint vs mintage); search for a second `/` definition of the same variable. Reuse a defined variable bare, never `(s2x)` or `(y / s2x)`. Check document endpoints against the finished graphs. Use node definitions for lexical modifiers and units, but literal attribute values (`:aspect state`, not `:aspect (s2a / state)`).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]

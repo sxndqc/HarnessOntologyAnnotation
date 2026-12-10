@@ -1,0 +1,138 @@
+[
+ {
+  "op": "modify",
+  "why": "Catch silent truncation as well as explicit parse failures before recording triples.",
+  "old": "- Validate each sentence *before* starting the next. Allocate fresh IDs in definition order (`s8x`, `s8x2`, …); on reuse write only the bare ID. After each sibling, close back to the same parent. Scan for a second `/` definition of an ID, a bare `var / concept`, spaces in an unquoted concept, repeated `:op2`, self-links, and references without a local definition. Check the final clause against the input. Build document endpoints from these validated IDs; return only the annotations.",
+  "new": "- Test the serialized line, not just the intended graph: parenthesis depth returns to zero exactly ONCE, after the final clause. Anything after an earlier return may be silently lost (including a whole price or configuration). Number nodes in definition order; a reused participant is a bare local ID, never `(id)`, `(new / id)` or an ID from the previous line. Check one token after each slash, no repeated definitions, and resolve document endpoints against the nodes that actually survived.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Narrow the identity heuristic without losing real class predications.",
+  "old": "",
+  "new": "- In a same-head description ‘X币是由A设计、于D获得授权、于E生产的一种金币’, focus the design: designer ARG0, ONE denominated coin ARG1. That coin obtains authorization and is produced during E. The English gloss names the coin, not 英语; 首席 describes the engraver's office at the mint, not another participant of 设计. Contrast a genuine classification of a titled work as a kind of game.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover bearer, depicted subject, producer and measured population separately.",
+  "old": "",
+  "new": "- Distinguish making an artifact from describing what is on it. ‘正面刻有头戴Y的X头像’ is stative 刻有-01 (artifact ARG1, portrait ARG2, front :place); X is the depicted wearer of Y, not the portrait or an inferred engraver. Subsequent ‘背面…周围有…’ still describes the same artifact. ‘许多版本的铸造量少’ makes the versions possessors of 铸造量; ‘最罕见的是N版，仅一枚’ identifies the variety with a named product and quantifies its specimens (have-quant-91), not the mint.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Make the recurring role shifts and shared participants executable.",
+  "old": "- Device descriptions are especially prone to wrong agents. One 搭载 governs the coordinated components; 配有-01 relates the equipped object and component (release equipment descriptions use ARG1/ARG2). 为两眼各配置一面屏 counts ONE per eye, not two on the screen node. A separate front screen is possessed by the device and is the place of display. In 可透过X控制, the device is controlled and X is the means; 连线并操作Y shares Y as object, not the device as object.",
+  "new": "- Equipment-description release pattern: 搭载-01/配有-01 ARG1 device, ARG2 component (one `and` for multiple components); this differs from the lookup's ARG0/1. 配置-01 ARG1 one screen with :affectee the two eyes, :mod 各. ‘正面有屏可展示X’ is have-91(device, screen), screen :place-of 展示-01, X displayed. ‘和传闻相同，可透过A、B和C控制’ retains 相同-01 and ONE 控制-01 ARG1 device with coordinated means; 连线 and 操作 both take the named computer ARG1, device as instrument of 操作. These standing features take state.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate standing values from dated transactions and model changes.",
+  "old": "",
+  "new": "- Distinguish three price constructions. ‘推出装置N，定价M’ gives 装置 BOTH :ARG1-of identity-91 (ARG2 named product) and :ARG1-of have-value-91 (ARG2 money); ‘指显示器将上市，价格为M’ likewise values the display inside 上市. In a price history ‘刚推出时售卖A，其后降价至B，另一款定价C’, keep three pricing predicates with item ARG1 and :value; give 售卖 the launch as its 时-clause, reuse its item for 降价, and change item for 定价. Model names such as M2 处理器 and Mac 电脑 are products; 苹果 is their maker, not a name operand.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Prevent the endpoint rule from swallowing the initial high, launch and closing quotation.",
+  "old": "",
+  "new": "- ‘股价由当日N美元的高位下跌，星期一收市报M元，较前日跌P%’ has a starting level, a closing quotation and a relative change on the SAME 股价. Use 下跌-01 for falling FROM the high; reserve -02 for an explicit endpoint (‘下跌至’). In the market quotation pattern 报-01 takes 股价 ARG1, money ARG2, and the close as time. 跌-01 takes the percentage as extent. ‘产品推出后’ times the fall; keep the product and its company's stock distinct.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Keep document content and purpose connected without making every verb an independent report.",
+  "old": "",
+  "new": "- Distinguish the issuer, carrier, purpose and directive in policy prose. ‘D月发布Y年文件强调任务，其中提及要整治P’: root 发布; D dates issuance, Y alone qualifies 文件, 强调任务 is its purpose, and 提及 links the file with the intervention. ‘此前发布文件，禁止P、要求Q’ can locate both directives in that same file (:place) and share 此前 across the cluster. In ‘要求签署以抵制X’, the requested act is signing, not resisting; put resisting on 要求 as purpose.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover the consistently omitted first directive, examples and source semantics.",
+  "old": "",
+  "new": "- Read policy excerpts twice: first the headings and operative verbs, then the attribution after the dash. ‘健全…体系；加强…建设；党员、干部带头示范，开展…治理；推进…改革’ needs all five governing verbs; share the two actors for 带头 and 开展. ‘A、B等重点领域突出问题’ gives 问题 :example and(A,B), :place 领域. In ‘机构关于做好…工作的意见’, keep 意见, its topic/work and the responsible institution; don't encode the whole attribution as a fifteen-word opaque name.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Restore the governing verb in introductions and the participant structure of generic descriptions.",
+  "old": "",
+  "new": "- In reader-facing ‘本期新闻专题，某报记者将带您了解X’, retain the leading action, not 了解 alone: reporter guides, 您 is the addressee, 了解X is the activity, 专题 the topic. Keep the outlet as the reporter's affiliation. In descriptions of a custom, 夫妻二人 is ONE recipient with count 2; 婚后 is the time of returning the gift, and 用于购置… its purpose. 通常 describes customary giving/returning, not a completed transfer.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Differentiate attributed claims, contrastive reactions and later narrative steps.",
+  "old": "",
+  "new": "- In interview retrospectives test where the speaker's message ends. ‘直言这是一项痛苦的决定，但读不喜欢的专业更痛苦，于是重新加入…’ has a contrast followed by the actual rejoining (`consecutive`); the two disliked entities can each bear inverse 喜欢 with negation. ‘提到坚持的原因’ makes 原因 the topic of 表示; one 给 can coordinate both groups giving and both forms of support. ‘对此表示…’ responds to the preceding reaction, not to a new unnamed interlocutor.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover main judgments before expanding the longer reasons and qualifications.",
+  "old": "",
+  "new": "- For quoted ‘有时X不是一件Y，因为只有X才推动某人V和W’, start with the DENIED identity(X, counted Y), timed by 有时. Its explanation contains the only-if condition and 推动 with both actions; do not negate X, omit Y, or make the condition the entire quote. Similarly ‘每人捐多少都是一份心意’ classifies the donation itself, not 多少; ‘没有多少的问题’ denies there being such a problem. 咱…大家 includes the speaker.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Put event status, qualification, and timing on the right predicate in a biographical account.",
+  "old": "",
+  "new": "- Distinguish a bad performance, a blocked enrollment, and a realized choice: ‘去年考试一科发挥失常’ → 发挥-01 :manner 失常, with 去年 on the exam; not a new 失常-00. ‘只能入读一门不感兴趣的专业’ has the counted 专业 as study object with its university and negated interest attached. In an account of actual withdrawal ‘最后下定决心退学重考’, preserve 退学 after 入学 with the one-month offset and 重考 as purpose. 不得不渡过… does not negate spending the holiday.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish explicit directional readings, occurrence counts and paired times.",
+  "old": "",
+  "new": "- A seismic bulletin can retain 发生-01 governing 地震-01 :mod 逆冲, with 近海 as :place and a typed county; do not generalize the light-verb deletion for 发生爆炸. ‘北纬N度、东经E度’ spells out two directional readings (location, :direction, :quant, :unit 度) under the epicenter's location predication. Each intensity reading is a seismic-quantity on its respective scale. In ‘共发两则，分别为7时58分18秒及24秒’ attach BOTH complete clock times to the issuing event; ‘过去50年发生7次’ counts occurrences by frequency, not magnitude.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Address the missing outcome groups, release roles and document coverage together.",
+  "old": "",
+  "new": "- In a single cutoff tally start with 造成-01, quake as cause, :temporal 截至(date). Group the four human outcomes separately from structural damage. Release tally pattern: 罹难-01, 受伤-01, 留置-01, 失联-01 each take their own counted 人 ARG1; 倒塌-01 and 半倒-01 share 房屋, 损毁-01 takes the affected infrastructure. Use performance on each outcome. Log temporal overlaps among the outcomes and an author commitment to each before moving to the response; the cutoff is not a second occurrence.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct recurring reference-direction errors in mixed historical, present and future accounts.",
+  "old": "",
+  "new": "- For document time, test a cluster with a change of reference: past statement → earlier test performance `(statement :before performance)`; blocked enrollment → pain → withdrawal `:after` at each step; withdrawal `:before` enrollment but `:after` intended retest. Past launch or issuance can itself be anchored `(document-creation-time :before launch)`; current equipment descriptions overlap present-reference and one another, future sale follows its announcement. Do not put 明年 before DCT or rely on date-to-date links instead of locating the predicates.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Derive commitments from the predication, not merely the presence of a reporting verb.",
+  "old": "",
+  "new": "- In a factual interview, do not mark every embedded fact `report :unspecified content`. Judge each: 无法入读 full-negative on entering, 只能入读另一专业 affirmative on that enrollment, 没落下工作 full-negative on falling behind, 成功完成 affirmative on finishing. Likewise affirm the stated configuration; distinguish a company's claimed benefit 可减少不适 (partial commitment) from 能够连线并操作 (neutral-affirmative on BOTH capabilities). Never emit a default positive judgment alongside a negative one from the same conceiver.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "delete",
+  "why": "Consolidate repeated ledger instructions; retain the predicate-specific modality and validation tests.",
+  "old": "- Final document check per sentence: cross off each actual predicate ID only after locating its temporal and modal triples. Endorse the report itself separately from the positive, negative or uncertain clauses it conveys; 可能更高 can be neutral-affirmative on 高, 无法预告 full-negative on 预告. Neither passive 被 nor an adverse outcome is negative commitment. Never substitute `author :full-affirmative and` for the conjuncts. Write each triple with exactly three bare endpoints/relation tokens, not parenthesized IDs or lists of targets.",
+  "new": "",
+  "status": "applied",
+  "step": "r3-git.part1"
+ }
+]

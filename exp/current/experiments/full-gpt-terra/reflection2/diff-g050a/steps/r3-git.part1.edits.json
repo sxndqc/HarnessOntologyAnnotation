@@ -1,0 +1,154 @@
+[
+ {
+  "op": "modify",
+  "why": "Distinguish direct DCT anchoring from the local time windows of a narrative.",
+  "old": "- Build the timeline from reference times, not graph parents. Anchor a historical act or the first dated interval to DCT; a day/interval can then contain several events, including both injury and hospitalization. Order later times against earlier ones, and consequences against their trigger: `(directive :after compliance)`; `(report :before earlier occurrence)`. For a habitual frequency or standing geographic fact inside past news, use `(present-reference :overlap fact)`. Simultaneous observations in a quote can each overlap the saying; do not chain them through each other or through have-reason-91.",
+  "new": "- Start each new episode with its own time anchor. In expository history use `(document-creation-time :before historical-act)` and `(document-creation-time :overlap current-classification)` directly, even when the sentence mentions a dynasty. In dated news, anchor the relevant day/window to DCT and put events inside it. A report may precede DCT but follow the events it reports: `(report :before reported-day)`, `(reported-day :contained injury)`. Reserve `present-reference` especially for standing facts inside a past account. Do not carry the last day or speech event forward without evidence.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct event order and avoid invented simultaneity.",
+  "old": "",
+  "new": "- Read each temporal triple back with its child as subject. `(withdrawal :before enrollment)` places enrollment earlier; `(withdrawal :after retake)` places the retake later. Use `:depends-on` when the text supplies a reference but not an ordering (e.g. a projected goal, or events timed by 同时); don't substitute overlap merely because two events occur in the same sentence.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Remove systematic overannotation of structural relations while preserving actual state predicates.",
+  "old": "",
+  "new": "- Test eventhood before the aspect/document pass. A `rate-entity-91` used as a frequency, `have-degree-91` delimiting a measurement, `include-91` expanding a noun, or `have-reason-91`/`but-91` connecting propositions does not by itself assert another state. Annotate the measured, compared or explained eventuality; do not generate an extra state and a pair of dependencies just from a numbered label.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Keep the reporting event on the correct side of a contrast.",
+  "old": "- 根据某报的报道，P roots P with `:source (报道 :source <newspaper>)`. For 表示/直言, put the entire reported contrast or list under ARG1; 表示 has speaker ARG0 and addressee ARG2. For actual quoted words, including after a comma, use `说-01 :ARG1 <content>` and `<content> :quote <reporting event>`; the content can be an `and` node. 提到X，…表示 can keep `:topic (X :ARG1-of 提到-01)`; 对此…表示 can take the preceding reaction as topic.",
+  "new": "- 根据某报的报道，P gives P `:source (报道 :source <newspaper>)`. Determine where attribution ends before attaching 但/于是: “he says P but Q, so R” may be `consecutive(but-91(say(P), Q), R)`, not `say(consecutive(...))`. Put a contrast under ARG1 only if both sides are reported content. 表示 has speaker ARG0 and addressee ARG2. In 说，‘…’ the content can carry `:quote` back to 说; don't add a quote edge to every indirect report. 对此…表示 can take the actual preceding reaction as topic.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish successive reasons from two claims supported by one reason.",
+  "old": "- For explanations, keep the proposition selected by the outer verb as its argument. “I think Q because P” can be `认为-01 :ARG1 (Q :ARG1-of (have-reason-91 :ARG2 P))`. In a chain P explains Q and Q explains R, use two reason relations; do not collect all preceding remarks under one ARG2. 正如某人提及，P can be a separate `提及-01 :ARG0 某人 :ARG1 P :mod 正如`.",
+  "new": "- Sketch explanations as pairs before composing them. In “heavy and sudden, hence unpredictable, so no advance warning,” `(and heavy sudden)` explains low predictability; low predictability explains the negated warning. In “once in N years, i.e. probability P, hard to respond,” P explains BOTH the description and the difficulty; the three are not an additive list. Use `have-reason-91` with explained proposition ARG1, explanation ARG2. Keep separate attribution such as 正如某人提及 outside that chain.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Preserve the conditional proposition and select its content head.",
+  "old": "",
+  "new": "- Test the scope of 只有…才 even inside a because-clause. “P，因为只有 X 才会 Y” can be `P :cause (have-condition-91 :ARG1 Y :ARG2 X)`. For “必须得到批准才能做 Y”, approval itself is the condition of Y: `:condition (准许-01 :ARG0 authority :ARG1-of (得到-01 :mod 必须))`. Neither 只有 nor 得到 alone expresses the prerequisite.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Avoid both extra pronoun nodes and copying the nearest speaker into unrelated roles.",
+  "old": "",
+  "new": "- Distinguish a named participant reused in its own sentence from a change of voice. In “A 表示，他…他…”, reuse A where 他 is simply the subject of the reported actions. In a first-person quote preserve the change to 1st singular. For a sequence with omitted subjects, recover a participant only when the discourse identifies it: the government may receive the notice and contact departments while an official reports those actions.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Prune dense news chains without losing continued reference in exposition.",
+  "old": "- Keep coreference selective. Prioritize anaphoric pronouns, demonstratives, definite descriptions, and continuity of the main topic; for repeated generic topic mentions link back to the first established mention rather than only to the immediately preceding one. Distinguish the class from a particular member, and events from their participants. Do not exhaustively link every recurring city, organization, date, or similar event merely because the same words recur.",
+  "new": "- In a news report first resolve expressions that require an antecedent (深圳→当地, the particular 暴雨→这场大雨 as `:same-event`, interviewee→name/pronoun). Do not build identity chains from every mention of a city, agency, speaker, action or weather word. In a definition/history track the persistent class or institution even across a change of head (贞节旌表制度→贞节旌表); distinguish a particular named, local or counted subset from the class as a whole.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover the correct type of antecedent for elliptical references.",
+  "old": "",
+  "new": "- For implicit locatives, distinguish the recovered whole from its surface or side. A Chinese release pattern is `event :place (implicit-argument :part 上面/其下/两侧)`; link the understood object to its antecedent, not the word 上面 to an entire building. Similarly, an implicit argument of an example may resume a previously mentioned entity/set, not necessarily an event.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate confidence in a characterization from actuality of an action.",
+  "old": "",
+  "new": "- An asserted property of disliking or not being interested can have `喜欢-01`/`感兴趣-01 :polarity -` but `(author :full-affirmative predicate)`. Contrast 无法入读, denying the occurrence of enrollment, with full-negative on 入读. A goal described as someone's goal is not automatically neutral-affirmative because its fulfillment is future.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover boundaries, clock concepts and nominal ranges rather than dating the wrong event.",
+  "old": "",
+  "new": "- Keep the boundary in bounded times: 两小时内 → `:temporal (内 :quant 2 :unit 小时)`, not duration two hours; 直至下午 → `:temporal (直至 :op1 下午)`. In clock dates make the time a node, e.g. `:time (t / 00h15m)`, and likewise `:weekday (w / 星期五)`, `:dayperiod (p / 午夜)`. In “A年至B年的分卷” a lexical range modifier `至-01 :ARG1 B年 :ARG2 A年` describes the papers, not when the student completed them.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Avoid indiscriminate conversion to cardinal or ordinal values.",
+  "old": "- Preserve classifiers, but distinguish a cardinal value from a lexical determiner: 另一个重灾区 → `重灾区 :mod 另 :quant 1 :unit 个`; 四人 → `人 :quant 4`; 五百年 → `temporal-quantity :quant 500 :unit 年`; 约一百 → `:quant (约 :quant 100)`. 这座/每个 can retain 这/每 and the unit. 首次 is `:ord (ordinal-entity :value 1 :unit 次)`; 二度参加 is `:frequency 2`, not an ordinal.",
+  "new": "- Preserve classifier constructions. Measured or reported counts often have digits (四人 `:quant 4`, 五百年 `:quant 500`, 约一百 `:quant (约 :quant 100)`); individuating 一个决定/一位人/一件事 often has a lexical 一 node under `:quant` plus 个/位/件 under `:unit`. 这座/每个 likewise take `:quant 这/每` and a unit. 最后一座 keeps 最后 as `:mod` in addition to the count and unit. 首次 has `:ord (ordinal-entity :value 1 :unit 次)`; 二度参加 has `:frequency 2`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct repeated literal-versus-node errors and overuse of mod.",
+  "old": "",
+  "new": "- Use concept nodes for lexical values, including a Chinese classifier, degree word or manner, rather than bare PENMAN tokens. Test how-adverbs for `:manner`: 成功完成, 亲撰, 相继发出, 大肆兴建, 正面回应 and 一并作出. Contrast restrictive 只 and additive 亦, which do not describe manner.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Capture compact classification constructions without spurious events.",
+  "old": "",
+  "new": "- For chained nominal classifications “X 为 Y，是 Z” consider an outer `identity-91` with the first identity as ARG1 and Z as ARG2, rather than automatically coordinating. “X 是因为 S 而衍生的产物” can assert `identity-91 :ARG1 X :ARG2 产物 :cause S`; do not insert a second timed derivation just to carry the causal phrase.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish induced experiences from simple adjective predication.",
+  "old": "",
+  "new": "- Ask whether a nominal denotes the participant, the cause, or the person affected. “重考对其压力很大” permits `重考-01 :cause-of (压力 :degree 大 :affectee 其)`; “读…更让他痛苦” has `痛苦-01 :ARG0 他 :cause 读-01`. A painful decision can be the cause of pain rather than a decision experiencing pain. Do not add a separate 大 predicate or infer a possessor when the assertion is about an effect.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Choose the substantive event without losing independently expressed verbs.",
+  "old": "",
+  "new": "- Keep overt lexical means and necessities when they select a complement: `搭建-01 :manner (使用-01 :ARG1 monetary-quantity)`, `需要-01 :ARG1 (关闭-01 :ARG1 站点)`, `参考-01 :ARG2 (作-01 :ARG1 安排-01)`. Conversely in 用系统发信告知市民, the required act can simply be `告知-01 :instrument 系统`; in 进行关怀 keep the substantive process `关怀-01 :ARG1-of 进行-01`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Use the semantic scope of quantifiers, times and coordinated participants.",
+  "old": "",
+  "new": "- Check where shared qualifiers attach: in 几乎所有巴士和电车服务 the modes form an `and` modifying 服务, with `:quant (所有 :mod 几乎)` on the coordinated modes. 星期五下午 in a report of injuries, hospitalization and serious cases qualifies the coordinated reported content, not 指. When 无论同学还是朋友都… asserts both groups did it, coordinate the groups as actor rather than making alternatives under a second 人.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Record recurrent sense and role mismatches without changing the general lookup rule.",
+  "old": "",
+  "new": "- Separate corpus precedents from general frame numbering. Recorded Chinese graphs include `有-03 :ARG1 region :ARG2 counted-items`, `降-01 :ARG1 暴雨`, `区分-01 :ARG0 original-class :ARG1 categories`, `追溯-02 :ARG1 记载 :ARG2 era`, and `落下-01 :ARG0 worker :ARG1 工作`. These analyses need not match the lookup for every use of the lemma; don't propagate a role shift to unrelated verbs.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish names, descriptive roles and location predications.",
+  "old": "",
+  "new": "- A historical person's name, including a widow identified by surname, can take `individual-person :name ... :mod (寡妇 :mod 守节)` rather than 寡妇 as the named-entity type. Keep a distinctive official monument designation together (including 母 in 邱良功母节孝坊); distinguish that from a descriptive surname modifier in 林氏贞孝坊. Where the location of the named object is itself characterized, keep `:ARG0-of (位于-01 :ARG1 place)` rather than always reducing 位于 to `:place`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ }
+]

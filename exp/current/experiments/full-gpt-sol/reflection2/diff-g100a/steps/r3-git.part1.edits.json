@@ -1,0 +1,130 @@
+[
+ {
+  "op": "modify",
+  "why": "Separate exact numeric measures from document-specific lexical counts and proportional modifiers.",
+  "old": "- In counted NPs keep `:quant` and `:unit` as siblings. For written 一位、一个、一件、二代 the release often uses lexical numeral nodes (`:quant (x / 一)`); with 这座、这场 use `:quant 这`, not `:mod 这` plus singular. Arabic digits stay numeric: 至少10座 → `:quant 10 :unit 座 :mod 至少`. 每个 takes quant 每; distinguish 多地、各部门、大部分上班族. 首次 is ordinal value 1 with unit 次; 二度参加 is frequency 2.",
+  "new": "- For an exact count or measure default to numeric `:quant`, with `:unit` on the same head: 一间→1, 两条/两项→2, 三套→3, 半小时→0.5. Follow local annotation style: historical 一种、一座、明清二代 also occur with lexical 一/二. 这座/这场 take quant 这, 每个 quant 每; 大部分时段 has `:mod 大部分`. 至少10座 → `:quant 10 :unit 座 :mod 至少`. 首次 is ordinal value 1 with unit 次; 二度参加 is frequency 2.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Remove the bias toward fusing every occurrence of a recurrent designation.",
+  "old": "- Preserve a conventional modifier even across token boundaries (贞孝节烈、守节 in 守节寡妇/妇女); 贞节旌表 is `旌表 :mod 贞节`, not a topic relation. Conversely 均有不同、略有不同 can predicate `同-01 :ARG0 <things> :polarity -` with 均/略有, despite the lookup for 不同.",
+  "new": "- Do not enforce a single segmentation on all mentions. 贞孝 节烈 牌坊 often has two sibling modifiers 贞孝 and 节烈, especially in definitions and inventories; the fused 贞孝节烈 is also attested. Keep 守节 in 守节寡妇/妇女 and `旌表 :mod 贞节`. 均有不同、略有不同 can predicate negated 同 with the things as ARG0 (release 同-00/同-01), not an affirmative difference event plus a second contrast.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish classification by medium from charging and broadcasting as situations.",
+  "old": "",
+  "new": "- For productive media compounds preserve the head at each level: `系统 :mod (电视 :mod 宽带)`, `节目 :mod 新闻/电视`, `牌照 :mod 全国性 :mod (电视 :mod 收费)`. When charging is predicated, use 收费-01: 收费电视台 can have a stative 收费-01 modifier; 收入来自订户收费 has the fee payer as ARG3. 广播范围限于 X can directly restrict habitual 广播-01, rather than positing a possessed 范围.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct a systematic title-type, punctuation and clause-boundary mistake across a whole list.",
+  "old": "",
+  "new": "- In a catalogue 节目包括《A》、《B》…, the listed titles are `broadcast-program`, with 《 and 》 as first and last name operands in this release. In 自制新闻节目《晚间新闻》 the titled item is `show :ARG1-of (identity-91 :ARG2 节目)`; 新闻 and 自制 describe 节目. A dangling 于下列时间播出： with no times following need not create a schedule assertion between 引入 and 自制.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate geographic partition, facility name and institutional agency.",
+  "old": "",
+  "new": "- Distinguish inclusion of one geographical unit in another (`city :part-of local-region :part-of province`, village within town within county) from siting a facility (`building :place city`). 加东、加西、中国大陆、台湾 are `country-region` in the broadcasting profile. 列治文时代坊商场 can be one named building; in 列治文的时代坊直播室, 时代坊 is the building in the city. A studio can be the producing institution (制作 ARG0), not just the site.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Limit the descriptive-apposition and relative-clause heuristics where simpler modifiers suffice.",
+  "old": "",
+  "new": "- For a named recipient with a descriptor, first try `:affectee (individual-person :name … :mod 寡妇)`; put 守节 on 寡妇. Reserve identity for an independently informative description such as a named owner identified as a Vancouver businessman. For a monument list, 林氏/黄氏 are named individual-person modifiers on 贞孝坊/节孝坊; attach their sites directly by `:place` instead of generating two 位于 events.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish an overt resolved argument from a plausible but unstated one.",
+  "old": "",
+  "new": "- Reuse a locally resolved 前者/后者 as the argument, not a lexical placeholder. The channel that broadcasts in 以高清播放的频道 is ARG0, but the same channel when carried on a provider's system can be ARG1 of 播放. A local 其牌照 may simply take the named station as possessor. Conversely do not copy the announcers of a purchase into each 斥资/收购, or invent agents for an agentless 获批、启播.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct persistent slot errors without reversing PropBank roles in unrelated constructions.",
+  "old": "",
+  "new": "- Keep release-specific role readings local: 批予 → `批-01 :ARG1 (予-01 :ARG1 牌照 :ARG2 recipient)`; 原属X的牌照 → `牌照 :ARG0-of (属-02 :ARG1 X :mod 原)`. 两台进行改组 uses 台 ARG0; 台再度进行改革 uses the changing 台 ARG1. 对象由A转移为B has 对象 ARG1, former audience ARG2, new audience ARG3 in this profile, unlike the ordinary PropBank spatial-transfer example.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Supply complete mappings where a sense name alone did not resolve the arguments.",
+  "old": "",
+  "new": "- In 被区分为各类, attested `区分-01` takes the original class ARG0 and the result noun ARG1, with a single coordinated modifier on that noun; classification is a performance. In 表扬女性守节守孝行为, 行为 is what is praised (ARG1), 女性 the person praised (ARG2), not merely a possessor. In a regional inventory 有-03 takes location ARG1 and counted items ARG2.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Replace additive or nested lexical-causative analyses with the intended scopes.",
+  "old": "",
+  "new": "- Identify the conclusion before encoding 因此/所以. 改变初衷，并表示无意放弃，计划因此告吹 → `have-reason-91(ARG1 告吹, ARG2 and(改变, 表示))`; no additional sequence or outer 然而 relation is needed. 见A、认为B，因此加入条款、限制C，令D得以维持 has two coordinated reasons for two coordinated actions; those actions in turn explain 维持. Do not make 条款 the restricting agent or count the explanatory links as further asserted states.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Reduce over-wide scope on nominal coordination and dated reports.",
+  "old": "",
+  "new": "- Check which conjunct a modifier describes: 新文化运动引发的女性解放和男女平等倡议 can be `and(解放-01, 倡议-01)` with 引发 targeting 解放 and 平等-01 the content of 倡议. In a reform followed by details, a date immediately before 转型 dates 转型, not the entire list; in 改组后…继续限于…, 后 modifies 继续. A shared discourse setting is not always a shared sentence-level adjunct.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Base aspect on the presented situation rather than purpose, tense or the lexical head alone.",
+  "old": "",
+  "new": "- Purpose does not determine aspect. For established practices 配合、迎合、满足 and 本地制作 are performances; a proposed 售/创办 is a process. Under actual launch, 播-01 is habitual and 启 is a performance (also 启-02 in a founding history); under 未能启播 or 不被允许播放广告 the unrealized broadcasting is a process. A facility's establishment can be performance even when its current site is state.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish rate, duration, scheduled times and range arguments.",
+  "old": "- Schedule patterns: 每天两次 → `:frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit 天))`; 每晚七点半 can be `:frequency (rate-entity-91 :ARG2 (date-entity :time (t / h19m30)))`. The `hHHmMM` clock-node spelling occurs in timetables. For parallel 介乎 A 和 B clauses retain each 介乎-01, with the two endpoints grouped as its ARG1 (release `range`), not just a time adjunct on 播放.",
+  "new": "- Schedule patterns: 每天两次 → `:frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit 天))`; 每晚七点半 → `:frequency (rate-entity-91 :ARG2 (date-entity :time (t / h19m30)))`. For 当晚…回放 with weekday variants use `回放-00 :ARG1 show :temporal (and <clock dates>)`, not another frequency frame. 节目长度 is duration, not possession. In parallel 介乎 clauses each takes a `range` of two clock dates as ARG1; ARG0 can be `时段 :temporal-of 节目` in the first but `节目 :ARG1-of 播放-01` in the second, without an invented 时段.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Account for attested modal dependencies without distributing negation.",
+  "old": "",
+  "new": "- For 不被允许P judge 允许 negatively, not both 允许 and P negatively. Release dependency patterns include `(允许 :unspecified P)`, `(无意 :unspecified 放弃)` and `(启 :unspecified 播)` with the institution judging the matrix event; an author judgment of embedded content can coexist. Conversely the unqualified 不设地区版 is author full-negative on 设. Do not introduce a nested conceiver for every purpose or application.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Make the choice of temporal strategy actionable for the two genres.",
+  "old": "",
+  "new": "- In a historical encyclopedia entry use DCT directly for each independently evaluated claim: definition/classification, current site or inventory → overlap; historical granting, building, abolition and discovery → before. The classification 'funding was one method' can overlap DCT while the funding and building both precede DCT and the latter follows the former. Do not substitute present-reference or route all three through a dynasty. In a dated institutional chronology retain date–event overlap, but reuse the year node for bare 同年; compare events directly rather than making 初期、随后、一直、原 into a chain of time parents.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Separate stable class anchors, local specimens and institutional protagonists.",
+  "old": "- Adapt coreference to discourse type. The repeated defining topic of an encyclopedia entry can link back to its initial mention, even after discussion of an individual specimen; 这座… then continues a separate local chain for that specimen. In an interview prioritize description→name and description→pronoun rather than linking every repetition of a name, university, exam, feeling or speech act.",
+  "new": "- In a definition-led encyclopedia entry use the first class mention as antecedent of each resumed generic topic, not consecutive generic-to-generic links. Switch to a local chain for an individual specimen: discovery → 这座 → 牌坊; each implicit whole of 上面/其下/两侧 points back to that specimen, not to the other implicit wholes. Return to the initial class when the generic exposition resumes. In an interview prioritize description→name or pronoun; in a company history distinguish the applicant (该台未能启播) from the channel it applied to found.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ }
+]

@@ -1,0 +1,130 @@
+[
+ {
+  "op": "modify",
+  "why": "Resolve the institution/channel ambiguity that propagated throughout one run.",
+  "old": "- Other recurring name types: media group `company`, channel/series `broadcast-program`, news outlet 维基新闻 `newspaper`, 中大 `university`, 圣诞/元旦 `festival`. Keep the whole institutional name when country, province and county tokens are part of a bureau name. Conversely 林氏 may be a named person modifying a lexical monument head.",
+  "new": "- Distinguish the broadcasting business (`company`: 城市电视、世界电视、新时代电视、亚洲电视, including when abbreviated) from a named channel/series (`broadcast-program`: 城市2高清台、Talentvision II) or a named `show`. Channel number alone can be `台 :ord (ordinal-entity :value 1)`. Other types: 维基新闻 `newspaper`, 中大 `university`, 圣诞/元旦 `festival`. Keep place tokens internal to an official bureau name; 林氏 can be a named person modifying a monument head.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Separate aliases, names used for an action, and punctuation internal to names.",
+  "old": "- An immediately parenthesized acronym often continues **one name**: 联合国/UN, 人民/防卫军/PDF, or the full UN office name followed by operands `\"（\" \"UNOCHA\" \"）\"`. Do not routinely create two `:name` edges or an appositive identity. Distinguish a separately introduced alias; retain brackets belonging to titles (`《…》`, `（DSE）`). 化名 modifying a person is not a naming event.",
+  "new": "- Parentheses do not decide alias structure. UN/PDF/UNOCHA may continue one name, but 加拿大视讯委员会（CRTC）, subsequently called CRTC on its own, has `government-organization :ARG1-of (identity-91 :ARG2 (organization :name …))`. 简称 can take a `name` as ARG2. In 以 X 的名义申请/启播 attach `:mod (名义 :name …)` to 申请/启, not an identity to its object. Keep brackets belonging to a title, not automatically all surrounding punctuation. 化名 modifying a person is not a naming event.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Both runs assigned pronominal features to ordinary demonstrative nouns.",
+  "old": "",
+  "new": "- Distinguish demonstrative NPs from personal pronouns: 该台 can be `(台 :mod 该)` or bare `该台`, without person/number attributes; 此牌照 is a licence mention with 此, 当局 a description of the regulator. In 将之从 X 转型为 Y, 之 is `(thing :refer-person 3rd :refer-number singular)`, the changing entity.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct over-sharing of noun heads and unwarranted duplication of a predicate.",
+  "old": "",
+  "new": "- Resolve coordination by asking how many things the sentence describes. 韩语及越南语节目时段 → two 时段, each with 节目 and its own language; A 和 B 的新闻节目 from two networks → two 节目, each `:mod 新闻 :possessor <network>`. Conversely 两项交易分别于十月和十二月获批准 → one 批准-01, counted 交易, `:mod 分别`, `:temporal (and <date> <date>)`. Alternative reception methods can form `or` even in a list joined with 和.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish medium, content and broadcaster in both NP and clause constructions.",
+  "old": "",
+  "new": "- Use named languages as `:medium` on 节目、时段、频道、电视台 or 服务-01 when the meaning is the language used, not a topic. 服务语言 can be `语言 :medium-of 服务-01`; in 操/讲普通话 the language is ARG1 and the speaker's linguistic property is `state`. In 以标清播放的频道 the channel does the broadcasting (`:ARG0-of 播放-01`); the show being aired is ARG1.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "The blanket content-head rule repeatedly misplaced phase, time and subject.",
+  "old": "- Head phase constructions with the content action. 开始联合/面临 → `联合-01`/`面临-01 :ARG1-of 开始-01`; 继续进行 → `进行-01 :ARG1 <operation> :ARG1-of 继续-01`. A timed announcement that activity will begin can simply put the time on 排洪-01. Do not supply the same ARG0 to every phase and content predicate.",
+  "new": "- Choose the head of a phase construction by what is asserted: content-focused 开始联合/面临 can use inverse `:ARG1-of 开始-01`; a dated onset 开始全国播放 has 开始-01 as head with time, station ARG0 and 播放-01 ARG1. 改组后继续限于… similarly heads with 继续-01, `:temporal (后 :op1 改组-01)`. In 启播 place any expressed initiating agent on 启, not automatically on 播. A timed announcement may put the time directly on 排洪-01.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish support verbs and passives from genuine matrix events.",
+  "old": "",
+  "new": "- Test whether 进行 or 获 contributes its own event. 两台进行改组 and 再度进行改革 assert 改组-01 and 改革-01 directly; keep the summary event alongside the ensuing details under `and`. 获批 can reduce to 批-01, but 获委员会发放的牌照 asserts `获-01 :ARG0 <recipient> :ARG1 (牌照 :ARG1-of (发放-01 :ARG0 <issuer>))`. Do not discard obtaining just because issuance implies receipt.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate clause coordination from event ordering and overt predicate modifiers.",
+  "old": "",
+  "new": "- In historical profiles use flat `and` for a list of milestones (创办、获牌、启播; 申请、获批、启播) even if the dates imply order. 前者/后者、而、则 and weekday/weekend contrasts often just enumerate parallel facts. Preserve local adverbs such as `:mod 亦/也/曾/遂/再次/一直` and `:temporal 同时/随后` rather than making the connective or chronology do all their work.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Both runs defaulted to examples or conjunction where the release marks inclusion or subtraction.",
+  "old": "",
+  "new": "- Distinguish lists by their assertion: 节目包括《A》《B》 → `节目 :ARG0-of (包括-01 :ARG1 (and …))`; 粤语、国语等语言 can use `语言 :ARG2-of (include-91 :ARG1 (and … 等))`. 除了 A 外，亦 B is attested as `subtract-91 :ARG1 B :ARG2 A`, even in the additive reading 'besides'.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Record recurring frame distinctions without perpetuating anomalous argument assignments.",
+  "old": "",
+  "new": "- Use construction-specific roles: 总部设于/于某地设分部 → 设-01, facility ARG1 and site ARG3 (no inferred owner); 现时设有两条频道 → 设有-01. 改组为/转型为 takes the new form as `:end-state`, not a spatial goal. Preserve 购自-01 with item ARG1, origin ARG2; check plausible corrections before using -00 (节目掉往… = 调往-01). 集中发展一家公司 occurs as 发展-05.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate actual production from recurring transmission and from proposed changes.",
+  "old": "",
+  "new": "- Keep aspect local across embeddings: a scheduled 播放/回放 or rotating 担任 is habitual, but 制作、自制、引入、购自 supplying those programmes are typically performances. Under 计划/申请/无意 the contemplated 售、转型、加入、创办、改为、放弃 are typically processes, not accomplished performances. A purpose can motivate the plan itself (`计划-01 :purpose 发展-05`).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Both runs preserved magnitude notation in an exact monetary quantity.",
+  "old": "",
+  "new": "- Exact Arabic-digit amounts with 万 readily normalize to numeric `:quant` (925万加元 → `monetary-quantity :quant 9250000 :unit 加元`); do not extend the population-magnitude convention to all currency.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Supply the actual recurrence and predicated-range structures.",
+  "old": "",
+  "new": "- Schedule patterns: 每天两次 → `:frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit 天))`; 每晚七点半 can be `:frequency (rate-entity-91 :ARG2 (date-entity :time (t / h19m30)))`. The `hHHmMM` clock-node spelling occurs in timetables. For parallel 介乎 A 和 B clauses retain each 介乎-01, with the two endpoints grouped as its ARG1 (release `range`), not just a time adjunct on 播放.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Extend the author-first note to the embedding contexts both runs still misjudge.",
+  "old": "",
+  "new": "- Do not treat `purpose`, 计划 or 申请 as automatic document modal parents: planned sales, requested changes and intended 配合、迎合、满足 often have direct author `:full-affirmative` judgments in the release. 可追溯/可接收 can be just 追溯/接收 with author `:neutral-affirmative`, no lexical 可. 难以支持 is weaker (`:partial-negative`) than 不能落地 (`:full-negative`).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "The runs imposed containment and future ordering across nearly the whole history.",
+  "old": "",
+  "new": "- For institutional histories start with the salient date and use `(<year/month date> :overlap <dated event>)`; reserve `:contained` for placement inside a salient bounded window, not every 于-date. Chain local contemporaneous assertions and matrix/content or phase/action with `:overlap` unless there is a real temporal shift. A plan and its projected content need not be `:after`. Do not build a calendar tree through every frequency, duration, weekday and clock endpoint of a schedule.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Replace first-mention bias with continuity of reference and explicit aggregate membership.",
+  "old": "- Be selective about document coreference. Prioritize actual anaphora (深圳 → 当地, country mention → 该国), a salient repeated protagonist, and a resumed **particular** event (暴雨 → 这场大雨 can be `:same-event` even with bare lexical nodes). Use the salient antecedent, not a chain through every occurrence. Do not link every repeated place, institution, operation name, similar action, or conceivable organizational member; thematic relatedness is not identity or subsethood.",
+  "new": "- For a sustained protagonist or institution build a chain through recent salient mentions (城市电视 → 该台 → 该台 → 城市电视; 委员会/CRTC → 当局), not a star from the document's first name. Track changes of referent. Prioritize actual anaphora (深圳 → 当地) and resumed particular events (申请-01 → 申请, 改组-01 → 改组后, 暴雨 → 这场大雨). An explicit aggregate such as 两项交易 licenses `:subset-of` from the individual deals. Do not link merely similar actions, repeated generic nouns or all related entities.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]

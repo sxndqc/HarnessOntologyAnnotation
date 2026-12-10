@@ -1,0 +1,114 @@
+[
+ {
+  "op": "modify",
+  "why": "Prevent outright refusal, truncation and parser losses.",
+  "old": "- Budget for the last clause and the document layer from the outset. Use compact PENMAN rather than shortening content. Finally verify one balanced graph per numbered line, no unquoted spaces in concepts, no `(s1x)` or `/ s1x` for reentrancies, no missing list operands or undefined endpoints, and temporal/modal coverage of the events rather than just their enclosing roots.",
+  "new": "- On long documents, use compact PENMAN from sentence 1, not a length disclaimer or abbreviated last sentences. Budget by clause and reserve space for triples. Close and check each graph before moving on: each variable defined once, bare variable for reuse, no spaces in concepts, no reference to another sentence's variable until the document layer. A malformed graph can lose the entire sentence.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Protect clause coverage without turning dependent material into separate sentences.",
+  "old": "- Give each numbered line **one** graph, even if it contains a full stop or semicolon. For two complete sentences inside a line, preserve both groups under one root (`:snt1`, `:snt2`); within a sentence use ordered `:opN` for parallel clauses. Keep peer conjuncts flat. Coordinate subjects or objects of a single predicate rather than duplicating the event once per list item.",
+  "new": "- Before expanding NPs, lay out one root and a slot for each asserted predicate, including those after the last comma or colon. Reserve `:sntN` for `multi-sentence` with actual sentence breaks; a colon, schedule or long reported list does not require it. An overview followed by elaboration can assert both (两台改组, then each license’s change). Coordinate peers with `:opN`; one verb governing three objects takes one object conjunction, not three copies of the verb.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Resolve recurrent entity-type errors by referent rather than literal translation.",
+  "old": "- Choose specific named types: 香港/深圳 `city`, 罗湖 `city-district`, a station `station`, a named center `building`, named storms `natural-disaster`, a named war or military operation `war`, named forces `military`, UN bodies `international-organization`. Other frequent types include `company`, `government-organization`, `newspaper`, `language` and `broadcast-program`. Retain the name tokens, including a supplied acronym, under `name`; keep external descriptions and administrative locations separate. Generic 当局、政府、军队 are not proper names just because their referent is known.",
+  "new": "- Identify what a proper name denotes in this document and reuse that type at each named mention. 城市电视 as broadcaster is `company :name (name :op1 \"城市\" :op2 \"电视\")`, not a city or `电视 :mod 城市`; distinguish named channels/shows (`broadcast-program`) from lexical 频道/节目. A regulator is `government-organization`, 维基新闻 `newspaper`, 中大 `university`, 粤语 `language`, 圣诞 `festival`. For geography distinguish city, district, road and building; named storms, operations, forces and UN bodies can be `natural-disaster`, `war`, `military`, `international-organization`. Do not type by an isolated word of the name.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate alias, name spelling, and descriptive apposition.",
+  "old": "",
+  "new": "- Use the supplied word tokens inside names, including integral parts of a bureau or company title; do not silently merge 新 / 时代 or 有限 / 公司. Never put a bare `name` in the speaker, addressee or university slot. For a separately stated acronym use an equated named entity; for 简称 retain the naming predicate and its short name, not invented `:alias`/`:acronym` roles. Keep external descriptions (e.g. founder, widow, office) outside `name`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct repeated head, attachment, containment and lexical-node errors.",
+  "old": "",
+  "new": "- Test modifier scope by expanding the NP: 贞孝、节烈 both qualify 牌坊; 数学 and DSE both qualify 分卷; 11种 counts 语言, the medium of 节目. In a geographic hierarchy go from smaller to larger with `:part-of` (district → city, village → town → county), not `:possessor` or reversed `:part`. Write a lexical classifier or modifier as a node, e.g. `:quant 2 :unit (s1t / 条)`, not `:unit 条`; reserve bare constants for attributes that take them.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish lexicalized, compositional and release-specific compound analyses.",
+  "old": "",
+  "new": "- Use a compound's own frame when attested (`设有-01`, `迁至-01`, `改为-01`, `自制-01`); otherwise test a framed head or compositional reading before `-00`. 售予 can be `售-01` with buyer ARG2; 启播 can be 启 taking `播-01` as ARG1. Distinguish 获批 (`批-01`) from 获…发放的牌照 (`获-01` taking the license that `发放-01` issued). Chinese release cases 开考-01 and 重考-01 occur even though the lookup lacks entries; this is not a general license to invent `-01`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct recurring sense, role-order and polarity-scope substitutions.",
+  "old": "",
+  "new": "- Contrast nearby frames by their slots: `加入-01` joins a group, `加入-02` adds ARG1 to ARG2; `顶替-01` ARG1 replacer, ARG2 replaced; `改为-01` ARG1 changed thing, ARG2 result, with `:source` for the old form. In 程序由官员掌控 the official is `掌控-01` ARG0, procedure ARG1. In 发挥失常 use `发挥-01 :manner 失常`; in 对此感到痛苦 consider `痛苦-01` ARG0 experiencer, ARG1 cause. Negate `感兴趣-01`/`喜欢-01`, not the major or school.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish matrix classification and overt lexical predicates from nominal modification.",
+  "old": "",
+  "new": "- Read the matrix predicate before assigning frames to modifiers. X 是因为 Y 而衍生的产物 still asserts `identity-91` between X and 产物, with Y the cause; X 为 Y 的一种 counts Y (`:quant 1 :unit 种`), not an English kind. 制度已经存在 uses lexical `存在-01`; X 明确包括 A、B uses `包括-01 :ARG0 X :ARG1 (and A B)`, not reversed `include-91`. A conventional nominal such as 贞节旌表 can remain `旌表 :mod 贞节`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Balance complement coverage against overextended speech scope and distinguish source attribution.",
+  "old": "- Keep the **whole content** of 说、指 (`指-02`)、写道、估计、表示 in its content role. “表示会 X，并 Y” has one `表示-01 :ARG1 (and …X…Y…)`, not an author assertion of Y; “认为 P 所以 Q” may have the entire reasoned conclusion under 认为. A direct quote is the proposition itself (`:quote` back to the reporting event where appropriate), never `quote-00`. Distinguish report time, content time, speaker, and source of evidence.",
+  "new": "- Find both boundaries of reported content. “认为 X 束缚自由，是糟粕” gives 认为 one conjunction containing 束缚 and identity, with X shared. Stop at a return to narration (于是他重新加入…) or a new speaker/reporting act. For 对/向某报表示, keep the newspaper as addressee and the whole quotation as content, including its main assertion, reason and condition; do not invent `quote-00`. In 根据某报的报道，P, P is the assertion with the report as `:source`, not necessarily a matrix 报道-01.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Prevent reversal, flattening and loss of conditions or motivations.",
+  "old": "",
+  "new": "- Resolve connective scope explicitly: A，但 B normally has `but-91 :ARG1 A :ARG2 B`; on sentence-initial 但 do not invent a local A. 而…则 comparing two locations or subgroups can be `and-contrast`. 有见于 P，Q gives `have-reason-91 :ARG1 Q :ARG2 P`; 必须得到许可才能建 makes 建 the main event with obtaining permission as `:condition`. 除了 A 外，亦 B can use `subtract-91 :ARG1 B :ARG2 A`. Two independent 为/以 purpose clauses can both attach to the same event.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish eras, relative dates, discrete times, intervals and schedules.",
+  "old": "",
+  "new": "- Date the event the phrase actually qualifies. 在明清二代 is time, not the builder; preserve a named era and its own year/month rather than guessing a Gregorian conversion. Keep 去年 relative to the document, never the runtime year. 分别于十月和十二月 gives two coordinated dates, not one interval; 介乎十点和十二点 gives two endpoints of one range. 每天两次 is `:frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit …))`. Keep separately stated weekday/weekend durations and each replay time.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Give a concrete event-coverage and orientation test.",
+  "old": "- In temporal triples place the **child relative to the parent**. Historical narration commonly starts `(document-creation-time :before date-or-event)`; `(day :contained occurrence)` dates a bounded occurrence, `:overlap` fits simultaneous conditions, `(announcement :after implementation)` places implementation later. Anchor general truths/habits against present-reference or DCT. Link embedded events and times locally using actual chronology, not a chain in sentence order, one link per sentence, or `DCT :depends-on and`.",
+  "new": "- Give the temporal layer event endpoints, not just a timeline of dates. For a dated historical act connect DCT → date and date → act (`:overlap` is common for a year/month, `:contained` for a bounded occurrence within a period). Anchor undated definitions/current conditions with `(document-creation-time :overlap predicate)`, historical acts with `:before`. Read triples as placing the child: `(withdrawal :before enrollment)` puts enrollment earlier; `(withdrawal :after retaking)` puts retaking later. Check embedded events and simultaneous states, not just roots; never use `:contains`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Target modal strength at the proposition evaluated.",
+  "old": "",
+  "new": "- For each predicate on the event checklist ask what is affirmed: 可追溯/可接收 can give `author :neutral-affirmative` on tracing/receiving without 可-00; 难以支持 can give `:partial-negative`, 无法入读 `:full-negative`. “一点没落下工作” denies 落下, not 工作. Inspect dependencies under permission, intention and reported judgments; an attitude can have an `:unspecified` complement without the attitude itself being uncertain. Never let a modal triple to `and` stand for its operands.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Avoid empty coreference, reversed links and mistaken entity/event identities.",
+  "old": "- Check coreference by referent, especially deictics, pronouns, recurring groups and nominal mentions of the same event. 当地 can pick up a city, 该国 a country, 这场大雨 an earlier storm (`:same-event`). Do not equate a city with all its districts, rain with floodwater, an institution with its opponent, or a subset with the full set. Within a sentence reuse a bare variable; across sentences link the entity/event nodes, not names.",
+  "new": "- Maintain a mention index as you go: include the recurring common-noun topic as well as companies, short names, offices, places, pronouns and events. Link earlier → later (`company :same-entity 台`; `申请-01 :same-event 申请` in 申请获批); individual deals or instances can be `:subset-of` a later counted set. Distinguish a broadcaster from its owner, assets or channel, and a test from taking the test. No self-links; use local reentrancy within a graph and new local nodes plus document links across sentences.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]

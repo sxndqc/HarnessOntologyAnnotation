@@ -1,0 +1,122 @@
+[
+ {
+  "op": "modify",
+  "why": "Prevent premature closure and participant-rooted lists of clauses.",
+  "old": "- Before writing a long sentence, identify the main predications, their subjects, their complements, and the relation between them. Check the **last** clause as carefully as the first. “当选……，他一直试图……” needs both `当选-01` and `试图-01`; “批准……，认为……” needs both `批准-01` and `认为-01`. Use `and` with a shared subject, not an inverse ARG edge that makes one act the object of the other.",
+  "new": "- Start with a clause skeleton, not the first noun. Read back from the final punctuation and assign each clause a predicate and a slot (main act, argument, relative, circumstance, etc.) before expanding any NP. ‘批准……，认为……’ needs `and(批准,认为)`; ‘批准文件，宣布变化，“……”’ needs approval, announcement AND the quoted predication; ‘发生七次……，最近一次为……’ needs occurrence AND identification. A shared actor is a reentrancy, not the root connecting unrelated acts.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Restore lexical nodes lost by serializing examples literally.",
+  "old": "",
+  "new": "- The Chinese words after roles in these notes are conceptual shorthand. In actual PENMAN write lexical children as nodes: `:mod (s2d / 都)`, `:quant (s2q / 所有)`, `:unit (s2u / 款)`, `:direction (s2b / 北)`. This applies even to a one-character unit or modifier. Numeric literals, attribute values such as `plural`, and quoted name ops are different.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish object lists, parallel effects and narrated stages while preserving lexical verbs.",
+  "old": "- Coordinate at the level of the shared dependency: one verb with several objects → one ARG containing `and`; independent acts or descriptions → `and` of predicates; alternative settings → `or`. Use `consecutive` for narrated stages, even with 并 or no ‘then’: pass a test → gain admission; found an association → become chair; be elected → enter politics → win reelection. A background clause dating one main act instead belongs under `:temporal`. Commas do not license `multi-sentence`.",
+  "new": "- Count overt governing verbs, not commas or objects. ‘得到 A、B、C，以及获得 D’ → `and(得到-01(ARG1 and(A,B,C)), 获得-01(ARG1 D))`; ‘获得 A 以及 B’ has only one 获得. ‘由 X 提供的 B’ makes B, not 获得, ARG1 of 提供. Use `and` for parallel assertions, `or` for alternatives, `consecutive` for narrated stages (eligibility → actual choice; criticism → removal → statement). A temporal or causal order can also hold between parallel consequences without making them a narrative sequence. Commas do not license `multi-sentence`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Make shared versus distinct purposes and the referent of a total testable.",
+  "old": "- Preserve distinct measures and their heads. “每人捐出薪资2000元，共5.6万元” includes `捐出-01 :ARG1 (薪资 :quant 2000 :unit 元) :manner 每人` **and** a total `monetary-quantity :quant 5.6 :unit 万元` linked by `identity-91`. A day's salary is `薪资` measured in 日, not money measured in days. For a budget and a time allowance, keep `预算` and `时间` under `have-91`, equate each to its own quantity, and attach the intended work by `:purpose`.",
+  "new": "- A measured resource is not just its measure. For ‘有 X 元的预算和 Y 天的时间完成作品’ build `have-91(holder, and(预算,时间)) :purpose 完成-01`; on EACH head add `:ARG1-of (identity-91 :ARG2 corresponding-quantity)`. If the budget is for buying and the time for finishing, split into TWO have-91 acts with their respective purposes. For donations keep per-person 薪资 (:quant 2000 :unit 元; a day's salary uses 日) and equate the donation, not one person's salary, to the total monetary quantity. Do not introduce a second donation.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Separate distributivity, membership, classifiers and grammatical number.",
+  "old": "",
+  "new": "- Distribute counts over the correct heads: ‘3名女模特儿和2名男模特儿’ is two 模特儿 nodes, each with gender, count and unit, not one total of five. 两队设计师 has designers belonging to `队 :quant 2` (`设计师 :part-of 队`); 每队 likewise distributes over teams, 每位 modifies the individual. For overt 们 use `:refer-number plural`, never `:quant plural`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Recover the recurrent missing matrix predicate and direction of purpose.",
+  "old": "",
+  "new": "- Bracket obligations from the outside in: `[D 须 [以 X 作为材料 [设计 Y]]]` → `须-01 :ARG0 D :ARG1 (作为-01 :ARG1 X :ARG2 材料 :purpose (设计-01 :ARG0 D :ARG1 Y))`. ‘以纽约为灵感’ similarly retains 为-02 and 灵感, not 以-00. ‘运用 X 做 Y’ takes the doing as purpose of 运用. Two overt 须 yield two requirements; one 须 governing several tasks can take an `and`. Don't demote 须 to an attribute on D.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Differentiate beneficiary, function and intended use without spurious control.",
+  "old": "",
+  "new": "- Read 为/作为/用作 in context: 为某人设计 → `设计-01 :affectee person`; 成品作为制服 ‘serves as’ → `作为-02 :ARG0 product :ARG1 制服`; 用作拍摄的礼服 → `礼服 :ARG1-of (用作-01 :ARG2 拍摄-01)`. Keep separate dresses with separate counts and functions. The designer is not thereby the person filming or wearing them.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Restore embedded predications and their modal scope in nominal complements.",
+  "old": "",
+  "new": "- Unpack the content of a right or opportunity, not just its label: ‘下一场挑战的淘汰豁免权’ → `权 :mod (豁免-01 :ARG1 (淘汰-01 :ARG1 holder :place (挑战 :mod 下一场)))`. 豁免 and 淘汰 can both have process aspect; exemption does not assert elimination (`豁免 :unspecified 淘汰` at document level). ‘做 V 的机会’ can equate 机会 to V by `identity-91`; V describes what the opportunity consists in, not the purpose of getting it.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Do not replace a description under a modal by a subsequent actual referent.",
+  "old": "",
+  "new": "- Keep a restriction distinct from its later instantiation. ‘A 可选择 B 的两名队员加入 A，结果选择了 X、Y’ first selects `队员 :quant 2 :unit 名 :part-of B :ARG0-of (加入-01 :ARG1 A)`; only the second 选择 has the names as object. Mark the first choice neutral-affirmative, the actual choice full-affirmative; 结果 modifies the latter. Likewise ‘选出能够晋身的设计师’ selects a person restricted by 晋身, not a selection whose purpose is advancement.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Fix embedded subject coordination and boundaries between voices.",
+  "old": "",
+  "new": "- For reported content identify the SUBJECT of each embedded judgment. ‘教导 X 与 Y 不是 Z，但 W 是’ → `教导-01 :ARG2 (contrast-91 :ARG1 identity(and(X,Y),Z,negative) :ARG2 identity(W,Z))`; X is not the pupil. ‘公众质疑其发言为 X’ puts the characterization of the speech under 质疑; netizens citing someone else's remarks to criticize are a new matrix act, not part of that speech. ‘根据这份声明’ gives the source/setting of the judgment, not an extra 根据-00 report.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Teach reification when negation targets an adjunct rather than the whole predicate.",
+  "old": "",
+  "new": "- Ask exactly what is denied: ‘不以队制形式进行’ still asserts the event; negate `have-manner-91(ARG1 进行, ARG2 队制)`. ‘没有多少的问题’ denies there being a 问题 concerning 多少, not the amount itself. Conversely ‘险被淘汰’ retains 淘汰 with 险 and does not assert actual elimination. Do not negate an entire report or conjunction to cover just one branch.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Recover event settings and bounded intervals at the right attachment site.",
+  "old": "",
+  "new": "- Distinguish where from when, including nonphysical settings: ‘在本次挑战中’ commonly gives `:place (挑战 :mod 本次)`, whereas 本季 dating an act is `:temporal 本季`. ‘在四个月内’ supplies an upper time bound (`内 :op1 temporal-quantity`), not four months possessed. Preserve relative markers 后、期间、起 with their complements rather than replacing them with an inferred year.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Recover scientific reporting scope and overlooked locative and degree predications.",
+  "old": "",
+  "new": "- In a results report separate the findings from their evidence. ‘据资料显示 A、B、C，并在 L 观测到 D’ can coordinate 显示(ARG0 资料, ARG1 and(A,B,C)) with the further observation. For coordinates use `have-place-91(震中,and(location,location))` with compass directions 北/东 and unit 度. In a damage list include the final ‘其中……最为严重’ as a degree judgment with 灾情, 严重 and the specified region, not just as another damaged object.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Replace a deferred bookkeeping task with local triples that can be assembled across a long document.",
+  "old": "- For each sentence make one ledger row **per predication**, with variable, aspect, temporal parent/relation and modal parent/strength. Walk every branch, including identity, relatives, purposes and reported content. E.g. ‘到山东招生，高密只有八个名额’ has three rows (到、招生、exist), not one for `and`: date overlaps 到; 到 overlaps 招生 and exist; author affirms all three. Before finishing, match the rows against the emitted triples. Do not judge `and`, `consecutive` or `multi-sentence` in place of their events. Separate the assertion of a report from negation, possibility or obligation inside it.",
+  "new": "- Build the final relation lists incrementally: as soon as each sentence's variables are fixed, collect its temporal and modal triples, including relatives, purposes, nominalized acts and each conjunct. For ‘有预算……完成……，优胜者会获得……’ the timeline includes `(DCT :before have) (have :overlap finish) (have :after obtain)` (expand DCT in output). For an asserted list of casualties, link the co-occurring outcomes by overlap and affirm EACH outcome. Check every event variable against both lists; neither one judgment on `and` nor a chain through one event per sentence covers the branches. Never write a strength such as `neutral-affirmative` in the aspect slot: even a prospective acquisition is a bounded `performance`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Avoid false hub-and-spoke identity chains and recover overlooked non-subject mentions.",
+  "old": "",
+  "new": "- Track recurring groups by membership stage as well as lexical head. The initial contestants, each team, the remaining five, the finalists and the overall winner are not interchangeable. Resume an established chain for an alias, judge, sponsor, place or returning team only after checking the actual variable's definition; use subset-of only for an identifiable subset. Don't infer same-event from two statements of the same rule.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ }
+]

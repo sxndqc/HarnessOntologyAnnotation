@@ -1,0 +1,122 @@
+[
+ {
+  "op": "modify",
+  "why": "Catch the local syntax failures that erased almost a whole run and invalidated its document links.",
+  "old": "- Treat a parse failure as loss of the whole sentence. Check that immediately after `/` there is exactly ONE concept token: never `/ 全国 政协` or `/ 中国 人民`. A multiword proper name uses a typed node with one quoted operand per supplied word, each with its own :opN; a description uses a head and dependents. Translate PropBank example labels (:ARGM-PUR/TMP/MNR etc.) to UMR roles; do not output :type. Close the name before adding relations of its bearer, and balance each full graph before continuing.",
+  "new": "- Apply a parse gate from sentence 1, not a cleanup after the document. After `/ concept` the next token must be `:role` or `)`: `/ 世界 中央 厨房` fails; use `international-organization :name (... / name :op1 \"世界\" :op2 \"中央\" :op3 \"厨房\")`. Every child needs a role, even inside `and`. After a role, define `(id / concept ...)` OR reuse bare `id`: neither `(id)` nor `id / concept` works. Allocate a fresh ID for every definition, including ordinals. Translate ARGM labels to UMR roles. Require one balanced root before recording any document endpoint from the line.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Recover the definition and both causes without making the name receiver the name giver.",
+  "old": "",
+  "new": "- In an opening definition, distinguish the named subject, its aliases and its common class: ‘X也称为A和B，是一场持续的Y’ → identity-91(named X, counted Y), X :ARG1-of (称为-01 :ARG2 and(A,B) :mod 也), Y :ARG0-of 持续-01. A following ‘内乱因P和随后的Q而大幅升级’ is a second assertion: have-cause-91(escalation, and(P,Q)), 大幅 its :extent. Neither cause is the resulting level of escalation.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish local modification, clausal concession and shared temporal setting.",
+  "old": "",
+  "new": "- Test which constituent a connective joins. ‘大片但人口稀少的领土’ contrasts two descriptions under 领土. ‘P，尽管他们坚称Q’ → have-concession-91(ARG1 P, ARG2 坚称(Q)); ‘指出P、Q，尽管R’ can put :concession R on Q inside 指出. ‘P、Q，恰逢R’ times the coordinated P/Q by 恰逢 :op1 R. Do not encode 但、尽管、恰逢 as freestanding conjuncts.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Avoid lost assertions and spurious negative commitments caused by token boundaries.",
+  "old": "",
+  "new": "- Before splitting a segmented negative, look up the whole idiom. ‘数千名士兵不 战而降’ asserts 不战而降-01 (release frame despite lookup gap), soldiers ARG0, :quant 数千 :unit 名. ‘移送抢救，但全员不治 身亡’ contrasts transfer for treatment with ONE 不治身亡-01 taking the patients ARG0. Neither negates inclusion, the patients, or death. Also recover 致力于-01 across 致力 于.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish the onset or continuation from the event whose phase is described.",
+  "old": "",
+  "new": "- Keep the phase and its lexical event, not just one of them: 开始联合 → 联合-01 (ARG0 group, activity) :ARG1-of 开始-01 (performance); 开始面临 likewise retains 面临-01 (state). ‘活动在P后继续进行’ can have 进行-01 ARG1 the named activity, :ARG1-of 继续-01, :temporal (后 :op1 P). In ‘在组织周围联合’ the organization locates the uniting; it is not necessarily another joining party.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Qualify the direct-count default for repeated population-tally constructions.",
+  "old": "",
+  "new": "- In statistical leads distinguish a counted noun from a count used as the participant. ‘数千名士兵’ → 士兵 :quant 数千 :unit 名; release tallies such as ‘1760万人需要… / 4万多人逃往… / 数万人被驱逐’ can instead use have-quant-91 with ARG2 the intact count (1760万 / 4万多 / 数万) and :unit 人. Never use both a scaled integer and 万 as its unit. 超过 limits the number of buildings, not the event of their destruction.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Keep subset size, base population, measured variable and epistemic strength separate.",
+  "old": "",
+  "new": "- In ‘330个N中只有72个仍…’, the 72 are the participant, 只有 limits that subset, and 仍 modifies the predicate; preserve the 330 as the superset. In ‘约三分之二的330个N’, retain the exact fractional expression 三分之二, its approximation and its base; never put two :quant values on N or invent an English `fraction` node. ‘实际数字可能要高得多’ predicates high value of 数字 (release 高-02 ARG1 数字), with possibility on 高, not on the following count.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Fix recurrent bearer, acronym and anaphoric-name errors without conflating different institutions.",
+  "old": "",
+  "new": "- Read naming cues literally. Plain ‘全名（缩写）’ can put the acronym last in the same name's :op list (联合国, UN; 人民, 防卫军, PDF); explicit 简称 licenses 简称-01, a translated gloss may instead take identity. No :alias or :acronym. ‘以色列承认…但以方坚持…’ reuses the country as speaker; its 国防军 is a distinct armed organization. 该国/该邦 are singular anaphoric descriptions, never names with operands “该” and “邦”.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Recover an entire embedded case and distinguish identifying relatives from independent assertions.",
+  "old": "",
+  "new": "- Work inward through a long subject relative before proceeding to the matrix object. ‘参与审理A诉B犯下C的法院法官通过裁决，要求B…’ has 法官 :ARG0-of 参与-01 → 审理-01 → lawsuit (plaintiff A, defendant B, allegation 犯下-01); the court is the affiliation of 法官. Reuse those judges on 通过 and 要求 and B as recipient. ‘为平民提供援助的机构已有N名工作人员身亡’ instead roots at 身亡; providing qualifies the institution where the counted personnel work.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Recover source, means, destination and purpose despite intervening noun phrases.",
+  "old": "",
+  "new": "- Resolve each action in a transport description against its own head. 从货船卸下 has :source 货船, with 港口 locating the ship. 在车队护送下前往仓库 → 前往-01 :manner 护送-01; count truck, convoy and constituent cars separately. 仓库 bears both :ARG0-of 位于-01 and :ARG0-of 用以-01 (ARG1 存放-01). ‘移动到X继续V’ gives moving the destination X and :purpose (继续-01 :ARG1 V), not V with X as patient.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Keep the located event distinct from both its site and the measurement between sites.",
+  "old": "",
+  "new": "- Use the expressed spatial predicate. 命中-01 takes the striking object ARG0 and target ARG1; 精确/直接 is :manner. After ‘行驶数十秒后也被命中，离…位置约N米’, retain BOTH 命中 and stative 离-02 with the same vehicle; seconds measure :duration of driving. ‘两次发生位置相隔N’ instead compares locations, each :place-of its occurrence; reuse the middle site in a second comparison. In coordinate lists each ordered event (possibly implicit after the first) takes :place, never identity(event, coordinates).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Preserve embedded question scope and the distinct addressees of complaint and request.",
+  "old": "",
+  "new": "- Distinguish requesting an investigation from requesting an addressee to act. ‘要求调查事件是否涉及X’ → 要求-01 ARG1 调查-01 ARG1 (truth-value :polarity-of (涉及-01 :ARG0 事件 :ARG1 X)); don't invent a recipient or assert involvement. In ‘他们要求展开调查并要求B停止V’ keep two sibling 要求-02 predicates with the same requester, B recipient only of the second. 向B投诉 gives 投诉-01 ARG2 B, not the object complained about.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Protect the final identifications, their predicates and the earlier announcement from truncation or mis-scoping.",
+  "old": "",
+  "new": "- Parse a closing recap into its top-level comparisons before expanding relatives: ‘原本计划P，但宣布暂停后Q；第二批是X，而第一批是Y’ → and(but-91(plan(P), Q :temporal 后(宣布(暂停))), contrast-91(identity(second,X), identity(first,Y))). 运载 qualifies the second cargo, 卸下 qualifies the first; neither identification is part of the plan. Reuse the carrier and shared aid total; keep quantities on the corresponding batches.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Turn the recurring date-only and report-only ledgers into event-specific time and commitment judgments.",
+  "old": "",
+  "new": "- Test the document ledger at the first reported tally. For a past estimate of need, displacement and destruction, locate 估计 AND each of 需要、流离失所、摧毁 before DCT and assign each an author commitment in this factual summary. An estimate having been made is not itself partial; explicit 可能要高 gets neutral-affirmative on 高. For present properties reported in past writing, DCT :before writing but DCT :overlap properties. A triple targeting the content's `and` covers none of its predicates.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Correct reversed chronology and replace topic-based coreference with identifiable resumptions.",
+  "old": "",
+  "new": "- Check retrospective anchors by substitution: ‘事发前两天V’ → (incident :before offset-time), (offset-time :contained V); ‘V后W’ → (V :after W). A prior incident resumed in 事发 can be :same-event; the earlier act V is not that incident. Likewise ‘此后’ can resume the preceding outbreak via 此, and ‘该组织’ the immediately preceding named body. Test each candidate for the same ordinal and granularity: a series is not its third occurrence, a convoy is not its first car, and two groups with the same count need not be identical.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ }
+]

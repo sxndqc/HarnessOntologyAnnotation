@@ -1,0 +1,90 @@
+[
+ {
+  "op": "modify",
+  "why": "Replace the ignored root warning with a worked four-target coverage check.",
+  "old": "- Generate document relations from event IDs, NEVER from header/root IDs. At the end of each sentence walk every branch, including relative clauses, temporal anchors, purposes, nominal events and identities. For each event store its ID, aspect, time link and modal link. At emission check the IDs as CHILDREN of both sets of triples, not merely endpoints somewhere. E.g. `认为 [束缚…，是…]` needs 认为, 束缚 and identity-91, not `and`; a present judgment can overlap DCT independently of past events it discusses. `可能 A 或 B` needs a neutral-affirmative judgment on each possible event, never `:aspect neutral-affirmative`. In news, reported predicates often have author judgments too. A modal list of one triple per sentence signals missing branches.",
+  "new": "- Build document triples sentence by sentence, not by looping over sentence roots at the end. Example: for current `identity-91(i, …收费-01(f)), 广播-01(b), 设-01(s)` the modal targets are i, f, b, s (four author full-affirmatives); temporal links can be `(document-creation-time :overlap i) (i :overlap f) (f :overlap b) (b :overlap s)`. Do the same walk for each relative clause, purpose and complement. For 可追溯 the document target is 追溯-02 with neutral-affirmative; for 不设 it is 设-01 with full-negative. The assertion that someone planned is full-affirmative, not merely probable. Before emitting, compare the children of BOTH triple lists with the predicate IDs; neither a judgment nor an aspect on `and` covers any operand.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "Turn repeated whole-compound lookup failures into usable analyses without defaulting to -00.",
+  "old": "- Batch distinct predicate lemmas (up to 20 per lookup), continue through the last sentence, and reuse the sense/role results. A streak of `-00` on common verbs such as 离开、运送、分析、接受 is a cue to run the next lookup, not a time-saving convention. Try joined tokens (放上、致力于、不治身亡) as well as meaningful components (启→播、批→予). Distinguish lookup misses from release precedents: the release uses 考查-00 in `考查发现`, despite a 考查-01 entry; keep both 考查 and 发现-01 with the same investigator. 考证时间 uses 考证-01.",
+  "new": "- Batch predicate lookups across the WHOLE document (20 distinct lemmas per call); cache sense AND slots before drafting long graphs. A miss on a string is not a miss on its head. 获批 → `批-01 :ARG1 申请`; 售予 → `售-01 :ARG0 seller :ARG1 item :ARG2 buyer`; 批予 → `批-01 :ARG1 (予-01 :ARG1 grant :ARG2 recipient)` with shared authority. 启播 → bounded 启-01 (also attested 启-02) with ARG1 播-01, habitual once operating, process under negated onset. Try joined forms too (放上、致力于、不治身亡). Specific release exceptions include 考查-00 plus 发现-01 sharing the investigator, versus 考证-01 in 考证时间.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "Specify the release frames that repeatedly lost the changed entity or reversed its role.",
+  "old": "- Identify the affected entity, old state and new state separately in “将 X 从 A 改为 B”. Do not make the planner the thing transformed, or mark A and B as unrelated descriptions of X. Use numbered roles where provided (`改为-01 :ARG1 X :ARG2 B :source A`; `转移-01` can distinguish ARG1 shifting target, ARG2 from, ARG3 to). Release graphs also use `:end-state` for the resulting form with 转型、改组. For actual relocation, `迁至-01 :ARG1 mover :ARG2 destination :source old-site` can take `:companion` without inventing a second move.",
+  "new": "- Fill three distinct slots for change: what changes, from what, to what. Release `转型-01 :ARG0 changing-entity :source old-form :end-state new-form`; `改组-01 :ARG1 reorganized-entity :end-state result`; `改为-01 :ARG1 X :ARG2 B :source A` (B may itself be an action, e.g. 播放); `转移-01 :ARG1 对象 :ARG2 old-audience :ARG3 (and new-audiences…)`. 顶替-01 takes ARG1 replacer, ARG2 replaced; 调往-01 (printed 掉往 in one case) takes ARG1 what moves, ARG2 destination. `迁至-01 :ARG1 mover :ARG2 destination :source old-site` can take :companion, not a second move.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "Fix both name substitution directions and event-to-noun anaphora.",
+  "old": "- **Do not replace an anaphor by a name from another sentence.** 该台 can be `台 :mod 该` or lexical 该台, 此限制 is `限制 :mod 此`, and nonhuman 之 can be `thing :refer-person 3rd :refer-number singular`. The name belongs at the named mention; use document coreference to resolve later descriptions. Within the same sentence reuse the variable for a shared participant.",
+  "new": "- Preserve mention form in BOTH directions: keep a repeated proper name named; keep 该台 as `台 :mod 该` or 该台, 当局 as 当局, and nonhuman pronominal 之 as `thing :refer-person 3rd :refer-number singular`. Reference features do not replace a lexical description. In ‘申请获批’, ARG1 of 批-01 is the noun 申请, not another filing event with reconstructed participants. Link `(earlier-申请-01 :same-event later-申请)`; similarly a prior prohibition, not its license, is the referent of 此限制. Track the most recent compatible mention separately for the regulator, group, subsidiary, channel and license; check IDs and earlier→later order.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Prevent duplicated assertions, reversed explanations and misplaced trailing clauses.",
+  "old": "",
+  "new": "- Scope check for long clauses: write the operator with its complete operands once. `P，但 Q` is `but-91(P,Q)`, not `and(P,but-91(P,Q))`. `然而 A 并 B，计划因此告吹` is `have-reason-91(ARG1 告吹, ARG2 and(A,B))`; the nominal 计划 is what fails, not a further plan inside B. If one observation motivates four changes, all four go under the SAME ARG1 `and`, not :op2… on have-reason-91. If an intervention then enables a further result, distinguish the reason for intervening from the reason the result is possible.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Recover both participant coordination and scoped transaction content.",
+  "old": "",
+  "new": "- Joint action versus accompaniment: ‘A 联同 B 宣布斥资 X 收购 C，并同时以 Y 收购 D’ has 宣布-01 ARG0 `and(A,B)`, ARG1 `and(斥资-01, 收购-01)`. 斥资 takes ARG1 first acquisition, ARG2 sum X; attach 同时 and sum Y to the second acquisition. The companies are not identical, and neither acquisition is the other's price. Contrast ‘总部联同 B 迁至…’, where B accompanies the moving headquarters.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Anchor descriptions, relative predicates and subsequent references on the correct entity.",
+  "old": "",
+  "new": "- For ‘有两种 X，分别是 A 和 B：前者…后者…’, put `X :quant 2 :ARG1-of (identity-91 :ARG2 (and A B))` inside the holding predicate; reuse A and B individually below. In ‘以标清播放的主频道’, the channel is ARG0-of 播放-01 with manner 标清, NOT identified with a playing event. In ‘公司的主频道播放…’, 频道 is the broadcaster and 公司 its possessor. In ‘在 B 的系统播放’, 系统 is the medium and B its possessor, not the broadcaster. Don't supply a generic program or its language when neither is stated.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish names used for an action and identifications from ordinary named arguments.",
+  "old": "",
+  "new": "- Keep explicit 名义 and the entity acted on distinct: `以 X 的名义申请创办另一条…频道` has 申请-01 :mod 名义 (named X), :ARG1 创办-01 whose ARG1 is lexical 频道 with its qualifiers. ‘主要播放普通话节目’ describes that channel (ARG0-of 播放), not a separate purpose of applying. Contrast ‘申请创办 X’, where X itself is the named object. Likewise ‘服务语言为 A 和 B’ identifies 语言, the medium of 服务-01, with the two languages; it does not assert service to two language recipients.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "Replace vague interval advice with the attested lexical frame and schedule structures.",
+  "old": "- Keep schedule **frequency**, clock time, and duration separate. 每天 alone can be `:frequency 每天`; 每天两次 is one `:frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit 天))`. 每晚七点半 can use a rate with a `date-entity` time; the Chinese release has clock concepts such as `h19m30`. Combine weekday and clock time on the same date node for a Saturday exception. Give both endpoints for “介乎 A 和 B”, and both intervals if different programs have different schedules. “工作日长度为一小时，周末为半小时” has two duration values predicated of the same length under different temporal conditions.",
+  "new": "- Schedule roles: 大部分时段 → :temporal 时段 modified by 大部分; 每天 → :frequency 每天; 每天两次 → rate-entity-91 ARG1 2, ARG2 one day. 每晚七点半 can use rate ARG2 date-entity with clock h19m30. Replay at a usual time with weekend exceptions takes :temporal `and` of dates, each exception combining weekday AND clock. ‘工作日长度为一小时，周末为半小时’ has two identity-91 predicates sharing 长度 as ARG1, each with its own temporal condition and duration value as ARG2. Explicit `介乎-01` takes ARG0 the slot or program, ARG1 a release `range :op1 date-entity :op2 date-entity`; repeat for the second schedule, with fresh IDs. Neither interval is a frequency.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Recover omitted modifying events, their roles, aspect and time.",
+  "old": "",
+  "new": "- Distinguish making or acquiring an item (`自制-01`, `制作-01`, `购自-01`, `引入-01`, often performance) from habitually airing it. ‘播放三套电视剧，主要购自 A 和 B’ retains the second verb on 电视剧 (`:ARG1-of 购自-01`, ARG2 coordinated origins); the temporal parent can be 播放 with :before pointing to purchase. ‘满足 C 所定下的本地制作条款’ gives 满足-01 ARG2 条款; 定下-01 takes ARG0 C, ARG1 条款, and 本地 locates 制作, not the regulator.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "Prevent systematic lexical-node loss and whole-graph failures under compression.",
+  "old": "",
+  "new": "- Compact PENMAN must still distinguish nodes from literals: `:mod 主 :unit 条 :place 全国` loses three lexical nodes; write e.g. `:mod (s1m / 主) :unit (s1u / 条) :place (s1p / 全国)`. 全国 is not the name of a country-region. Keep enum values and numbers bare and name words quoted. At every opening parenthesis in a graph expect a NEW `id / concept`, never `(id : country …)`, `(id :ARG1 …)` or a redefinition with new children. Allocate fresh IDs even for parallel range endpoints.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ }
+]

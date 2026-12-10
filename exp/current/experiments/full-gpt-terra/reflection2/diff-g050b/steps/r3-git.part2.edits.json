@@ -1,0 +1,122 @@
+[
+ {
+  "op": "modify",
+  "why": "Put the frequently missed day and relative-offset patterns ahead of the clock-time exception.",
+  "old": "- Construct chronology locally; a calendar date need not mediate the main event's DCT link. For a past occurrence consider `(document-creation-time :before event)` directly and `(exact-time :overlap event)`; use `(period :contained event)` for an interval. Localizers themselves can be anchors: `(期间 :contained 发布)`, `(截至 :before 造成)`. Another attested pattern is DCT → past date → contained event. Use present-reference overlap for current descriptive states, not automatically for every stative predicate.",
+  "new": "- Distinguish a day containing an occurrence from an exact clock reading. For a past dated launch or transport, first try `(document-creation-time :before date)` and `(date :contained event)`, not DCT → event plus date overlap. For `事发前两天，A` the offset itself anchors A: `(事发 :before offset) (offset :contained A)`. Exact clock readings can overlap events; localizers can anchor them (`期间 :contained 发布`, `截至 :before 造成`). Use direct DCT links for undated past occurrences.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Give positive endpoints and stopping criteria rather than asking for an unrestricted search for coreferents.",
+  "old": "- For an anaphoric `事发前` choose the recent specific event predicate, not the article's opening 事件 noun: `这次空袭 → 事发 → 事发` is a same-event chain. `此后` can pick up the preceding occurrence with same-event on 此. Distinguish an aggregate event from its numbered occurrences (subset, not same-event), and do not duplicate a clear within-sentence reentrancy as a document triple.",
+  "new": "- In the convoy report, the entity link is named organization → `该组织`; do not chain repeated organizations, convoy vehicles, victims or bodies. Event links pick out `空袭 → 这场袭击`, `爆发 → 此`, `这次空袭 → 事发 → 事发`, and later `这次空袭 → 本次空袭`. Do not extend a chain merely because `事件发生` or a similar relative clause recurs. The release links the aggregate mention to later numbered occurrences with `:subset-of` (aggregate first here), not ordinal-to-ordinal `:same-event`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Give directly serializable paths for the reversals common to both runs.",
+  "old": "- Audit 的 phrases in the serialized graph: this reportage has `汽车 :possessor-of 组织`, `家属 :possessor-of 工作者`, `标志 :possessor-of 团体`, `遗体 :possessor-of 人员`, and `(armed-organization :name 国防军-name :possessor-of country)`; 以军 is `军队 :possessor-of country`. Membership instead uses `工作者 :part 车队/组织`, and geographic nesting `医院/港口 :part 南部/北部 :part region`. Attach a shared owner once to a conjunction of possessions. These release directions are not a universal inversion rule.",
+  "new": "- Read geographic nesting from the **innermost** node when serializing this reportage: `(医院 :part (南部 :part region))`, `(港口 :part (北部 :part region))`, `(city :part (中部 :part region))`, `(facility :part city)`. Do not write `:part-of` on these paths. `狙击手 :part 军队`, `工作者 :part 组织` express membership. Distinguish `汽车/货车/车队 :possessor-of 组织`, `家属 :possessor-of 工作者`, `遗体/安全 :possessor-of 人员`, `标志 :possessor-of 团体`, `军队/国防军 :possessor-of country`. These are release directions, not universal inversions.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Fix both the outer bracketing and the endpoint of the source reification.",
+  "old": "- `得到情报称当时发现 A，B` can identify 情报 with `发现-01 :ARG1 (and A B)`, not make 情报 the sayer or assert B outside the finding. `根据 X 的说法` can identify this acquisition claim with 说法 sourced to X. Conversely keep overt 按照 and 获得 in `按照事先获得 X 批准的路线离开`: `离开 :manner (按照-01 :ARG1 (路线 :ARG0-of (获得-01 :ARG1 批准-01 :ARG2 X :temporal 事先)))`.",
+  "new": "- Resolve nested connectives outside-in: `根据 X 的说法，得到情报称发现 A，B，而 C，但 D` → `contrast-91 :op1 得到 :op2 (but-91 :op1 C :op2 D)`. A and B occur only under `情报 :ARG1-of (identity-91 :ARG2 (发现 :ARG1 (and A B)) :aspect state)`. Attach `得到 :ARG1-of (identity-91 :ARG2 (说法 :ARG1-of (have-source-91 :ARG2 X)))`. In C retain `离开 :manner (按照-01 :ARG1 (路线 :ARG0-of (获得-01 :ARG1 批准-01 :ARG2 X :temporal 事先)))`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Give the exact operand that both runs replaced with improvised geographic entities.",
+  "old": "- For `报导这次 X 具有……特征，第一次……，第二次是……` keep the enumeration INSIDE 报导: `:ARG1 (exist-91 :ARG1 (X :ARG2-of (include-91 :ARG1 (and occurrence1 occurrence2 occurrence3))) :ARG2 特征)`. Each occurrence takes its ordinal and `:place (geographical-coordinate-entity :lat N :long E)` directly; use `implicit-predicate` for the elided occurrences, not three coordinate identities. An asserted epicenter location can instead use coordinated latitude/longitude nodes; intensity uses `seismic-quantity`, depth `distance-quantity`.",
+  "new": "- For locations enumerated inside a report use the release form literally: `:op1 (空袭-01 :ord (ordinal-entity :value 1) :place (geographical-coordinate-entity :lat N :long E) :aspect performance)`; op2/op3 have the same fields but concept `implicit-predicate`. No unit 次 or separate latitude/longitude nodes here. The list stays under `报导 :ARG1 (exist-91 :ARG1 (X :ARG2-of (include-91 :ARG1 list)) :ARG2 特征)`. `某国的精准空袭的特征` has `特征 :possessor-of country :ARG1-of (identity-91 :ARG2 (空袭-01 :manner 精准 :aspect process))`. Distinguish an asserted epicenter location.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish an omitted location argument from an omitted occurrence or a second overt 位置.",
+  "old": "",
+  "new": "- In a location comparison, follow the overt head at each endpoint. `第二辆车……离第一辆汽车被击毁的位置` takes the second *car* as ARG0 of 离-02. In parallel comparisons of *locations*, `第二次空袭发生位置` is `(位置 :place-of 空袭-01)` without 发生-01; `第三次空袭离第二次的位置……` uses `(implicit-argument :place-of 空袭-01)` as ARG0 and reuses the second location as ARG1.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Separate translated descriptions and acronym glosses from proper names.",
+  "old": "- Keep parenthetical equivalents: `简称 X` → `简称-01 :ARG1 organization :ARG2 x`; an apposed acronym can use `:ARG1-of (identity-91 :ARG2 gloss)`. An explicitly labeled foreign name `金币（英语：three-dollar piece）` is attested directly as `金币 :name (t / three-dollar-piece)`.",
+  "new": "- Do not discard a parenthetical English equivalent of a common noun. Use a lowercase, hyphenated concept: `去冲突地带 :ARG1-of (identity-91 :ARG2 deconflicted-zone)`; likewise `道路 … :ARG1-of (identity-91 :ARG2 accessible-road-for-humanitarian-aid)`. Apposed OCHA gives `organization :ARG1-of (identity-91 :ARG2 ocha)`; explicit 简称 gives `organization :ARG1-of (简称-01 :ARG2 unrwa :aspect state)`, not a coordinated clause or string-entity. An explicitly labeled name `金币（英语：three-dollar piece）` can instead use `金币 :name (t / three-dollar-piece)`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Correct the repeated complement, extra journey and path readings.",
+  "old": "",
+  "new": "- Test a serial VP for successive steps versus one motion with a destination. `计划协调供应……` takes `计划 :ARG1 (consecutive :op1 协调 :op2 供应)`; temporally `(计划 :after 协调) (协调 :after 供应)`. In `前往 L 运送粮食的船队`, the fleet is ARG0 of 运送, L its `:goal`; no extra 前往 is needed. In `经港口卸下` the port is where unloading occurred (`:place`), unlike a country traversed on a return journey (`:path`).",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Choose temporal parents by what is dated, not by depth or traversal order.",
+  "old": "",
+  "new": "- Separate the time of receiving or voicing a claim from the time of its content. `得到情报称发现……` has `(得到 :before 发现)`; prior approval has `(按照 :before 获得) (获得 :before 批准)`. In `事件发生后，宣布……，各国领袖表示……` both 宣布 and 表示 follow 发生, but the conduct being evaluated overlaps 发生, not the evaluation. In a coordinate inventory the aggregate overlaps each component; ordinal labels alone need not generate an `:after` chain there.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Counter the systematic use of endeavor under requests and fix the missing-addressee sense.",
+  "old": "",
+  "new": "- A requested outcome need not be `endeavor`: in the ruling, 进入 and negated 阻碍 are performance, continuing 供应 and 展开 are activity, 保证 state. Likewise `要求调查是否 P` has 调查 performance; `要求展开独立调查` uses 要求-02 ARG2 展开 (activity; no overt ARG1), with bare 调查-01 under 展开. `要求停止提供` has 停止 performance and 提供 habitual. Judge the event's contour separately from whether the requester got their wish.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Remove unsupported aspect and judgments without erasing the predicates or the asserted subset property.",
+  "old": "",
+  "new": "- Separate lexical predicate choice from independent assertion. `暂停其人道援助行动` has `行动-01 :possessor organization :mod 人道 :mod 援助-01`; neither nominal needs its own aspect or modal edge there. The alternatives 营养不良-01 and 脱水-01 in a cause list can have temporal links without separate judgments; by contrast `其中27人为儿童` actually asserts the identity (state, full-affirmative).",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Apply the controller check to the motion and escort constructions missed in both runs.",
+  "old": "",
+  "new": "- In a purpose or temporal adjunct, do not copy a salient participant solely because it is understood. `移动到车上逃跑` leaves 逃跑-01 (activity) without ARG0; `在行驶数十秒后` has duration but no supplied driver; `驶离……后遭到袭击` puts the vehicle on 遭到 as ARG0, not also on 驶离 and 袭击. Similarly `在车队的护送下前往` has 护送 ARG0 车队, without an added ARG1 truck; 前往 is activity, the reported 护送 performance.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Record recurrent lexical decisions and distinguish similar but differently numbered predicates.",
+  "old": "",
+  "new": "- For role/function `将粮食作为战争武器`, the reported characterization is `作为-02 :ARG0 粮食 :ARG1 武器 :aspect state`, not necessarily the agentive 作为-01 despite 将. `武装人员/成员` has `:mod (武装-01 :aspect performance)`; distinguish bare 武装 in 武装冲突. `印有-01` takes ARG0 the mark and ARG1 the surface(s), not ARG1 surface and ARG2 mark by analogy with 刻有.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Recover the class apposition and simultaneous activity lost when the two branches were collapsed.",
+  "old": "",
+  "new": "- In an introductory definition distinguish the title mention from the expanded description. In `组织车队遇袭案是指……对人道主义组织 X 的车队……，当时……提供援助`, the descriptive branch introduces X with `:ARG1-of (identity-91 :ARG2 (组织 :mod 人道主义))`; the title alone does not express this class. Attach `:temporal 提供-01` directly to 空袭, with organization as provider and aid as process, not to the identifying equation or an 当时 wrapper.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Attach the modifier shared by two occupations and the location internal to a relative clause.",
+  "old": "",
+  "new": "- Test scope within coordinated NPs: `著名厨师和餐馆老板` can be `(and :op1 厨师 :op2 (老板 :possessor 餐馆) :mod 著名)`. In `为世界各地受到……影响的灾民和难民提供……`, both recipient groups are ARG1 of 影响; `:place (各地 :part 世界)` qualifies 影响, not the provision of aid.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ }
+]

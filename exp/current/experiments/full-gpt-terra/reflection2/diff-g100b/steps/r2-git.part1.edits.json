@@ -1,0 +1,114 @@
+[
+ {
+  "op": "modify",
+  "why": "Make the biography convention a document-wide decision rather than an optional alternative.",
+  "old": "- Distinguish a named individual, a pronoun, and a lexical human noun. Chinese news uses `person :name ...` for names such as 方济各; biographies also use `individual-person` and resume the individual with `individual-person :refer-person 3rd :refer-number singular`. Keep 人、人们、者 as written: `人 :quant 17`, `人 :quant 所有`, `者 :mod 同性恋`. 上帝 and 天主 are lexical nodes, not personal names. Inclusive 咱 can be `person :refer-person incl :refer-number plural`.",
+  "new": "- Set the protagonist convention before annotating a biography: use `individual-person :name ...` for each named mention and `individual-person :refer-person 3rd :refer-number singular` for overt 他 referring to that individual. A new sentence's recoverable but unspoken holder, actor or passive recipient is `implicit-argument`, not an overt third-person pronoun. This does not change news `person :name ...` (方济各), inclusive 咱 (`person :refer-person incl :refer-number plural`), or lexical 人、人们、者、上帝、天主.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Separate the matrix predicate from the internal structure of the office noun phrase.",
+  "old": "- With 任、现任、出任、担任、当选 the complement is the **office**, not the organization. For organization and title use `have-org-role-92` (Chinese references repeatedly spell it `have-org-role-91` with the **same** ARG1 holder, ARG2 body, ARG3 title). In “教宗 X” attach the relation to X by `:ARG1-of` even without an explicit organization. In “某部部长、总主教 X” use one relation with coordinated ARG3 titles. A session number belongs to the body.",
+  "new": "- Keep BOTH levels in `任-01 / 现任-01 / 出任-01 / 担任-01 / 当选-01 :ARG0 holder :ARG1 (title :ARG3-of (have-org-role-92 :ARG2 body))`. Chinese gold spells the inner relation `have-org-role-91` but uses ARG2 body, ARG3 title. Do not replace the lexical verb with this relation. For 是 use `identity-91 :ARG1 holder :ARG2 title(s)`; for one verb with multiple offices, coordinate the titles inside its complement, linking each to its body (share the relation for the same body). A session number belongs on the body. In appositive 教宗 X the relation instead attaches to X by `:ARG1-of`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Improve recurrent institution types and distinguish affiliation, venue and award names.",
+  "old": "",
+  "new": "- In career narratives type a named military unit (including a military band) as `armed-organization`, a legislature or consultative political body as `political-organization` or `government-organization`, a named 展演 as `show`. Distinguish a named award (`award :name ... :ord ...`) from a descriptive honor such as `人物 :mod 年度 :topic 音乐 :place country :temporal date`. A post at an event can be `评委 :place 比赛` rather than membership of an organization.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Limit the reciprocal analysis to its intended reading.",
+  "old": "- Distinguish preventing a party from acting (`阻止-02 :ARG1 party :ARG2 action`) from preventing an event (`阻止-01 :ARG1 event`). `接触-01` takes the contacting parties as ARG0s, not agent and patient. `要求-02` takes the askee as ARG1 and the requested predicate(s) as ARG2. If the second conjunct cannot be the first verb's object (“达到完美及[接受]分析”), coordinate predicates, using `implicit-predicate :ARG1 分析` for the ellipsis.",
+  "new": "- Distinguish preventing a party from acting (`阻止-02 :ARG1 party :ARG2 action`) from preventing an event (`阻止-01 :ARG1 event`). Distinguish reciprocal contact between parties (`接触-01`) from exposure to something: `接触-00 :ARG0 person :ARG1 乐器`, not coordinated contacting parties. `要求-02` takes the askee as ARG1 and requested predicate(s) as ARG2. If the second conjunct cannot be the first verb's object (“达到完美及[接受]分析”), coordinate predicates, using `implicit-predicate :ARG1 分析` for the ellipsis.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Record construction-specific senses and argument directions missed despite lookup.",
+  "old": "",
+  "new": "- Test the whole construction before choosing a lemma: 获评为 → `评为-01 :ARG1 honoree :ARG2 honor`; 称其… describing someone → `称-01 :ARG1 person :ARG2 description`; 最具 A 和 B retains `具-01 :ARG1 (and ...)`. A 以 B 为主 → `为主-01 :ARG0 A :ARG1 B`; 未满 → `满-02 :ARG0 person/年龄 :ARG1 threshold/要求 :polarity -`; 不再担任 → `不再-01 :ARG0 (担任-01 ...)`, not two negations. Self-founding and standing out have frames `自办-01`, `脱颖而出-01`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Contrast nominal predicates with types and counted objects, and attach an example to its overt head.",
+  "old": "",
+  "new": "- In `提出-01 :ARG1 (提案-01 :ARG0 proposer :ARG1 (立法-01 :affectee 国歌))` both proposing predicates survive. Conversely 几次变动 after 经历 can be a counted noun (`变动 :quant 几 :unit (x / 次)`); 不尊重、亵渎甚至侮辱的行为 lists alternative kinds (`行为 :mod (or ...)`), not three assertions. Attach the following 例如 action by `行为 :example action` and 对国歌 to 作出-01 as `:affectee`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover the participant, duration, purpose or content relation of embedded clauses.",
+  "old": "",
+  "new": "- Test what a clause contributes to its head: 学习时间 can be `时间 :purpose 学习-01`, 休息的时间 `时间 :duration-of 休息-01`, 院校学习阶段 `阶段 :duration-of (学习-01 :place 院校)`. In “看到…发现 P 的新闻” equate 新闻 with the finding; in “媒体报道中引用的版本” the citing ARG0 can be `报道-01 :ARG0 媒体`. In “让他体检的通知” the notice is ARG0 of 让-02, the examinee ARG1 of 体检-01. Do not default all 的 clauses to topic.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct head selection and distinguish descriptions from possession.",
+  "old": "",
+  "new": "- For compounds ask what modifies what before choosing a relation. Topic-bearing heads include `歌 :topic 语录/二奶/炒股`, `故事 :topic country`, `兵 :topic 工程`, `活动 :topic (庆典 :mod 重大 :mod 国家)`. A dependent is not automatically an owner (`速度 :mod 国歌`); do not supply a possessor merely because the age reported or hometown left is understood to be the subject's. Conversely preserve overt 他的天赋 and 我们的国歌.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Represent nested reasoning, modal scope and means according to the construction.",
+  "old": "",
+  "new": "- In an argument, bracket the reasons before flattening clauses. 因多次担任…而知名 gives `have-reason-91 :ARG1 知名-01 :ARG2 担任-01`; this reason structure can itself be an arm of 但. 凭借 qualities explaining success is `:reason (凭借-01 ...)`, not the manner of passing. Through legislation as the medium of expression can be `反映-02 :medium 立法-01`. In 'A 是 X、是 Y，理应受到保护，所以必须立法' retain two equations grounding the 理应 conclusion, which in turn grounds `必须-01 :ARG0 立法-01`; do not drop 理应-00、受到-01 just because another document absorbs auxiliaries.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Avoid mechanical connective and localizer conversion.",
+  "old": "",
+  "new": "- Distinguish a time setting from a narrated transition. 进入…后，被分配… can take `:temporal (后 :op1 进入-01)`; 考入…之后才开始学习 presents two milestones under `consecutive`. 并 can also advance the narrative (pass exam then gain entry; found society then be elected). 在 VP 时 often simply attaches the event (`表示-01 :temporal 发表-01`); preserve lexical 之前, and 中/上 when locative (`中 :op1 国歌`, `上 :op1 会` or 会上). 三、四年级时 can span two grade endpoints under `between`, not a choice of quantities.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Fix lost unit nodes, modifier scope and redundant particles.",
+  "old": "",
+  "new": "- Write lexical units as **nodes**, e.g. `:unit (u / 位)`, `:unit (j / 届)`, not bare attribute values. 连续十年 separates the event's `:duration (temporal-quantity :quant 10 :unit (y / 年))` from its `:frequency` or `:mod 连续`. Do not carry 都、也、还、已经 over mechanically when distributivity, addition or aspect is already conveyed.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Use event construal rather than frequency words or lexical defaults.",
+  "old": "",
+  "new": "- Frequency is not itself habitual aspect: lists of example acts, 多次担任 or 经常带队 can still be `performance`; an assigned ongoing duty such as playing clarinet can be `habitual`. Joining a team to train or undertaking self-study may be `endeavor`. Distinguish a particular public utterance (`表示-01` performance) from a reported position (state), and standing 任、现任、出任、连任 (state) from occasions of service. A structural `but-91` need not itself be treated as a state with time and commitment.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Replace the misleading one-DCT-anchor-per-sentence heuristic with explicit-time and discourse anchoring.",
+  "old": "- At document level distinguish observed coverage from interpretation: some Chinese news references have **partial annotation** (only first-sentence author commitments, no temporal or coreference layer). That sparsity is not evidence for a cross-sentence timeline or a separate conceiver for every embedded verb. In full annotation anchor the main past event of each sentence/episode to DCT with `:before`; continuing definitions may overlap DCT. Dates often `:overlap` an event, a 期间/window can contain it, a cutoff can be `(截至 :before event)`. Link governed/coordinated events locally, often by `:overlap`; purpose alone does not establish strict succession.",
+  "new": "- For temporal dependencies choose the nearest expressed anchor first. Dated biographies commonly give `(date :overlap event)` directly, likewise `(间/between/后/至 :overlap event)`; do not routinely use `:contained` or add parallel DCT anchors to each event and date. A 期间/window can contain an event; a cutoff can precede/follow it as expressed. For an undated new past episode use `(document-creation-time :before main-event)`; for continuation use the prior event. Chain subsidiary/coordinated events locally, often by overlap; use :after for a later child (e.g. prior year → 翌年). Some Chinese news references have only first-sentence commitments and no temporal/coreference layer.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Calibrate document layers to the attested commitments and anaphoric focus.",
+  "old": "",
+  "new": "- In biography-style modal annotation keep author commitment even for embedded proposals, assigned duties, acts requested in 呼吁 and cited opinions; do not generate a chain of `:unspecified` merely from embedding. A 希望 predicate can receive author `:neutral-affirmative` while the represented content gets author `:full-affirmative`; distinguish lexical negation in an affirmed higher predicate (不再) from a negated event. In biography coreference prioritize personal and zero anaphora, demonstrative event resumptions and context-dependent 会上; repeated topic words, institution names, dates or chronologically similar events do not alone call for exhaustive chains.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]

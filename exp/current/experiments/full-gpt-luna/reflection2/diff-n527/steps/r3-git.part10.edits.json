@@ -1,0 +1,90 @@
+[
+ {
+  "op": "modify",
+  "why": "Make the fallback produce usable annotation without treating a long input as grounds to decline.",
+  "old": "- Start the annotation response with `# ::snt 1` and its graph, not a feasibility assessment. Work through the numbered lines in order, using compact PENMAN and short IDs; after each graph record its temporal, modal and coreference triples against the IDs just defined. Reserve space to emit those lists by group after the last graph. Aim for every line. If a hard output limit actually intervenes, close the last graph, emit the accumulated triples and identify the exact range covered as partial. Do not replace usable annotation with an apology or ask for a shorter document before starting.",
+  "new": "- Start with `# ::snt 1` and a complete first graph regardless of document length. Work in short consecutive batches; for each, finish the graphs and accumulate all three relation lists before starting the next batch. Budget output for those triples from the start: use short IDs, one compact graph per line and no commentary. Aim to finish; if space really runs short, return the completed contiguous range AND its document lists, marked partial. Never return only a length assessment.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "modify",
+  "why": "Tie the opening document check to the graph structure that supplies its missing endpoints.",
+  "old": "- Test the ledger on the opening classification: for ‘《X》是一款A开发的B平台游戏，于D在L发布’, expect identity, development and release as three predicates. Write DCT :before D, D :overlap release, release :before development, release :overlap identity, and author :full-affirmative each of the three. L is on release, not D; the typed platform product is :medium of 游戏. Don't infer the developer also released it.",
+  "new": "- Opening classification check: identity-91 ARG1 = `game :name (…)`, ARG2 = `游戏 :quant 1 :unit 款 :medium <named product> :ARG1-of 开发-01 :ARG1-of 发布-01`. Put the named company on developing and the date D and country on publishing. Before line 2, locate all THREE events: DCT :before D, D :overlap release, release :before development, release :overlap identity; author affirms all three. Link later 此游戏 to the ARG1 bearer, never to identity-91 or name. Apply the same bearer/class/relative check to other titled works.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Separate the unknown individual, attributed identity, and described agent instead of leaking names between cases.",
+  "old": "",
+  "new": "- For an identification in a mystery, fill slots from the current line, not from the eventual solution. ‘发现真凶为自称X的人，即…’ has an as-yet unnamed claimant, a named claimed identity X, and a description of X. In ‘A的真实身份是B’, keep 身份 as the subject of the equation, characterized by 真实-01 and tied to A. In ‘炸弹袭击真凶掳走Y’, the abductor is 真凶 qualified by 袭击-01 (:instrument 炸弹), not the attack itself.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Catch reversed interpersonal roles and lost coordinated possessors with an explicit direction test.",
+  "old": "",
+  "new": "- For ‘记者A和其导师B的N’, check the inverse role by reading ‘B is A's mentor’: N has BOTH A and B as possessors; B :ARG1-of have-rel-role-92, A its ARG2, 导师 its ARG3. Apply the same test to secretary, sibling and classmate. Put a relative about the reporter on the reporter's description; don't let coordination put both people inside one person's role. Preserve the name span actually supplied, including an abbreviated or single-token mention.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish repeated subordinate-time and initial-contrast patterns from independent sequence.",
+  "old": "",
+  "new": "- Make two passes over temporal plot clauses: identify the main change, then attach what was underway or already over. ‘可是，寻找X期间，Y被杀’ → but-91 with local 杀-01 :temporal 期间 :op1 寻找-01; ‘A逃走时掳走B’ → 掳走 :temporal 逃走 (activity); ‘A侦破后B带他到L’ → 带到 :temporal 后(侦破). Neither 当 nor a coordinator should be the root just because the line starts with a time clause. Preserve an overt contrast even when it also advances the plot.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Restore causal and locative predications inside noun phrases without changing the matrix object.",
+  "old": "",
+  "new": "- Before closing a relative, ask what happened to its head and why. ‘目睹P而失忆的女孩’ → 女孩 :ARG0-of (失忆-00 :reason (目睹-01 :ARG0 girl :ARG1 P) :aspect state); an ensuing ‘该事件的死者是X’ identifies the deceased 者, not P or the body. ‘其所在地的可疑事物’ → 事物 :ARG0-of 可疑-01 and :place (地 :ARG1-of (所在-01 :ARG0 participant)). These are facts about the participants, not settings for the matrix discovery/investigation.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Create the right sentence and document endpoints before definitions start recurring.",
+  "old": "",
+  "new": "- For a catalogue immediately followed by definitions, build one referable head per entry on the catalogue line. ‘指令分别为对话、移动…’ → identity(指令, and(指令 :purpose 对话-01, 指令 :purpose 移动-01,…)); ‘分为两部分：P和Q’ → 分为-01 ARG2 部分 :quant 2, 部分 identified with and(P,Q). There are TWO operands, not three. On a later ‘在P中玩家需要V’, restore P as temporal/topic predicate of 需要, and link the catalogue's P to this P by :same-event. Link command heads to later command heads by :same-entity.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Keep the defined operation, its actor and its actual object in scope.",
+  "old": "",
+  "new": "- In definitions test the head of each argument: ‘游戏即控制X避过A、到达B’ identifies the game with 控制-01; X is ARG1 of controlling and ARG0 of both actions, not three independent conjuncts. ‘显示证物，让玩家检查其每个部分’ describes displaying as the reason inspection is enabled; 检查 takes 部分 as ARG1, linked to the exhibit. ‘一定时间内’ bounds the governing operation via 内 :op1 (时间 :mod 一定); no measured duration or invented controller.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Separate referential product, comparison class, and measured copies rather than collapsing a second predication.",
+  "old": "",
+  "new": "- Match the measurement head on both sides of a ranking. ‘此游戏售出N套，是当周销量第K高的游戏’ needs THREE game nodes: copies (售出 ARG1, :quant N :unit 套), 此游戏 (identity ARG1), and the ranked class 游戏 (identity ARG2, linked to 销量 characterized by have-degree-91, 高, ordinal K). 第 is not a unit, and 当周 times the sales, not a comparison target. ‘其销量下降至N套游戏’ gives 下降-02 the counted 游戏 as endpoint, not `(x / N)`; 其 is a singular third-person thing.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Use one verifiable cross-sentence cluster to detect the root-only document fallback.",
+  "old": "",
+  "new": "- At each batch boundary compare the predicates after `/` with actual temporal and modal endpoints. For ‘遇上A，并决定协助她寻找B；寻找期间发生C’, time goes meeting :after decision, decision :overlap help, help :overlap search, search :contained C. Modal scope goes participant :full-affirmative decision, decision :unspecified help, help :unspecified search. The subsequent mention of searching resumes that search. Use the local IDs, distinguish each mention, and reject a batch whose commitments merely reproduce its sentence roots.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ },
+ {
+  "op": "add",
+  "why": "Recover continuing entity and event chains without equating distinct parties, cases or alternative outcomes.",
+  "old": "",
+  "new": "- At a scene or section change carry forward a small index of actual IDs: named individual (including shorter mentions), party, site, case, and last event in that storyline. Match the next explicit mention against each key, not just against pronouns or the document topic. Thus a party → 他们, an abandoned mine → the mine investigated later, and solving → ‘侦破后’ yield independent links. At an alternative ending reset the temporal chain to that ending; characters and sites can still resume earlier mentions.",
+  "status": "applied",
+  "step": "r3-git.part10"
+ }
+]

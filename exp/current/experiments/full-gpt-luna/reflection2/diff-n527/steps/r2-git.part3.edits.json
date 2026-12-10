@@ -1,0 +1,138 @@
+[
+ {
+  "op": "modify",
+  "why": "Make document coverage an actionable per-sentence operation.",
+  "old": "- Work in internal batches. For each sentence record (i) independent assertions and embedded predicates, (ii) mentions and their local IDs, (iii) each event's temporal reference and modal parent, and (iv) previous IDs for recurring referents. Carry these records across batch boundaries. Reserve output space for the triples from the outset; a few date links, `(root :modal author)` and empty coreference are not a document annotation.",
+  "new": "- Build the document graph incrementally, not from memory at the end. On finishing each sentence append its actual triples to three running lists. For each event ID record the reference and ordering, then the conceiver and strength; do this inside relative clauses, purposes, identifications and reported content too. A sentence with six predicates normally contributes about six temporal and six modal links, not one pair for its root. Reserve space accordingly; shorten layout and IDs, not the lists.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Prevent truncated assertions, stray roots and wrong levels of coordination.",
+  "old": "",
+  "new": "- Draft one root and its immediate children first. Read the text after the last comma before expanding them. “X为A的一种，是B” needs both classifications; “P，但Q，另X即是Y，而U即是V” can be and(contrast(P,Q),contrast(identity(X,Y),identity(U,V))). Dates attach to assertions, not as operands before them. Never open a separate root for the date, subject or first clause; never use multi-sentence with only snt1.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Recover missing lexical nodes and prevent unreadable reentrancies.",
+  "old": "",
+  "new": "- Define a local node even when its referent is obvious from another sentence. 该组织 is `(x / 组织 :mod (y / 该))`, not an undeclared `sNorg` and not the previous full name. Use nodes for lexical modifiers, manners, units and times, not bare tokens masquerading as constants. On second mention write only `x`; don't reopen `(x :role ...)`, repeat the inverse link inside its child, or append -00 to an abstract roleset.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Retain incident definitions and causal relatives under the correct heads.",
+  "old": "",
+  "new": "- Identify the heads on both sides of 是指/就是 before expanding their modifiers. “X遇袭案是指…空袭事件” identifies a described 案 (itself identified with 遇袭, with its participant and place) with an 事件 qualified by 空袭; 当时P locates the latter in time. “坚持X是误以为P导致的不幸意外” embeds identity(X,意外); the accident is ARG1 of 导致, 以为-01 with :manner 误 its ARG0. Don't equate X with the cause or turn the entire description into a name.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Separate explanatory chains from prerequisites.",
+  "old": "",
+  "new": "- Test causal wording against a counterfactual: 因为/由于P所以Q and P致使Q explain an outcome (`have-cause-91 :ARG1 Q :ARG2 P`); they are not conditions. If the cause itself is “数目有限而达不到效果”, retain both the limitation on the amount and the negated attainment. “必须得到准许才能兴建” instead gives 兴建 a :condition of obtaining permission, with the authority on 准许. Do not replace all three actions with 必须 or English allow.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish enumerated individuals from coordinated classifiers of a shared head.",
+  "old": "- With “N个Y，分别是A、B” or “分为两部分：P、Q”, preserve **both** the counted head and an `identity-91` equating it with the full coordination. Expand elided heads where they denote different subtypes: each ending, command, method or game needs its own node, available for later coreference. Neither `:quant (and …)` nor the count alone expresses the list.",
+  "new": "- With “N个Y，分别是A、B” preserve the counted head and identify it with the full enumeration; expand heads when the enumerated items have distinct descriptions or later mentions. But “A、B、C等牌坊” can have ONE 牌坊 with coordinated modifiers; 等 is not another subtype. A class description such as 贞孝节烈牌坊 is 牌坊 with a compound modifier or parallel :mod 贞孝 and :mod 节烈, not a proper name or 贞孝 modified by 节烈.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Resolve relative-clause gaps and coordinated titles before assigning arguments.",
+  "old": "",
+  "new": "- Read a relative clause as a stand-alone predication to recover its missing role: 运送物资的货车 transports (ARG0); 被击毁的位置 is the :place of the destruction, not its patient; 创办的组织 is founded (ARG1). In “厨师和餐馆老板N创办”, N alone founded it and has two roles (`have-role-91 :ARG1 N :ARG3 and(...)`). A following 致力于… is another assertion about the organization, not another founding.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Recover packaged events without proliferating duplicates.",
+  "old": "",
+  "new": "- Check for an event inside each argument NP before treating it as an opaque compound: 工作人员 → 人员 :ARG0-of 工作-01, with employer on working; 提供食品援助 → 提供-01 takes 援助-01 with 食品, not just 食品; 用于救援的粮食 → 用于-01 ARG1 粮食, ARG2 救援. Conversely “拨发银两用以兴建” asserts funding with construction as :purpose. 考查发现 and 分析并报导 normally assert both acts with the same subject, not one act reported twice.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Keep source, writing venue, message and recipient distinct.",
+  "old": "",
+  "new": "- Distinguish an attribution adjunct from an overt message predicate. “根据机构/根据报纸的报道，P而Q” can attach :source to the entire contrast (报道 in turn sourced to the newspaper). “据观察员报告P” asserts 报告-01 with an observer and content. “文件中写道‘P而Q’” → 写道-01 ARG1 the contrast, ARG2 the document, content :quote writing. 下达-01 takes the 命令 ARG1, recipient ARG2; a purpose for issuing it does not assert execution.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Fix recurring types and qualify the earlier instruction to retain acronyms.",
+  "old": "",
+  "new": "- Resolve proper names by what they designate. World Central Kitchen and UN offices are international-organization; a named armed group can be armed-organization; Gaza/Gaza Strip is usually local-region, a named hospital facility. Keep a complete governmental bureau name when the geographical prefix is integral. Separate an alias or translated gloss: “全称（简称X）” → 简称-01 ARG1 named body, ARG2 X; a parenthetical equivalent without 简称 may use identity-91. Don't append either to the full name as another word.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Retain nested membership and the distinction between nationality and origin.",
+  "old": "",
+  "new": "- For “X中，…其中…” apply include-91 at the right level, twice if needed. In 31人死亡，其中27人为儿童, the 31 people are ARG1 of 死亡, the 27 a subset identified as children, not a second group dying. In a nationality breakdown, 来自-01 takes a country, 原居 takes the residence, and 国籍 can include two named nationality nodes; no :nationality edge. A final ‘其中两名’ can select from the last subgroup, not the entire list.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Place classifier, approximation and ordinal at their measured head.",
+  "old": "",
+  "new": "- 第三辆车 / 第三次发生: attach :ord (ordinal-entity :value 3 :unit 辆/次) to the vehicle/event, not :quant 1 or :frequency 3. 连续三次 instead gives frequency 3 and manner 连续. Attach approximation to the number (`:quant (q / 约 :op1 900)`), not to the vehicle or grain. In ‘六名工作人员的遗体’ 名 counts the people, not their remains.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Recover lexical distance and transport frames and locative attachment.",
+  "old": "",
+  "new": "- Parse spatial sentences as predications rather than inventing :distance, :via or :route. ‘X离Y约N米’ → 离-02 ARG0 X, ARG1 Y, ARG2 distance-quantity, aspect state; ‘行驶N公里后’ gives the motion an :extent and puts motion under 后. ‘距离长达N’ → 长达-01 ARG0 距离, ARG1 measure. 运至 uses 运-02 ARG1 transported thing, ARG2 destination; 经L is :path. A village in a town in a county is a nested part hierarchy, not three coordinated destinations.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Differentiate an event's coordinate pair from separately measured directions.",
+  "old": "- Use the specialized measure, not a name or rank: magnitude/intensity → `seismic-quantity`, depth → `distance-quantity`; 北纬/东经 are two coordinated locations with direction, degree unit and decimal quantity. “发生7次” counts occurrences (frequency-quantity or :frequency); 二度参加 modifies participation's frequency, not the person's ordinal. “17人” is 人 :quant 17, not 人 with a second 人 as classifier.",
+  "new": "- Use the specialized measure, not a name or rank: magnitude/intensity → seismic-quantity, depth → distance-quantity. A paired GPS fix specifies ONE place; release coordinate lists use `:place (g / geographical-coordinate-entity :lat <latitude> :long <longitude>)` on each ordered occurrence, not a place name containing both numbers or the bracketed citation. Separately described latitude and longitude readings can retain direction and degree units. 二度参加 is frequency, not the person's ordinal; 17人 counts 人 without a second 人 as classifier.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Separate event-relative offsets, durations and historical calendars.",
+  "old": "",
+  "new": "- In ‘事发前三天’ preserve three pieces: the reference event 事发-01, 前, and the offset (temporal-quantity :quant 3 :unit 天 :mod (前 :op1 事发-01)). Do not calculate a calendar date. ‘行驶数十秒后’ instead has 后 :op1 行驶-01, with the duration on 行驶. 明清二代 is a named historical period with count and unit, not necessarily interval endpoints; 民国十三年十一月 keeps its era, year 13 and month 11, not an inferred Gregorian year.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Anchor historical, present and embedded assertions independently.",
+  "old": "",
+  "new": "- In a historical description, assign time per assertion, not per topic: the discovery and earlier construction are before DCT, but the monument's location and present regional counts overlap DCT. In narrative use the dated occurrence, not the day as a separate sequential step: DCT :before date, date :contained event, event :after result. For ‘可能P或Q’ both alternatives get neutral-affirmative, not the or node; ‘不受阻碍地进入’ negates obstruction, not entry.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Recover real generic and event anaphora without conflating kinds, members and institutions.",
+  "old": "",
+  "new": "- Maintain separate coreference anchors for an expository topic as a kind, its associated institution, particular instances, and counted local subsets. Repeated explicit descriptions of the very same kind can link back to its first clear mention. ‘现存最后一座…这座…上面’ resumes one token; do not continue its identity chain through all regional examples. For events distinguish the whole incident from its numbered occurrences; 此后 and 事发前 may resume an earlier event via 此 or 事发, while ‘如P’ may resume an earlier general assertion via the implicit ARG1 of have-example-91.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ }
+]

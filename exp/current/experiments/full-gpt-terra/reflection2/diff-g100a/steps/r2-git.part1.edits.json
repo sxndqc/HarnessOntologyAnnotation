@@ -1,0 +1,122 @@
+[
+ {
+  "op": "modify",
+  "why": "Recover sustained entity, kind and event chains without linking every matching string.",
+  "old": "- Track antecedents, but distinguish reference from repetition. Prioritize a demonstrative, pronoun, abbreviation, 当地, or event nominal that actually picks up a particular referent; do not densely link every repeated place name, institution, date, common noun or occurrence of a verb. Distinguish identity of a continuing event from another event of the same kind, and a particular member from a plural summary such as 两项交易.",
+  "new": "- Keep a running index of discourse referents. In a history, chain successive mentions of the same organization, including full names, short names, 当局 and 该台; also check recurring places. In an article defining a kind, successive generic NPs can all denote the very same kind (e.g. repeated 贞孝节烈牌坊 links back to the defining mention). Distinguish that kind from particular specimens. Link each transaction to 两项交易 by :subset-of, and 申请 or 改组后 to the particular earlier event by :same-event. Don't link on word identity alone.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish encyclopedic DCT anchoring from local chronological chains and precise news windows.",
+  "old": "- Choose temporal anchors by genre and granularity. A historical overview often links each reported past action **directly** to DCT with `:before`, even with a year in the sentence; ongoing properties can overlap DCT. For a timed news sequence, anchor its date/window to DCT and the punctual event within it with `:contained`; use local event anchors for overlapping descriptions, later consequences and flashbacks. `(suspension :after restoration)` places restoration later. Generic recurrence or continuing geography can overlap `present-reference`. Don't use blanket `past-reference`, give each clause a new DCT anchor, or derive event chronology from every year mentioned inside an NP.",
+  "new": "- Choose a temporal backbone, not a uniform anchor for the whole document. Definitions, current counts, opinions and continuing locations usually overlap DCT, even in a historical article; narrated historical actions can be directly before DCT. In a dated institutional history, anchor the year/month against DCT and typically use `(date :overlap event)`; reserve `:contained` for a specifically enclosing window, common in timed news. From the salient event link contemporary conjuncts, relative clauses and complements locally by `:overlap`, across sentences too. `(plan :overlap projected-change)` need not posit a later actual change; `(broadcast :before acquisition)` puts acquisition earlier.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish light verbs from acquisition, affectedness and phase predicates.",
+  "old": "- Test whether a fused expression instead has internal structure: 水浸 → `浸-01 :ARG2 水`; 启播 → `启-01/-02 :ARG1 播-01`; 批予 → `批-01 :ARG1 予-01`; passive 获批 → `批-01`. Do not erase a contentful outer predicate: `获…发放的牌照`, `给了他鼓励和支持`, `需要关闭`, `没有必要告知`, `使用资金搭建`, `作出要求`. For `开始 V` or `继续 V`, V can head the description with `:ARG1-of 开始-01/继续-01`; don't omit 进行 from `继续进行`.",
+  "new": "- Ask what the outer verb contributes. Empty 进行 in 进行改组/改革 normally leaves 改组-01/改革-01 as head; meaningful 继续进行 need not collapse. 开始/继续 can themselves head the clause: attach the onset date and 亦 to 开始, with the recurring activity as ARG1. 启播 → `启-01/-02 :ARG1 播-01` (initiator ARG0 of 启); 水浸 → `浸-01 :ARG2 水`; 批予 → `批-01 :ARG1 予-01`; passive 获批 → 批-01. In contrast `获…发放的牌照` is 获-01 with the license as ARG1 of both 获取 and 发放; 遭到冲击 keeps 遭到-01 and 冲击-01. Retain contentful 给, 需要, 必要, 使用 and 作出.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Record repeated sense and segmentation failures without making longest-match mandatory.",
+  "old": "",
+  "new": "- Check compound and component senses against the actual reading: 自制节目 is 自制-01 (ARG0 maker, ARG1 product), 无意放弃 is 无意-01 with a complement, 原属/同属 uses 属-02 plus 原/同, 售予 can be 售-01 with recipient ARG2. In a transfer context 掉往 can be a typo for 调往-01. 区分为 types uses 区分-01. Do not invent an -01 for an unmatched sense (release examples: 回放-00, 告吹-00, 考查-00).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Stop propagating habitual, state or endeavor from the containing description.",
+  "old": "",
+  "new": "- Distinguish the event's aspect from the aspect of what it concerns: 计划-01 endeavor → projected 售/发展/转型 process; a completed 申请 performance → projected 创办 process; 启 performance → routine 播 habitual. Production, purchase, introduction, inscription, construction and steps such as reporting in a historical procedure often describe accomplished acts (performance), even when the program schedule, custom or rule is enduring.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Make causal interpretation and scope take precedence over a connective-to-label shortcut.",
+  "old": "- Distinguish **cause**, **purpose** and **condition** from parallel events. 因…而 favors `have-cause-91` (ARG1 result, ARG2 cause); 因此/所以 explanations favor `have-reason-91` with ARG1 conclusion and ARG2 grounds. Nest reasons when one conclusion supports the next. Consequences can be grouped under `:cause-of` even without 因此 (a closure causing two disruptions). `退学重考` can be withdrawal `:purpose` retaking. `只有 P 才 Q` expresses a condition on Q, not merely `:mod 只有`. `除了 A 外，亦 B` favors `subtract-91 :ARG1 B :ARG2 A`.",
+  "new": "- Choose cause vs reason by reading, not 所以 alone. 因为/由于 P 所以 Q describing what brought Q about favors `have-cause-91 :ARG1 Q :ARG2 P`; a causal NP may directly modify the main assertion with `:cause`. Grounds for a decision or conclusion favor have-reason-91; coordinate multiple grounds (见 P, 认为 Q) and multiple resulting actions inside their respective arguments. Nest relations if this result in turn accounts for another. `退学重考` can be withdrawal :purpose retaking; `必须得到准许才能兴建` makes permission a :condition on building, 必须 scopes over obtaining it. `除了 A 外，亦 B` favors `subtract-91 :ARG1 B :ARG2 A`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Fix recurrent contrast and punctuation scope errors.",
+  "old": "",
+  "new": "- Test the second arm of a contrast as a whole: 虽然 P，但 Q，而 R can contrast P with the Q–R sequence. Initial 但 can introduce just ARG2 of but-91, with the contrast supplied by prior discourse. 而/则 comparing regions or usual vs minority forms, and 其实是 X，并未 Y, favor and-contrast rather than neutral and. A colon explaining an earlier event, or a semicolon joining claims, need not introduce multi-sentence; parallel dated acts joined by 并/再 can remain and.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Remove the bias against independently referring aliases and preserve the naming construction.",
+  "old": "- For a name followed by a short parenthesized acronym, a common Chinese treatment is **one name** with the acronym as its final operand(s), e.g. `name :op1 \"联合国\" :op2 \"UN\"`. Don't automatically create two names, an extra string entity or an identity predicate. Distinguish a separate appositional description (often identity) and explicit `简称-01` or `称为-01`. A later acronym used attributively can be lexical (`分卷 :mod DSE`).",
+  "new": "- Parentheses are not always part of one name. The release has both combined names (联合国 UN) and separately referring aliases (named government commission `:ARG1-of (identity-91 :ARG2 <organization named CRTC>)`), especially when the short name recurs independently. Numbered `主频道（1台）` equates the channel with 台 bearing ordinal 1. Distinguish explicit 简称-01/称为-01, and `以 X 的名义 V` → V `:mod (名义 :name …)`, not a name pasted onto V's object.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Keep appositional descriptions, their modifiers and local antecedents structurally distinct.",
+  "old": "",
+  "new": "- In apposition, ask whether the phrase answers ‘what is this named entity?’ A named person can be ARG1 of identity-91 whose ARG2 is 商人 with its own origin and ethnicity; a named show can be equated with 节目 modified by 新闻 and ARG1-of 自制-01. Likewise attach `分别是 A 和 B` as an identity on the set NP inside 设有, not necessarily as another top-level claim. Resolve 前者/后者 and same-sentence possessive 其 to the existing variables.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct head selection and distinguish participant-bearing nominal events from lexical modifiers.",
+  "old": "",
+  "new": "- Read attributive phrases from the head out. `贞节旌表制度` has 制度 :mod (旌表 :mod 贞节); split independent modifiers (贞孝、节烈) where segmented and meaningful. 守节寡妇 and 守节守孝行为 can use lexical modifiers, not full clauses. Conversely 收费 from subscribers can be 收费-01 with payer ARG3; 本地制作 can be 制作-01 :place 本地. A 工具 used to do V is V's :instrument, a 语言 used for 服务 its :medium, and 资料 about someone takes :topic rather than :possessor.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Handle head sharing, lexical inclusion and discourse exemplification separately.",
+  "old": "",
+  "new": "- In a list, distinguish subtype labels from distinct objects. 区分为 A、B、C 等牌坊 can keep one 牌坊 :mod (and A B C); by contrast separate programs or time slots may each need their own language/source. `节目，包括…` can keep 节目 :ARG0-of (包括-01 :ARG1 list); a list of titled television programs favors broadcast-program, with segmented 《 and 》 sometimes retained as name operands. `A、B等语言` can include 等 as the last operand of the subset. Initial 如 presenting an entire case calls for have-example-91 with the *event* as ARG2, not merely the bare event graph.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Choose date structure according to whether the times identify separate occasions.",
+  "old": "- Distinguish date granularity: 午夜 is a dayperiod; explicit 零时 is a clock time. Chinese releases use nodes like `date-entity :time (00h15m)` or `(h19m30)`, with lexical weekday and dayperiod nodes where given. Months sharing one year can use one `date-entity :year 2023 :month (and :op1 10 :op2 11)`. Keep endpoint dates separate in an explicit range, both 今日 and its apposed calendar date, and the stated era for an era-relative year.",
+  "new": "- Distinguish date granularity: 午夜 is a dayperiod; explicit 零时 a clock time. Use clock nodes such as h19m30 or h01m30, with weekday when given. 同年 alone can reuse the preceding year node; 同年秋季 adds the season. A common year can scope over coordinated months, but 分别 pairing two acts with two dates favors `(and <date with year+month> <date with year+month>)`. Keep separate range endpoints, 今日 and its apposed date, and the stated era of an era-relative year. Distinguish dynasty/period background (清代 authorities, products of ancient China) from a numbered date.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Avoid treating all schedules as either simple dates or numerical rates.",
+  "old": "",
+  "new": "- Bare 每天 can be lexical :frequency 每天; 每天两次 needs a rate with ARG1 2 and a one-day denominator; 每晚七点半 can take :frequency (rate-entity-91 :ARG2 <date-entity at h19m30>). 现时 is :temporal. In 工作日长度为 X，周末为 Y, reuse the length node and attach each day type to its equation. Repeated 介乎 in compared schedules can head each conjunct with its own pair of endpoints.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate explicit scope-bearing modality from projected or embedded content.",
+  "old": "",
+  "new": "- Check modal scope independently of aspect. Reported plans, applications, their projected contents and purposes usually retain author :full-affirmative; do not infer neutral strength merely from nonactuality. 可追溯/可接收 favors :neutral-affirmative without a redundant 可 node. 不被允许 V negates 允许, not V; the lexical permission or intention event can govern V with :unspecified. 不设 marks 设 negative; 未能启播 negates 启 rather than separately negating both phase and activity.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Catch cheap but widespread node losses, missegmented names and malformed roots.",
+  "old": "",
+  "new": "- In the final PENMAN pass, give every conjunction a variable and concept, even at the root. Chinese lexical units, quantifier words, demonstratives and modifiers are usually nodes (`:unit (u / 条)`, `:mod (g / 该)`), not bare attribute constants. Check classifiers even after 每 or 这; do not invent a unit by duplicating the noun in 两台. Keep name operands aligned to the supplied words, including jurisdiction words that form part of an official bureau title.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]

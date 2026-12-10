@@ -1,0 +1,98 @@
+[
+ {
+  "op": "modify",
+  "why": "Preserve independent scopes without making every full stop a mandatory graph boundary.",
+  "old": "- Plan the sentence graph before assigning frames: identify the main assertion, the scope of each connective, and which clauses explain or qualify another. Plain 并/又/也 usually coordinates with `and`, even when one act follows another; put the ordering in the document timeline. Reserve `consecutive` for an expressed progression such as 于是/然后 or a tightly linked sequence such as 受伤送院. An internal full stop need not prevent coordination of two reports under `and`.",
+  "new": "- First bracket the reports, then the clauses inside each report. If both sides of an internal full stop have their own coordination, preserve the two subgraphs with `:snt1`/`:snt2` (the release sometimes heads these with `and`); do not flatten four or six clauses into one list. Two simple reports can still coordinate directly. Plain 并/又/也 usually takes `and`; reserve `consecutive` for expressed progression or a sequence such as 受伤送院. In 又首次启动, 又 modifies 启动; it does not introduce a following conjunct.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish fan-out, chained inference and the content argument of belief.",
+  "old": "- Look for **cause and consequences**, not just parallel verbs: 启动措施，学校停课，上班族无需上班 can attach the two coordinated effects to 启动 by `:cause-of`. Distinguish physical/administrative cause from a speaker’s grounds for a judgment: `have-reason-91` takes the conclusion as ARG1 and the grounds as ARG2. A reason can itself be the conclusion of an earlier inference. For 因为/由于 … 所以 … consider `have-cause-91` over both clauses; a simple causal adjunct can use `:cause`.",
+  "new": "- Test a comma-list for one cause with several consequences: both 启动措施 → 停课、不用上班 and 遭遇水浸 → 人被困、列车停驶 take `cause-event :cause-of (and effect1 effect2)`. For judgments, keep the conclusion in its syntactic slot and attach `:ARG1-of (have-reason-91 :ARG2 grounds)` to it. E.g. 认为 takes negated 必要-01 itself, with 知道 as grounds. A shared statistic can ground two conclusions; conversely 大而突然 grounds 预测程度低, which in turn grounds 无法预告. Do not flatten intermediate conclusions into conjuncts. An explicit physical cause can use `have-cause-91` or `:cause`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Replace the misleading uniform argument analysis of 提早.",
+  "old": "- Keep relative-time operators as semantic heads: `:temporal (起 :op1 date-entity)` for 7日起, `(直至 :op1 下午)` for 直至下午, `(后 :op1 temporal-quantity)` for 三小时后, and `(内 :quant 2 :unit 小时)` for 两小时内. The last is a window containing the act, not its duration. `提早-01` takes the advanced act as ARG1 and the amount (45分钟 or 大幅) as ARG2. In `维持超过16小时`, the duration can be `超过-01 :ARG1 temporal-quantity`.",
+  "new": "- Keep relative-time operators as heads: `:temporal (起 :op1 date-entity)`, `恢复 :temporal (直至 :op1 下午)`, `(后 :op1 temporal-quantity)` for 三小时后, `(内 :quant 2 :unit 小时)` for a two-hour window. 七时许 can be `date-entity :time (许 :op1 07h00m)`. Distinguish when from what is advanced: `接获 :temporal (提早-01 :ARG2 45分钟)` but `应对/预告 :ARG1-of (提早-01 :ARG2 大幅)`. In 维持超过16小时 the duration can be `超过-01 :ARG1 temporal-quantity`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Keep record history distinct from measurement time and location.",
+  "old": "",
+  "new": "- In record comparisons, unpack 有纪录 inside `:range (以来 :op1 纪录…)`: a starting year belongs to `纪录 :ARG1-of (have-start-91 :ARG2 date-entity)`; 当地有纪录 gives `纪录 :ARG2-of (exist-91 :ARG1 当地)`. Distinguish the comparison range from the span over which a value was measured: attach the latter by `:duration`, with both clock endpoints and the shared weekday/evening on the interval.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Avoid gratuitous normalization and keep recurrence, probability and evidential source separate.",
+  "old": "",
+  "new": "- Preserve the form of a reported rate or amount. A once-in-N-years characterization can simply take `遇-01 :frequency temporal-quantity`, or explicitly encode the one occurrence with `rate-entity-91`; do not copy 雨势 into 遇's ARG1 just because it is 形容's ARG1. In 每年达到…的概率在千分之二, 概率 is modified by 达到, whose frequency interval is one year; the value is `rate-entity-91 :ARG1 千分之二`, sourced to 雨量 recorded in the past (`记载-01`). A complex written monetary count can stay `:quant \"一亿五千万\"`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Retain eventive complements when their heads contribute distinct relations.",
+  "old": "",
+  "new": "- Test whether a verbal noun denotes the activity that is suspended, performed or arranged. 暂停/恢复 share 服务-01 as patient (news usage: ARG1 of each); the coordinated transport modes modifying 服务 carry their shared place and quantifier 几乎所有, while 都 modifies 暂停. In 参考情况作弹性工作安排, 参考-01 takes 作-01 as ARG2; 作 takes 安排-01 with `:mod 弹性` and `:ARG1 工作-01`. 工作地点 can be `地点 :place-of 工作-01`, not the same working event as the work being arranged.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Separate lexical predication, modification and the act of citing a precedent.",
+  "old": "",
+  "new": "- For predicated properties check Chinese frames before using `have-mod-91`: 情况严重, 雨大、突然, 程度低 use 严重-01, 大-01, 突然-01, 低-01 with the thing described as ARG0. By contrast 可预测程度 and 清醒的公众 can have bare modifiers 可预测 and 清醒. In 紧急短讯系统, 紧急 modifies 短讯, which modifies 系统. 正如同事提及P can be a conjunct headed by 提及-01 with P as ARG1 and 正如 as modifier; the past response cited as a precedent for a forecast can be its `:example`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Correct recurrent aspect and medium-role errors without making aspect a lemma default.",
+  "old": "",
+  "new": "- Use the reported viewpoint for aspect: 受到…影响 as a bounded impact and 暂停数小时 as a suspension are performances; 列车停驶 and 无需上班 describe resulting states. 开始排洪 gives the start time of an activity, not its culmination. 准备 can be process. Contrast a bounded act of saying with 指/解释/形容 stating a standing assessment (`state`). In 洪水浸泡着电梯 the medium 洪水 is 浸泡-01's ARG2, not an intentional ARG0.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Reduce inferred sentence edges and distinguish news anaphora from sustained expository chains.",
+  "old": "",
+  "new": "- Do not complete an entire scene from world knowledge. 地下底层 already locates the restaurant; 漂浮着杂物 need not take the previous clause's 洪水 as a participant. 四人情况严重 after a casualty total need not assert `include-91`. Reserve explicit membership analysis for wording such as 桌椅等杂物 (桌椅 is one lexical item). In brief news recaps prefer clear anaphors such as 当地 → the preceding city and 这场大雨 → the storm episode (`:same-event`); do not link every repetition of services, government, warnings, actions or rain.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Choose informative reference times rather than the preceding node in traversal order.",
+  "old": "",
+  "new": "- For news timelines, anchor siblings independently to their common reference: both closure effects follow the activation; several contemporaneous judgments overlap the speech, not one another in a guessed chain. Prefer `(clock-window :contained announcement)` and `(offset-window :contained later-act)`; an exact onset can overlap the activity it starts. A dated injury report can place injury and transport inside the same afternoon, their order as injury → transport, and ongoing severity overlapping the afternoon.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Keep modality local to the judged proposition and avoid spurious mental or temporal episodes.",
+  "old": "",
+  "new": "- In news modal annotation, locate the exact operator: 似乎没有关系 leaves negated exist-91 with author neutral-affirmative; do not also add a lexical hedge and an official as conceiver. Required closure, stopping service and actions named in appeals are normally author full-affirmative here. 不应要求返回 negates 要求, not 返回; 不必要告知 negates 必要, not 告知. An explicit 我认为 can additionally attribute the judgments to the identified speaker, not shift every descendant to the pronoun. Structural degree, role, inclusion and reasoning links are not separately asserted eventualities merely because they have numbered arguments.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Avoid redundant type equations and identify named labels rather than treating all quotes alike.",
+  "old": "",
+  "new": "- A generic type already encoded by a named-entity head need not be repeated: 气象机构天文台 can be `organization :name 天文台 :mod 气象`, unlike the fuller apposition 公立医疗机构医管局. A quoted conventional label such as 黑雨 can be a named `natural-disaster`; distinguish this from quoting speech. For 台风苏拉 the disaster designation can be inside the name span.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ }
+]

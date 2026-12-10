@@ -1,0 +1,122 @@
+[
+ {
+  "op": "modify",
+  "why": "Distinguish explicit resumptions from the much more numerous inferable identities.",
+  "old": "- Test the later mention first: is it pointing back to a particular antecedent, or simply mentioning the topic again? For a local resumption (`金币 → 这种金币`, `世界中央厨房 → 该组织`, `爆发 → 此`), choose one antecedent and stop. Don't link all mentions in between or continue forward through subsequent bare nouns. Repeated proper names, 地震 in successive report clauses, the same amount or numbered vehicle, or a recap of an action are not by themselves pointers. An entire topical news document can have empty coreference.",
+  "new": "- Start the document coref list empty. Add a link for a specific resumption (`金币 → 这种金币`, `空袭 → 这场袭击`, `爆发 → 此`, `世界中央厨房 → 该组织`) or a reused event anchor (`这次空袭 → 事发 → 事发`). Do not track participants through the narrative: the next 车队, 仓库, victim, nationality, country, worker's family, or retrospectively described shipment does not need a link merely because its identity is recoverable. Never use document links to resolve a same-sentence pronoun.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Remove artificial localizer anchors and chronology inferred from word order.",
+  "old": "",
+  "new": "- Build the timeline between occurrences, not between the words expressing their order. `发生后宣布` normally needs `(发生 :after 宣布)`, not a separate edge to 后; `此后` can anchor on 此 itself. A measured offset can contain the main occurrence. Coordinate responses may chain by overlap (`承认 :overlap 道歉`, `道歉 :overlap 坚持`); avoid adding a second chain through 立刻 or an appositional identity. Verify that every triple endpoint exists.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Qualify the flat-list preference where scope or speaker changes.",
+  "old": "",
+  "new": "- Before flattening a list, identify changes of topic and the scope of an initial time phrase. `事件发生后，X宣布…并指出…，Y表示…并谴责…` → `and(宣布,指出,and(表示,谴责)) :temporal 后`; `A要求…，B拒绝…，他们要求…并要求…` → `and(要求,and(拒绝,and(要求,要求)))`. A response need not be headed by consecutive: `开火，另一方投诉并要求…` → `and(开火,and(投诉,要求))`, with the response later on the timeline.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Use the discourse shift, not the first comma or end of sentence, to close reported content.",
+  "old": "",
+  "new": "- In `据X说，他们得到情报称发现 A，B，而 Y 则 C，但 D`, resolve 他们 to X in the graph. The discovery includes both findings A and B; 而 introduces a new contrasted account and 但 is inside that account: `contrast-91(得到(情报=发现(and(A,B))),but-91(C,D))`. For `根据 X 的说法` the account can be identified with 说法, with `说法 :ARG1-of (have-source-91 :ARG2 X)`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Retain both directions of the attested quotation construction.",
+  "old": "- Distinguish a report from a source phrase. `指出/显示/宣布/称/表示` takes its content by ARG1, often a coordination; `根据 X` can attach `:ARG1-of (have-source-91 :ARG2 X)` without an invented saying. Quotation marks around an ARG1 of 表示/称/批评 do not by themselves call for a reverse edge. For a quotation headed by the content, e.g. `写道：“不是 A，而是 B”`, put `:quote` on the whole content back to 写道.",
+  "new": "- Distinguish reporting predicate, content and source. `根据 X` can attach `:ARG1-of (have-source-91 :ARG2 X)` without inventing speech. `裁决中写道：“不是 A，而是 B”` roots at `写道-01 :ARG1 (and-but :op1 A :op2 B :quote <写道 variable>) :ARG2 裁决-01`; the return edge does not replace ARG1. 写道 describing what the document says can be state. Quotation marks on an ordinary ARG1 of 表示/称/批评 do not alone require :quote.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Correct a repeated reversal left open by the earlier connector note.",
+  "old": "",
+  "new": "- In the Chinese ARG form of a contrast, preserve text order: `指出即使 A 还是 B → 指出-01 :ARG1 (but-91 :ARG1 A :ARG2 B)`; `原本计划 A 但实际 B → but-91 :ARG1 计划 :ARG2 B`. Do not swap the arguments to put the more asserted proposition first.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Make the recurrent inversion check executable without imposing it on all possessives.",
+  "old": "",
+  "new": "- Read back the printed edge, not the English gloss, for member and region NPs. In these Chinese reports the desired lines are literally `工作者 :part 车队`, `汽车 :part 车队`, `医院 :part 南部`, `南部 :part local-region` (NOT `医院 :part-of 南部`). Do not analogize every 的 to this: `老板 :possessor 餐馆`, `标志 :possessor-of 团体`. A descriptive 市 after a transliterated city often stays outside the name.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Narrow the classifier rule for frequency, series and distinct count expressions.",
+  "old": "",
+  "new": "- Distinguish count of occurrences from count of entities: `连续进行3次V → V :frequency 3 :unit 次`; `头两次V → V :ARG1-of (have-frequency-91 :ARG2 2 :ord (ordinal-entity :value 1))`. A fused 第一次/第二次 in a series of event locations often takes just `:ord (ordinal-entity :value N)`, unlike `第二 辆 车`. Do not share one classifier node across different counts.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Recover the elided place rather than measuring between an action and a place.",
+  "old": "",
+  "new": "- Compare like endpoints. In `第二次空袭发生位置离第一次相隔…，第三次空袭离第二次的位置隔…`, the first ARG0 is `位置 :place-of 空袭-01` (no 发生 node); the second ARG0 is `implicit-argument :place-of 空袭-01` (the omitted location). Reuse the second occurrence's 位置 as the latter comparison's ARG1.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish governing verbs from voice markers and preserve the expressed subject.",
+  "old": "",
+  "new": "- Keep `予以-01 :ARG0 actor :ARG1 反击-01` and `遭到-01 :ARG0 affected entity :ARG1 袭击-01` when these verbs govern event nouns; both layers can be performances. This differs from 遭 as a passive marker. In `车…在驶离…后遭到袭击`, put the time on 遭到 and the vehicle in its ARG0, not the passengers under 袭击. Recorded lexical exceptions include `遇袭-00 :ARG0 车队` and `葬-00 :ARG0 雇员`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish genuine control and coordinated subjects from inferred dependent arguments.",
+  "old": "",
+  "new": "- In `法官通过裁决，要求…`, 法官 is the shared ARG0, not 裁决 the requester; the initial date can frame both. `要求展开…并要求美国停止…` can use 要求-02 twice, with 展开 as ARG2 even without an addressee and 美国 shared by 要求's ARG1 and 停止's ARG0. Conversely, a purpose such as `移送到医院抢救` or a manner such as `在车队护送下前往` need not copy the matrix participant into 抢救 or 护送.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Retain eventive work while avoiding extra predicates for properties and person descriptions.",
+  "old": "",
+  "new": "- For 工作 人员 test `人员 :ARG0-of 工作-01` even without a named employer. Regular employment may be habitual; a former worker's work or service recounted after death can be performance. `保障工作人员的安全` has lexical 安全 with the personnel as possessor, unlike predicative `确保路线安全`. A counted `一人为…巴勒斯坦人` needs just `person :quant 1 :mod country` with the relative predicate attached, not another 人, identity or unit 人.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Separate nominal labels, background states and bounded occurrences when choosing aspect.",
+  "old": "",
+  "new": "- An event lemma used as a label need not introduce a separately judged occurrence. Recorded bare complements include 行动-01 in 暂停行动, 调查-01 in 展开独立调查, and 营养不良-01/脱水-01 as alternative causes. Conversely a completed 参与审理, 护送 or 服役 can be performance; 混在车中 and 停留在仓库 describe states. 调查/报导 modifying a type of organization can be process rather than habitual.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Limit the advice against duplicating negation and identify the hindered event.",
+  "old": "",
+  "new": "- Explicit lexical denial can take BOTH `:polarity -` and author full-negative: `不可饶恕` on 饶恕, `不受任何阻碍地进入` as `进入-01 :ARG1-of (阻碍-01 :mod 任何 :polarity -)`. It is the entry that would be hindered, not a manner event whose patient is the supplies. Don't negate the surrounding report or demand.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Resolve serial-verb scope and retain the common superset of counted batches.",
+  "old": "",
+  "new": "- Test adjacent verbs for two planned stages versus one directed action. `计划协调供应…` can take `:ARG1 (consecutive :op1 协调-01 :op2 供应-01)`, both endeavors. Conversely `前往 L 运送粮食的船队` can be `船队 :ARG0-of (运送-01 :goal L :ARG1 粮食)` without a separate 前往 event. In `援助粮中的第一/第二批`, the omitted batches are subsets of the same 粮 via include-91, not two kinds of grain linked by :part-of.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ }
+]

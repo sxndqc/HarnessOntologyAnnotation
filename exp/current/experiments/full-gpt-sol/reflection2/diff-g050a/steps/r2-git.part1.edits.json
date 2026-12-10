@@ -1,0 +1,130 @@
+[
+ {
+  "op": "modify",
+  "why": "Keep useful episode anchors without replacing direct DCT links by speculative chains.",
+  "old": "- Build a **local timeline per episode**. For a narrated past scene start with `(document-creation-time :before T)` when a date/window is stated, then `(T :contained E)` for an act inside it; without an overt date anchor the first scene event directly to DCT. Relate contemporaneous events by `:overlap` and the next later event by `(earlier :after later)`. Order successive **time expressions** too when stated. Standing geographic facts and habitual recurrence can anchor to `present-reference :overlap`, not the occurrence of the report. Avoid speculative cross-sentence synchronization and `root`/`past-reference :depends-on` scaffolding.",
+  "new": "- Choose temporal anchors by genre. In exposition prefer `(document-creation-time :overlap E)` for each current definition, location or assessment and `(document-creation-time :before E)` for historical acts, even with a year or dynasty in the sentence. In a dated news episode a window can contain the acts. Add local ordering where supported (enroll before withdraw, withdraw before retake); use `:depends-on` for relative or unspecified timing rather than guessing simultaneity. A paper's year range dates the material, not the act of completing it.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Correct repeated speaker chains, blanket negative links and weakened complements.",
+  "old": "- At document level **default to the author as direct modal parent of each asserted event**, including reported information, coordinated contents, requested actions and their complements. Do not insert an affirmed speaker node and reroute all descendants through it, or duplicate default commitment as sentence attributes. Use author full-negative for explicit nonoccurrence/impossibility; uncertainty like 似乎 can make the assessment neutral-affirmative even with negative sentence polarity. A speaker-specific link is warranted for a specifically attributed judgment, not simply by the presence of a speech verb.",
+  "new": "- Default to direct `author :full-affirmative` for asserted events, including reported judgments under 认为/直言, stated goals, purposes, permissions and procedural requirements. Neither a reporting verb nor a conditional requires a new modal parent for its descendants. Separate certainty from lexical polarity: 不喜欢/不感兴趣 can be affirmed negative states, whereas 无法入读 or 没落下 can warrant full-negative for the unrealized act. 可能 can give neutral-affirmative to both alternatives under 或. Do not infer uncertainty from embedding alone.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Recover sustained topic chains without flooding short news reports with name matches.",
+  "old": "- Keep document coreference sparse: prioritize anaphoric expressions (e.g. 当地 → the just-mentioned city; 这场大雨 → the salient storm) and understood examples. A nominal mention of the same occurrence can take `:same-event`. Prefer the salient antecedent over a mechanical nearest-mention chain. Do not enumerate all repeated place/agency names, synonymous labels, repeated predicates, or plausible subsets as document links.",
+  "new": "- Track the discourse topic, not just pronouns. In a definition/history article link repeated mentions of the same kind back to its first head by `:same-entity`; distinguish that kind from a particular specimen or regional subset, then track the specimen through subsequent descriptions. Also link a continuing institution/practice and the understood antecedent of an example. In an interview link the initial participant description to its identifying name and anaphoric pronouns; do not chain every repetition of a proper name, place or speech act.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish internal from external contrasts and avoid invented discourse operands.",
+  "old": "- Use Chinese `but-91` for 但, including 虽然 … 但. In “宣布 A，要求 B，但只呼吁 C，直至 T 才另发 D”, coordinate the announcement, the **contrast between request and appeal**, and the later issuance. Neither the announcement nor the time expression is an operand of that contrast.",
+  "new": "- For Chinese 但, keep the contrasted units in textual order. In 虽然 A，但 B，而 C, the second side may group B and C. Sentence-initial 但 can have just `but-91 :ARG2` the new clause; do not fabricate a copy of the previous event. In `直言 A，但 B，于是 C`, consider `consecutive(but-91(直言 A, B), C)` rather than making the entire contrast reported content. Conversely, in 宣布 A，要求 B，但只呼吁 C the contrast is specifically between request and appeal. 并未 introducing a contrary characterization can warrant `and-contrast`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Make the implicit antecedent and outer example scope explicit.",
+  "old": "- Recognize cross-sentence examples. Initial 如 introducing a case of the preceding generalization calls for `have-example-91` (ARG1 understood generalization, ARG2 case); “other examples include …” may retain 包括-01 inside. Distinguish membership within an NP: `桌椅等杂物` can use `include-91` with 桌椅等 as subset and 杂物 as superset.",
+  "new": "- Check for a cross-sentence example even without 如: both 如… and 其他有名的X包括… can root at `have-example-91`, ARG2 the example proposition (including 包括-01), ARG1 the understood antecedent. Historical gold uses an `implicit-predicate` placeholder coreferred to the earlier mention, not a duplicate lexical event. Within an NP distinguish examples (`四大字为“钦旌节孝”等`) from subset membership (`桌椅等杂物`). Join the characters of a quoted inscription without tokenization spaces.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Replace automatic digit, at-least and ordinal normalization with attested quantity analyses.",
+  "old": "- Use sibling `:quant` and `:unit` for numeral–classifier pairs (一位, 一个, 一座, 多个, 每个); do not replace them with inferred singular. Chinese gold sometimes retains written quantities (一, `\"数\"`, `\"多\"`, `\"一亿五千万\"`). `首次` can be `:ord (ordinal-entity :value 1 :unit 次)`; 二度参加 expresses frequency 2. Demonstrative-classifier expressions can also be lexical modifiers (`大雨 :mod 这场`). Distinguish these from pronominal 这 as an argument.",
+  "new": "- Preserve numeral–classifier structure and the written numeral: 一位/一个/一座 typically give `:quant (x / 一)` and a sibling `:unit`; likewise 明清二代 has 二 and 代. Arabic counts can stay digits. 至少10座 can be `:mod 至少 :quant 10 :unit 座`. For 这座牌坊/这场游戏 consider `:quant 这 :unit 座/场`; distinguish lexical 这场 as modifier of 大雨 and standalone 这 as a singular argument. `首次` can use an ordinal with unit 次; 二度参加 is frequency 2; 最后一座 has lexical `:mod 最后`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate overt pronominal participants from inferred agents.",
+  "old": "",
+  "new": "- Retain an overt 他/其 as lexical third-person singular when it marks a change to pronominal reference (e.g. 直言's subject, 压力's affectee, 给's recipient). Do not put its features on the antecedent name. Conversely do not propagate a named subject through every zero subject in a relative clause, purpose or sequence. A group topic such as 贞节牌坊 may be `:topic` of a contrast without being the agent of its second predicate.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Prefer content predicates over support verbs without deleting genuinely predicative 感到.",
+  "old": "",
+  "new": "- Center emotions on the experienced state: `对此感到十分痛苦` → 痛苦-01 with experiencer ARG0, 此 ARG1 and `:degree 十分`; `读…更让他痛苦` → 痛苦-01 with `:cause 读-01` and `:degree 更`. A 痛苦的决定 can be nominal 决定 causing pain. For 重考对其压力大, center 重考 with `:cause-of (压力 :degree 大 :affectee 其)`, not a 大-01 clause. This need not eliminate 感到 when it governs coordinated nominal feelings like 错愕和不解.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish lexicalized modifiers from event complements in serial and support constructions.",
+  "old": "",
+  "new": "- In 下定决心退学重考, the narrated action is 退学, modified by 下定决心, with retaking as its purpose; do not make all later acts contents of a nominal 决心. Conversely `遭到冲击` can retain both 遭到-01 and its event argument 冲击-01, and `进行关怀` can retain 关怀-01 as ARG1 of 进行-01. Determine whether the object denotes an occurrence before demoting it to a bare noun.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Use head and coordination tests rather than turning every verb-like modifier into an event.",
+  "old": "",
+  "new": "- For a descriptive compound, test a lexical modifier before constructing a relative event: 守节寡妇/守节妇女 take `:mod 守节`, 守节守孝行为 coordinates two bare modifiers, 有名的牌坊 takes `:mod 有名`. 连写 or conventionally paired 贞孝节烈 can be one modifier despite tokenization. Conversely 女性解放和男女平等倡议 can coordinate 解放-01 and 倡议-01 with 平等-01 as the content of the latter, not a single nominal proposal about two topics.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Specify the actual heads and scope in three repeatedly misanalyzed conditions.",
+  "old": "",
+  "new": "- In `必须得到官方准许才能V`, use `V :condition (准许-01 :ARG0 官方 :ARG1-of (得到-01 :mod 必须))`; 才能 can modify V. `在只有X的情况下仍然V` can be a condition with `have-91 :ARG2 X :mod 只`, without an inferred possessor; 仍然 modifies the persistence. In `P，因为只有X才Y`, consider `P :cause (have-condition-91 :ARG1 Y :ARG2 X)` rather than making a reasoning predicate the assertion.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate clausal succession, era and calendar adjuncts from clock-window templates.",
+  "old": "",
+  "new": "- Distinguish a historical setting from an offset. Chinese historical annotations use `:era` for 古代/封建时代/清代, including on the entity it restricts (清代当局); 中国社会 can be 社会 `:place` 中国. Bare calendar years sometimes attach as `:year` to the act or coordinated assertion. For `在V后，W` the attested clausal analysis is `W :temporal (V :mod 后)` (建立后, 执政后, 查访后); this is not the numeric offset 三小时后.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Avoid overbuilding presentational, topical and quotation scaffolding.",
+  "old": "",
+  "new": "- Simple report introductions need not expand into new clauses: 有现代学者亦认为 centers on 认为 with 学者 ARG0, not existential 有 or inferred quantifier 有些. 提到X的原因，表示P can take 原因 as `:topic` of 表示 and ARG1 of 提到; 对此表示 attaches the reaction as topic. Use one quotation boundary for direct words, not both a content-argument edge and a reverse quote edge between the same two events.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate named entities from descriptive heads, appositions and name-internal geography.",
+  "old": "",
+  "new": "- Match name granularity to the referent: a pseudonymous interviewee can be `person :name … :mod 化名`; an appositive 寡妇 can modify a named person directly. A full exam name may use the head 考试 and include its parenthesized abbreviation in the name; a mention of the exam is not itself an extra taking event. 林氏贞孝坊 can have a lexical artifact head modified by the named honoree, with a direct `:place` for its district. Do not manufacture a second place mention from words already inside an agency name.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Record recurring lexical alternatives without generalizing inconsistent release numbering.",
+  "old": "",
+  "new": "- Check Chinese predicate choices against both lookup and corpus usage. For 不同 consider positive 同-01 with `:polarity -`; for 地区现在有N件东西 consider lexical 有-03 rather than always exist-91. Recorded exam usages are 开考-01 and 重考-01 with the exam as ARG1; 在去年的考试中 is the setting of 发挥-01, not its patient. In 入读某校的专业 the course of study can be the ARG1. Treat lookup/gold disagreements as local cases, not a reason to renumber roles across frames.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish viewpoint on the event from duration of the artifact or custom.",
+  "old": "",
+  "new": "- Ask whether the text describes a resulting arrangement or the acts that made it: 放上石匾、刻字、题写 are performances even though the inscription endures. Likewise a procedure can describe a performance (区分、撰写) rather than a habit. Contrast continuing 实行 a practice (`activity`), researching a date (`process`), a steadfast goal (`state`), and genuinely frequent 常用 (`habitual`).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]

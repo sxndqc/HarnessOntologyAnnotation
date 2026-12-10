@@ -1,0 +1,162 @@
+[
+ {
+  "op": "modify",
+  "why": "Separate assertion grouping from punctuation and from temporal order.",
+  "old": "- First bracket the assertions on each side of a full stop. If each side has its own list, use `and :snt1 (and …) :snt2 (and …)` rather than flattening both lists. Within a list use `and` for independent assertions, even at different times (announced 排洪 and 加大流量). Use `consecutive` for narrated progression (受伤→送院, 联合→发起进攻, operation continues→territory falls), only over the steps involved.",
+  "new": "- A full stop within an input line does not require `multi-sentence`. For two lists use `and :snt1 (and …) :snt2 (and …)`; for two assertions (emergency activation with consequences; hospital report with content) use plain `and :op1 … :op2 …`. 暂停、恢复、需要关闭 are three siblings, as are separate dated facts; encode their chronology at document level. Reserve `consecutive` for a narrated progression such as 受伤→送院 or 联合→发起进攻.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish three superficially similar report boundaries.",
+  "old": "- Set discourse scope before attaching speech. `直言 A，但 B，于是 C` can be `consecutive(but-91(直言(A), B), C)`. `提到 X，表示 A，但 B，对此表示 C` can be `but-91(表示(A), B)` with X as topic of the first report and B as topic of the response. Sentence-initial 但 can head `but-91 :ARG2 …` without restating the previous sentence; 虽然 A 但 B favors `but-91` over an extra concession.",
+  "new": "- Ask whether the speaker asserts both sides of 但. In 他直言重考压力大，但目标坚定, put the contrast inside `直言-01 :ARG1`; in 直言这是痛苦的决定，但读…更痛苦，于是重新加入, use `consecutive(but-91(直言(A), B), C)`. In 提到 X，表示 A，但 B，对此表示 C, use `表示 :topic X`, `but-91 :ARG2 B`, and `B :topic-of 表示(C)`, not consecutive(B,C). Sentence-initial 但 can have just ARG2.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Prevent inferred discourse relations from obscuring independent reported facts.",
+  "old": "",
+  "new": "- A report of personal history may be a flat list even when its facts explain each other: 表示 takes `and(发挥失常, 无法入读, 只能入读, 痛苦, 退学)`. Do not introduce `but-91` between 无法 and 只能 or make the list `consecutive`. Likewise an overview separated by a semicolon can coordinate an October situation and the operation’s later totals; date 面临 locally and attach 恰逢 to the contemporaneous pair.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Specify the missing comparison-range edge and distinguish two kinds of measurement interval.",
+  "old": "- In ‘录得 X，创下有纪录以来的最高/新高’, root at 录得-01; its measured ARG1 is ARG1 of `have-degree-91` (ARG2 高, ARG3 最/新). Keep **纪录 itself** as `以来 :op1 纪录`: `纪录 :ARG1-of (have-start-91 :ARG2 <start year>)` or `纪录 :ARG2-of (exist-91 :ARG1 当地)`. 当地 need not also be an argument of 录得. Distinguish previously *recorded* 雨量, `雨量 :ARG1-of (记载-01 :temporal 过往)`.",
+  "new": "- Distinguish the measurement window from the comparison set. `录得-01 :ARG1 (雨量 :ARG1-of (have-degree-91 :ARG2 高 :ARG3 最/新 :range (以来 :op1 纪录)))`. Attach the start year to 纪录 by `have-start-91`, or 当地 by `exist-91`, not to 录得. In the release the actual Thursday-night observation window is `录得 :duration (range-91 :ARG1 <23h00m date> :ARG2 <midnight date> :temporal <Thursday evening date>)`. In contrast `降雨量 :duration (小时 :quant 12)` measures the accumulation period.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Resolve the competing onset heuristics with contrasting constructions.",
+  "old": "- Choose the head of a phase construction by what is asserted: content-focused 开始联合/面临 can use inverse `:ARG1-of 开始-01`; a dated onset 开始全国播放 has 开始-01 as head with time, station ARG0 and 播放-01 ARG1. 改组后继续限于… similarly heads with 继续-01, `:temporal (后 :op1 改组-01)`. In 启播 place any expressed initiating agent on 启, not automatically on 播. A timed announcement may put the time directly on 排洪-01.",
+  "new": "- Choose the phase head by construction, not by the presence of a date. A station 开始全国播放 asserts the onset; 表示会在某时开始排洪 announces `排洪-01 :temporal <clock date>` directly, alongside 加大-01, without a 开始 event or an inferred city agent on either action. 行动在停火后继续进行 → `进行-01 :ARG1 <operation> :ARG1-of 继续-01 :temporal (后 :op1 停火-01)`; distinguish 改组后继续限于… with 继续 as head. 开始联合/面临 can likewise keep the content head.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Recover recurring predicate and target structures lost under adverb or noun analyses.",
+  "old": "",
+  "new": "- Check productive predicates even inside serial VPs: both 重新加入 and 重新爆发 occur as `加入/爆发-01 :ARG0-of 重新-01`. 向 X 发起进攻 → `发起-01 :ARG1 (进攻-01 :ARG1 X)`; 进攻 is performed, unlike lexical 攻势 in 发动攻势. 联合在某政府周围 can use the organization as `:place` with 周围 as modifier, without a computed relative position.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Correct repeated count normalization and distinguish modification from counting.",
+  "old": "- For an exact count or measure default to numeric `:quant`, with `:unit` on the same head: 一间→1, 两条/两项→2, 三套→3, 半小时→0.5. Follow local annotation style: historical 一种、一座、明清二代 also occur with lexical 一/二. 这座/这场 take quant 这, 每个 quant 每; 大部分时段 has `:mod 大部分`. 至少10座 → `:quant 10 :unit 座 :mod 至少`. 首次 is ordinal value 1 with unit 次; 二度参加 is frequency 2.",
+  "new": "- Default explicit counts to digits, including 一场内战、一群观察家、一河之隔、另一个重灾区、六名将军 (1/6 with classifier where present). Lexical 一 is attested in 一位受访者、一个决定 and some historical inventories. Distinguish 多地/多区 (`:mod 多`), 各部门 (`:mod 各`), 大部分上班族 (`:mod 大部分`) from 多个站点 (`:quant \"多\" :unit 个`). Put shared 许多 on the coordination of 村庄 and 城镇. 首次 is ordinal value 1, 二度参加 frequency 2.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Place quantification and location on the referents they restrict.",
+  "old": "",
+  "new": "- For 'all/most X and Y services', first bracket the coordinated providers: `服务-01 :mod (and 巴士 电车 :quant (所有 :mod 几乎) :place 香港)`. The service is the same ARG1 of 暂停 and 恢复; the vehicles are not serving agents. In contrast 所有学校、所有清醒的公众 often take 所有 as an ordinary modifier.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish actual joint participation from alternatives and open-ended membership.",
+  "old": "",
+  "new": "- In inclusive 无论是 A 还是 B，都给了… both groups actually gave: `给-01 :ARG0 (and 同学 朋友)` with each university as `:place`; do not posit 人 with an `or` of examples. Compare 桌椅等杂物: `杂物 :ARG2-of (include-91 :ARG1 (and 桌椅 等))`. Keep 桌椅 whole but analyze 扶手电梯 as `电梯 :mod 扶手` in this account.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Recover appositional, degree and causal readings hidden in attributive phrases.",
+  "old": "",
+  "new": "- Check classification inside an NP as well as in copulas. 最高级别的黑色 in a graded warning system identifies 黑色 with `级别 :ARG1-of (have-degree-91 :ARG2 高 :ARG3 最)` by identity-91; it is not merely black modified by high. 人生这场游戏 can equate 人生 with 游戏, with 人生 the ARG0 of 好玩 and lexical 大起大落 its condition. In 痛苦的决定 it is the decision that causes 痛苦-01.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Distinguish exam mention types and limit the overt-pronoun heuristic.",
+  "old": "- Distinguish the full named 考试 (parenthesized abbreviation can be a single `\"（DSE）\"` operand) from bare `DSE` modifying 考生/分卷. A named interviewee is often `person :name … :mod 化名`, not necessarily `individual-person`. `维基百科编者` and `维基百科工作` can each have a bare 维基百科 modifier without a publication, possession or medium relation.",
+  "new": "- Distinguish full named 考试 (one `\"（DSE）\"` operand), a standalone named `test :name DSE` in 重考 DSE or 去年的 DSE, and bare DSE in 考生/分卷 or the purpose 重考DSE. Do not unify every occurrence with the full exam. 一位二度参加…的考生兼维基人 can be `人 :ARG0-of 参加-01 :mod 维基人`; 阿耀（化名） is `person :name … :mod 化名`. In his indirect account reuse that named subject for 发挥、感兴趣、痛苦、退学 rather than multiplying 他 nodes.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish expressed mentions, shared roles and inferred agents.",
+  "old": "",
+  "new": "- Preserve the referential contrast when it matters: 他直言…对其压力大，但其目标… has 他 as speaker and a third-person singular 其 shared by 压力’s affectee and 目标’s possessor, not an agent of every 重考/考入. 这些镇区 after a count can be a new `(镇区 :quant 这些)` in 包括, not a modifier on the 72. 他们坚称自己… can take `person :refer-person 3rd :refer-number plural :mod 自己` as the subject of 坚称 alone.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Give the participant mapping where lemma-only advice failed in both runs.",
+  "old": "",
+  "new": "- Construction-specific interview roles: 在去年的DSE中发挥失常 has the test as `:place` of 发挥 and 去年 on the test. The release uses 入读-01 with university ARG2 in 无法入读中大, but major ARG1 in 只能入读…专业. 工作一点没落下 has the worker ARG0, 工作 ARG1, `:degree 一点`, performance with negative commitment; do not make 工作 the falling entity. 作为维基百科编者 describes the worker, not a separate 作为 action. 计划 takes `:topic (专题 :mod <country>)`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Separate a causal adjunct, shared evidence and a conditional explanation.",
+  "old": "",
+  "new": "- Before reifying a discourse link, keep the main assertion as root if its dependents suffice. 受…影响而降暴雨 allows `降-01 :cause 影响-01`; when one probability claim explains both a description and an inability, root at 形容 and use inverse reason edges through the shared evidence, without an outer `and`. In 因为只有 A 才 B, the *whole conditional* explains the conclusion: `conclusion :cause (have-condition-91 :ARG1 B :ARG2 A)`. Do not attach A alone as the explanation.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Correct the attachment of advance notice, comparison and its resumed object.",
+  "old": "",
+  "new": "- Differentiate temporal 提早 from scalar 提早: `接获-01 :temporal (提早-01 :ARG2 <45-minute quantity>)` but `预告-01 :ARG1-of (提早-01 :ARG2 大幅)`. 如应对之前的台风苏拉般 can supply an `:example` of responding rather than lexical 般 with an operand. In 对于这场大雨…它是五百年一遇, the storm itself is the argument of 遇 and of the later warning, not a modifier on a new 它 node.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Tie aspect and commitment to the presented situation rather than the lemma or embedding.",
+  "old": "",
+  "new": "- Do not assign one aspect to a word throughout a report. A news lead's bounded 当局形容… is 形容-03 performance; its later standing assessment 港府形容… is attested as 形容-01 state. 医管局指 reporting injury figures is performance; 官员指 explaining advance notice is state. Repeated 重考 as the source of stress is habitual, the intended retake after withdrawal a process; 读 an unwanted major as a situation is state. A goal's 考入 can be author full-affirmative as part of that goal, not a prediction of successful admission.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Apply the retrospective strategy across whole paragraphs rather than only to the estimate example.",
+  "old": "- Choose the document-time strategy before processing dates. In a retrospective overview, put the **events**, not their calendar labels, against DCT: past 估计, 需要, 流离失所 and 摧毁 can each be `:before`; past 写道 but still-current 强大 and 精良 take `:before` and `:overlap` respectively. Keep 截至、到、上旬 in the sentence without routing every deed through them. Add informative order directly (政变→镇压, 袭击→驱逐, successive captures).",
+  "new": "- For a retrospective overview build the document triples from the assertions *before* considering dates. Both the report and each independently past fact take DCT `:before` (表示 and 逃往; 承认 and 失去; 导致, 袭击 and 驱逐; each dated capture). Both still-current properties take DCT `:overlap` (强大 and 精良), not just the first with the second hanging from it. Add explicit event order such as `(袭击 :after 驱逐)`. Do not add a parallel DCT→date→截至/上旬→event chain just because the sentence graph names a date.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Replace speculative interview containment with informative narrative dependencies.",
+  "old": "",
+  "new": "- In an interview separate the report time from the narrated life history: `(DCT :before 表示)`, `(表示 :before 发挥)`; inability → distress → withdrawal, with `(退学 :before 入学)` and `(退学 :after 重考)`. A later utterance may depend on an earlier report without being contained in 访问. 同时 can be the shared time parent of two activities. Do not anchor completing past papers to each paper's vintage or build time triples for all its range endpoints.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish an incident window, a historical comparison and a standing recurrence.",
+  "old": "",
+  "new": "- In timed news, start a new local anchor when the report changes episode. For a clocked announcement use `(DCT :before <announcement date>)`, `(<date> :contained <speech>)`; an announced action can overlap its own clock time, and the three-hours-later window contains the increase. In record reports the measurement is inside the window but the beginning/existence of the record is *earlier* than the measurement. Anchor habitual recurrence such as 五百年一遇 to present-reference, not the speech act.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "Reduce the large surplus of name and event chains while retaining informative resolutions.",
+  "old": "- Keep news coreference selective: test anaphors before repeated names. 深圳→当地, particular 暴雨→这场大雨, 缅甸→该国 and continuing 反对派 are good candidates. Do not inventory every 香港, 缅军, government, coup or operation mention across the article, or put a named speaker and quoted 我 from the same sentence into document coreference.",
+  "new": "- In news and interviews start coreference from the later **anaphor**, not a list of repeated strings. Resolve 当地 to the local city (`:same-entity`); resolve 这场大雨 to the particular preceding rain incident (`:same-event`, even for two bare nouns). An interview's initial participant description can anchor the subsequent name and later role-bearing pronoun directly. Do not add parallel chains through every speaker name, newspaper, school, government, operation or repeated statistic. Never add a self-link.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ }
+]

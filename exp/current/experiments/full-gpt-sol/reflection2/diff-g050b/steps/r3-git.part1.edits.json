@@ -1,0 +1,106 @@
+[
+ {
+  "op": "modify",
+  "why": "Prefer the asserted event, interval or cutoff actually serving as reference.",
+  "old": "- Restart temporal anchoring at a new assertion, report, recap or background paragraph. Usually `(DCT :before local event)`; with an explicit narrative date often `(DCT :before date) (date :contained first event)`. A prior event can anchor the next stage of a continuous narrative. Connect actual events directly even when the sentence graph contains 后: `事件发生后宣布暂停 → (DCT :before 发生) (发生 :after 宣布) (宣布 :after 暂停)`. A measured offset can itself contain the event. Chain contemporary events by `:overlap`; anchor standing origin/nationality states to `present-reference`. Do not link back to the first mention on every recap or insert temporal hops for every localizer.",
+  "new": "- Choose the local main assertion first, not the earliest real-world cause or the date node. A dated occurrence can have `(DCT :before event) (instant :overlap event)`; a duration can contain it and a cutoff can follow it (`截至 :before 造成`). Use a date as narrative parent when it actually frames the episode. Connect stages directly despite 后/次年 (`停产 :after 中止`); chain simultaneous outcomes in list order by `:overlap` rather than placing each under the matrix verb. For independent standing descriptions use separate `present-reference :overlap` links. Don't build a chronology among every calendar component.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Make sparse local anaphora an operational test rather than a warning against long chains.",
+  "old": "- Start coreference empty. Favor clear backward pointers (`空袭 → 这场袭击`, `爆发 → 此` in 此后, `世界中央厨房 → 该组织`, `金币 → 这种金币`); 事发 can resume an earlier explicit event. Do not extend a chain merely because later prose repeats the same number, ordinal, name, outcome or plan. Numbered vehicles, their locations, a ruling quoted after passage, a later casualty breakdown and a recap of a suspension need not be linked. Distinguish one occurrence in a series from the whole series; do not equate them. A temporal ordering does not require a coreference triple.",
+  "new": "- Test the later mention first: is it pointing back to a particular antecedent, or simply mentioning the topic again? For a local resumption (`金币 → 这种金币`, `世界中央厨房 → 该组织`, `爆发 → 此`), choose one antecedent and stop. Don't link all mentions in between or continue forward through subsequent bare nouns. Repeated proper names, 地震 in successive report clauses, the same amount or numbered vehicle, or a recap of an action are not by themselves pointers. An entire topical news document can have empty coreference.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Correct recurring scope and attachment errors without making every adversative the same connector.",
+  "old": "",
+  "new": "- Bracket the full left and right sides of 但 before building their internals: `A，其中 B，但 C，D` can be `but-91(and(A,B),and(C,D))`; `虽然 A，但 B` can likewise use `but-91` with ops. In `特别是在 X 后，C，并且 D`, put the shared `:temporal (后 :op1 X :mod 特别)` on `and(C,D)` when both illustrate B. In `办法…不但 P，而且 Q`, ordinary `and(P,Q)` can be the identity of 办法.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Disambiguate two competing instructions about names, glosses and denominations.",
+  "old": "- Specific public bodies can have short common-looking names: `(government-organization :name (name :op1 \"联邦\" :op2 \"国会\"))`, likewise 国会 or 铸币局. A jurisdiction may be a `:possessor` outside that name. A particular model or edition (`1870-S 版`) can be a named `product`; an English alternative product label may serve as the name without a separate language or identity predicate.",
+  "new": "- Separate the institution's name from its jurisdiction: 联邦国会 can be one name, but `旧金山铸币局` can be 铸币局 with `:possessor 旧金山`, and `新北市议会` a named 议会 with `:possessor city`. Distinguish product labels from explanatory glosses: `3美元金币（英语：three-dollar piece）` has lexical 金币 with `:name three-dollar-piece` and `:mod monetary-quantity`; later denomination mentions take direct `:quant`/`:unit`. A serially designated edition (`1870-S 版`) can be a named `product`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Retain the lexical head rather than manufacturing an entity type or occupational assertion.",
+  "old": "",
+  "new": "- A descriptive human head can carry the name itself (`雕刻师 :name …`); do not replace every titled person by individual-person plus a job predication. Names transliterated in several words commonly omit separator dots. A figure identified by a portrait may instead be descriptive (`女神 :mod 自由`, not a name). For a bare named speaker `person :name …` is also common.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish the three asserted properties from their descriptive details.",
+  "old": "",
+  "new": "- In an object's static description, keep localizers and relative predicates economical: `:place 正面`, `:place (背面 :part 中间)`, `:place 周围`; no need to attach each to the coin again. `有-03` here has the item as ARG1 and decoration as ARG2. `头戴` describing the depicted figure and `组成` describing a wreath may have participants without independent aspect, temporal or modal annotation. Use `:material` for 银质/铜质.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Separate measurement assertions, observation events and attributive thresholds.",
+  "old": "",
+  "new": "- Check whether the clause asserts a measure or just restricts a noun. `震级达到7.2级` has 达到-01 with ARG0 震级, ARG1 seismic-quantity, aspect state; `规模达7.0以上的地震` can simply be `地震 :mod (seismic-quantity :quant 7.0 :scale 以上)`. A report of two observed scale readings can coordinate two identity-91 predications with quantity ARG2s. `资料显示` describing what the data show is state; the observation made at the site is performance. Don't supply an earthquake possessor/whole for every mention of 深度 or 震中.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Avoid spurious ellipsis and scope quantities over the right head.",
+  "old": "",
+  "new": "- Test whether the counted object is already an argument: in `金币投产后…出产超过10万枚`, 投产 and 出产 share 金币 as ARG1; do not create an implicit coin. The release attaches lexical 超过 to the counted item, with the quantity and unit on 超过. `第一年` can be a temporal-quantity with `:unit 年 :ord ordinal-entity`. Distinguish a modifier of a subtype (`版本 :mod (年份 :mod 多种)`) from an actual count of objects.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Avoid extra comparison, confirmation and adverbial structure.",
+  "old": "",
+  "new": "- Do not infer a comparison set from 最/更 alone. `最为罕见的品种` takes `品种 :mod (罕见 :degree intensifier)`; the identification of that 品种 with an edition and the count of that edition are distinct. `确认存在的仅有一枚` can attach 存在-01 to the edition and use have-quant-91 for its count, without making 确认 another dated event. Likewise 很/都/就/共 need not each produce a node when the count, result or grouping already conveys the point.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover the main actor and distinguish matrix purpose from complement timing.",
+  "old": "",
+  "new": "- Contrast `国会通过法案授权发行` (发行-01 has issuer ARG0, coin ARG1, date/offset on 发行 and `:manner (授权-01 :ARG0 法案)`; no 通过-01) with `国会授权发行，以便…` (授权-01 governs 发行 and takes the purpose). Within that purpose `今后购买时不再需要使用` can put `:temporal 今后` on 购买 and `:temporal (时 :op1 购买)` on 使用, not both on 需要.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Distinguish genuine shared participants from inferred argument propagation.",
+  "old": "",
+  "new": "- Look for a shared object after adjacent action verbs. `启动临时接驳疏运通勤人潮` takes `启动-01 :ARG1 and(接驳,疏运)`, both actions with ARG1 人潮, not a pickup plus a purpose. Both can be performances contained temporally in 启动. 临时 and 后续 modify 启动; 一度 and 全面 modify 停驶. Conversely `道路受地震影响而封闭` does not require copying 道路 from 封闭's ARG1 into 影响's ARG1.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Preserve result scope instead of promoting a qualification to an independent assertion.",
+  "old": "",
+  "new": "- Keep a consequence list under its cause when the last clause qualifies one consequence: `造成…房屋倒塌或半倒，许多道路…等基建受到不同程度的损毁，其中…最为严重` can keep 造成 as root, its ARG2 the three property outcomes. 损毁 takes the list of damaged things directly as ARG1 and `:mod (程度 :mod 不同)`; the degree assessment attaches to 损毁 rather than coordinating with 造成. Do not manufacture a second comparison population.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover the asserted meaning of idioms, rhetorical questions and general rules.",
+  "old": "",
+  "new": "- In quotations distinguish an actual question from a rhetorical denial: `我又没贪污，我怎么有那么多钱？` can express two negatives linked by cause, not a request for an unknown manner. Likewise `太离谱` intensifies 离谱; `收礼收到手软` can keep 收到 and 手软 as lexical result modifiers of 收礼, not another independently timed softening event. In maxims, the conditional/causal relation itself can be habitual while an exhortation (`我们要惜福`) is imperative.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ }
+]

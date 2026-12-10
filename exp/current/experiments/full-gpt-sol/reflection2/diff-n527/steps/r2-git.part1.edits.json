@@ -1,0 +1,138 @@
+[
+ {
+  "op": "modify",
+  "why": "Remove the categorical human-type rule that failed throughout the interview.",
+  "old": "- **Check every human `:name`, including the fiftieth mention of the same character.** Use `individual-person` for a named human, real or fictional, full name or surname alone. Use `person` for 他们 and lexical `人 :quant 2` for 二人. Don't add dual/plural just because a count or the context implies it.",
+  "new": "- Check the human mention in context. Named characters often take `individual-person`; `person :name ...` is also common for a real interviewee or a surname in historical prose. 阿耀（化名） can be `person :name ... :mod 化名`. A profession introducing a name can supply the descriptive head; don't automatically add a second identity. Use `person` for 他们 and lexical `人 :quant 2` for 二人; don't infer grammatical number from the count.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "Indirect corporate and personal reports were repeatedly annotated as fully scoped direct quotations.",
+  "old": "- Separate **quotation, attribution and modal dependency**. A synopsis `岛民声称那个人是X`, a character 表明自己的身份, or a routine indirect 宣布/表示 can take content with author full affirmation, **without** `:quote` or a new speaker-conceiver chain. In substantive attributed news speech attach `:quote` from the in-scope predicates to the actual reporting act, including subordinate claims, not just from their `and` node; stop at the scope boundary.",
+  "new": "- Separate **quotation, attribution and modal dependency**. An indirect `公司表示P`, `苹果指P`, `阿耀直言P` or `来源认为P` normally takes propositional content, even if detailed or newsworthy. Don't add recursive `:quote` edges or move all its modal judgments to the speaker. For actual quoted speech identify the reporting act and the quoted proposition first; neither a neighboring contrast nor every modifier inside quoted material is separately attributed.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Both runs obscured the clauses and lost the meaning of the descriptive policy title.",
+  "old": "",
+  "new": "- A quoted policy extract followed by `——机构关于…的意见` need not have a reporting event. Coordinate the directives (健全、加强、开展、推进); analyze the attribution's 意见 and its topic/content, including the agent and work described there. Don't invent a publication event, split the input at every full stop, or mark every predicate imperative and quoted.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "All four documents show substantial excess entity and event chains.",
+  "old": "- Track explicit names, aliases, pronouns, descriptive heads and **propositional anaphora**. `因此` can supply `:reason (thing :refer-person 3rd :refer-number singular)` with `:same-event` to the preceding realization; 除此以外 may instead resume a system/entity. Link an investigation resumed in 调查时, an incident resumed by 事发 or a participant's embedded verb, the command or investigation **type** resumed in its definition, the two endings and their respective later mentions. Use event coreference for acts, entity coreference for the named item/type.",
+  "new": "- Prioritize **anaphoric reference**: link a clear pronoun, demonstrative or identifying redescription to its salient antecedent (金币 → 这种硬币, named device → 头盔, interviewee → 他). `因此` can resume a realization as an event, 除此以外 a system as an entity. A repeated bare name, topic, country, price, exam type or generic custom isn't by itself a reason to build a chain; two reports about the same announcement aren't necessarily the same reporting act.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "The earlier date-first recipe displaced direct DCT and present-reference anchors.",
+  "old": "- **Start temporal annotation at DCT, not a fabricated root scaffold.** For a dated release use `(document-creation-time :before date)` then `(date :overlap release)`. A generic game feature, definition, review or rule often starts its own `(document-creation-time :overlap main-predicate)`; a new plot scene, investigation, biography or *alternative ending* often resets with `:before` from DCT. Don't insert `(root :depends-on …)` triples for all time constants.",
+  "new": "- **Choose the main temporal anchor before adding date links.** News commonly starts or resets with `(document-creation-time :before 发布/推出/表示)` directly, even with a stated date. Date the time expression too, but don't force all events through its node. Use `present-reference :overlap` for continuing properties or customs; distinguish a future event after a report from a recalled event before it. Don't construct a root scaffold or redundant paths through every time modifier.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "The runs transferred game-control chains to policy, history and reporting.",
+  "old": "",
+  "new": "- In descriptive news, authorization, prohibition, intention and attribution aren't automatic modal parents. An authorized issue, the action a document prohibits or requests, and a future launch the company announces often receive author `full-affirmative` as parts of the account. Distinguish a negated event (`无法入读`, `没有发布`: full-negative), low incidence (`难得一见`: partial-negative) and enabled functions (`能够连线并操作`: neutral-affirmative).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Both runs applied the game-title equation template to a redundant class description.",
+  "old": "",
+  "new": "- Find the informative predicate of a definition. In `X金币是由Y设计、…生产的一种金币` the repeated category adds little: root at 设计-01, ARG1 lexical 金币, and attach 获得-01 (ARG1 bare 授权) and 生产-01 to that same coin. An English gloss names the coin; 英语 isn't a second participant. Contrast a title genuinely identified as a particular kind of game.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recover the lexical object and avoid spurious coordinated price assertions.",
+  "old": "",
+  "new": "- In `推出首款装置“X”，定价N`, 推出 takes **装置** as ARG1; identify that description (identity ARG1) with the named product (ARG2). Attach `have-value-91` ARG1 device, ARG2 monetary-quantity. Likewise `显示器将上市，价格为N` can stay a single report of 上市. Distinguish a list of actual selling, repricing and price-setting acts, where each price is the value of its own act.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Direct unit attachments recur across the coin, device and policy articles.",
+  "old": "",
+  "new": "- Distinguish a face value or specification from an amount of money paid: `3美分邮票`, `2.5美元金币`, `15吋版本`, `184美元的高位` can carry `:quant` and `:unit` directly. A price or monetary threshold can use `monetary-quantity`; retain scaled units such as `:quant 14 :unit 万元`. Keep the material as expressed (`:material 银质/铜质`). Give separately expressed classifiers their own occurrences.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Repeated overanalysis of model labels and failure to separate jurisdiction from institution.",
+  "old": "",
+  "new": "- Check the **name boundary**, not just the type. `M2 处理器`, `R1 处理器`, `Mac 电脑`, `1870-S 版` can each be a single named product, without a separate identity with the class noun. 国会 remains a government-organization on short mention; 中国政府 or 美国铸币局 may name the institution 政府/铸币局 and attach the country separately. 圣诞、元旦 as observed holidays are named `festival`s, not inferred month/day values.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Both runs consistently promoted locations or tools to core participants.",
+  "old": "",
+  "new": "- Distinguish a feature **of an object** from an existential at a location. For `硬币正面刻有头像`, 刻有 ARG1 is the coin, ARG2 the portrait, `:place 正面`. A head portrayed as a goddess can be identified with 女神, not necessarily a named human. `头盔正面有荧幕` admits have-91 with helmet as possessor and screen as possessum; 展示 takes the screen as place. In `用头盔操作电脑` the computer is operated, the helmet an instrument, not an agent.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Purpose, elaboration and means repeatedly attached too high or became independent claims.",
+  "old": "",
+  "new": "- Test noun attachment before coordinating serial verbs. `想了多种办法确保P，不但A而且B` gives 办法 `:purpose 确保`, with the methods identified as `(and A B)`; `发布文件强调任务，其中提及P` gives 发布 `:purpose 强调` and links 提及 to the file. `通过法案授权发行` can foreground 发行 with authorization by statute as manner. `退学重考` can be 退学 `:purpose 重考`, not necessarily a decision governing two coequal acts.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "The policy runs misattached purpose, over-expanded the pledge and favored the addressee frame throughout.",
+  "old": "",
+  "new": "- For a bill or policy, distinguish the authority, the document containing the directive, the requested act and its actor. `要求女方签署承诺书，以抵制X` admits 要求-01 ARG0 authority, ARG1 签署-01 (ARG0 signer, ARG1 承诺书 `:mod 公开`), `:purpose 抵制-01` on 要求. A ban stated in a file can be stative 禁止-01 with the file as its setting. Don't supply the authority as actor of signing or receiving.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Earlier advice about statives, 者 and content identity was being applied to simple noun modifiers.",
+  "old": "",
+  "new": "- Use plain modifiers for classificatory or attributive material when no assertion is made: `显示器 :mod 头戴` versus `女神 :ARG0-of 头戴-01`; `问题 :mod 农村 :mod 彩礼`, `任务 :mod 振兴-01`, `活动/产品 :mod 相关`, `地区 :mod 不同`. 显著区别、惊人的金额、落后的习俗 need not introduce stative events. Keep conventional 编者、制造商、开发商、男女、婚后、最新款 compact where they function as labels.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Narrow the earlier include-91 and 等-operand advice to referential groups.",
+  "old": "",
+  "new": "- In `微软、Google等科技巨擎` the companies **illustrate a class**: 巨擎 `:example (and 微软 Google)`; 等 signals non-exhaustiveness, not another company. Likewise high bride prices and lavish ceremonies illustrate 问题 in 重点领域. Contrast the particular traveling group in `X等一行人`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Both runs nested contrasts and sequences under the wrong discourse or speech predicate.",
+  "old": "",
+  "new": "- Check contrast boundaries before embedding all following clauses under 说/表示. `X直言P，但Q，于是R` can be `consecutive(but-91(直言(P), Q), R)`. `虽然西岸P，但东部不同，特别是Q` can contrast P with 不同, with Q its `:example`. An explicit 次年 event after a stoppage favors `consecutive`; a survey of rival products and prices favors flat `and` even when one price is later. Timelines need not mirror sentence coordination.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Recurrent aspect errors depended on clause embedding and duration rather than construal.",
+  "old": "",
+  "new": "- Aspect checks for expository prose: `1854至1889年间生产` can summarize a bounded historical production run as `performance`, as can 发行 under 授权 and 收取 under 禁止. A device's equipment and operating capabilities are usually `state`; a standing attribution (公司表示、苹果指) can also be `state`. A customary gift, return, purchase or annual update favors `habitual`. Embedded does not mean `process`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]
