@@ -1,0 +1,98 @@
+[
+ {
+  "op": "add",
+  "why": "both runs lost whole subtrees to variable-less nodes",
+  "old": "",
+  "new": "- Every node, however small, needs its own variable: `(s4r / rate-entity-91 …)`, `(s4t / temporal-quantity …)`, `(s7d1 / date-entity :year 1980)`, `(s9h / have-org-role-91 …)`. A bare `(rate-entity-91 …)` or `(date-entity …)` becomes a None node and everything under it is lost.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "run 2 wrote have-org-role-92 in two documents despite the note",
+  "old": "- Office holders: `person :ARG1-of (have-org-role-91 :ARG2 organization :ARG3 title)`. Examples: 政务司司长陈国基, 国家行政委员会主席敏昂莱. The gold uses the label have-org-role-91 with ARG1 holder, ARG2 organization, ARG3 title, and the role node hangs off the person. Never use `:mod` for it, and never give it an ARG0.",
+  "new": "- Office holders: `person :ARG1-of (have-org-role-91 :ARG2 organization :ARG3 title)`. Examples: 政务司司长陈国基, 国家行政委员会主席敏昂莱. Write the label exactly `have-org-role-91`, NOT have-org-role-92, even though the spec lists -92: the gold always uses -91. ARG1 is the holder, ARG2 the organization, ARG3 the title, and the role node hangs off the person. Never use `:mod` for it, and never give it an ARG0.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "gold uses adjective predicates where both runs wrote have-mod-91",
+  "old": "",
+  "new": "- Adjectives used as predicates are events with their own PropBank sense and `:aspect state`, not have-mod-91. Examples: 压力很大 → `(大-01 :ARG0 压力)`; 情况严重 → `严重-01`; 极为普遍 → `普遍-01`; 强大/精良 → `强大-01`/`精良-01`; 程度很低 → `低-01`; 数字高得多 → `高-02`. 感到痛苦 / 让他痛苦 → `痛苦-01 :ARG0 person :ARG1 (cause)`. Keep have-mod-91 only where no such sense exists.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "gold keeps degree words lexically; runs used the intensifier value or :mod",
+  "old": "",
+  "new": "- Degree adverbs are the word itself under `:degree`: 十分 → `:degree (x / 十分)`, and the same for 极为, 更, 得多 and 一点. 非常 on a noun-headed property → `have-degree-92 :ARG2 非常`. Do not write `:degree intensifier`, and do not put these words under :mod.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "runs dropped 无法/不得不/可能, which the gold keeps as :mod",
+  "old": "",
+  "new": "- Modal and limiting verbs stay as `:mod` concepts on the event: 无法入读 → `入读-01 :mod 无法` (plus full-negative in the modal list); the same for 只能, 不得不, 可能 and 要. Do not drop them.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "gold heads on the main verb; runs made 开始/继续/坚持 the head",
+  "old": "",
+  "new": "- With aspectual verbs (开始, 继续, 坚持) the main verb is the head and the aspectual verb hangs off it: 开始面临问题 → `(面临-01 … :ARG1-of (开始-01))`; 继续进行 → `进行-01 :ARG1-of (继续-01)`; 坚持温书 → `温书 :ARG1-of 坚持-01`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "both runs inverted the 受…影响 construction",
+  "old": "",
+  "new": "- 受 X 影响, Y: Y is the head and the influence is its cause: `(降-01 … :cause (影响-01 :ARG0 X))`. Do not make 影响-01 the root with Y as its ARG1.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "gold decomposes superlatives and first-time",
+  "old": "",
+  "new": "- Superlatives and records: 最高 / 新高 / 最高级别 → `X :ARG1-of (have-degree-91 :ARG2 (高) :ARG3 (最))` (or `:ARG3 新`). Do not write a single concept 最高 or 新高. 首次 → `:ord (ordinal-entity :value 1 :unit 次)`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "runs wrote more-than / 33.3% / 150000000 where the gold keeps the Chinese words",
+  "old": "",
+  "new": "- Do not convert approximate or comparative numbers into more-than, less-than or percentage values. 4万多 → `:quant 4万多`; 超过三分之一 → `:quant (三分之一 :mod 超过)`; 超过55,000 → `:quant (55000 :mod 超过)`; 一亿五千万港元 → `:quant \"一亿五千万\"`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "run 1 again shortened 称为/写道/逃往",
+  "old": "- Use the token's own verb when PropBank has it; never substitute a synonym or a shorter verb: 批准 → 批准-01 (not 批-01), 改为 → 改为-01 (ARG1 thing changed, ARG2 changed to; not 改变-01), 购自 → 购自-01 (ARG2 source; not 购-01 or 购入), 来自 → 来自-01 (ARG0 entity, ARG1 source).",
+  "new": "- Use the token's own verb when PropBank has it; never substitute a synonym or a shorter verb: 批准 → 批准-01 (not 批-01), 改为 → 改为-01 (ARG1 thing changed, ARG2 changed to; not 改变-01), 购自 → 购自-01 (ARG2 source; not 购-01 or 购入), 来自 → 来自-01 (ARG0 entity, ARG1 source), 称为 → 称为-01 (ARG1 thing named, ARG2 name; not 称-01), 写道 → 写道-01 (not 写-01), 逃往 → 逃往-01 (ARG1 destination; not 逃-01).",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "runs reused the antecedent variable for 他/其 within a sentence",
+  "old": "- Pronouns stay as concepts of the word itself with person and number: `(t / 他 :refer-person 3rd :refer-number singular)`, and the same for 其, 我, 我们. Do not replace them with a re-entrancy to the named person; link them by coreference instead. Demonstratives are `:mod` on the noun: 该台 → `(t / 台 :mod (g / 该))`, 此牌照 → `牌照 :mod 此`, 这座牌坊 → `牌坊 :mod 这`. Do not give them :refer-number.",
+  "new": "- Pronouns stay as concepts of the word itself with person and number: `(t / 他 :refer-person 3rd :refer-number singular)`, and the same for 其, 我, 我们. This holds even when the antecedent is in the same sentence (…考生，他直言…其压力: 他 and 其 are their own nodes). Do not replace them with a re-entrancy to the named person; link them by coreference instead. Demonstratives are `:mod` on the noun: 该台 → `(t / 台 :mod (g / 该))`, 此牌照 → `牌照 :mod 此`, 这座牌坊 → `牌坊 :mod 这`. Do not give them :refer-number.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "gold writes this the same way three times in doc 4",
+  "old": "",
+  "new": "- 水浸 (flooding) → `(x / 浸-01 :ARG2 (w / 水) :aspect process)`, not a single concept 水浸.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ }
+]

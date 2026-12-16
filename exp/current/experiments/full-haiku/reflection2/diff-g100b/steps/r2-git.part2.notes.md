@@ -1,0 +1,82 @@
+- Put `:aspect` on every event in the graph. Never put `:modal-strength` in the graph. Give modality at document level instead: `(author :full-affirmative X)` for EVERY event node, embedded ones included (relative-clause verbs like 颁发-01, purposes, the event inside 后/时/之前, the content of 表示), and `:full-negative` for an event with `:polarity -`. Never give a modal triple to a root `and`/`consecutive`, a person, a name or another non-event.
+- Write a full, well-formed graph for every sentence, to the last one, and exactly ONE rooted graph per sentence. A sentence-initial 在 X 后/时 clause goes inside the main graph under `:temporal`. A run that degrades into fragments, or into empty or unparsable graphs, loses whole sentences (a run left sentences 31 and 37 empty). Use only roles from the spec. Never write invented or PropBank-style labels: no `:ARGM-ADV`, `:tool`, `:destination`, `:benefactive`, `:audience`, `:same-event-marker`, `:location` (use `:place`), `:poss` (use `:possessor`), `:publication`, `:conj`, `:consecutive-cause`, `:time` outside date-entity, and nothing ending in `?` (`:purpose?`, `:ARG2?`). Never write `...`. Give every node a variable (`(s2x3 / 指挥)`, never bare `:op2 指挥` inside a list), and close every `(`.
+- Time values: write clock times as one quoted string, `:time "07:58:09"`. A bare 07:58:09 breaks the parse. 上午 → `:dayperiod 上午` or `:mod 上午`.
+- Concepts are the Chinese tokens of the sentence as written: 后, 之前, 从小, 多次, 更多, 孩子, 之间. Never translate them, even for units or roles: write 美元, not dollar; 天, not day; 妻子, not wife; 月, 年. Do not merge space-separated tokens into one concept: 团长 :mod 副, 总监 :mod 音乐, 赛季 :mod 团体, 形式 :mod 队制, 广告 :mod 电视, 发布会 :topic 香水. Do not split one token either. A name keeps its tokens: "海蒂·克隆" is one `:op1`; 中横公路 → `(road :name (name :op1 "中横公路"))`.
+- Predicate senses: look the lemma up before writing -00. Senses checked so far:
+- 进行 with a subject that proceeds (所有挑战赛 都 会 以 队制 形式 进行; 挑战 不会 以 队制 形式 进行) → `(进行-04 :ARG0 挑战赛 :manner (形式 :mod 队制))`, :aspect performance (not habitual). 进行-01 (ARG0 agent, ARG1 activity) only for 'X 进行 Y-activity' (进行 对比).
+  - 来到-01 (ARG0 comer, ARG1 place) and 前往-01 (ARG0, ARG1 goal); not `:goal`.
+  - 回到-01, 胜出-01, 包含-01 (ARG0 the whole, ARG1 the part included), 用作-01 (ARG1 thing used, ARG2 use).
+  - 协助-02 (ARG0 helper, ARG1 person helped, ARG2 task).
+  - 有别 = 有别-01 (ARG0); 作为-01 (ARG1 thing used, ARG2 used as).
+  - 认为 = 认为-01 (ARG1 the content clause); 认为-02 only for "regard X as Y".
+  - 通过 a test = 通过-03, 通过 a law = 通过-01. 接触-00, 吹奏-00. 成长-01 (performance). 提案-01 with ARG0 the proposer.
+- Modal verbs that are words of the sentence become concepts, written as the word: 必须 → `(必须-01 :ARG0 the necessary event)`, 须 → 须-01, 理应 → `(理应-00 :ARG0 event)`, all with `:aspect state`. 要 after 呼吁/希望 (呼吁，要让孩子…) is not a concept: `呼吁-01 :ARG2 让-02`. 可/可以 (may) is not a concept: give its event `(author :neutral-affirmative event)`. 会 (future or habitual) adds nothing: the event stays full-affirmative. 不应/不可/不能 → `:polarity -` on the event.
+- Quantities:
+  - A classifier becomes `:unit` on its noun: `(设计师 :quant 16 :unit 位)`, also 款, 名, 个, 辆, 部, 套, 则, 次, 所, 处, 份.
+  - An ordinal with a measure word: `(ordinal-entity :value 11 :unit 季/届)`.
+  - Money: `(monetary-quantity :quant 1000 :unit 美元)`. Units stay as written: 5.6 万元 → `:quant 5.6 :unit 万元`.
+- 一些/许多/所有/几十/十余/多家 go in `:quant`; 每/每位 go in `:mod`. Split number and classifier: 十余所大学 → `(大学 :quant 十余 :unit 所)`; 几次变动 → `(变动 :quant 几 :unit 次)`; 几十处错误 → `:quant 几十 :unit 处`. "A、B、C 等 十余所大学的教授" → `(教授 :place (大学 :quant 十余 :unit 所 :example (and :op1 A … :opN 等)))`.
+  - Years and days: `temporal-quantity :unit 年/天`; age `:unit 岁`.
+- "X 有 N 美元 的 预算 和 M 天 的 时间 完成 作品" → `(have-91 :ARG1 X :ARG2 (and :op1 (预算 :ARG1-of (identity-91 :ARG2 monetary-quantity)) :op2 (时间 :ARG1-of (identity-91 :ARG2 temporal-quantity))) :purpose (完成-01 :ARG0 X :ARG1 作品))`. Do not use `:duration` here, and do not attach the money with `:mod`.
+- People and names:
+  - A named person is `individual-person`. An overt 他 is `(individual-person :refer-person 3rd :refer-number singular)`; 我们 is `:refer-person 1st :refer-number plural`; 咱 is `incl`.
+  - A dropped subject is `(sX / implicit-argument)`.
+  - Magazines (美丽佳人) → `magazine`. 台湾 → `region`. Roads → `road`. Companies → `company`. Teams (梦之队) → `organization`. 解放军 → `armed-organization`. 中国 → `country`. 学院/大学 → `university`/`school`. 美术馆 → `museum`. Programmes → `show`. Festivals → `festival`. Honours → `award`.
+- Office or role nouns: write the role noun as the node, as in `(总监 :ARG3-of (have-org-role-91 :ARG2 organization))`, or put the role on the person: `(person :ARG1-of (have-org-role-91 :ARG2 org :ARG3 教宗))`. The gold writes `-91` here, not `-92`. Do this for EVERY post, even in long lists (演奏员、指挥、队长、团长、委员、主席、理事、执委、评委、常委). Posts in the same organisation share one have-org-role-91 node (`:ARG3-of s2h`). Never attach the organisation with `:mod`/`:part-of`. The organisation is a named entity: 全国政协 → `(political-organization :name (name :op1 "全国" :op2 "政协"))`, with 第十一届 as `:ord` on it. For a spouse: `(徐榛蔚 … :ARG1-of (have-rel-role-91 :ARG2 husband-node :ARG4 妻子))`.
+- Copulas 是/为 (本季 为 团体赛季, 主持人 为 X, 本集 为 回顾) → `identity-91 :ARG1 subject :ARG2 predicate`, with `:aspect state`. Never `have-role-91` or `是-01` for these. A noun apposed to a name (超级名模 海蒂·克隆, 知名演员 X) → `(individual-person :ARG1-of (identity-91 :ARG2 名模))`. "X 人" (person from X) → `(人 :place …)`.
+- Existence and properties:
+- 有 meaning "there is Y at X" (肺部有钙化点, 国歌中有中国故事, 高密只有8个名额) → `exist-91 :ARG1 location :ARG2 theme`, with 只 in `:mod` and `:polarity -` for 没有. Never 有-01 for these. 国歌中 → `(中 :op1 国歌)`.
+  - 婚姻 是 一男一女 之间 → `(exist-91 :ARG1 (之间 :op1 (and :op1 男 :op2 女)) :ARG2 婚姻)`.
+  - An adjective predicate (人数不均, 不统一) → `have-mod-91`.
+- Relative clauses: the modified noun stays the node in its slot, and the verb hangs from it with `:ARGn-of`.
+  - 由惠普公司提供的软件 → `(软件 :ARG1-of (提供-01 :ARG0 company))`.
+  - 胜出的模特儿 → `(模特儿 :ARG0-of 胜出-01)`.
+  - Never put the verb in a list where the noun should be.
+  - 机会 to do V → `(机会 :ARG1-of (identity-91 :ARG2 V))`.
+  - In "X 的 Y", X is `:possessor` (a person or an organization) or `:mod`/`:topic` (a thing). Never point `:ARG1-of` at a plain noun.
+- Clause links:
+  - 因…而 / 由于 / 因为 / 鉴于…关系 → `:reason` or `have-reason-91 :ARG1 result :ARG2 reason`. A physical cause (受地震影响而封闭) may be `:cause`.
+  - 虽然…但 / 但 / 不过 / 却 between clauses → `but-91 :ARG1 first clause :ARG2 the 但 clause`, or `contrast-91`. Never `and-contrast`, never `have-concession-91`.
+  - Narrative sequences (并, 之后, 后来, 从此, 随后, 结果) → `consecutive`. Use `and` only for parallel facts.
+  - Sentence-initial 例如 → `(have-example-91 :ARG2 main event)`. Do not invent an ARG1.
+- Temporal clauses take their event as `:op1` of the Chinese word, attached with `:temporal`: `(后 :op1 回到-01)`, `(期间 :op1 工作-01)`, `(时 :op1 发生-01)`, `(截至 :op1 date-entity)`. 四个月内 → `(内 :op1 temporal-quantity)`. Other time expressions:
+  - 1968 年 底 → `(底 :part-of date-entity)`.
+  - 翌年, 事先, 早前, 过往 → their own concepts, under `:temporal`.
+- A span (1990 年 至 2011 年 间 任…, 至…期间) → `:duration (间 :op1 date :op2 date)` or `:duration (between …)`, not `:temporal`.
+- Adverbs: 先后, 曾, 才, 也, 还, 甚至, 连续, 同样, 并, 都, 却, 仍然, 分别, 只好, 不仅 → `:mod` on the event. 再次 → `:frequency`. 亲自 → `:manner`. 一直 → `:temporal` or `:mod`.
+- Lists ending in 等: `head-noun :example (and :op1 … :opN 等)`. 例如/如 → `:example`.
+- Purpose and causatives:
+  - 到 X 招生 → `到-01 :ARG1 X :purpose 招生-01`.
+- Use the verb that is written. 以 X 为 灵感 → `(为-02 :ARG0 X :ARG1 灵感 :aspect state :purpose 设计-01)`. 以 X 作为 材料 → `(作为-01 :ARG1 X :ARG2 材料 :aspect state :purpose 设计-01)`. Never write 作为-01 for the token 为.
+  - 运用 X 设计 Y → `运用-01 :purpose 设计-01`.
+  - 前往 X 汲取灵感 → `前往-01 :purpose 汲取-01`.
+  - 让 → `让-02 :ARG1 causee :ARG2 event`. 呼吁 → `呼吁-01 :ARG2 action`.
+  - For a design made for someone (为 X 设计), attach X as `:affectee`.
+- Aspect:
+  - A single act is `performance`, even a contest entry (争取 头衔) or a scheduled event.
+  - Repeated acts over years are `habitual`.
+  - Holding a post, possession, identity and 享受 are `state`.
+  - A learning process is `process`.
+  - Don't call a single event `activity`.
+- Reported speech (表示, 称, 认为, 宣布, 指出): the content clause is ARG1. Do not write `:quote` from the content back to the reporting verb. Put modality of the content with the speaker or the reporting event as conceiver if you like: `(表示-node :full-affirmative content-event)`.
+- Document-level temporal:
+  - For a narrative or report in past tense (a reality show season, news), link every sentence's main event `(document-creation-time :before main-event)`. Use `:overlap` only for a state still true.
+  - Do not use `present-reference`/`future-reference` for events. They are only for vague time words like 如今.
+  - Link each date-entity to its event: `(date :overlap event)`. Link an absolute date to `root` with `:contained`.
+  - Link the other events of a sentence to its main event with `:overlap`/`:before`/`:after`.
+  - Every event needs a temporal parent, so do not stop after a few links.
+- Coreference: chain every entity mentioned again across sentences: people (pronouns and implicit-argument nodes included), organizations, places (纽约), magazines, 本季, teams, 评审.
+  - Always earlier `:same-entity` later, sentence by sentence.
+  - Use entity variables only, never a name node, an event or a root.
+  - An event mentioned again (地震 as event, 通过) is `:same-event`.
+  - A subgroup (剩下的十强设计师 of all 设计师) is `:subset-of`.
+- A biography opening as a comma chain (于海，山东日照人，军旅指挥家，国家一级指挥，陆军少将军衔，毕业于…，考入…) → root `and` with one `identity-91 :ARG1 person :ARG2 description` (aspect state) per description, then the verb clauses as further :opN. 山东日照人 → `(人 :place (city 日照 :place (province 山东)))`. Do not drop any description.
+- Negated words split into word + `:polarity -`: 未满 15 岁 → `(满-02 :ARG0 person :ARG1 temporal-quantity :polarity -)`; 未满年龄要求 → `(满-02 :ARG0 年龄 :ARG1 要求 :polarity -)`; 不尊重 → `(尊重 :polarity -)`; 不统一 → `(have-mod-91 :ARG1 X :ARG2 统一 :polarity -)`; 没有统一标准 → `(exist-91 :ARG2 (标准 :mod 统一) :polarity -)`. Never write 未满-00 or 不尊重 as one concept.
+- 凭借 X (凭借努力和天赋, 凭借勤奋和悟性) → `:reason (凭借-01 :ARG0 person :ARG1 X)`, not `:manner`. 为 X + verb (为国歌立法) → `(立法-01 :affectee 国歌)`.
+- Titles in quotes and named events are named entities, one token per :opN: “中国首届非职业优秀管乐团队展演” → `(show :name (name :op1 "中国" :op2 "首届" …))`; 南昌国际军乐节 → `festival`; 文化大革命 → `(event :name (name :op1 "文化" :op2 "大革命"))`; 解放军总政治部 → `(政治部 :mod 总 :part (armed-organization :name 解放军))`. Do not break them into :mod chains.
+- Output ONLY the graphs and the document block: no prose, no 'Note:', no apologies, no placeholder attributes (`:x-placeholder none`), no `?`. If a graph is wrong, fix it before writing it. Every `(` is followed by `variable /`: write `(s2a / and :op1 …)`, `(s9p / 预算 :ARG1-of (s9i / identity-91 …))`, `(s4p1 / 人 :quant 17)`. Without a variable the node is lost (scored as None), and this happened to the root `and` and to many list members in every run. A node mentioned again in its sentence is its defined variable alone (`s7d`), never a made-up form like `设计师-s7`. Define every variable you use.
+- 取代-01: ARG0 the newcomer, ARG1 the one replaced, ARG2 the position (设计师 取代 迈可·寇斯 在…的位置 → `:ARG0 设计师 :ARG1 person :ARG2 位置`). 有别-01: ARG0 本季, ARG1 the thing it differs from (以往各季). 分为 → 分-01 (ARG0 divider, ARG1 thing divided, ARG2 parts).
+- 'X 有 N 位 Y + verb' (本季 有 16 位 设计师 争取 冠军 的 头衔) is not exist-91 or have-91. The verb is the root, Y is its subject and X is `:temporal`/`:place`: `(争取-01 :ARG0 (设计师 :quant 16 :unit 位) :ARG2 (头衔 :mod 冠军) :temporal 本季)`.
+- 地震 stays 地震 (or 地震-01 as the event), never `earthquake`. Only a named quake is a named entity: 恒春地震 → `(earthquake :name (name :op1 "恒春" :op2 "地震"))`. Show seasons: 天桥骄子 第十一季 → `(show :name (name :op1 "天桥" :op2 "骄子") :ord (ordinal-entity :value 11 :unit 季))`. Do not put 第十一季 in the name.
+- Events under 须/必须: give the modal verb `(author :full-affirmative 须-node)` and give every event it governs `(须-node :unspecified event)`, including purposes inside it (设计-01 under 为-02). Do not give those events an author triple.
+- Before you close the document block, go through the sentences one by one and check that EVERY event variable you defined (embedded 提供-01, 设计-01, purposes, relative clauses, identity-91, have-91) has one temporal triple and one modal triple. Run 2 covered only the main event of each sentence.
