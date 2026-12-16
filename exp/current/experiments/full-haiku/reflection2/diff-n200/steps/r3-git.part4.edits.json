@@ -1,0 +1,66 @@
+[
+ {
+  "op": "modify",
+  "why": "run 1 wrote 写-01 again; both runs put 裁决 as ARG0, gold and PropBank have ARG2",
+  "old": "- More PropBank senses: 写道-01 (ARG0 the writer, ARG1 the content; not 写-01). 停课-01 (ARG0 the school: (停课-01 :ARG0 学校); not 停课-00). 上班-01 (ARG0 the worker). 拥有 → have-91 (run 2 still wrote 拥有-01).",
+  "new": "- More PropBank senses: 写道-01 (ARG0 the writer, ARG1 the content, ARG2 the document it is written in: 临时 裁决 中 写道 ： “…” → (写道-01 :ARG1 content :ARG2 (裁决-01 :mod 临时)); never 写-01, and the document is not ARG0). 停课-01 (ARG0 the school: (停课-01 :ARG0 学校); not 停课-00). 上班-01 (ARG0 the worker). 拥有 → have-91 (run 2 still wrote 拥有-01).",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "run 1 used polarity umr-unknown, run 2 dropped the clause; gold and guidelines use truth-value",
+  "old": "",
+  "new": "- Embedded yes/no questions (是否, 有没有, 是不是): 调查 事件 是否 涉及 罪行 → (调查-01 :ARG1 (sNt / truth-value :polarity-of (涉及-01 :ARG0 事件 :ARG1 罪行))). Never write `:polarity umr-unknown` for it, and never drop the clause.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "both runs used separate identity or part-of for 其中/中 subsets in doc 10 s10 and s27; gold uses include-91",
+  "old": "",
+  "new": "- Subsets out of a set just mentioned (其中 N 人, X 中 N 人, 遇难者 中 1 人 为 …) → include-91 (ARG1 the subset, ARG2 the whole): 31 人 死亡 ， 其中 27 人 为 儿童 → (人 :quant 31 :ARG2-of (include-91 :ARG1 (人 :quant 27 :ARG1-of (identity-91 :ARG2 儿童)))). Not a separate identity-91 clause and not :part-of. (The ban on include-91 is only for 等 lists of examples.)",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "runs wrote 达不到-00 / 达-01 and cut 不治身亡 down to 身亡-01",
+  "old": "",
+  "new": "- Potential complements with 不 (达不到, 做不到, 买不起) → the base verb with :polarity -: 达不到 效果 → (达到-01 :ARG1 效果 :polarity -), not 达不到-00 or 达-01. More whole compounds that exist in PropBank, never to be cut down: 不治身亡-01 (ARG0 the person who dies; not 身亡-01), 驶离-01 (ARG1 the vehicle, ARG2 the place left), 逃命-01.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "doc 11 s20: the gold uses have-example-91 for 如; both runs missed it",
+  "old": "- A sentence that opens with 例如 → (have-example-91 :ARG2 (the clause)), not `:mod 例如`.",
+  "new": "- A sentence that opens with 例如 or 如 (如 民国 十三 年 十一 月 ， X 撰写 碑文) → (have-example-91 :ARG2 (the clause)), not `:mod 例如` and not a bare clause.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "both runs used part-of for judges, observers and members in doc 10; the gold uses have-org-role",
+  "old": "",
+  "new": "- Members and staff of a named organisation (国际法院 法官, 联合国 观察员, 哈马斯 武装 成员) → (法官 :ARG1-of (have-org-role-91 :ARG2 org)), never (法官 :part-of org) or (org :part 成员).",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "doc 10 s1: both runs made the 当时 clause an and-op; the gold puts it under 空袭 as :temporal",
+  "old": "",
+  "new": "- 当时 + a clause that gives the circumstances of an event already described in the sentence (… 空袭 事件 ， 当时 该 车队 正在 提供 援助) → attach that clause as :temporal of that event (空袭-01 :temporal (提供-01 …)), not as a sibling `and` op.",
+  "status": "applied",
+  "step": "r3-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "run 1 doc 10 truncated later sentences and wrote doc-level triples for undefined variables",
+  "old": "",
+  "new": "- COMPLETENESS: annotate every clause of every sentence down to the last one, with the same care as the first sentences. Never shorten a long sentence to its first clause. Write the document-level triples only after all graphs are written, and copy each variable from a graph: run 1 dropped half of the clauses in sentences 12–19 and listed about 40 variables that were never defined. Never invent a relation (`:location-place-placeholder` was written).",
+  "status": "applied",
+  "step": "r3-git.part4"
+ }
+]

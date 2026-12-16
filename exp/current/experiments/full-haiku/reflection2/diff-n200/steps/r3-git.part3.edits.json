@@ -1,0 +1,74 @@
+[
+ {
+  "op": "modify",
+  "why": "gold uses :contained for date→event throughout doc 8; runs wrote :overlap",
+  "old": "- Explicit date: `(document-creation-time :before date)`, then `(date :overlap e)` or `(date :contained e)`.",
+  "new": "- Explicit date: `(document-creation-time :before date)`, then `(date :contained e)` for an event that happens on that day, at that hour or in that month (7 日, 星期五 下午, 23 时 44 分, 2023 年 10 月). The gold used :contained in every such sentence of the heavy-rain document, where both runs wrote :overlap. Use `(date :overlap e)` only for a state that holds through the date.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "run 2 kept small numbers as strings; both runs ignored have-quant-91 in doc 9",
+  "old": "- NEVER convert numbers written in Chinese. Both runs again wrote 17600000 and 40000: wrong. 一亿五千万 港元 → (monetary-quantity :quant \"一亿五千万\" :unit 港元). 5.6 万元 → (monetary-quantity :quant 5.6 :unit (万元)). Large counts of people as an argument: 1760 万 人 → (have-quant-91 :ARG2 (s4q / 1760万) :unit (s4u / 人)). Also 160 万 人, 4 万 多 人 → ARG2 (4万多) and 数万 人 → ARG2 (数万).",
+  "new": "- Large numbers with 万/亿, and fractions, are NEVER converted: 一亿五千万 港元 → (monetary-quantity :quant \"一亿五千万\" :unit 港元), 5.6 万元 → :quant 5.6 :unit (万元), 三分之一 and 千分之二 stay as written. Small plain numbers DO become digits: 五百 → 500, 两 → 2, 六 → 6, 一 → 1, 三 → 3, 一百 → 100 (run 2 wrote :quant \"五百\", \"两\", \"六\": wrong). Large counts of people REPLACE the 人 node with have-quant-91: 1760 万 人 需要 援助 → (需要-01 :ARG0 (s4h / have-quant-91 :ARG2 (s4q / 1760万) :unit (s4u / 人)) ...). Also 160 万 人, 4 万 多 人 → ARG2 (4万多) and 数万 人 → ARG2 (数万). Never write (人 :quant 1760万): both runs did, again.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "doc 9 gold keeps 导致-01; doc 8 gold uses have-reason-91 for 所以 in speech",
+  "old": "- Cause: 因为/由于 X，所以 Y, 因此, 令, 致使 and 导致 → (have-cause-91 :ARG1 Y the result :ARG2 X the cause). Gold used have-cause-91 in every such sentence of the last two documents; both runs wrongly wrote have-reason-91. 由于 X 等 缘故，Y → (Y :cause (缘故 :ARG2-of (include-91 :ARG1 X))). Keep have-reason-91 only for 有见于 X, Y: the whole sentence is have-reason-91, and do not write 有见于-00.",
+  "new": "- Cause: 因为/由于 X，所以 Y, 因此, 令 and 致使 → (have-cause-91 :ARG1 Y the result :ARG2 X the cause). But 导致 written as the main verb stays a verb: X 导致 Y → (导致-01 :ARG1 X the cause :ARG2 Y the result), as in the gold of the Myanmar document. A bare 所以 Y giving a justification inside quoted speech (所以 我们 无法 提早 预告, 所以 没有 必要 …) and an explanatory 即 clause → (Y :ARG1-of (have-reason-91 :ARG2 X)). 由于 X 等 缘故，Y → (Y :cause (缘故 :ARG2-of (include-91 :ARG1 X))). For 有见于 X, Y the whole sentence is have-reason-91; do not write 有见于-00.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "doc 9 gold uses :example and have-example-91; runs used include-91 and 包括-01",
+  "old": "- Examples and lists: 例如 and X 等 Y → (Y :example (and :op1 X :op2 ...)), with no op for 等: 微软 、 Google 等 科技 巨擎 → (巨擎 :mod (科技) :example (and :op1 company :op2 company)). When 包括 is a verb, write 包括-01 (ARG0 the whole, ARG1 the parts): 其它 种类 的 节目, 包括 A、B → (节目 :ARG0-of (包括-01 :ARG1 (and ...))).",
+  "new": "- Examples and lists: 例如 and X 等 Y → (Y :example (and :op1 X :op2 ...)), with no op for 等 and NEVER include-91: 微软 、 Google 等 科技 巨擎 → (巨擎 :mod (科技) :example (and :op1 company :op2 company)); 孟加拉 、 印度 和 泰国 等 邻国 → (邻国 :example (and :op1 country :op2 country :op3 country)); 谬杭 等 地区 → (地区 :example (county :name ...)). Both runs wrote include-91 with an 等 op again: wrong. Write 包括-01 (ARG0 the whole, ARG1 the parts) only when 包括 has its own subject: 这些 镇区 包括 所有 中心. When ，包括 X follows a noun or clause to add examples or members, there is no 包括-01: 一系列 反攻 ，包括 A 以及 B → (反攻 :ARG1-of (have-example-91 :ARG2 (and :op1 A :op2 B))). 数千 名 士兵 不战而降 ，包括 六 名 将军 → (不战而降-01 :ARG0 (and :op1 士兵 :op2 将军 :mod (包括))).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "doc 9 and doc 8 gold; both runs made 开始, 继续, 无需 and 恰逢 the heads",
+  "old": "",
+  "new": "- 开始 X and 继续 X: X is the head and the aspectual verb hangs off it: 反对派 开始 联合 → (联合-01 :ARG0 反对派 :ARG1-of (开始-01)). 缅军 开始 面临 问题 → (面临-01 ... :ARG1-of (开始-01)). 继续 进行 → (进行-01 :ARG1-of (继续-01)). 无需 / 不用 X → X with :polarity - and no 需要 or 无需 node: 大部分 上班族 无需 上班 → (上班-01 :ARG0 上班族 :polarity -). 恰逢 X → :temporal (恰逢 :op1 X), not 恰逢-00 as a clause.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "runs dropped 直至 and 起 in doc 8",
+  "old": "- 截至 date → (截至 :op1 date). X 后 / 改组 后 → (后 :op1 (改组-01)). X 时 → (时 :op1 X). 初期 of an event → (初期 :op1 event).",
+  "new": "- 截至 date → (截至 :op1 date). 直至 下午 → (直至 :op1 (下午)). 7 日 起 → (起 :op1 (date-entity :day 7)). X 后 / 改组 后 → (后 :op1 (改组-01)). X 时 → (时 :op1 X). 初期 of an event → (初期 :op1 event).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "doc 9 s6, s16 and doc 8 s6 gold use consecutive; runs wrote and",
+  "old": "- Two clauses with no connective that report events in time order (X 于 1889 年 停产 ， 国会 在 次年 中止…; 染疫 ， 不得不 … 渡过 圣诞) → `consecutive`, not `and`.",
+  "new": "- Two clauses with no connective that report events in time order (X 于 1889 年 停产 ， 国会 在 次年 中止…; 染疫 ， 不得不 … 渡过 圣诞; 反对派 开始 联合 起来 ， 向 军政府 发起 进攻; 行动 停火 后 继续 进行 ， 谬杭 … 落入 若开 军部队 之 手; 受伤 送院) → `consecutive`, not `and`.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "doc 8 gold puts 遇-01, 位于-01 and 隔-01 under present-reference",
+  "old": "",
+  "new": "- Timeless states inside a news sentence also get `(present-reference :overlap e)`, not a chain to the past event: X 年 一 遇 (遇-01), 位于 (a station is in 罗湖), 一 河 之 隔 (隔-01 :ARG0 深圳 :ARG1 (河 :quant 1)). Never drop 隔-01: both runs did.",
+  "status": "applied",
+  "step": "r3-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "runs wrote 写-01, 停课-00, 上班-00 and 拥有-01",
+  "old": "",
+  "new": "- More PropBank senses: 写道-01 (ARG0 the writer, ARG1 the content; not 写-01). 停课-01 (ARG0 the school: (停课-01 :ARG0 学校); not 停课-00). 上班-01 (ARG0 the worker). 拥有 → have-91 (run 2 still wrote 拥有-01).",
+  "status": "applied",
+  "step": "r3-git.part3"
+ }
+]

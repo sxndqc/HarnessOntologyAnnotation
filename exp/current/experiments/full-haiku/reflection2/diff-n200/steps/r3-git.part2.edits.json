@@ -1,0 +1,82 @@
+[
+ {
+  "op": "modify",
+  "why": "runs again left have-org-role-91, have-degree-91 and units without variables",
+  "old": "- HARD RULE, the biggest loss in EVERY document so far: EVERY node is `(variable / concept)`. That includes the root `and`, every abstract roleset (identity-91, have-reason-91, have-rel-role-91, rate-entity-91), every date-entity, clock time, `ordinal-entity` and `temporal-quantity`, every unit and every modifier word. The last run still wrote `:unit (间)`, `:mod (收费)`, `:frequency (每天)`, `(and :op1`, `(identity-91 :ARG2`, `(date-entity :time (h23m30))`: all were lost. Write `:unit (s1u / 间)`, `:mod (s1m / 收费-01)`, `(s28d / date-entity :time (s28h / h23m30))`, `(s3a2 / and ...)`. Never invent a concept (such as `城大-time-ref`). Variables are `s` + sentence number + letters/digits only (never `and20`). Define each variable ONCE in the document, in its own sentence, before you reuse it. After each graph, scan it: every `(` must be followed by a new variable and ` / `, and the parentheses must balance.",
+  "new": "- HARD RULE, the biggest loss in EVERY document so far: EVERY node is `(variable / concept)`. That includes the root `and`, every abstract roleset (identity-91, have-reason-91, have-org-role-91, have-rel-role-91, have-degree-91, rate-entity-91), every date-entity, clock time, `ordinal-entity` and `temporal-quantity`, every unit and every modifier word. The last runs still wrote `:ARG1-of (have-org-role-91 :ARG2`, `:ARG1-of (have-degree-91 :ARG2`, `:unit (万元)`, `:mod (台铁)`, `:unit (间)`, `(and :op1` and `(date-entity :time (h23m30))`: all were lost. Write `:ARG1-of (s9r / have-org-role-91 ...)`, `:unit (s1u / 间)`, `(s28d / date-entity :time (s28h / h23m30))`. Never invent a concept, and never write `?` or other symbols in a role (`:ARG0-of?` is wrong). Variables are `s` + sentence number + letters/digits only (never `and20` or `地震-s12`). Define each variable ONCE in the document, in its own sentence, before you reuse it. After each graph, scan it: every `(` must be followed by a new variable and ` / `, and the parentheses must balance.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "both runs split one-token road names into two ops",
+  "old": "- Named entities: write one `:opN` per token as segmented. 加拿大 中文 电视 有限 公司 → five ops. 新 时代 电视 → \"新\" \"时代\" \"电视\". 中国 大陆 → \"中国\" \"大陆\". Do not invent a country or province that the text does not mention.",
+  "new": "- Named entities: write one `:opN` per space-separated token, no more and no fewer. 加拿大 中文 电视 有限 公司 → five ops. 新 时代 电视 → \"新\" \"时代\" \"电视\". A single token stays one op even if it looks like two words: 中横公路 → (road :name (name :op1 \"中横公路\")), 苏花公路 → :op1 \"苏花公路\" (\"中横\" \"公路\" was wrong in both runs). Do not invent a country or province that the text does not mention.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "runs used 视-02 despite the note; run 1 wrote 罹难-00 and 受伤-00 where PropBank senses exist",
+  "old": "- Event verbs: 贴出-01, 捐出-01, 刻有-01, 下达-01, 批准-01/02, 视-01 (also for 视 X 为 Y: ARG0, ARG1 X, ARG2 Y; not 视-02), 困难-01, 降-01 (降 暴雨 → 降-01 :ARG1 暴雨), 下-05 (下 暴雨 → 下-05 :ARG0 暴雨), 形容-03, 升级-02, 暂停-01, 隔-01, 浸-01 (ARG2 the water; 水浸 → (浸-01 :ARG2 (水))), 运-02 (ARG1 the thing moved, ARG2 the destination), 运回-01.",
+  "new": "- Event verbs: 贴出-01, 捐出-01, 刻有-01, 下达-01, 批准-01/02, 视-01 (also for 视 X 为 Y: ARG0, ARG1 X, ARG2 Y. The gold writes 视-01 in every document, although PropBank puts ARG2 under 视-02: do NOT follow the lookup here), 困难-01, 罹难-01, 受伤-01, 留置-01, 争议-01, 着-01 (to wear), 至-02, 降-01 (降 暴雨 → 降-01 :ARG1 暴雨), 下-05 (下 暴雨 → 下-05 :ARG0 暴雨), 形容-03, 升级-02, 暂停-01, 隔-01, 浸-01 (ARG2 the water; 水浸 → (浸-01 :ARG2 (水))), 运-02 (ARG1 the thing moved, ARG2 the destination), 运回-01.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "runs replaced 着 with 穿 and invented 降-01 / 降温-02",
+  "old": "",
+  "new": "- Use the verb that is written, never a synonym or an inferred predicate: 外 着 → 着-01 (not 穿-01). 气温 急骤 至 3.3 度 → 急骤-01 and 至-02 (not 降-01 or 降温-02, which the text does not contain).",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "run 1 made 根据-00 a sibling clause; the gold attaches 声明 to the main event",
+  "old": "",
+  "new": "- 根据 X ， Y and 据 X 显示 … → X attaches to the main event Y (根据 这份 声明 ， Y → Y :place (声明 :mod (这份))). Never write a separate `and` clause with 根据-00.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "the gold uses exist-91 in doc 6 s2 and s7; the runs used identity-91 and the digit 1",
+  "old": "",
+  "new": "- 婚姻 是 一 男 一 女 之间, and 视 婚姻 为 一 男 一 女 之间 → (exist-91 :ARG1 (之间 :op1 (and :op1 (男 :quant (一)) :op2 (女 :quant (一)))) :ARG2 (婚姻)), not identity-91. Keep 一 as a word.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "the gold has 教育局 :place city in four sentences; the runs used a name or :possessor",
+  "old": "",
+  "new": "- A local bureau named with its city (广州 市 教育局, 泉州 教育局) → (教育局 :place (city :name (name :op1 \"广州\" ...))). Do not make the bureau a named government-organization, and do not use :possessor for the city.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "doc 6 s13: the gold uses have-example-91; both runs wrote :mod 例如",
+  "old": "",
+  "new": "- A sentence that opens with 例如 → (have-example-91 :ARG2 (the clause)), not `:mod 例如`.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "run 2 put have-cause-91 above 表示 in doc 6 s10",
+  "old": "",
+  "new": "- Connectives inside reported speech stay inside the content: X 表示 ， A ， 因为 B → (表示-01 :ARG0 X :ARG1 (A with the cause B inside)). Never put have-cause-91 or but-91 above the reporting verb when only the quoted content holds the connective.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "runs still wrote individual-person in doc 6, where the gold has person throughout",
+  "old": "- A named individual → person: `(person :name (name :op1 \"阿耀\"))`. Gold docs on coins and the DSE candidate used person almost everywhere. 维基 新闻 and other news outlets → newspaper.",
+  "new": "- A named individual → person, NOT individual-person: `(person :name (name :op1 \"阿耀\"))`. The gold used person in the docs on coins, on the DSE candidate and on the Pope; the runs still wrote individual-person. 维基 新闻 and other news outlets → newspaper.",
+  "status": "applied",
+  "step": "r3-git.part2"
+ }
+]
