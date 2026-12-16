@@ -1,0 +1,50 @@
+[
+ {
+  "op": "add",
+  "why": "run 1 of doc 3 had no variables and dangling document-level references; bare words scored as None in every document",
+  "old": "",
+  "new": "- Every concept is a node with its own variable: `(s3x / 亦)`, `(s1y / 一)`, `(s4a / and :op1 (s4b / 贞节) …)`. Never write a bare word as a value (`:mod 亦`, `:mod 极端`, `:op1 贞节`) and never write a node without a variable (`(一)`, `(and :op1 …)`, `(重创-01 …)`): the scorer counts these as missing. Only numbers in digits, `-`, `+` and the attribute values of the specification stay bare. Every variable used at document level must be defined in a sentence graph. Output only the graphs, with no prose.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "the variable-less examples were copied and scored as None",
+  "old": "- Number + classifier: write the number as a concept (Chinese numerals kept as written) and the classifier as `:unit`. 一种 → `:quant (一) :unit (种)`; 这座牌坊 → 牌坊 `:quant (这) :unit (座)`; 一个人 → 人 `:quant (一) :unit (个)`. Arabic numerals stay numbers (`:quant 10`, `:quant 11`).",
+  "new": "- Number + classifier: write the number as a node (Chinese numerals kept as written) and the classifier as a `:unit` node, each with a variable. 一种 → `:quant (s1y / 一) :unit (s1k / 种)`; 这座牌坊 → 牌坊 `:quant (s13q / 这) :unit (s13u / 座)`. Arabic numerals stay bare numbers (`:quant 10`). Inside temporal-quantity and frequency, the gold used digits (五百年 → `:quant 500`, 两小时 → `:quant 2`).",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "run 2 wrapped 同 in 有-01; the gold has 同-01 directly on the entity",
+  "old": "- 不同 → `同-00/01 :polarity -`, not `have-mod-91 … 不同`.",
+  "new": "- 不同 / 有不同 / 略有不同 → `同-01 :ARG0 <entity> :polarity -`, with 均 / 略有 as `:mod`. Do not add a 有-01 node and do not use `have-mod-91 … 不同`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "五百年一遇 occurred 3 times in doc 3 and was wrong every time",
+  "old": "",
+  "new": "- X 年一遇 → `(遇-01 :aspect habitual :frequency (rate-entity-91 :ARG1 1 :ARG3 (temporal-quantity :quant 500 :unit (年))))`, never `遇-00` with `:quant 一`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "the runs dropped 后/前/直至/以来/起, which the gold keeps",
+  "old": "",
+  "new": "- Keep relational time words as nodes: X 后 → event `:temporal (X-event … :mod (s9a / 后))`; 元旦 前 → `(前 :op1 元旦)`; 直至 下午 → `(直至 :op1 下午)`; 有 纪录 以来 → `(以来 :op1 纪录)`; 7 日 起 → `(起 :op1 (date-entity :day 7))`.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "run 1 of doc 3 tagged most finished events as process",
+  "old": "",
+  "new": "- Aspect: a completed past event (重创, 淹没, 暂停, 启动, 发出, 录得) is `performance`, not `process`. Use `process` only for gradual change with no endpoint (推移), `habitual` for recurring events (常用, 遇), and `state` for states.",
+  "status": "applied",
+  "step": "r2-git.part1"
+ }
+]

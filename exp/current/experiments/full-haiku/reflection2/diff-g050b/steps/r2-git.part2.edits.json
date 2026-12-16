@@ -1,0 +1,90 @@
+[
+ {
+  "op": "modify",
+  "why": "run 1 wrote 截至 where the text had 至",
+  "old": "- \"截至 date\" is `(截至 :op1 date-entity)`.",
+  "new": "- \"截至/至 date\" is `(截至 :op1 date-entity)` or `(至 :op1 date-entity)`: use the word that is actually in the sentence.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "gold splits 此后 into 后 + 此",
+  "old": "- Keep adverbs as `:mod`/`:temporal` nodes: 立刻, 已, 原本, 最终, 只能, 再也, 随后, 此后, 今后, 一度, 全面.",
+  "new": "- Keep adverbs as `:mod`/`:temporal` nodes: 立刻 (:temporal), 曾, 已, 原本, 最终, 只能, 再也, 随后, 今后, 一度, 全面. 此后 is `:temporal (后 :op1 (此))`, and 此 can corefer with the earlier event.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "bare :ord values and digitized Chinese numerals in both runs",
+  "old": "",
+  "new": "- Ordinals (第一 辆, 第三次, 第二 批): `:ord (ordinal-entity :value 1 :unit (辆))`. Never write a bare `:ord 1`. A number written as a Chinese numeral (两天, 一小时) keeps the word as a node: `:quant (两)`, `:quant (一)`. Arabic numerals stay digits.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "runs left these as plain nouns or merged them",
+  "old": "",
+  "new": "- Verbal modifiers inside noun phrases become events: 救援物资 → `(物资 :mod (救援-01))`, 武装成员/武装人员 → `:mod (武装-01)`, 工作人员 → `(人员 :ARG0-of (工作-01))`, 种族灭绝罪 → `(罪 :mod (灭绝-01 :ARG1 (种族)))`. Each one gets aspect and modal triples.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "both runs used :part/identity for 其中/中/等",
+  "old": "",
+  "new": "- Subsets use include-91 (ARG1 subset, ARG2 superset). '其中 27 人 为 儿童' → `(人 :quant 31 :ARG2-of (include-91 :ARG1 (人 :quant 27 :ARG1-of (identity-91 :ARG2 (儿童)))))`. '遇难者 中 1 人…' → `(include-91 :ARG1 (and …) :ARG2 (遇难者))`. 'X 等 缘故' → `(缘故 :ARG2-of (include-91 :ARG1 X))`. Do not use :part for this.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "UNRWA put in :op9, glosses dropped, punctuation ops dropped",
+  "old": "",
+  "new": "- Parenthesised alternatives in a name: (简称 UNRWA) → `:ARG1-of (简称-01 :ARG2 (unrwa))`. An abbreviation or English gloss in brackets → `:ARG1-of (identity-91 :ARG2 (ocha))`, `(deconflicted-zone)`. Never add it as an extra name op. Punctuation inside a name is its own op: \"以色列\" \"—\" \"哈马斯\" \"战争\"; \"何塞\" \"·\" \"安德烈斯\".",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "runs dropped 予以/长达/获/离/用于 and kept 进行",
+  "old": "",
+  "new": "- Support verbs that have PropBank senses are the predicate, with the event noun as an argument: 予以-01 (ARG1 反击-01), 长达-01 (ARG0 thing, ARG1 length), 获-01 (ARG1 指定-01), 离-02 (ARG0 entity, ARG1 reference point, ARG2 distance), 用于-01 / 用以-01 (ARG2 purpose), 发动-01 (ARG1 袭击-01). A bare 进行 before an event noun is dropped: 进行 封锁 → 封锁-01, 进行 分析 → 分析-01.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "run 1 split 营养不良 into 营养-01 + polarity; 是否 was mishandled",
+  "old": "",
+  "new": "- Look up the whole compound before you split a segmented sequence: 营养 不 良 → 营养不良-01, 不治 身亡 → 不治身亡-01, 致力 于 → 致力于-01. 'X 是否 Y' → `(调查-01 :ARG1 (truth-value :polarity-of Y))`, not `:polarity umr-unknown`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "run 1 chained named entities everywhere; gold links anaphora (事发, 此, 该组织)",
+  "old": "- Coreference: keep it selective. Link only clear repeated mentions of the same entity or event (the same coin type across sentences, the same attack), e.g. `(s1x :same-event s2x2)`. Chain each pair from the earlier to the later mention. Don't link entities that are merely of the same type or name across every sentence.",
+  "new": "- Coreference: keep it selective. Link mainly anaphoric mentions to their antecedent: 这场袭击/本次空袭 → the attack, 事发 → the attack event, 此 → the earlier event, 该组织 → the organization. Example: `(s1x :same-event s2x2)`. Chain each pair from the earlier to the later mention. Do NOT chain a repeated full name (世界中央厨房, 以色列) through every sentence. Separate parts of a set (第二次空袭 vs 这次空袭) are `:subset-of`.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "run 2 again wrote variable-less nodes; sentences 8, 11, 21 were lost",
+  "old": "- Every concept is a node with its own variable: `:mod (s2x4 / 自由)`, `:temporal (s3x16 / 今后)`, `:mod (s5x5 / 这) :unit (s5x11 / 种)`. Never write a bare word as a value (`:mod 自由`, `:temporal 此后`). The only bare values are numbers, quoted strings, `-`/`+` and attribute values. A one-word title such as '争议：' is `(s8a / 争议)`.",
+  "new": "- Every concept is a node with its own variable, including the ROOT and every `and`, `but-91`, `后`, `temporal-quantity` and `country`: `(s2r / and …)`, `:mod (s2x4 / 自由)`, `:temporal (s3x16 / 后 :op1 …)`. A node without a variable, `(全员)`, `(and …)`, or two words in one node, `(基本 生活所需)`, makes the WHOLE sentence unscorable: give each word its own node. Never write a bare word as a value (`:mod 自由`). The only bare values are numbers, quoted strings, `-`/`+` and attribute values. Define every variable before you reuse it, and never append notes or fixes after the graphs.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "run 2 used persons and organizations as temporal and modal endpoints",
+  "old": "",
+  "new": "- Temporal and modal triples connect only event variables (and date or temporal-quantity nodes for temporal). Never put them on persons, organizations, body nouns (遗体) or places. Chain each sentence's sub-events: e.g. (卸下 :after 离开), (离开 :after 命中). A narrative sentence may also be anchored to an event of the previous sentence.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ }
+]

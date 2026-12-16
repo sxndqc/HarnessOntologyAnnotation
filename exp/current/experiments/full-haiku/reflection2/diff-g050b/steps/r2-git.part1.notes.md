@@ -1,0 +1,62 @@
+- Format: write exactly one `# ::snt N` graph for each numbered sentence, using the document's own numbering. Never split a sentence into "15b"/"29b", never skip a sentence, and never add free-text "Note:" lines. Use only the roles in the specification. Invented roles such as `:poss`, `:location`, `:conj`, `:same-event-marker`, `:location-of?`, or `:opN` under an event predicate are errors. Use `:possessor`, `:place`, and `:part`/`:part-of`.
+- Do not put `:modal-strength` inside sentence graphs (the gold never does). Modal strength goes only in the document-level `:modal` group.
+- Lexical concepts are the Chinese words as written in the sentence (after segmentation): 年, 天, 小时, 米, 公里, 汽车, 医院, 家属, 人, 以为-01. English words such as year, day, meter, car, hospital, family, think-01, almost or rare-02 are wrong. English is used only for abstract concepts (spec 2.1/2.2) and named-entity types.
+- Predicates: look up every verb with propbank_lookup and use the sense it has. Common verbs (设计, 授权, 认为, 发行, 生产, 通过, 出产, 接受, 批评, 宣布, 造成, 发布, 地震, 位于) all have entries, so never write -00 for them without looking up. Use `-00` only when the lookup returns nothing. Examples: 空袭-01, 停产-01, 中止-01, 援助-01, 刻有-01 (ARG1 = the thing carved on, ARG2 = what is carved), 身亡-01 (ARG0 = the one who dies), 发生-01, 致使-01, 授权-01 ('授权发行 X': ARG1 = 发行-01), 方便-01, 地震-01. Keep the word as segmented: 刻有-01, not 刻-01; 头戴-01, not 戴-01.
+- Event nouns are given predicate senses when they denote actions: 援助-01, 救援-01, 行动-01, 裁决-01, 空袭-01, 发言-01. Nominalized events get `:aspect` and modal triples too.
+- Copula 是 with a nominal predicate becomes `identity-91` (ARG1 subject, ARG2 predicate noun), never `be-01`. "X 是 为了 Y" becomes `(identity-91 :ARG1 X :purpose Y)`. An adjective predicate gives the adjective as its own predicate or `have-mod-91`.
+- Existential/possessive 有: "处所 有 X" is `exist-91` (ARG1 the location, ARG2 the theme) or 有-03. "X 有/存在 Y" for ownership or parts is `have-91` (ARG1 possessor, ARG2 possessum). Don't use 存在-01 with the possessor as ARG0.
+- Numbers with classifiers or units: put them straight on the noun, `(金币 :quant 3 :unit (美元))`, `(人员 :quant 173 :unit (名))`, `(货车 :quant 1 :unit (辆))`. Do not wrap them in monetary-quantity or person. Use distance-quantity, temporal-quantity and seismic-quantity only for real measures (15.5 千米, 数十 秒钟), with the Chinese unit word. Write 约 N as `(约 :op1 N)`. Keep demonstrative + classifier as two nodes: 这种 is `:mod (这) :unit (种)`.
+- Relative time words become a node with `:op1`, attached by `:temporal`:
+  - "X 后" is `:temporal (后 :op1 X)`.
+  - "X 时" is `(时 :op1 X)`.
+  - "截至 date" is `(截至 :op1 date-entity)`.
+  - "事发前3天" is `(temporal-quantity :quant 3 :unit (天) :mod (前 :op1 (事发-01)))`.
+  - "两年后" is `(后 :op1 (两年))`.
+  - Do not resolve relative times to computed dates (次年 stays 次年, not 1890).
+  - Keep adverbs as `:mod`/`:temporal` nodes: 立刻, 已, 原本, 最终, 只能, 再也, 随后, 此后, 今后, 一度, 全面.
+- Discourse connectives:
+  - 但/但是/还是 (adversative) is `but-91` (ARG1 the first clause, ARG2 the 但 clause). This includes 虽然…但 and 即使…还是.
+  - 而/而是 contrast is `contrast-91` or `and-but`.
+  - 并/并且/及/和 between clauses is `and`.
+  - Clear temporal succession (然后, 随即, 随后, 尔后) is `consecutive`.
+  - 因/由于/因为 X is `:cause X` (or `:reason`).
+  - Light causal verbs like 致使 ("X 致使 Y") are `(have-cause-91 :ARG1 Y :ARG2 X)`.
+- Named entities: put the name in `name`, one `:opN` per segmented token. Do not include generic words that are separate concepts (行为, 案, 事件). Type choices from the gold:
+  - 世界中央厨房 / 联合国 bodies: `international-organization`.
+  - 以色列国防军: `(armed-organization :name "国防军")` linked to `(country "以色列")`.
+  - 哈马斯: `armed-organization`.
+  - 加沙/加沙地带: `local-region`.
+  - 国会/联邦国会: `government-organization`.
+  - 以军: `(军队)` linked to `(country "以色列")`.
+  - A named operation: `event` with all words in the name, e.g. "阿克萨" "洪水" "行动".
+  - A named person is `person` with `:name`.
+- Titles and roles:
+  - "机构 + 职位 + 人名": `(person :name … :ARG1-of (have-org-role-92 :ARG2 机构 :ARG3 职位))`.
+  - An unnamed official ("联合国国际法院法官", "联合国观察员"): `(法官 :ARG3-of (have-org-role-92 :ARG2 机构))`.
+  - Kinship ("妻子"): `have-rel-role-92`, with ARG4 = 妻子.
+- Quoted or reported speech: the content is the ARG1 of the speech verb (称-02, 表示-01, 指出-01, 写道-01), inside the same graph. Several quoted clauses are an `and` under ARG1. Annotate the quoted clauses fully: negation, imperative `:mode`, conditionals with `have-condition-91`, 才能 with `have-condition-91`, 都会 with `have-cause-91`. Quoted pronouns (我, 我们, 咱) stay nodes inside the quote. Don't collapse quoted clauses into noun nodes, and don't write them as separate graphs.
+- Aspect choices from the gold:
+  - performance: completed past events.
+  - state: descriptions such as 刻有, 有, 位于, identity-91.
+  - activity: ongoing 正在/正 events (面临, 发生 饥荒).
+  - habitual: general or repeated practice (提供武器, 工作-01 of employees, generic statements).
+  - endeavor: an incomplete or interrupted attempt (继续逃命, 计划中的供应).
+- Document-level temporal:
+  - Use `(document-creation-time :before E)` for the main past event of each sentence, or for its date-entity.
+  - Use `(date :contained E)` or `(date :overlap E)` to anchor an event to its date.
+  - Relate the other events of the sentence to the main event: `(Main :after Sub)` means Sub is after Main. `(Main :before Sub)` means Sub is before Main.
+  - Never use `root` as a temporal parent.
+  - Don't dump events under `past-reference`. Use `present-reference :overlap` only for current states (coin designs, nationalities).
+  - Every event needs a temporal parent, including subordinate ones.
+- Document-level modal:
+  - Write `(root :modal author)` once.
+  - Give EVERY event node (main, subordinate, relative-clause, nominalized, and events inside quotes) a triple, normally `(author :full-affirmative E)`.
+  - Negated events (不, 没有, 不可, polarity -) get `(author :full-negative E)`. Hedged events (难得 = rarely) get partial-negative.
+  - Don't invent triples like `(X :quote Y)` or `(E :partial-affirmative purpose)` in the modal group.
+- Coreference: keep it selective. Link only clear repeated mentions of the same entity or event (the same coin type across sentences, the same attack), e.g. `(s1x :same-event s2x2)`. Chain each pair from the earlier to the later mention. Don't link entities that are merely of the same type or name across every sentence.
+- One sentence = exactly ONE rooted graph. Never write two or more top-level graphs under one `# ::snt N`. When a sentence has several clauses (posting + staying out, criticizing + removing + saying, a claim + a quote), join them under one `and` / `consecutive` / `but-91` root, or attach the extra clause by `:cause`, `:temporal`, etc.
+- Every concept is a node with its own variable: `:mod (s2x4 / 自由)`, `:temporal (s3x16 / 今后)`, `:mod (s5x5 / 这) :unit (s5x11 / 种)`. Never write a bare word as a value (`:mod 自由`, `:temporal 此后`). The only bare values are numbers, quoted strings, `-`/`+` and attribute values. A one-word title such as '争议：' is `(s8a / 争议)`.
+- '位于' / 'X 在 处所' (predicative location) is `(have-place-91 :ARG1 X :ARG2 location)`, not 位于-01. A latitude/longitude point: `(location :direction (北) :quant 23.77 :unit (度))`.
+- Chinese personal names are ONE `:op1` with the whole name as segmented: `:op1 "傅崐萁"`, `:op1 "张维倩"`, `:op1 "王如意"`. Never split surname and given name into separate ops.
+- Occurrence counts 'N 次' on an event ('发生 7 次 地震') are `:mod (frequency-quantity :quant 7 :unit (次))` on the event. Magnitudes and intensities (7.2 级, 烈度 6 强) are `seismic-quantity` with the Chinese unit word.
+- Never use `:poss`, `:quantity`, `:time` (outside date-entity) or `:location` in sentence graphs. The temporal group uses only `:before`, `:after`, `:overlap`, `:contained` and `:depends-on`: never `:same-event` (that is coref) and never `:contains`. Modal triples go only on event nodes, never on persons or have-org-role nodes.
