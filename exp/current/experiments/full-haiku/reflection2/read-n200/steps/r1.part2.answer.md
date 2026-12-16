@@ -1,0 +1,115 @@
+- Event concepts are the Chinese word as written + `-01`, e.g. `设计-01`, `发布-01`, `推出-01`, `表示-01`, `指出-01`, `认为-01`, `改为-01`, `包括-01`. Use another sense only when PropBank's sense fits better:
+  - `认为-02` is "regard X as Y" (ARG1 entity, ARG2 what it is regarded as).
+  - `表示-02` is "show / mean".
+  - `追溯-02` is "X goes back to Y" (ARG0 the thing, ARG1 the origin).
+  - `限于-01` takes ARG0 the thing limited and ARG1 the range.
+  - Use `-00` only for a word with no entry, e.g. `染疫-00`, `告吹-00`, `回放-00`.
+  - Look up the main verbs.
+- Speech verbs: ARG0 is the speaker, ARG1 the content, ARG2 the hearer (`对维基新闻表示` → `:ARG2` newspaper).
+- Roles of common verbs:
+  - `设于` / `设在` / `设有` (set up at) → `设-01 :ARG1 总部 :ARG3 place`.
+  - `改为` / `改组为` / `转型为` → `:ARG1` what changes. The result is `:ARG2`, or `:end-state` as the gold uses for `改组`/`转型`. `从 X` → `:source X`.
+  - `获 X 发放牌照` → `获-01 :ARG1 (牌照 :ARG1-of (发放-01 :ARG0 X))`.
+  - `启播` → `启-01 :ARG1 (播-01)`.
+  - `斥资 N 收购 X` → `斥资-01 :ARG1 (收购-01 :ARG1 X) :ARG2 (monetary-quantity ...)`.
+  - `A 包括 B、C` → `A :ARG0-of (包括-01 :ARG1 (and B C))`.
+  - `来自` → `来自-01`.
+  - `介乎 X 和 Y` → `介乎-01 :ARG1 (range :op1 X :op2 Y)`.
+- Write every content word of the sentence as a node and keep the concepts in Chinese.
+  - Adverbs and modal words become `:mod` nodes with the word itself: `也`, `亦`, `仍然`, `已`, `曾`, `一直`, `再度`, `重新`, `分别`, `只能`, `再也`, `同样`, `原本`.
+  - Demonstratives become `:mod (x / 这)`, `:mod (x / 该)` or `:mod (x / 此)`. `该台` → `(台 :mod (该))`.
+  - `部分`, `许多`, `一些` → `:quant (x / 部分)`. `大部分` → `:mod (大部分)`.
+- Language and medium: `以 X 语广播 / 播放` → `:medium (language :name (name :op1 "普通话"))`. Every language name (`普通话`, `粤语`, `韩语`, `中文`) is a `language` named entity. `以 X 技术 / 讯号` → `:instrument` or `:medium`.
+- Attributive verbs inside a noun phrase become reduced relatives:
+  - `收费电视台` → `(电视台 :mod (收费-01 :aspect state))`.
+  - `以高清播放的频道` → `(频道 :ARG0-of (播放-01 :manner (高清)))`.
+  - `原属 X 的牌照` → `(牌照 :ARG0-of (属-02 :ARG1 X :mod (原)))`.
+  - Each embedded event still needs aspect, a modal triple and a temporal triple.
+- Numbers with a classifier or measure word:
+  - Put `:quant` (in digits) and `:unit` (the classifier node) directly on the noun, e.g. `(x / 金币 :quant 3 :unit (u / 美元))`, `(x / 电视台 :quant 1 :unit (u / 间))`, `(x / 频道 :quant 2 :unit (u / 条))`.
+  - `一种` / `一个` give `:quant 1 :unit (种/个)`.
+  - Write 万 numbers out in digits: `925万加元` → `(monetary-quantity :quant 9250000 :unit (加元))`.
+  - A price predicated of an object: `:ARG1-of (have-value-91 :ARG2 (monetary-quantity :quant 3499 :unit (美元)))`.
+  - Percentages: `(percentage-entity :value 0.8)`.
+- Ordinals: `第二辆车` → `(车 :ord (ordinal-entity :value 2 :unit (辆)))`. `首次` / `第一` / `1台` → `:ord (ordinal-entity :value 1)`.
+- Times:
+  - Dates are `(date-entity :year 2024 :month 4 :day 3)`, attached with `:temporal`. Clock time goes inside the date-entity as `:time "07:58:09"`.
+  - `星期一` → `:weekday`. `下午` / `晚` → `:dayperiod`. `秋季` → `:season`.
+  - `1993年10月和12月` → `:temporal (and :op1 (date-entity :year 1993 :month 10) :op2 (date-entity :year 1993 :month 12))`. `同年` reuses the earlier date-entity variable.
+  - Relative time words become a node with `:op1`: `X时` → `:temporal (t / 时 :op1 event)`, `X后` → `:temporal (h / 后 :op1 event)`. The same goes for `前`, `截至`, `至`, `随着`, `以来`, `初期`, `以内`.
+  - Bare time words (`今后`, `目前`, `现时`, `当时`, `当年`, `随后`, `后来`, `此前`, `近年`, `次年`) are `:temporal (x / word)`.
+  - `X年间` / `1854至1889年` → `date-interval :op1 :op2`.
+  - Frequency: `每天` / `每晚` → `:frequency (每天)`. `每天两次` → `:frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit (天)))`.
+- Named entities:
+  - Split the name into its tokenized words, one `:opN` each: `"詹姆斯" "巴顿" "朗埃克"`, `"新" "时代" "传媒" "集团"`.
+  - Types used by the gold:
+    - Countries and cities: `美国`, `中国`, `加拿大`, `以色列` → `country`. `香港`, `深圳`, `广州`, `温哥华`, `列治文` → `city`.
+    - Regions: `台湾`, `中国大陆`, `加东`, `加西` → `country-region`. `大温哥华地区`, `加沙` → `local-region`. `卑诗省`, `安大略省` → `province`. `花莲县` → `county`.
+    - Places: a named street → `road`. A named mall or building → `building`.
+    - Companies: `苹果`, TV stations and channels (`城市电视`, `新时代集团`, `TVBS`) → `company`.
+    - Government organizations: `国会`, `铸币局`, `政府`, `港府`, `CRTC` / `加拿大视讯委员会` → `government-organization`.
+    - International and armed organizations: `世界中央厨房`, `联合国` → `international-organization`. `国防军`, `哈马斯` → `armed-organization` (or `military`).
+    - Media and products: `维基新闻` → `newspaper`. A named TV programme or channel brand → `broadcast-program` or `show`. A named product → `product`.
+    - Events: a festival → `festival`. `1027行动` → `war` / `event`.
+  - Nested places: `卑诗省大温哥华地区的列治文` → `(city 列治文 :part-of (local-region ... :part-of (province ...)))`.
+  - A general noun before a name stays as its own concept, with the name in an identity: `装置 :ARG1-of (identity-91 :ARG2 (product :name ...))`.
+  - Appositions are written the same way: `新时代集团子公司新时代传媒集团` → `(company 新时代传媒集团 :ARG1-of (identity-91 :ARG2 (公司 :mod (子) :part (company 新时代集团))))`. `其姊妹台`, `华裔商人冯永发` work alike.
+  - An abbreviation in parentheses: `加拿大视讯委员会（CRTC）` → `(government-organization :name ... :ARG1-of (identity-91 :ARG2 (organization :name (name :op1 "CRTC"))))`.
+  - `简称「X」` → `:ARG1-of (简称-01 :ARG2 (name ...))`.
+  - Possessive or locative names:
+    - `美国铸币局` → `(government-organization :name ... :possessor (country :name 美国))`.
+    - `以色列国防军` → `armed-organization :possessor-of`/`:possessor` country.
+    - `X旗下的Y` → `(Y :possessor X)`.
+- Roles of people:
+  - Organizational roles: `X :ARG1-of (have-org-role-92 :ARG2 org :ARG3 (title word))`, e.g. `天主教教宗方济各`, `政务司司长陈国基`, `该台的股东`.
+  - Interpersonal roles: `have-rel-role-92 :ARG1 A :ARG2 B :ARG4 (role of B)`. `章建国（即章小蕙之父）` → `章建国 :ARG1-of (have-rel-role-92 :ARG2 章小蕙 :ARG3 (父))`.
+  - Never write the old `-91` forms of these two, even though some gold does.
+- Copula: `是` / `为` / `分别是` (X is Y) → `(identity-91 :ARG1 X :ARG2 Y :aspect state)`.
+- Superlative: `最大股东` → `(股东 :ARG1-of (have-degree-91 :ARG2 (大) :ARG3 (最)))`.
+- Possession and existence:
+  - `有` as possession → `have-91 :ARG1 possessor :ARG2 possessum`.
+  - Something exists somewhere → `exist-91 :ARG1 location :ARG2 theme`.
+  - `位于` → `位于-01` or `have-place-91 :ARG1 entity :ARG2 place`.
+  - Possessive `的` / `其` → `:possessor`. Part of a whole → `:part-of`.
+- Clause linking:
+  - Several clauses in one sentence go under a top `and` with `:op1 :op2 ...`.
+  - Clearly sequential events go under `consecutive`.
+  - `但` / `却` / `然而` / `虽然…但` → `but-91 :ARG1 first clause :ARG2 the 但-clause`. The gold uses `but-91` in Chinese. `contrast-91` and `have-concession-91` are also possible.
+  - Cause and result:
+    - `因为` / `由于` / `有见于` / `见…` → `:cause`, or a top `have-reason-91 :ARG1 result :ARG2 reason`.
+    - `因此` / `…，计划因此告吹` → a top `have-reason-91 :ARG1 (the 因此 clause) :ARG2 (the preceding clauses)`.
+    - `令 X 得以 Y` → `:ARG2-of (have-reason-91 :ARG1 Y)` on the cause.
+    - `导致` / `造成` → the verb itself (`导致-01`).
+  - `为了` / `以便` / `以` + purpose → `:purpose`. `如果` / `才能` → `:condition` or `have-condition-91`.
+  - `除了 X 外，(亦) Y` → `(subtract-91 :ARG1 Y :ARG2 X)`.
+  - `例如` / `等` → `:example (and ...)` or `have-example-91`. A list `X、Y和Z等语言` → `(语言 :ARG2-of (include-91 :ARG1 (and X Y Z)))`.
+- Quoted speech: put the reporting verb's content as ARG1 and add `:quote` pointing back to the reporting event.
+- Negation: `不`, `没有`, `未`, `未能`, `无法`, `不设`, `不被允许` → `:polarity -` on the negated event. In the modal block that event is then `(author :full-negative event)`.
+- Degree: `很`, `非常`, `十分`, `极为` → `:degree (x / 非常)` or `:degree intensifier`. `最` + adjective → `have-degree-91 :ARG2 adjective :ARG3 (最)`.
+- Aspect:
+  - Completed past actions (`发布`, `推出`, `宣布`, `批准`, `获批`, `获得`, `创办`, `启播`, `收购`, `迁至`, `身亡`, `占领`) → `performance`.
+  - Stative predicates (`是`, `有`, `设有`, `认为`, `需要`, `限于`, `不同`, `控制` as a state, adjectival predicates, `位于`) → `state`.
+  - Generic or recurring practices (customs, rules, `通常`, a station's regular `播放` / `广播` / `服务`, schedules) → `habitual`.
+  - Ongoing processes (`正在`, `持续`, `提供援助` while something happens) → `activity`.
+  - `计划` → `endeavor`. An unrealized embedded event (the content of `申请` / `计划`) → `process`.
+  - `表示` / `指出` reporting a past utterance → `performance` (or `state`).
+- Modal block:
+  - Each sentence gets `(root :modal author)` once.
+  - Every event of the sentence gets `(author :full-affirmative e)`, including embedded and reported events.
+  - In narrative history the content of `计划` / `申请` was also left `full-affirmative`.
+  - Possibility words (`可`, `可以`, `能够`, `可能`) → `neutral-affirmative` on the event they scope over (`可于全国接收`, `历史可追溯至`).
+  - Beliefs and claims (`认为`, `估计`, sources say) → `partial-affirmative` on the content event.
+  - A negative belief (`认为…难以支持`) → `partial-negative` on the content.
+  - Negated events → `full-negative`. Ending a triple at a non-author conceiver is rare; prefer `author`.
+- Temporal block:
+  - Past events: `(document-creation-time :before e)`.
+  - Current or generic states (descriptions of a station, a coin, a device, customs still existing) → `(document-creation-time :overlap e)`.
+  - Link subordinate events to the main event with `:before` / `:after` / `:overlap`. The reading is `(A :after B)` = B happens after A.
+  - A clause with `时` → `:overlap` with its main event. With a `后` clause, the main event is `:after` it.
+  - Dates: `(document-creation-time :before date)`, then the date with its event, `(date :overlap e)` as this gold does (or `:contained`). Other events of the same sentence link to the first event with `:overlap`.
+  - Relative time words (`现时`, `当年`) depend on `document-creation-time` or on the earlier date.
+- Coreference:
+  - Link repeated mentions across sentences with `same-entity` as a chain: each mention to the previous mention, earlier first. Typical cases are the coin, the organization, `该台` = the station named earlier, `他` = the person named earlier, and the regulator (`CRTC` = `当局`).
+  - Use `same-event` for the same attack, coup or application mentioned again (`申请…` then `申请于…获批`).
+  - Use `subset-of` (member first) for "one of them" or a part of a group: each of `两项交易` and `两台` gets members `:subset-of` the group.
+- Pronouns: write the Chinese word itself (`他`, `其`, `我们`, `您`) or `person` / `thing`, with `:refer-person` / `:refer-number`, e.g. `(x / 他 :refer-person 3rd :refer-number singular)`, `之` → `(thing :refer-person 3rd :refer-number singular)`.
