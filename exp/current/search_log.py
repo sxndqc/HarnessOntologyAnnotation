@@ -33,7 +33,7 @@ def mean(xs):
 def main():
     scores = json.load(open(os.path.join(EXP, "analysis", "scores.json"), encoding="utf-8"))["files"]
     words = {d: {s["index"]: len(s["words"]) for s in umrdoc.load_blind(os.path.join(MAT, "data", "input", d + ".txt"))["sents"]}
-             for d in CONFIG["docs"]}
+             for d in CONFIG["docs"] if d not in CONFIG.get("docs_apart", [])}   # the documents kept apart are not counted
     out, md = {}, ["# Lookups of the trial", ""]
     for cond in [c for c in CONFIG["conditions"] if c.get("tools")]:
         name = cond["name"]

@@ -28,7 +28,10 @@ CONFIG = expdir.config(EXP)
 MAT = expdir.materials(EXP)          # the documents and the prepared examples
 DOCS = CONFIG["docs"]
 LANGS = list(dict.fromkeys(d.split("-")[0] for d in DOCS))
-GROUPS = [("all", DOCS)] + [(l, [d for d in DOCS if d.split("-")[0] == l]) for l in LANGS]
+# documents that are run and scored but kept out of the groups (design.json "docs_apart"); they form the group "apart"
+APART = [d for d in CONFIG.get("docs_apart", []) if d in DOCS]
+IN = [d for d in DOCS if d not in APART]
+GROUPS = [("all", IN)] + [(l, [d for d in IN if d.split("-")[0] == l]) for l in LANGS] + ([("apart", APART)] if APART else [])
 CACHE = os.path.join(HERE, ".cache", "umrjudge")
 KEEP = ("check", "verdict", "credit")
 

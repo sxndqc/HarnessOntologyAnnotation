@@ -21,7 +21,10 @@ CONFIG = expdir.config(EXP)
 MAT = expdir.materials(EXP)          # the documents and the prepared examples
 DOCS = CONFIG["docs"]
 LANGS = list(dict.fromkeys(d.split("-")[0] for d in DOCS))
-GROUPS = [("all", DOCS)] + [(l, [d for d in DOCS if d.split("-")[0] == l]) for l in LANGS]
+# documents that are run and scored but kept out of the groups (design.json "docs_apart"); they form the group "apart"
+APART = [d for d in CONFIG.get("docs_apart", []) if d in DOCS]
+IN = [d for d in DOCS if d not in APART]
+GROUPS = [("all", IN)] + [(l, [d for d in IN if d.split("-")[0] == l]) for l in LANGS] + ([("apart", APART)] if APART else [])
 METRICS = ["comp", "sent", "modal", "temporal", "coref", "jumach"]
 
 
@@ -70,7 +73,7 @@ def main():
                             cell[m + "_sd"] = round(st.stdev(xs), 1)
                 table.setdefault(g, {})[c] = cell
     os.makedirs(os.path.join(EXP, "analysis"), exist_ok=True)
-    json.dump({"table": table, "files": files}, open(os.path.join(EXP, "analysis", "scores.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump({"table": table, "files": files, "docs": IN, "docs_apart": APART}, open(os.path.join(EXP, "analysis", "scores.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     out = ["# Scores (Claude Sonnet 5.5, effort medium)", "",
            "AnCast++ F (mean over the documents) and juːmæʧ (counts summed); mean over the runs, ± the standard deviation "
            "of the runs where a condition has several.", ""]
