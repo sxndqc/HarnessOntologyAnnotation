@@ -175,6 +175,9 @@ def sentence_sections(index, graph_text, align_text, strict=True, problems=None,
     if g is None or not g.triples:
         problems.append("sentence %d: graph does not parse (%s)" % (index, (err if g is None else "empty")[:160]))
         return "(s%dx0 / empty)" % index, "s%dx0: 0-0" % index, {"s%dx0" % index}
+    if any(not isinstance(v, str) for v in g.variables()):   # a node without a variable, "( / concept)"
+        problems.append("sentence %d: graph does not parse (a node has no variable)" % index)
+        return "(s%dx0 / empty)" % index, "s%dx0: 0-0" % index, {"s%dx0" % index}
     if graph_text != balance(graph_text) and strict:
         problems.append("sentence %d: brackets repaired" % index)
     # variables must start with s<N>: rename the others

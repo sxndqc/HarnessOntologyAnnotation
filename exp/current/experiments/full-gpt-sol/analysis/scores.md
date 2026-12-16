@@ -1,4 +1,4 @@
-# Scores (Claude Sonnet 5.5, effort medium)
+# Scores (gpt-6.2-sol, effort medium)
 
 AnCast++ F (mean over the documents) and juːmæʧ (counts summed); mean over the runs, ± the standard deviation of the runs where a condition has several.
 

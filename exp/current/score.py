@@ -74,7 +74,7 @@ def main():
                 table.setdefault(g, {})[c] = cell
     os.makedirs(os.path.join(EXP, "analysis"), exist_ok=True)
     json.dump({"table": table, "files": files, "docs": IN, "docs_apart": APART}, open(os.path.join(EXP, "analysis", "scores.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    out = ["# Scores (Claude Sonnet 5.5, effort medium)", "",
+    out = ["# Scores (%s, effort %s)" % (CONFIG.get("model"), CONFIG.get("effort")), "",
            "AnCast++ F (mean over the documents) and juːmæʧ (counts summed); mean over the runs, ± the standard deviation "
            "of the runs where a condition has several.", ""]
     for g, ds in GROUPS:
