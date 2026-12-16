@@ -1,0 +1,29 @@
+## Errors
+
+- **The notes' own examples create None nodes.** The notes write `:quant (55000 :mod 超过)` and `:quant (三分之一 :mod 超过)` with no variables. The runs copied this, so doc5 s9 and s11 and doc4 s5 scored None nodes. Run 2 also wrote bare `(have-degree-91 …)` in doc4 s5, s7 and s9, which again lost those subgraphs.
+- **Run 1 of doc4 used bare root variables.** The roots were `s1`, `s2`, …, `s13` with no letter. These clash with each other and with the sentence-number prefixes, so the document level showed broken references (`author :full-affirmative s13` repeated in every sentence).
+- **`%` was not turned into a percentage.** In doc5 s11, `不到 40 %` was written `:quant (40 :mod 不到)`. Where the text has an explicit %, the gold writes `percentage-entity :value 40`.
+- **Day periods and weekdays were written as numbers.** 星期五午夜 became `:weekday 5 :time 00h00m`. The gold writes `:weekday (星期五) :dayperiod (午夜)`; 午夜 is a day period, not 00h00m. 星期四 晚 is written the same way.
+- **Senses already listed in the notes were ignored.** The runs wrote 落下-03 (gold 落下-01, 一点没落下) and 升级-01 (gold 升级-02, 内乱大幅升级).
+- **Relative-clause verbs were flattened.** 位于罗湖的车站, 邻近地铁站的中心 and 一河之隔的深圳 became `:place` or `:mod`. The gold keeps them as events: `位于-01` (ARG0 the entity, ARG1 the place), `邻近-01`, `隔-01`.
+- **A named building was missed.** 黄大仙 中心 became `中心 :mod 黄大仙`; the gold has a `building` named entity with ops "黄大仙" "中心". Station names keep 站 ("黄大仙" "站"), and named governments are named entities (民族 团结 政府 → `government-organization`).
+- **Single tokens were split or glued.** 军政府 became `政府 :mod 军` and 各区 became `区 :mod 各`. Separate tokens were glued (`民族团结`, `气象机构`).
+- **Counted people were written as plain nouns.** In doc5 the gold writes every bare count of people (1760万人, 160万人, 4万多人, 数万人) as `have-quant-91 :ARG2 N :unit 人`. The runs wrote `人 :quant N`.
+- **The pseudonym gloss was dropped (run 1, doc3 s2).** The gold writes `person :mod 化名`.
+- **当局 was again rewritten as 政府 (run 1, doc4 s1 and s14).** The note already covers this; it is a one-off relapse, so no edit.
+
+## Edits
+
+```json
+[
+{"op": "modify", "old": "- Do not convert approximate or comparative numbers into more-than, less-than or percentage values. 4万多 → `:quant 4万多`; 超过三分之一 → `:quant (三分之一 :mod 超过)`; 超过55,000 → `:quant (55000 :mod 超过)`; 一亿五千万港元 → `:quant \"一亿五千万\"`.", "new": "- Do not convert approximate or comparative numbers into more-than, less-than or percentage values. 4万多 → `:quant 4万多`; 超过三分之一 → `:quant (s9f / 三分之一 :mod (s9c / 超过))`; 超过55,000 → `:quant (s4q / 55000 :mod (s4c / 超过))`; 一亿五千万港元 → `:quant \"一亿五千万\"`. A number with a modifier is a node and needs its own variable: `(16 :mod 超过)` with no variable becomes a None node. Exception: an explicit % sign is a percentage-entity: 不到 40 % → `:quant (s11b / 不到-01 :ARG0 (s11p / percentage-entity :value 40))`.", "why": "the variable-less examples in the notes produced None nodes in doc4 s5 and doc5 s9/s11; the gold uses percentage-entity for %"},
+{"op": "modify", "old": "- Every node, however small, needs its own variable: `(s4r / rate-entity-91 …)`, `(s4t / temporal-quantity …)`, `(s7d1 / date-entity :year 1980)`, `(s9h / have-org-role-91 …)`. A bare `(rate-entity-91 …)` or `(date-entity …)` becomes a None node and everything under it is lost.", "new": "- Every node, however small, needs its own variable: `(s4r / rate-entity-91 …)`, `(s4t / temporal-quantity …)`, `(s7d1 / date-entity :year 1980)`, `(s9h / have-org-role-91 …)`, `(s5h / have-degree-91 :ARG2 (s5g / 高) :ARG3 (s5z / 最))`. A bare `(rate-entity-91 …)`, `(have-degree-91 …)` or `(date-entity …)` becomes a None node and everything under it is lost. The root needs a letter too: `(s10a / …)`, never `(s10 / …)`, because a bare `s10` clashes with other variables.", "why": "run 2 wrote bare have-degree-91 three times; run 1 used s1..s15 as root variables"},
+{"op": "add", "new": "- Weekdays and day periods stay as Chinese words inside date-entity: 星期五午夜 → `(date-entity :weekday (s10w / 星期五) :dayperiod (s10x / 午夜))`; 星期五下午 → `:weekday 星期五 :dayperiod 下午`. Do not write `:weekday 5`, and do not turn 午夜 into 00h00m (only 零时 / 0时 is a clock time).", "why": "runs wrote :weekday 5 and 00h00m for 午夜; gold keeps the Chinese words"},
+{"op": "add", "new": "- Verbs in relative clauses stay events with their PropBank roles; do not flatten them into :place or :mod. 位于罗湖的深圳火车站 → `station :ARG0-of (位于-01 :ARG1 罗湖)`; 邻近地铁站的黄大仙中心 → `building :ARG0-of (邻近-01 :ARG1 地铁站 :aspect state)`; 一河之隔的深圳 → `city :ARG0-of (隔-01 :ARG1 (河 :quant 1) :aspect state)`.", "why": "runs used :place/:mod where the gold has 位于-01, 邻近-01, 隔-01"},
+{"op": "add", "new": "- Named places and organizations keep every token as an op, including the generic head word: 黄大仙 中心 → `(building :name (name :op1 \"黄大仙\" :op2 \"中心\"))`; 黄大仙 站 → `station :op1 \"黄大仙\" :op2 \"站\"`; 民族 团结 政府 → `government-organization :op1 \"民族\" :op2 \"团结\" :op3 \"政府\"`. Single tokens stay one concept: 军政府 → `(x / 军政府)`, not 政府 :mod 军; 各区 → `(x / 各区)`.", "why": "runs wrote 中心 :mod 黄大仙, glued 民族团结 and split 军政府/各区"},
+{"op": "add", "new": "- A bare count of people (N 人) is `have-quant-91` with 人 as the unit: 1760万人需要援助 → `需要-01 :ARG0 (s4h / have-quant-91 :ARG2 (s4n / 1760万) :unit (s4u / 人))`. The same holds for 160万人, 4万多人, 数万人. Keep `人 :quant 110` only when the number is part of a fuller noun phrase.", "why": "doc5 gold writes every N人 count as have-quant-91; runs wrote 人 :quant N"},
+{"op": "modify", "old": "  - 落下-01", "new": "  - 落下-01 (一点没落下: ARG0 the person, ARG1 the work; not 落下-03)", "why": "both runs used 落下-03 despite the note"},
+{"op": "modify", "old": "  - 升级-02", "new": "  - 升级-02 (缅甸内乱大幅升级 → `升级-02 :ARG0 内乱 :extent 大幅`; not 升级-01)", "why": "run 1 used 升级-01; the gold uses 升级-02 with :extent"},
+{"op": "add", "new": "- A pseudonym gloss in brackets is `:mod`: 阿耀（化名） → `(person :name (name :op1 \"阿耀\") :mod (s2a / 化名))`.", "why": "run 1 dropped 化名"}
+]
+```

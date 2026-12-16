@@ -1,0 +1,122 @@
+[
+ {
+  "op": "modify",
+  "why": "both runs replaced 当局 with 政府; gold keeps 当局",
+  "old": "- Plain 政府 and 当局 are not named entities: write `(g / 政府)`.",
+  "new": "- Plain 政府 and 当局 are not named entities, and each keeps its own word: 当局 → `(x / 当局)`, 政府 → `(x / 政府)`. Never rewrite 当局 as 政府.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "runs used have-reason-91 for 由于/因为…所以; gold have-cause-91",
+  "old": "- 因为/由于: `have-cause-91` or `:cause`.",
+  "new": "- 因为/由于 (also when the sentence goes on with 所以): `have-cause-91` or `:cause`. Examples: 由于…看重…，所以…是奖励 and 因为…不同，所以…区分 are both have-cause-91.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "limit have-reason-91 to sentences without 因为/由于",
+  "old": "- 所以/因此/有见于…: `have-reason-91` (ARG1 result, ARG2 reason).",
+  "new": "- 因此/有见于, or 所以 with no 因为/由于 before it: `have-reason-91` (ARG1 result, ARG2 reason).",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "gold heads on 开始-01 with ARG0/ARG1 for agentive 开始播放 (doc1 s13, s20)",
+  "old": "- With aspectual verbs (开始, 继续, 坚持) the main verb is the head and the aspectual verb hangs off it: 开始面临问题 → `(面临-01 … :ARG1-of (开始-01))`; 继续进行 → `进行-01 :ARG1-of (继续-01)`; 坚持温书 → `温书 :ARG1-of 坚持-01`.",
+  "new": "- With aspectual verbs (继续, 坚持, or an inchoative 开始 like 开始面临) the main verb is the head: 开始面临问题 → `(面临-01 … :ARG1-of (开始-01))`; 坚持温书 → `温书 :ARG1-of 坚持-01`. But when an agent starts doing an activity (城市电视开始播放…, 开始全国播放), 开始-01 is the head: `(开始-01 :ARG0 company :ARG1 (播放-01 :ARG0 company))`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "run 1 headed on 进行-01; gold drops the light verb",
+  "old": "",
+  "new": "- Light verb 进行 + event noun (进行改组, 进行改革): drop 进行 and make the event noun the head, with 进行's subject as its argument: 两台进行改组 → `(改组-01 :ARG0 (台 :quant 2))`. Exception: when a degree word or negation is attached (并未真正进行关怀), keep `关怀-01 … :ARG1-of (进行-01)`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "gold uses :end-state; runs wrote :scope and :poss",
+  "old": "- Use only roles that exist in the spec. Invented roles such as `:op-list`, `:quant-approx`, `:quant-of`, `:end-state` break the scoring. Never use `:location` (write `:place`), `:poss` (write `:possessor`) or `:time` outside a date-entity.",
+  "new": "- Use only roles that exist in the spec. Invented roles such as `:op-list`, `:quant-approx`, `:quant-of`, `:scope` break the scoring. Never use `:location` (write `:place`), `:poss` (write `:possessor`) or `:time` outside a date-entity. Exception: the gold uses `:end-state` for the result of 改组为/转型为 (below).",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "both runs used 改为-01 / 转型-03; gold 改组-01 / 转型-01 with :end-state",
+  "old": "",
+  "new": "- Change-into verbs: 改组为 X → `(改组-01 :ARG1 thing :end-state X)`, not 改为-01. 从 A 转型为 B → `(转型-01 :ARG0 entity :source A :end-state B)`, not 转型-03.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "runs made 收购 the head and turned 无意 into polarity",
+  "old": "",
+  "new": "- More verb cases from the gold: 斥资 M 收购 Y → `(斥资-01 :ARG0 buyer :ARG1 (收购-01 :ARG1 Y) :ARG2 money)` (斥资 is the head, not a :mod). 表示无意放弃 X → `表示-01 :ARG1 (无意-01 :ARG0 Z :ARG1 (放弃-01 …))`, with no :polarity on 放弃. 简称 → `简称-01` (ARG1 the full name, ARG2 the short name).",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "runs wrote 股东 :mod 最大; the rule only named 最高",
+  "old": "- Superlatives and records: 最高 / 新高 / 最高级别 → `X :ARG1-of (have-degree-91 :ARG2 (高) :ARG3 (最))` (or `:ARG3 新`). Do not write a single concept 最高 or 新高. 首次 → `:ord (ordinal-entity :value 1 :unit 次)`.",
+  "new": "- Superlatives and records: 最高 / 新高 / 最高级别 / 最大股东 / 最早 → `X :ARG1-of (have-degree-91 :ARG2 (高 / 大 / 早) :ARG3 (最))` (or `:ARG3 新`). Never write a single concept such as 最高, 最大, 最早 or 新高, as a concept or under :mod. 首次 → `:ord (ordinal-entity :value 1 :unit 次)`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "runs dropped the full name or the CRTC alias and the kinship gloss",
+  "old": "",
+  "new": "- Parenthetical glosses: an abbreviation in brackets is a second named entity linked by identity-91: 加拿大视讯委员会（CRTC） → `(g / government-organization :name (n / name :op1 \"加拿大\" :op2 \"视讯\" :op3 \"委员会\") :ARG1-of (i / identity-91 :ARG2 (o / organization :name (n2 / name :op1 \"CRTC\"))))`. A kinship gloss 章建国（即章小蕙之父） → `章建国 :ARG1-of (have-rel-role-91 :ARG2 (章小蕙) :ARG3 (父))`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "runs wrote 服务-01 as the head or 为-01 for 为-copulas",
+  "old": "- \"X 是 (一间/一个) Y\" equating copula: `identity-91` (ARG1 X, ARG2 Y). Never write `是-01`. \"最大股东为 X\" is also `identity-91`.",
+  "new": "- \"X 是/为 (一间/一个) Y\" equating copula: `identity-91` (ARG1 X, ARG2 Y). Never write `是-01` or `为-01`. Also identity-91: \"最大股东为 X\"; \"主要服务语言为粤语和普通话\" → `identity-91 :ARG1 (语言 :mod 主要 :medium-of 服务-01) :ARG2 (and …)`; \"节目长度为一小时\" → `identity-91 :ARG1 长度 :ARG2 (temporal-quantity …)`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "gold uses :medium for signals and systems; runs used :instrument",
+  "old": "",
+  "new": "- 以 X / 在 X 系统 as a means of broadcasting or receiving (以同一讯号播放, 以有线电视接收, 在宽带电视系统播放) is `:medium X`, not :instrument or :place. Alternatives listed with 、和 for the means of reception are `or`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "run 1 again wrote second root graphs in doc1 s16 and s22",
+  "old": "- A second top-level graph, a comment line in the middle of a graph, or an unbalanced parenthesis makes the sentence fail, and can make the rest of the document fail too.",
+  "new": "- A second top-level graph, a comment line in the middle of a graph, or an unbalanced parenthesis makes the sentence fail, and can make the rest of the document fail too. A trailing clause (…，计划因此告吹; …，主要播放普通话节目) goes inside the root (`have-reason-91`, `and`, or `:ARG0-of` on the noun), never as a new graph after the first one is closed.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "run 2 wrote placeholder concepts and a Chinese-character variable",
+  "old": "",
+  "new": "- Never write placeholders or guesses in a graph (`have-part-91?`, `X-of-placeholder`, `?`). If unsure, use the plainest valid form (`:mod`, `:possessor`). Variables use only ASCII letters and digits after s + number (`s28x`, never `s28现`).",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "runs left the cross-sentence organization chains out",
+  "old": "",
+  "new": "- Coref also covers organizations and places that recur across sentences: chain every CRTC mention (and 当局 when it refers to CRTC), 卑诗省, 温哥华 and so on, each mention to the one before.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ }
+]
