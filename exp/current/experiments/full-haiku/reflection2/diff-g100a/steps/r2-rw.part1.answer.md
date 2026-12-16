@@ -1,0 +1,135 @@
+- Output form, the most costly errors:
+  - Write exactly ONE rooted graph per sentence line. If a line has several clauses or sentences, put them under one root (`and`, `but-91`, `have-cause-91` and so on).
+  - When a line holds two full sentences split by 。, the gold writes `(x / and :op1 (...) :op2 (...))`, not `multi-sentence`.
+  - A second top-level graph, a comment line inside a graph, or an unbalanced parenthesis makes the sentence fail, and can break the rest of the document.
+- Every concept node needs its own variable, leaves included. This covers modifiers, units, adverbs, time words and abstract concepts. Only numbers, `-`, `+` and quoted strings may stand bare.
+  - Right: `:mod (s1x2 / 收费)`, `:unit (s1u / 间)`, `:frequency (s25r / rate-entity-91 :ARG1 2 :ARG2 (s25t / temporal-quantity :quant 1 :unit (s25u / 天)))`, `:op1 (s12d / date-entity :year 1993 :month 10)`.
+  - Wrong: `:mod 收费`, `:unit 间`, `(rate-entity-91 ...)` or `(date-entity ...)` with no variable. These either parse as None or lose the node.
+- Concepts never contain spaces. `1760 万`, `村庄 和 城镇` and `高 得 多` all broke the parse.
+  - Write a coordination as `(a / and :op1 (...) :op2 (...))`.
+  - Write a multi-word name as a named entity, one `:opN` per token.
+  - Write a number with 万 as one token (`1760万`) or in digits (17600000).
+- Use only roles that exist in the spec, plus `:end-state`, which the gold uses for the result of 转型为/改组为 X: `转型-01 :ARG0 company :end-state (频道 ...)`.
+  - Never use `:location` (write `:place`), `:poss` (write `:possessor`; `:poss` was written again in a run), or `:time` outside a date-entity.
+  - Invented roles such as `:op-list`, `:quant-of` and `:quant-approx` break the scoring.
+- Never put `:modal-strength` inside the sentence graphs. Modality goes only in the document-level `:modal` list.
+- Clock times:
+  - Never write a colon (`:time 23:44` breaks the parse).
+  - Convert to the 24-hour clock from context: 每晚 7:30 is 19h30m, 当晚 11:30 is 23h30m.
+  - Write `(d / date-entity :time (t / 19h30m))`. Some gold has the form `h19m30`; either is a single token.
+  - 零时 is `00h00m`, 五时半 is `05h30m`.
+  - "介乎 X 和 Y" is `介乎-01 :ARG0 thing :ARG1 (r / range :op1 (date-entity ...) :op2 (date-entity ...))`.
+- Negation needs both `:polarity -` on the event in the graph AND `(author :full-negative event)` in the document level.
+  - Examples: 不被允许, 未能启播, 不设, 无需上班 (write `上班-01 :polarity -`, without a 需要 node).
+  - Put the polarity on the main negated event only, not on its sub-events too: 未能启播 → only `启-01 :polarity -`.
+- Tokens: follow the given segmentation. Each separately written token is its own concept; never glue tokens into one concept.
+  - `贞孝 节烈 牌坊` is `牌坊 :mod 贞孝 :mod 节烈`. The single token `贞孝节烈` stays one concept.
+  - More cases from the gold: `极端 情况` → `情况 :mod 极端`; `扶手 电梯` → `电梯 :mod 扶手`; `暴雨 警告 信号` → `信号 :mod 警告 :mod 暴雨`; `风俗 习惯` → `习惯 :mod 风俗`.
+  - A pattern like `五百 年 一 遇` is an event: `遇-01 :frequency (r / rate-entity-91 :ARG1 1 :ARG3 (t / temporal-quantity :quant 500 :unit (y / 年))) :aspect habitual`.
+- Keep a verb token whole as the predicate. Do not swap in a shorter verb or a synonym:
+  - 改为 → `改为-01` (ARG1 thing changed, ARG2 changed to), not 改变-01
+  - 购自 → `购自-01` (ARG2 the source), not 购-01
+  - 自制 → `自制-01`
+  - 定下 → `定下-01`
+  - 批准 → `批准-01`; 批 alone or 获批 → `批-01` (the thing approved is ARG1)
+  - 放上 → `放上-01`
+  - 处于 → `处于-01` (ARG0 theme, ARG1 state)
+  - 无意 → `无意-01` (ARG0, ARG1 the event not intended; do not reduce it to polarity)
+  - 来自 → `来自-01`
+  - 告吹, 回放 → `-00`
+- Verbs missing from PropBank (开考, 重考, 不战而降 and others): the gold writes `-01`.
+  - Look the compound up first. Split it into PropBank parts only where natural: 启播 → `启-01 :ARG0 station :ARG1 (b / 播-01 :aspect habitual)`, 批予 → `批-01 :ARG1 (予-01 …)`. 迁至 → `迁至-01`, 售予 → `售-01 :ARG2 buyer`.
+- Names get one `:opN` per token as segmented: `加拿大 中文 电视 有限 公司` gives five ops. A single token such as 敏昂莱 stays one op.
+  - A name includes its trailing generic tokens when they are part of it: 温哥华 市 → `"温哥华" "市"`; 列治文 时代坊 商场 → building with three ops; 香港 亚洲 电视 → company with three ops.
+  - A country or region written before an organization is `:place`, not part of the name: 中国 中央 电视台 → `company :name "中央" "电视台" :place country 中国`; 台湾 TVBS → `company "TVBS" :place country-region 台湾`.
+- Units and classifiers stay in Chinese, as a `:unit` node with the number as `:quant`.
+  - 一间收费电视台 → `电视台 :quant 1 :unit (u / 间)`.
+  - The same for 两条频道 (条), 三套 (套), 两项 (项), 一座 (座), 一位考生 (位), 一个专业 (个), 数千名士兵 (`:quant 数千 :unit 名`).
+  - Measure units are the Chinese word too: `temporal-quantity :quant 16 :unit (u / 小时)`, likewise 毫米, 年, 港元, 加元.
+- Approximate numbers go in `:quant` as Chinese words: 数千, 数万, 几, 许多, 大量, 一些.
+  - 大部分 and 小部分 modifying a noun are `:mod`: 大部分时段 → `时段 :mod (x / 大部分)`.
+- Pronouns and demonstratives:
+  - Personal pronouns are concepts of the word itself with person and number: `(t / 他 :refer-person 3rd :refer-number singular)`, and the same for 其, 我, 我们.
+  - 之/它 referring to a thing is `(t / thing :refer-person 3rd :refer-number singular)`.
+  - Link pronouns by coreference, not by re-entrancy.
+  - 该X / 此X / 这座X: the noun with the demonstrative as `:mod`: 该台 → `(t / 台 :mod (g / 该))`; 此牌照 → `牌照 :mod (c / 此)`. Do not use refer-number for these, and do not replace 该台 with 电视台.
+- Named-entity types used in the gold:
+  - `company`: TV broadcasters and business groups.
+  - `government-organization`: CRTC, 礼部, 港府, 医管局.
+  - Plain 政府 and 当局 are not named entities: `(g / 政府)`, `(d / 当局)`. Keep the word used: 当局 stays 当局, not 政府. 北洋 政府 → `government :mod 北洋`; the single token 国民政府 is a plain concept.
+  - `organization`: 天文台.
+  - `international-organization`: 联合国.
+  - `military`: armed groups.
+  - `war`: named operations and named wars.
+  - `newspaper`: 维基新闻, 厦门晚报.
+  - `university`: universities.
+  - `festival`: 圣诞, 元旦.
+  - `natural-disaster`: named storms and 黑雨.
+  - `city`: 香港, 深圳, 温哥华.
+  - `country`: 中国, 美国, 缅甸.
+  - `country-region`: 台湾, 中国大陆, 加东, 加西.
+  - `local-region`: 大温哥华地区.
+  - `building`: malls and buildings.
+  - `broadcast-program`: channels and programs.
+  - `individual-person`: named individuals.
+  - `product`: named products.
+- Languages (普通话, 粤语, 中文, 韩语…) are named entities `(l / language :name (n / name :op1 "普通话"))`. Attach them with `:medium`:
+  - 以普通话广播 → `广播-01 :medium language`
+  - 中文电视台 → `电视台 :medium language`
+  - 韩语节目时段 → `时段 :medium language`
+- Means of transmission take `:medium`: 以同一讯号播放 → `播放-01 :medium 讯号`; 以有线/卫星电视接收; 在…系统播放. A tool or technology (以卫星技术引入) is `:instrument`.
+- Office holders: `person :ARG1-of (h / have-org-role-91 :ARG2 organization :ARG3 title)`.
+  - Kinship and personal relations: `person :ARG1-of (h / have-rel-role-91 :ARG2 other-person :ARG3 role-word)`. Example: 章建国（即章小蕙之父）→ `:ARG3 (f / 父)`.
+  - The gold uses the -91 labels even though the guidelines write -92. Never use `:mod` for these and never give them an ARG0.
+- Relations:
+  - Location of an entity is `:place`: 加拿大的电视台 → `电视台 :place country`. Administrative nesting is `:part-of`.
+  - 原属X的牌照 → `牌照 :ARG0-of (b / 属-02 :ARG1 X :mod (y / 原))`.
+  - "X 等 Y" listing examples → `Y :example X`. "粤语、国语和旁遮普语等语言" → `语言 :ARG2-of (i / include-91 :ARG1 (a / and :op1 … :op4 (d / 等)))`.
+  - A shared possessor or modifier over a list is distributed: 中央电视台和TVBS的新闻节目 → `(and :op1 (节目 :possessor A) :op2 (节目 :possessor B))`. 韩语及越南语节目时段 → two 时段 nodes under `and`.
+  - Copula "X 是/为 Y" (equating): `identity-91` (ARG1 X, ARG2 Y). This includes "长度为一小时" and "最大股东为 X". Never write `是-01` or `为-01`.
+  - A thetic 有 (there are N … in place) is `exist-91` (ARG1 location, ARG2 theme). Possession (拥有, 只有X) is `have-91`. 设有 stays `设有-01`.
+  - 总部设于X → `设-01 :ARG1 总部 :ARG3 X`, with no ARG0.
+  - Superlative 最+adjective → `:ARG1-of (h / have-degree-91 :ARG2 (d / 大) :ARG3 (z / 最))`. Never write the concepts `最大` or `最早`.
+- Temporal and prepositional words stay as concepts with the time or event as `:op1`; do not drop them into a bare date-entity.
+  - `截至 2024年2月` → `:temporal (x / 截至 :op1 (d / date-entity :year 2024 :month 2))`. The same holds for 自…以来, 直至, X 后 / X 前 (`(h / 后 :op1 event)`), 内 (`(n / 内 :op1 (temporal-quantity …))`) and 初期 (`(c / 初期 :op1 event)`).
+  - 2023年下半年 → `(下半年 :year 2023)`. 同年秋季 → `(d / date-entity :year 2001 :season (q / 秋季))`.
+  - 每天 alone → `:frequency (m / 每天)`. 每天播放两次 → rate-entity-91 as above.
+- Chinese discourse connectives:
+  - 但/但是/虽然…但: `but-91` (ARG1 first clause, ARG2 the 但 clause). If 但 opens the sentence with no first clause, write `but-91` with only `:ARG2`. Never use `and-contrast` or `contrast-91`.
+  - 尽管 X, Y: `have-concession-91` (ARG1 Y, ARG2 X).
+  - 因为/由于 X (所以) Y: `have-cause-91` (ARG1 Y the result, ARG2 X the cause), also when 所以 is present.
+  - 因此/有见于 alone: `have-reason-91` (ARG1 result, ARG2 reason).
+  - 于是/然后 (and then): `consecutive`.
+  - 除了 X 外，亦 Y: `subtract-91` (ARG1 Y, ARG2 X).
+  - 只有…才 / 必须…才能: `have-condition-91` or `:condition`.
+  - Plain lists of clauses: `and`.
+- Senses seen in the gold:
+  - 追溯-02: ARG0 history, ARG1 origin.
+  - 限于-02: ARG0 thing limited, ARG1 range, ARG2 predicate (继续限于卑诗省以内广播).
+  - 限于-01: "X的广播范围限于Y" → `限于-01 :ARG0 (广播-01 :ARG0 X) :ARG1 Y`, with the noun 范围 dropped.
+  - 形容-03: ARG0 describer, ARG1 entity described, ARG2 what it is described as.
+  - Also: 降-01, 落下-01, 升级-02, 控制-01, 承认-01, 获-01, 不同-01, 发展-05 (ARG0 developer, ARG1 thing developed), 转型-01, 加入-02, 区分-01.
+- Aspect:
+  - Recurring activities are `habitual`. This includes a station broadcasting, 播放 under 开始, the 播-01 inside 启播, programs aired, and 担任主播 by turns.
+  - 计划-01 is `endeavor`, and the planned events under it are `process`. 申请创办 X: 创办 is `process`.
+  - One-time acts with a date are `performance`.
+  - Ongoing actions over a period (持续, 进行) are `activity`.
+  - States (needing, having, being located, 设 of a permanent feature) are `state`.
+- Keep adverbs as concepts: 亦, 也, 又, 仍, 再度, 重新, 再次, 曾, 遂, 分别, 一直, 主要, 只, 都, 已 → `:mod`. Manner adverbs 轮流, 大肆, 集中 → `:manner`.
+  - Time words 现时, 当时, 随后, 后来, 最后, 同时 go under `:temporal`.
+  - 二度参加 → `:frequency 2`.
+- Document-level temporal: every event needs a temporal parent. Do not use `past-reference`, `present-reference` or `:depends-on`.
+  - Anchor each sentence's main event on DCT: `(document-creation-time :before e)` for a past event, `(document-creation-time :overlap e)` for a current or general state. Use `:overlap` for descriptive or generic statements too ("X is a kind of Y", "construction needs approval").
+  - Chain the other events of the sentence to the main event with `:overlap`, `:before` or `:after`.
+  - A dated event gets `(date :overlap e)`, plus `(document-creation-time :before date)`.
+- Document-level modal:
+  - Give every event `(author :full-affirmative e)`. This includes events in quotes and in 表示, 说, 计划, 申请 or 认为 clauses.
+  - Negated events get `:full-negative`.
+  - Events hedged with 可/可能/似乎 get `neutral-affirmative`.
+  - 难以 Y gives Y `partial-negative`, and so does the result it was meant to secure (令…得以维持).
+  - Name every event node, including those inside nominal modifiers.
+- Coref:
+  - Chain each repeated entity, earlier mention first: 该台 → the earlier 城市电视; 他/其 → the named person.
+  - Mark a repeated event noun with `:same-event`: 申请 → the earlier 申请-01.
+  - Use `:subset-of` (member first) for one item of an earlier group.
+  - Never put a `name` node in a coref triple.
