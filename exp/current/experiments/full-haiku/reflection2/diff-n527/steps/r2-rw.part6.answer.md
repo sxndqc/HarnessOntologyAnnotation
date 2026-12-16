@@ -1,0 +1,189 @@
+- READ FIRST: most points are lost to structure, not to labels.
+  - Write exactly ONE rooted graph per sentence. An extra root is lost, along with everything inside it.
+  - EVERY node needs a variable, and so does THE ROOT. In the last practice document, run 1 again began most sentences with `(consecutive`, `(and`, `(have-reason-91`, `(开始-01`, `(接触-01` or `(分配-01` without a variable. It lost every edge of those sentences, which was nearly the whole document. Write `(s3a / and`, `(s14x / 开始-01`.
+  - Use a mechanical naming scheme so that you never skip a variable. Number the nodes of sentence N in the order you write them: sNx, sNx2, sNx3 … Write one node per line, indented, the way the gold does. Then check that every `(` is followed by `variable /`.
+  - This also applies to `name` nodes: write `:name (s4n / name :op1 …)`.
+  - It applies to every :mod / :unit / :quant / :medium / :temporal / :place child, every `and` / `or`, every date-entity, quantity and ordinal-entity, every `:op1` child of 后 / 内 / 截至 / 时, and every count noun.
+    - A node written without a variable is scored as "None", and every relation into and out of it is lost.
+    - Run 2 still wrote dozens of these: `:mod (政协)`, `:mod (全国)`, `:ord (ordinal-entity :value 11)`, `(and :op1 (date-entity :year 1990) …)`, `:quant (很多)`.
+  - The examples in these notes leave out variables for brevity. You must still add them.
+  - Write only the graphs and the document-level block.
+    - Never write a sentence about your work, a disclaimer, or a "Note:" line before, between or after graphs.
+    - Never write drafts, placeholders, `...` or `?` (seen: `:part-of?`, `:ARG?`).
+    - Never write invented concepts, and never write a multi-word node such as `(资格 评审)`.
+    - Never write `implicit-predicate`.
+  - Never write `:modal-strength` inside a graph.
+  - Never write a string or a bare number as a node. Never write a role with no child.
+  - Never use a variable before it is defined or that is not defined. Never reuse a variable from another sentence.
+    - Document-level triples must use the exact variables of the graphs. Run 1 wrote s14kai, s22j and s28b, which were never defined.
+  - Never invent relations.
+    - Seen and wrong: `:location`, `:poss`, `:domain`, `:destination`, `:coord`, `:ability`, `:week`, `:ref`, `:time-after`, `:same-event-as`, `:mod-also`, `:quote-of`, `:quant-group`, `:condition-of`, `:coref-note`.
+    - Use :place for locations, :goal for destinations and :possessor for possessors.
+  - Join the clauses under one root: `and`, `consecutive`, `but-91`, `contrast-91`, `have-cause-91`, `have-reason-91`, `have-condition-91`, or a role such as :cause or :temporal.
+  - When one line holds two sentences (two `。`), the gold wrote `(s1m / and :snt1 (…) :snt2 (…))`, not multi-sentence.
+- Biographies (the 于海 document):
+  - An opening list of appositions is an `and` of identity-91s, one per description, with the events after them.
+    - 于海 ， 山东 日照 人 ， 中华 人民 共和国 军旅 指挥家 ， 国家 一级 指挥 ， … 毕业 于 X → (and :op1 (identity-91 :ARG1 person :ARG2 (人 :place city)) :op2 (identity-91 :ARG1 person :ARG2 (指挥家 …)) :op3 (identity-91 … (指挥 :mod 国家 :mod 一级)) … :op5 (毕业-01 …) :op6 (考入-01 …)).
+  - A dropped subject with no mention in the sentence:
+    - The gold wrote (s2x2 / implicit-argument) as the ARG0 or ARG1 and linked it by coref. Seen in 任-01, 自办-01, 举办-01 and 授予-01.
+    - Never invent a name node or a pronoun for it.
+  - Positions: role noun + :ARG3-of have-org-role-91 :ARG2 organization.
+    - 任 解放军 军乐团 演奏员 、 指挥 … 团长 → (任-01 :ARG1 (consecutive :op1 (演奏员 :ARG3-of (s2h / have-org-role-91 :ARG2 (armed-organization "解放军" "军乐团"))) :op2 (指挥 :ARG3-of s2h) …)), with aspect state. Re-use the one have-org-role node for the other roles.
+    - 当选 全国 政协 委员 → (委员 :ARG3-of (have-org-role-91 :ARG2 (政协 :mod 全国)) or the named organization).
+    - 第十一届 、 十二届 → :ord (and :op1 (ordinal-entity :value 11 :unit (届)) :op2 (ordinal-entity :value 12 :unit (届))). 第四届 → (ordinal-entity :value 4 :unit (届)).
+  - Named bodies are names, not :mod chains:
+    - 全国 政协 → (political-organization "全国" "政协").
+    - 全国 文联, 中国 音乐家 协会, 中国 音协 管乐 学会 → (organization …).
+    - 中国 音乐家 协会 管乐 学会 → one association name with 5 ops.
+    - 全国 艺术 教育 委员会 → government-organization. 全国 人大 常委会 → government-organization.
+    - 解放军 总 政治部 → (政治部 :mod 总 :part (armed-organization "解放军")).
+  - Quoted event titles are names of all their tokens, 首届 included:
+    - "中国 首届 非职业 优秀 管乐 团队 展演" → (show :name …).
+    - 南昌 国际 军乐 节 / 上海 管乐 节 / 中国 青岛 青少年 管乐 夏令营 → festival names, under (活动 :mod 大型 :example (and … :op4 等)).
+    - "第四届 北京 十大 杰出 青年" → (award "北京" "十大" "杰出" "青年" :ord (ordinal-entity :value 4 :unit 届)).
+    - 文化 大革命 → (event "文化" "大革命").
+- Use the Chinese words exactly as written, one node per token. A token is everything between two spaces.
+  - Never split a token. Seen and wrong: 贞孝节烈 → 贞孝 + 节烈; 节孝祠 → (祠 :mod 节孝); 各地 → (地 :mod 各); 明清 → 明 + 清; 乐评界 split differently each run.
+  - Never merge separate tokens: 武装 人员 → (人员 :mod (武装-01)).
+  - Never translate a word into English, and never replace it with another word.
+    - Seen and wrong: 多 → 很多; 许多 → 很多; 更多 → 很多; 多次 → (次 :quant 很多); 大部分 → 很多; 此前 → 之前; 写道 → 写-01; 致使 → 导致-01.
+    - 多次 → :frequency (多次). 许多 → :quant (许多).
+  - Single tokens stay whole nodes: 此前, 婚后, 次年, 翌年, 近年来, 从小, 会上, 当年, 当时, 后来, 首任, 各地, 节孝祠, 国民政府, 省内, 旧址, 宣传队, 视唱练耳, 德艺双馨.
+    - Exception: 此后 → :temporal (后 :op1 (此)).
+  - The gold splits some single tokens:
+    - 关键词 → (词 :mod (关键)); 资料馆 → (馆 :topic (资料)); 反恐 → (反-01 :ARG1 (恐)); 子公司 → (公司 :mod (子)).
+    - 工程兵 → (兵 :topic (工程)); 语录歌 → (歌 :topic (语录)); 样板戏 → (戏 :topic (样板)).
+  - Verb tokens that have no PropBank entry are split into PropBank verbs. Look them up before writing -00.
+    - 启播 → (启-01 :ARG1 (播-01)). 批予 → (批-01 :ARG1 (予-01)). 获批 → (批-01 :ARG1 (申请)). 获评 为 → 评为-01.
+  - Tokens that have their own sense are kept whole: 迁至-01; 购自-01; 调往-01; 限于-01; 定下-01; 自制-01; 自办-01; 无意-01; 来自-01; 设有-01; 刻有-01; 称为-01; 誉为-01; 写道-01; 写下-01; 放到-01; 现任-01; 不再-01; 为主-01.
+  - 无意 V → (无意-01 :ARG0 x :ARG1 V). Do not put :polarity - on V.
+  - 不再 担任 X → (不再-01 :ARG0 (担任-01 :ARG0 p :ARG1 X)), aspect state.
+  - Negated words:
+    - 不同 → 不同-01. 达不到 → (达到-01 :polarity -). 营养 不 良 → 营养不良-01.
+    - 未满 15 岁 → (满-02 :ARG0 p :ARG1 (temporal-quantity :quant 15 :unit (岁)) :polarity -). 不到 一 个 小时 → (到-01 :ARG0 (temporal-quantity …) :polarity -).
+  - Agent nouns are 者 or 人 plus a predicate: 受害者 → (者 :ARG1-of (受害-01)); 建议 人 → (人 :ARG0-of (建议-01)).
+  - Kinship, occupation and role nouns stay plain nouns, never -00: 父母, 记者, 股东, 官员, 教授, 主席, 委员, 评委, 团长, 指挥 (as a title).
+  - A verb written with its complement as separate tokens is one predicate: 放 上 → 放上-01; 致力 于 → 致力于-01.
+  - A heading or title line ("争议 ：") is a plain noun with no sense and no aspect.
+- Units and numbers:
+  - Units are Chinese words: (temporal-quantity :quant 3 :unit (天)).
+  - Digits → a number. A Chinese-character numeral → a node with the character: 数天 → :quant (数) :unit (天); 几次 变动 → (变动 :quant (几) :unit (次)).
+    - The gold made exceptions: 一 小时 → :quant 1; 一位 → :quant 1 :unit (位).
+  - When 万 is fused into the unit token, keep it and do not multiply: 14 万元 → :quant 14 :unit (万元). A separate 万 token is multiplied out.
+  - Classifiers are never dropped: 一间 电视台 → (电视台 :quant 1 :unit (间)); 十余所 大学 → (大学 :quant (十余) :unit (所)).
+  - Ordinals:
+    - 第一 辆 汽车 → (汽车 :ord (ordinal-entity :value 1 :unit (辆))).
+    - 第二十九次 会议 → (会议 :ord (ordinal-entity :value 29 :unit (次))).
+    - 首任 / 首届 stay words (:mod (首任)), or stay inside a name.
+  - 部分 / 某些 / 各 / 所有 / 一些 / 全 / 每 / 整个 → :quant or :mod, with the word as written.
+  - Bounds: 逾 N → (逾-01 :ARG1 …); 约 100 → :quant (约 :op1 100); 70 多岁 → :age (多 :op1 70).
+  - Ages: 13 岁 的 于海 → :age (temporal-quantity :quant 13 :unit (岁)).
+  - Prices: 以 380 万元 收购 → :instrument (monetary-quantity …).
+- Dates and times:
+  - Date parts are nodes with variables: :weekday (星期六), :dayperiod (下午), :season (秋季).
+  - Clock times: evening times are converted to 24-hour time (7 : 30 → 19h30).
+  - Ranges: 1990 年 至 2011 年 7 月 间 → :duration (间 :op1 (date-entity :year 1990) :op2 (date-entity :year 2011 :month 7)), or (between :op1 … :op2 …).
+  - 小学 三 、 四年级 时 → (between :op1 (年级 :ord 3 :temporal 小学) :op2 (年级 …)).
+  - 1968 年 底 → (底 :part-of (date-entity :year 1968)).
+  - 截至 / 至 DATE → :temporal (至 :op1 (date-entity …)). 期间 / 后 / 前 / 之前 → (后 :op1 X).
+  - 在 X 时 with an event X → :temporal X directly, no 时 node.
+- Named entities:
+  - Names: one `:opN` per token as written.
+    - 《》 are NOT name ops for laws, newspapers and magazines: 《 解放军报 》 → (newspaper "解放军报"); 《 音乐 周报 》 → (magazine "音乐" "周报"); 《 中华 人民 共和国 国歌 法 》 → (law "中华" "人民" "共和国" "国歌" "法").
+    - Earlier TV-program gold kept 《》 inside program titles.
+  - An abbreviation in brackets is not part of the name: X （ CRTC ） → (X :ARG1-of (identity-91 :ARG2 (organization "CRTC"))).
+  - Languages are named entities: 普通话, 粤语 → (language :name …). 以 X语 广播 → :medium (language …).
+  - Types:
+    - TV stations and media groups → company. Program names → broadcast-program or show.
+    - Armed forces and their units (解放军, 解放军 军乐团) → armed-organization.
+    - Universities and colleges: university or school (中央 音乐 学院 both seen).
+    - country: 美国, 加拿大, 中国, 中华 人民 共和国. 中国 as a modifier (中国 故事, 中国 音乐 人物) → (country "中国") under :topic or :place.
+    - country-region: 台湾, 中国 大陆. city: 香港, 深圳, 温哥华, 日照, 高密. province: 山东, 卑诗省.
+    - Buildings → building. Parties → political-party. Roads → road.
+  - A chain of place and organization tokens forms one name: 大 温哥华 地区 → (local-region "大" "温哥华" "地区").
+  - Apposition: description + name → (name-entity :ARG1-of (identity-91 :ARG2 description)).
+  - Government bodies: 中国 政府 → (government-organization "政府" :mod (country "中国")). 政府 alone, 当局 and 教育部 (in this gold) stay plain nouns.
+- Demonstratives and pronouns:
+  - 该台 / 此 牌照 → (台 :mod (该)), (牌照 :mod (此)). 这些 现象 → (现象 :quant (这些)).
+  - 他 / 她 → (individual-person :refer-person 3rd :refer-number singular). The gold wrote individual-person, not person, throughout this document.
+  - 他们 → plural. 我们 → (person :refer-person 1st :refer-number plural).
+  - 为此 → :reason (thing :refer-person 3rd :refer-number singular), and a :same-event coref to the event it refers to.
+  - Inside a sentence, 其 / 自己 / a repeated 他 is a re-entrancy.
+- Relational words and places:
+  - Spatial words usually take :op1: (上 :op1 (会)), (中 :op1 (国歌)).
+  - These drop the spatial word:
+    - 在 X 听证会 上 → :place (听证会). 在 历史 上 → :place (历史).
+    - 在 某些 情况 下 → :condition (情况). 在 之后 的 考核 中 脱颖而出 → (脱颖而出-01 :ARG1 (考核)).
+  - X 旗下 的 Y → (Y :possessor X :mod (旗下)). 学校 宣传队 → (宣传队 :possessor (学校)).
+  - Thetic 有 (in a place, or 只有 N 个 名额) → (exist-91 :ARG1 place :ARG2 theme). 国歌 中 有 X → (exist-91 :ARG1 (中 :op1 国歌) :ARG2 X).
+  - Possessive 有 / 拥有 / 具有 → have-91. 有了 掌握 → (have-91 :ARG0 p :ARG1 (掌握-01)).
+  - 位于-01 (ARG0 entity, ARG1 place), state.
+- Senses from the gold (look up every predicate; prefer -01 and the whole token):
+  - Never write -00 when PropBank has the token. Never write 是-01, 为-01, 有-01 or 但-00, and never write predicates for nouns or adverbs.
+  - Seen in the gold:
+    - 通过 体检 → 通过-03. 表决 通过 法 → (表决-01 :ARG0 会议 :ARG1 (通过-01 :ARG1 law)).
+    - 认为 → 认为-02, with the whole content, including its have-reason-91, as ARG1. 希望 → 希望-01. 反映 出来 → 反映-02, with 通过 立法 as :medium (立法-01).
+    - 了解 → 了解-02. 摸索 → 摸索-02. 脱颖而出-01. 接触-00. 吹奏-00. 喝彩-01. 评价-02. 称其 X → (称-01 :ARG1 him :ARG2 X).
+    - 提案 → 提案-01 (:ARG0 proposer :ARG1 content). 为 国歌 立法 → (立法-01 :affectee (国歌)).
+    - 到 山东 招生 → (到-01 :ARG1 山东 :purpose (招生-01)).
+  - 凭借 X V → (V :reason (凭借-01 :ARG1 X)), not :manner.
+  - 追溯 至 X → 追溯-02. 继续 V → (继续-01 :ARG1 V). 开始 V → (开始-01 :ARG0 x :ARG1 V).
+  - 视 X 为 Y → 视-01. 需要 + verb → 需要-01. 要求 + person + verb → 要求-02.
+  - Victims of 罹难-01, 受伤-01, 死亡-01, 杀-01 → :ARG1. Victims of 身亡-01 → :ARG0.
+  - Deverbal nouns used as objects stay plain nouns: 获得 授权 → (授权); 通过 体检 → (体检); 改变 初衷 → (初衷).
+  - Passive 被 / 遭 / 受 / 获 (before another verb) is never a node.
+- Adverbs become nodes:
+  - :mod nodes: 也, 亦, 还, 又, 就, 才, 曾, 却, 都, 均, 已, 只, 再次, 重新, 一直, 主要, 分别, 先后, 原, 将, 仍, 连续, 成功.
+  - :manner nodes: 普遍, 相继, 顺利, 随意, 轮流, 逐渐, 全面, 直接.
+  - :frequency: 多次, 每天, 经常, 再次.
+  - 同时 / 随后 → :temporal.
+  - 此外 / 另外 opening a sentence with no 除 clause → no node.
+- Degree words: 很 / 非常 / 十分 / 太 → `:degree intensifier`. 最 + adjective → (X :ARG1-of (have-degree-91 :ARG2 (adj) :ARG3 (最))).
+- Rates:
+  - 每天 两次 → (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit (天))). 每天 alone → :frequency (每天).
+  - X 年 一 遇 → rate-entity-91 :ARG3, aspect habitual.
+- Copulas: 是 / 为 / 即 / 系 between two nouns → identity-91. A list of predicates (是 A 、 是 B) → one identity-91 per item, joined by and.
+  - 主要 服务 语言 为 粤语 和 普通话 → (identity-91 :ARG1 (语言 …) :ARG2 (and …)).
+- Discourse connectives:
+  - Contrast:
+    - 但 / 但是 / 不过 / 然而 between two clauses → but-91 (:ARG1 first clause, :ARG2 the 但 clause).
+    - 虽然 X 但 Y → (but-91 :ARG1 X :ARG2 Y). Never write have-concession-91 for 虽然…但.
+    - 尽管 Y → :concession. 而是 → and-but.
+  - Cause:
+    - 因 / 因为 / 由于 X on one clause → :cause or :reason on the main event.
+    - A clause-level 因 X 而 Y, X ，因此 Y, or 由于 X ，Y → (have-reason-91 :ARG1 Y :ARG2 X).
+    - 所以 必须 V ↔ 理应 … → nested have-reason-91.
+  - Purpose: 为 / 为了 / 以 + verb → :purpose. A sentence may have two :purpose children.
+  - 除了 X 外 ，Y 亦 … → (subtract-91 :ARG1 Y :ARG2 X).
+  - Examples:
+    - 例如 / 如 + list → :example on the noun.
+    - X 、 Y 、 Z 等 N → (N :example (and :op1 X … :op4 (等))).
+  - Sequential narration (biography events) → consecutive or and. 并 / 、 / 和 / 及 / 且 → and. 或, and alternatives such as 婚丧 、 商业 活动, → or.
+  - Condition: 若 / 只有…才 → have-condition-91 or :condition.
+  - Questions: 是否 X 还是 Y → umr-choice. 是否 X → truth-value :polarity-of. 谁 / 什么 → umr-unknown.
+- Negation: 不 / 没 / 未 / 未能 / 非 / 无 → `:polarity -` on the event, plus (author :full-negative e).
+- Reported speech: the content of 表示 / 称 / 说 / 指出 / 认为 / 宣布 is :ARG1 of the reporting verb. 根据 / 据 X → X is the reporting ARG0, or :source.
+- Aspect:
+  - Single past events → performance. Future, planned and purpose events → process.
+  - Holding a post over a period (任, 现任, 出任, 担任 a standing role, 连任, 不再) → state.
+  - States, identity-91, have-91, exist-91, adjectives, 知名, 喜欢, 希望, 凭借 → state.
+  - Habitual covers anything presented as regular or recurring: broadcasting schedules, what a station does, customs, rules, and something done every year for ten years (连续 十年 提出 → habitual).
+  - Scene descriptions with 着 / 著 → state.
+- Modal triples:
+  - Write (root :modal author) once.
+  - Then write (author :full-affirmative e) for every event and (author :full-negative e) for every event with :polarity -. Give each event exactly one triple.
+  - e must be the variable of a defined EVENT node. Never write a triple for a noun, a name, and, but-91 or contrast-91.
+  - The gold writes full-affirmative under 应 / 应该 / 要 / 必须 / 宜.
+  - Use neutral-affirmative for 可 / 可以 / 能 (能 演奏), 可能 / 或 / 似乎, and for the content of 怀疑.
+- Temporal triples:
+  - Give each sentence ONE link to document-creation-time, from its main event: (document-creation-time :before main) for the past, :overlap for the present.
+    - Chain every other event to an event of its own sentence: (main :overlap e), (main :after e), (main :before e).
+    - With a date: (date-entity :overlap e).
+    - Run 2 linked every event to document-creation-time; almost none of those matched.
+  - Generic statements → (present-reference :overlap e).
+  - Never link an event to itself or to a non-event.
+- Coreference:
+  - Link pronouns, 此 / 该 / 这 noun phrases, 其 / 之, and repeated mentions of the document's main entities. Here the main entity was the person 于海; the gold also linked places (山东 日照 in s1 = s6) and repeated events.
+  - The gold mostly linked each mention to the previous mention of the same entity: (s1c :same-entity s2x3), (s2x3 :same-entity s3x3), ….
+  - Use :same-event for a repeated event (the 通过 of the law in s35 = s36) and for 为此 / 此 pointing to an event. Use :subset-of for a member of a group.
+  - Both ends must be defined entity or event nodes, never a name node. Never link a node to itself.
