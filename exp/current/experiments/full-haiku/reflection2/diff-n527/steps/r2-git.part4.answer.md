@@ -1,0 +1,31 @@
+## Errors
+
+- **Bare nodes and undefined variables (both runs, mostly run 1).** Run 1 of doc 10 again opened bare `(and`, `(后`, `(粮食`, `(者` and similar in almost every sentence. Its document-level triples also pointed at variables that were never defined (s16, s18, s22, s25, s27, s28), and at the sentence's first entity instead of its event (country s4y, organization s29o, 人员 s7w). Each of these lost every triple attached to it.
+- **Invented labels and English concepts.** Run 2 wrote `:destination`, `:coord`, `:location` and `:poss`, plus `hospital` in English. Run 1 wrote `coordinate-entity`, `:ARG1-of?` and `:location?`. Run 2 also gave 种 a `:part-of` and wrote `:instrument-of` on a missile in the wrong place.
+- **Wrong cause rolesets.** 致使 between two clauses was written as 致使-01 or 导致-01; gold uses (have-cause-91 :ARG1 result :ARG2 cause). 由于 / 因为 … 所以 was written as have-reason-91 in both runs; gold uses have-cause-91 in 4 sentences of doc 11. 由于 … 缘故 is :cause on the main event.
+- **Armed forces.** Both runs wrote `military` (or an organization named "以色列 国防军"). Gold: 以色列 国防军 → (armed-organization "国防军") with country 以色列 as possessor, and 以军 → (军队 …) with country 以色列 as possessor.
+- **Organization type.** 世界 中央 厨房 and UN agencies are international-organization in gold; both runs wrote organization.
+- **Ordinals with classifiers.** For 第一 辆 汽车 and 第三次 袭击, both runs dropped the classifier. Gold writes (ordinal-entity :value 1 :unit (辆)). This came up in about 10 sentences of doc 10.
+- **"X 前 N 天 / 小时".** Gold wrote (temporal-quantity :quant N :unit (天) :mod (前 :op1 X)) in s8, s12 and s13. The runs wrote `前 :op1 … :quant`, or put the event under the quantity.
+- **人员 with a modifier.** 工作 人员 was written as (人员 :mod 工作); gold: (人员 :ARG0-of (工作-01)), 3 times.
+- **Agent nouns in 者.** The notes' "生还者 → 者 :ARG0-of" rule led run 1 to split 援助者. Gold kept 工作者, 幸存者, 遇难者 and 援助者 whole.
+- **Chinese-character numerals.** 一种, 明清 二代, 四 大 字 and 前 两天 keep the numeral as a node in gold: (牌坊 :quant (一) :unit (种)), (明清 :quant (二) :unit (代)). Both runs converted them to digits. Arabic digits stay digits.
+- **Periods.** Gold puts eras and dynasties (古代, 封建 时代, 清代) on `:era` in 5 sentences; the runs used :temporal, or a date-entity with a named 代.
+- **Sentence-initial 如.** Like 例如, a sentence opening with 如 (and a 其他 … 包括 continuation) gets (have-example-91 :ARG1 (implicit-predicate) :ARG2 event). Both runs missed it.
+
+## Edits
+
+```json
+[
+  {"op": "modify", "old": "  - Never invent relations. Seen and wrong: `:location`, `:poss`, `:domain`, `:ability`, `:week`, `:ref`, `:time-after`, `:same-event-as`, `:mod-also`, `:quote-of`, `:quant-group`. Use :place for locations and :possessor for possessors.", "new": "  - Never invent relations or concepts. Seen and wrong: `:location`, `:poss`, `:domain`, `:ability`, `:week`, `:ref`, `:time-after`, `:same-event-as`, `:mod-also`, `:quote-of`, `:quant-group`, `:destination` (use :goal or :ARG2), `:coord` (use and), `coordinate-entity`, `hospital` (write 医院). Use :place for locations and :possessor for possessors.", "why": "Doc 10 runs invented :destination, :coord, coordinate-entity and wrote hospital in English"},
+  {"op": "modify", "old": "    - 因此 between two clauses → (have-reason-91 :ARG1 result :ARG2 cause).", "new": "    - 因此 between two clauses, 由于 / 因为 … 所以, and A 致使 B → (have-cause-91 :ARG1 result :ARG2 cause). Never 致使-01 / 导致-01 for this, and not have-reason-91. 由于 … 缘故 → :cause (缘故 …) on the main event.", "why": "Gold used have-cause-91 for 致使 and for 因为/由于…所以 in 5 sentences; both runs wrote have-reason-91 or 致使-01"},
+  {"op": "add", "new": "- Armies: 以色列 国防军 → (armed-organization :name (name :op1 \"国防军\")) with country 以色列 as its possessor. 以军 → (军队) with country 以色列 as its possessor. Never `military`. NGOs and UN agencies (世界 中央 厨房, 联合国 … 处) → international-organization.", "why": "Both runs wrote military / organization in about 10 sentences of doc 10"},
+  {"op": "add", "new": "- An ordinal with a classifier keeps the classifier inside the ordinal-entity: 第一 辆 汽车 → (汽车 :ord (ordinal-entity :value 1 :unit (辆))); 第三次 袭击 → (袭击-01 :ord (ordinal-entity :value 3 :unit (次))).", "why": "Gold put :unit in the ordinal-entity about 10 times in doc 10; runs dropped it"},
+  {"op": "add", "new": "- X 前 / 后 + a duration: 事发 前 3 天 → (temporal-quantity :quant 3 :unit (天) :mod (前 :op1 (事发-01))); 空袭 发生 前 一 小时 → (temporal-quantity :quant (一) :unit (小时) :mod (前 :op1 (发生-01 …))).", "why": "Gold used this form 3 times in doc 10; runs put :quant on 前"},
+  {"op": "add", "new": "- Numerals written in Chinese characters stay as nodes: 一种 牌坊 → (牌坊 :quant (一) :unit (种)); 明清 二代 → (明清 :quant (二) :unit (代)); 四 大 字 → (字 :quant (四)); 前 两天 → :quant (两). Numbers written in Arabic digits stay digits.", "why": "Gold kept 一/二/四/两 as nodes throughout doc 11 and in doc 10; runs converted them to digits"},
+  {"op": "add", "new": "- Eras and dynasties (古代, 封建 时代, 清代, 民国 十三 年) → :era (清代) on the event or entity, as plain nodes. No date-entity and no named 代.", "why": "Gold used :era in 5 sentences of doc 11; runs used :temporal or date-entity"},
+  {"op": "add", "new": "- 工作 人员 → (人员 :ARG0-of (工作-01)). Agent nouns 工作者, 幸存者, 遇难者 and 援助者 stay whole: never (者 :ARG0-of …) for them.", "why": "Gold doc 10 kept these 者 words whole and wrote 人员 with 工作-01; run 1 split 援助者"},
+  {"op": "modify", "old": "- 随着 X (as X happens) → :temporal (随着 :op1 X) on the main event. A sentence opening with 例如 → (have-example-91 :ARG2 main-event) as the root, not :mod (例如).", "new": "- 随着 X (as X happens) → :temporal (随着 :op1 X) on the main event. A sentence opening with 例如 or 如, or one listing further examples (其他 有名 的 X 包括 …), → (have-example-91 :ARG1 (implicit-predicate) :ARG2 main-event) as the root, not :mod (例如).", "why": "Gold doc 11 used have-example-91 with an implicit-predicate ARG1 for sentence-initial 如 and for 其他…包括"},
+  {"op": "add", "new": "- Document-level triples point only at variables defined in a graph, and the temporal and modal triples only at event nodes (predicates, -91 rolesets). Never at an organization, country or person node, and never at a bare sentence label such as s16.", "why": "Run 1 of doc 10 aimed triples at entity nodes and at undefined labels s16, s18, s22, s25, s27, s28"}
+]
+```

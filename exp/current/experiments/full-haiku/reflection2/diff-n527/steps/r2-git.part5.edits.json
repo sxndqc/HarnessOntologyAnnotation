@@ -1,0 +1,82 @@
+[
+ {
+  "op": "add",
+  "why": "Both runs wrote languages as plain nodes in ~15 sentences; gold always uses language + :medium",
+  "old": "",
+  "new": "- Languages are named entities: 普通话 / 粤语 / 国语 / 韩语 / 越南语 / 中文 / 英语 → (language :name (name :op1 \"普通话\")). 以 普通话 广播 → (广播-01 :medium (language …)). X语 节目 / 中文 电视台 → (节目 :medium (language …)). Never a plain node, and never :manner or :instrument for a language.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 typed stations as organization; both runs put the brackets and CRTC into the name",
+  "old": "",
+  "new": "- TV stations, channels run as businesses, and media groups (城市 电视, 新 时代 集团) → company, never organization. Regulators (CRTC, 委员会) → government-organization. An abbreviation in parentheses is never part of the name: 加拿大 视讯 委员会 （ CRTC ） → (government-organization :name (name :op1 \"加拿大\" :op2 \"视讯\" :op3 \"委员会\") :ARG1-of (identity-91 :ARG2 (organization :name (name :op1 \"CRTC\")))).",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Runs dropped 大/地区 and typed 台湾 and 中国大陆 as country",
+  "old": "",
+  "new": "- Regions: 大 温哥华 地区 → (local-region :name (name :op1 \"大\" :op2 \"温哥华\" :op3 \"地区\")), nested as (city :part-of (local-region :part-of (province))). 台湾, 中国 大陆, 加东, 加西 → country-region.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Run 1 used a thing pronoun for 该台; run 2 used :part-of for 的 throughout",
+  "old": "",
+  "new": "- 该 N / 此 N → (N :mod (该)) / (N :mod (此)): 该台 → (台 :mod (该)), 此 限制 → (限制 :mod (此)). Never a thing pronoun for these. X 的 N (possession) → :possessor, never :part-of.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Gold marked all broadcast and schedule events habitual; both runs used activity or state",
+  "old": "",
+  "new": "- Descriptions of what a station, service or organization regularly does (广播, 播放 节目, 服务 社群, 担任 主播, 接收, 回放, 每天 播放) → :aspect habitual, not activity or state. Single historical acts (创办, 获 牌照, 迁至, 申请) stay performance.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "add",
+  "why": "Runs wrote 启播-00, 获批-00 and 批予-00; the gold splits them",
+  "old": "",
+  "new": "- Compound verbs that PropBank lacks are split into their verbs, never -00: 启播 → (启-01 :ARG0 station :ARG1 (播-01)); 获批 → (批-01 :ARG1 (申请)); 批予 → (批-01 :ARG1 (予-01 :ARG1 thing :ARG2 recipient)). 追溯 至 X → (追溯-02 :ARG0 thing :ARG1 X).",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Gold doc 12 used have-reason-91 three times for an agent's motive (因此, 有见于); the old note forbade it",
+  "old": "- 因此 between two clauses, 由于 / 因为 … 所以, and A 致使 B → (have-cause-91 :ARG1 result :ARG2 cause). Never 致使-01 / 导致-01 for this, and not have-reason-91. 由于 … 缘故 → :cause (缘故 …) on the main event.",
+  "new": "- 因此 between two clauses, 由于 / 因为 … 所以, and A 致使 B, when the cause physically brings the result about → (have-cause-91 :ARG1 result :ARG2 cause). Never 致使-01 / 导致-01 for this. When an agent acts or decides because of something (当局 认为 X ， 因此 加入 条款; 有见于 X ， 公司 改革; a plan that falls through because a party changed its mind), use (have-reason-91 :ARG1 result :ARG2 motive) as the root. 由于 … 缘故 → :cause (缘故 …) on the main event.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "In s16 both runs built a but-91 from a sentence-initial 然而; the gold has none",
+  "old": "- 但 / 但是 / 可是 / 不过 / 然而 → `but-91` (:ARG1 first clause, :ARG2 the 但 clause). When a sentence opens with 但 and has only one clause, write no but-91: the clause is the root. Never write (implicit-predicate) as a filler argument.",
+  "new": "- 但 / 但是 / 可是 / 不过 / 然而 → `but-91` (:ARG1 first clause, :ARG2 the 但 clause). When a sentence opens with 但 / 然而, the contrast is with the previous sentence: write no but-91, even if the sentence has several clauses, and join those clauses with and / have-reason-91 as usual. Never write (implicit-predicate) as a filler argument.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Gold used include-91 for 等 语言; runs used :example or :mod",
+  "old": "- X 等 人 / X 等 一行 人 / X 等人 → (人 :ARG2-of (include-91 :ARG1 (and :op1 X :op2 (等)))).",
+  "new": "- X 等 人 / X 等 一行 人 / X 等人, and any list ending in 等 followed by a head noun (粤语 、 国语 和 旁遮普语 等 语言) → (head :ARG2-of (include-91 :ARG1 (and :op1 X … :opN (等)))).",
+  "status": "applied",
+  "step": "r2-git.part5"
+ },
+ {
+  "op": "modify",
+  "why": "Run 1 of doc 12 wrote caveats instead of fixes and left :ARG? and :name? in the graphs",
+  "old": "- Write each graph once and finish it. Never write drafts, comments, `?` marks on roles (`:ARG1-of?`, `:name?`, `:location?`), placeholders or `...`.",
+  "new": "- Write each graph once and finish it, for every sentence of the document. Never write drafts, prose notes between graphs (\"Note: … should be removed\"), disclaimers that the output is unfinished, `?` marks on roles (`:ARG?`, `:ARG1-of?`, `:name?`), placeholders or `...`. If something is wrong, fix it in the graph itself.",
+  "status": "applied",
+  "step": "r2-git.part5"
+ }
+]

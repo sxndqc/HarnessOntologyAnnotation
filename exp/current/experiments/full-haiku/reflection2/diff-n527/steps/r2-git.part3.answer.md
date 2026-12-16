@@ -1,0 +1,27 @@
+## Errors
+- Bare nodes are still the biggest loss. Run 2 wrote a bare root such as `(and`, `(consecutive`, `(have-concession-91` or `(but-91` in nearly every sentence of both documents. Run 1 wrote bare leaves such as `:mod (普遍)`, `(and :op1 (巴士)`, `(直至`, `(内` and `:temporal (截至` in almost every sentence of doc 9. Every triple attached to those nodes was lost.
+- Run 2 replaced 多 with 很多 and run 1 replaced 许多 with 很多, against the notes. The gold has 多地 → (地 :mod (多)) and 许多 → (许多).
+- Both runs kept 水浸 as one noun. The gold writes (浸-01 :ARG2 (水)) every time it occurs (doc 8, sentences 1, 8 and 11).
+- Both runs dropped generic head tokens that belong to a name. The gold has station "黄大仙" "站", building "黄大仙" "中心" and war "缅甸" "内战". The runs wrote (station "黄大仙") or (中心 :mod 黄大仙).
+- Both runs wrote 受 X 影响 ， … as have-reason-91. The gold puts :cause (影响-01 …) on the main event. The cause note exists, but these exact constructions need to be named in it.
+- The notes say never to use :contained, but the gold used `(date :contained event)` for events inside a day, a dayperiod or 两小时 内 about eight times in doc 8 (also once in doc 9). The guidelines define :contained exactly this way. That note is wrong.
+- The notes ban present-reference, but the gold used `(present-reference :overlap e)` six times for timeless or habitual facts: 五百年 一 遇, 一 河 之 隔 and 位于.
+- Both runs gave "N 年 一 遇" aspect state. The gold gives 遇-01 aspect habitual, with a frequency.
+- Run 2 wrote (司长 :mod 政务司). The gold writes have-org-role-91 with :ARG2 (government-organization "政务司") and :ARG3 (司长). Run 1 of doc 9 also wrote have-org-role-92 even though the notes say -91.
+- Run 2 put :quote on embedded events again (doc 8, sentences 10, 14 and 15). The note already forbids this, so it is a one-off.
+- One-offs and gold inconsistencies are not encoded: have-quant-91 for quantities in doc 9, (and :snt1 …), and brackets dropped from "UN" in one sentence but kept in the next.
+
+## Edits
+```json
+[
+{"op":"modify","old":"  - With a date: (document-creation-time :before date-entity) and (date-entity :overlap e). Never :contained for events inside dates.","new":"  - With a date: (document-creation-time :before date-entity), then (date-entity :contained e) when the event lies inside that day, dayperiod or period (8 日 被 淹没; 两小时 内 发出; 星期五 下午 受伤). Use (date-entity :overlap e) only when the event goes on past the date. The gold used :contained this way about 8 times in doc 8.","why":"Gold doc 8 used :contained for date-anchored events throughout; the guidelines define it this way"},
+{"op":"modify","old":"  - Never use root, past-reference, present-reference or future-reference. Never link an event to itself.","new":"  - Timeless or habitual facts (五百年 一 遇; 一 河 之 隔; 位于 罗湖) → (present-reference :overlap e). Otherwise never use root, past-reference or future-reference. Never link an event to itself.","why":"Gold doc 8 used present-reference six times for generic facts"},
+{"op":"add","new":"- 水浸 → (浸-01 :ARG2 (水) :aspect process), in every occurrence. Never a 水浸 noun.","why":"Gold split 水浸 three times in doc 8; both runs kept it whole"},
+{"op":"add","new":"- When a generic head token follows a proper name and the two together name the thing, the head is part of the name: 黄大仙 站 → (station \"黄大仙\" \"站\"); 黄大仙 中心 → (building \"黄大仙\" \"中心\"); 缅甸 内战 → (war \"缅甸\" \"内战\"). Named military operations such as 1027 行动 → war.","why":"Both runs dropped 站/中心/内战 from names and wrote :mod instead"},
+{"op":"add","new":"- 受 X 影响 ， … / 受 X 影响 而 … / 因 X 而 升级 → :cause (影响-01 :ARG0 X) on the main event (or have-cause-91). Never have-reason-91 for weather or other physical causes.","why":"Both runs wrote have-reason-91 for 受…影响 in doc 8; gold used :cause"},
+{"op":"add","new":"- N 年 一 遇 → (遇-01 :aspect habitual :frequency (rate-entity-91 :ARG1 1 :ARG3 (temporal-quantity :quant N :unit (年)))). Frequency expressions make the event habitual, not state.","why":"Gold used habitual for 五百年一遇 three times; runs wrote state"},
+{"op":"add","new":"- Office titles after an organization: 政务司 司长 X → (individual-person X :ARG1-of (have-org-role-91 :ARG2 (government-organization \"政务司\") :ARG3 (司长))). Never (司长 :mod 政务司), and never have-org-role-92.","why":"Run 2 used :mod and run 1 of doc 9 used -92; gold uses -91 with ARG2 the organization"},
+{"op":"modify","old":"- Quantity words stay exactly as written: 很多 → :quant (很多), 许多 → :quant (许多), 多家 → :quant (多家), 部分 → :quant (部分); 多所 学校 → (学校 :quant (多) :unit (所)). Never replace one quantity word with another, never more-than, never many.","new":"- Quantity words stay exactly as written: 很多 → :quant (很多), 许多 → :quant (许多), 多家 → :quant (多家), 部分 → :quant (部分); 多所 学校 → (学校 :quant (多) :unit (所)); 多地 → (地 :mod (多)). Never replace one quantity word with another: 多 is never 很多, and 许多 is never 很多. Never more-than, never many. Both runs broke this rule again in docs 8 and 9.","why":"Run 2 wrote 很多 for 多 and run 1 wrote 很多 for 许多 again"},
+{"op":"add","new":"- Write the variable the moment you open a parenthesis: type `(s4x / ` before the concept, every time. In docs 8 and 9, run 2 still opened a bare `(and`, `(consecutive`, `(have-concession-91` or `(but-91` root in almost every sentence, and run 1 wrote bare `:mod (普遍)`, `(直至`, `(内`, `:temporal (截至`, `:unit (名)`. Each of these lost the node and every triple under it. When the graph is finished, scan it once for any `(` not followed by `s<number>`.","why":"Bare nodes remained the largest loss in both runs of both documents"}
+]
+```
