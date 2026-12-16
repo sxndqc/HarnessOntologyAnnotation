@@ -1,0 +1,150 @@
+- READ FIRST: most points are lost to structure, not to labels.
+  - Write exactly ONE rooted graph per sentence. An extra root is lost, and so is everything inside it.
+  - EVERY node needs a variable, with no exception: `(s3x / 联邦)`, never `(联邦)`.
+    - This applies to `and`, `or`, `consecutive`, `but-91`, `identity-91`, `have-org-role-91`, `name`, `date-entity`, `ordinal-entity`, quantity entities, `等`, every :mod / :quant / :unit / :dayperiod / :place child, and every count noun like `(人 :quant 17)`.
+    - A node written without a variable is scored as "None", and every relation into it and out of it is lost.
+    - In the last practice documents, BOTH runs still wrote hundreds of nodes without variables: `(and :op1 …)`, `:name (name :op1 …)`, `:mod (上午)`, `(人 :quant 17)`, `:unit (则)`. This was the largest single loss.
+    - Before you finish each sentence, check that every `(` is followed by `variable /`.
+    - The examples in these notes leave variables out for brevity. You must still add them.
+  - Never write a string as a node, and never write a bare number as a node.
+  - Join the clauses under one root: `and`, `consecutive`, `but-91`, `have-condition-91`, or a role such as :cause or :temporal.
+  - Write each graph once and finish it. Never write drafts, comments, `?` marks, placeholders or `...`.
+  - Never write `:modal-strength` inside a graph.
+  - Never use a variable before it is defined, and never reuse a variable from another sentence.
+  - Never invent relations. Seen and wrong: `:location`, `:poss`, `:domain`, `:ability`, `:week`, `:ref`, `:time-after`, `:range`, `:same-event-as`, `:mod-also`, `:quote-of`, `:quant-group`, `:condition-of`.
+    - Use :place for locations and :possessor for possessors.
+  - Never write a role with no child.
+- Role nodes: the gold writes `have-org-role-91` and `have-rel-role-91` (ARG1 person, ARG2 organization or other person, ARG3 role). Never write -92: a run that wrote -92 lost every such triple.
+- Use the Chinese words exactly as written, one node per token.
+  - Never translate a word into English. Translations seen and wrong: player, year, many, after, before, people, money, day, now, person (for 人).
+  - Never shorten a token to its verb root: 刻有 → 刻有-01 (not 刻-01); 头戴 → 头戴-01; 称为 → 称为-01.
+  - Never replace a word with another word.
+    - Seen and wrong: 此前 → 之前; 婚后 → (后 :op1 结婚); 多 / 多家 / 大批 / 许多 → 很多; 视 → 视为; 一度 → dropped.
+    - Quantity words keep their own form: 多家 业者 → (业者 :quant (多家)); 许多 学生 → (学生 :quant (许多)).
+  - Single tokens stay whole nodes: 此前, 此后, 婚后, 次年, 近年, 今年, 两年, 今日, 当日, 首款, 一号, 最新款, 大操大办, 重男轻女, 党组织, 下定决心.
+    - Examples: :temporal (此前); 一号 文件 → (文件 :mod (一号)); 首款 装置 → (装置 :mod (首款)).
+  - 人们 → (人们), not (人 :refer-number plural).
+  - Never merge tokens: 恐怖 袭击 → (袭击-01 :mod (恐怖)); 海上 餐厅 → (餐厅 :place (海上)).
+  - The gold splits some single tokens: 关键词 → (词 :mod (关键)); 资料馆 → (馆 :topic (资料)); 定时炸弹 → (炸弹 :mod (定时)); 反恐 → (反-01 :ARG1 (恐)).
+  - Agent nouns are 者 or 人 plus a predicate:
+    - 掌权者 → (者 :ARG0-of (掌权-01)); 受害者 → (者 :ARG1-of (受害-01)); 负责人 → (人 :ARG0-of (负责-01)).
+    - The noun keeps the predicate as its child: 接受 祝福 的 人 → (人 :ARG0-of (接受-01)).
+  - Kinship, occupation and role nouns stay plain nouns, never -00: 父母, 记者, 导师, 作家, 官员, 居民, 真凶, 主角, 犯人, 领袖, 新郎, 新娘, 网民, 网友, 家长, 专家, 神父.
+  - A verb written with its complement as separate tokens is one predicate: 放 上 → 放上-01, 致力 于 → 致力于-01, 贴 出 → 贴出-01.
+  - A heading or title line ("争议 ：") is a plain noun with no sense and no aspect: (争议).
+- Units and numbers:
+  - Units are Chinese words: (temporal-quantity :quant 3 :unit (天)); likewise 美元, 美分, 元, 吋, 年, 千米.
+  - When 万 is fused into the unit token, keep it and do not multiply: 14 万元 → (monetary-quantity :quant 14 :unit (万元)); 5.6 万元 → :quant 5.6 :unit (万元), never 56000 元.
+  - A separate 万 token is multiplied out: 697 万 → 6970000. 1,155 → 1155.
+  - Classifiers are never dropped:
+    - 一款 游戏 → (游戏 :quant 1 :unit (款)); 两个 眼睛 → (眼睛 :quant 2 :unit (个)).
+    - 2 则 警报 → (警报 :quant 2 :unit (则)); 多所 学校 → (学校 :quant (多) :unit (所)); 多地 部门 → (部门 :unit (地 :quant (多))).
+  - "Some X" with existential 有: 有 学校 强制… / 有 学生 发 视频 / 有 中学生 家长 投诉 → (学校 :quant (有)). Write no exist-91 and no have-91.
+  - 部分 / 某些 / 各 / 所有 → :quant or :mod (部分), with the word as written.
+  - 首批 / 第一 批 / 首次 + noun or event → :unit (批 :ord (首)) or :unit (批 :ord (第一)). Never ordinal-entity for 首 / 第一.
+  - 逾 N → (逾-01 :ARG1 (… :quant N)). 约 100 → :quant (约 :op1 100).
+  - Ages: 22 岁 的 移民 → (移民 :age 22).
+- Materials: 银质 硬币 → (硬币 :material (银质)).
+- Prices: 定价 X 美元 → (product :ARG1-of (have-value-91 :ARG2 (monetary-quantity :quant X :unit (美元)))).
+- Dates and times:
+  - Date parts are nodes with variables: :weekday (星期五), :dayperiod (下午).
+  - Clock times: 22 : 33 → :time (h22m33).
+  - 当地 时间 → :timezone (时间 :mod (当地)).
+  - 1968 年 底 → (底 :part-of (date-entity :year 1968)).
+  - 20 世纪 30 年代 → (date-entity :decade 30 :century 20).
+  - 截至 DATE → :temporal (截至 :op1 (date-entity …)).
+  - 随着 X → :temporal (随着 :op1 X-event). Example: 随着 寒潮 袭击 广东 → :temporal (随着 :op1 (袭击-01 …)).
+  - 地震 期间 → :temporal (期间 :op1 (地震)).
+- Named entities:
+  - Persons → individual-person or person (both are seen in the gold). Common nouns (玩家, 主角, 考生, 网民) get no :name.
+  - Names: one `:opN` per token as written. Never split a token: 七濑美雪 → "七濑美雪". Brackets and the dot · are their own ops.
+  - A generic head noun after a product name is part of the name: M2 处理器 → (product "M2" "处理器").
+  - Apposition: description + name → (装置 :ARG1-of (identity-91 :ARG2 (product …))).
+  - Government bodies:
+    - 国会 → (government-organization "联邦" "国会"); 中国 政府 → (government-organization "政府" :mod (country "中国")).
+    - 地方 政府 stays plain: (政府 :mod (地方)).
+  - Types: 美国 / 英国 / 日本 / 中国 → country; 香港 → city; 欧洲 → continent; clubs → sports-organization; stadiums → sports-facility; newspapers → newspaper; companies → company; holidays → festival; parties → political-party; roads → road.
+  - Plain descriptive nouns get no :name: 情报 部门 → (部门 :mod (情报)); 教育 部门 → (部门 :mod (教育)).
+- Persons with a role:
+  - Description + name: 真凶 X → X :ARG1-of (identity-91 :ARG2 (真凶)).
+  - Discovering an identity: 发现 真凶 为 X → (发现-01 :ARG1 (identity-91 :ARG1 (真凶) :ARG2 X)).
+  - Kinship: Y 的 女儿 X / 妻子 X → (individual-person X :ARG1-of (have-rel-role-91 :ARG2 Y :ARG3 (女儿))).
+  - Title: 教宗 方济各 → (person "方济各" :ARG1-of (have-org-role-91 :ARG2 org :ARG3 (教宗))).
+- X 等 N / X 等 科技 巨擎 → (N :example (and :op1 X :op2 Y)). X 等 人 → (人 :ARG2-of (include-91 :ARG1 (and :op1 X :op2 (等)))).
+- Places and relational words:
+  - (city "日照" :place (province "山东")). 曼彻斯特 南部 → (南部 :part-of (city "曼彻斯特")).
+  - Spatial words take :op1: 海滩 上 → (上 :op1 (海滩)); 屋 中 → (中 :op1 (屋)).
+  - These drop the spatial word:
+    - 在 活动 上 → :place (活动).
+    - 在 某些 情况 下 → :condition (情况 :mod (某些)), with no 下 node.
+    - 在 寒潮 下 → :force (寒潮).
+    - 在 X 基础 上 → :place (基础).
+  - 位于 (震中 位于 …) → (have-place-91 :ARG1 entity :ARG2 place), not 位于-01.
+  - Thetic 有 with a whole and its part → (have-91 :ARG1 whole :ARG2 theme :place (正面)). Possessive 有 → have-91.
+- Look up every predicate in PropBank before you choose a sense. Prefer -01 and the whole token.
+  - Never write -00 when the gold or PropBank gives -01. Seen: 开考-01, 入学-01, 重考-01, 失联-01, 半倒-01, 停驶-01, 移除-01, 收礼-01, 外宿-01.
+  - Never write 是-01, 为-01, 有-01, 但-00, or predicates for nouns or adverbs.
+  - Senses from the gold:
+    - 视 X 为 Y → 视-01 (never 视为-01 or 视-02).
+    - 需要 + verb → 需要-01.
+    - 要求 + person + verb → 要求-02 (:ARG1 person, :ARG2 event). 要求 + event (强制 要求 穿 校服) → 要求-01 :ARG1 event, :manner (强制).
+    - 发 视频 → 发-01. 至 (气温 至 3.3 度) → 至-02.
+    - 回复-01, 带-01, 想-01.
+    - 刻有-01 (:ARG1 thing carved on, :ARG2 image); 搭载-01 / 配有-01 (:ARG1 device, :ARG2 parts).
+    - 称为-01 (:ARG1 named thing, :ARG2 name); 指-02 (state).
+    - 能 / 可以 让 玩家 V → (让-02 :ARG0 causer :ARG1 (玩家) :ARG2 V), state.
+    - Victims: 罹难-01, 受伤-01, 失联-01, 死亡-01, 杀-01 → the gold writes the victim as :ARG1.
+  - Deverbal nouns used as objects stay plain nouns without a sense:
+    - 获得 授权 → (授权); 发出 提醒 → (提醒); 受到 考究 → (考究).
+    - Likewise 得到 肯定 → (肯定), 有 区别 → (区别), 减少 不适 → (不适).
+  - Adjectival predicates are events (可疑-01, 薄-01, 痛苦-01). Passive 被 / 遭 / 受 is never a node.
+- Modal and other adverbs become :mod nodes: 只能, 无法, 不得不, 将, 仍然, 也, 亦, 还, 又, 就, 却, 都, 均, 便, 甚至, 已, 一度, 同样, 后续, 一直.
+- Degree words: 很 / 非常 / 十分 / 极为 / 太 → `:degree intensifier`. 最 + adjective → (X :ARG1-of (have-degree-91 :ARG2 (adj) :ARG3 (最))), or (X :mod (低 :degree (最))).
+- Ordinals and rates:
+  - 第 5 集 → (集 :ord (ordinal-entity :value 5)).
+  - 每天 两次 → (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit (天))).
+  - 二度 参加 → :frequency 2.
+- Time and frame words become a concept with `:op1`: 后, 时, 前, 以前, 以来, 期间, 内, 随着, 截至. X 后 → :temporal (后 :op1 X).
+- Discourse connectives:
+  - Contrast:
+    - 但 / 但是 / 可是 / 不过 / 然而 between two clauses → but-91 (:ARG1 first clause, :ARG2 the 但 clause).
+    - 虽然 X 但 Y → (but-91 :ARG1 X :ARG2 Y). Never have-concession-91.
+    - 而 / 但…却 joining two parallel statements inside a reported content (婚姻 只能 是…， 而 仪式 不 应…; 教导 A 不是 罪，但 B 却 是) → (contrast-91 :ARG1 first :ARG2 second).
+    - 而是 (不 A ，而是 B) → (and-but :op1 A :op2 B).
+    - Never use `and-contrast`.
+  - When 但 / 不过 opens a sentence that has only one clause, write no implicit-predicate. Either make the main clause the root, or write (but-91 :ARG2 main), as the gold has done.
+  - Cause: 因 / 因为 / 由于 / 受 X 影响 而 → `:cause` on the main event: (封闭-01 :cause (影响-01 :ARG0 (地震))). Prefer this over have-reason-91.
+  - Purpose: 为了 / 以 / 以便 → :purpose.
+  - 例如 opening a sentence → (have-example-91 :ARG2 main-event).
+  - Sequential narration → consecutive. 并 / 、 / 和 / 及 / 且 → and. 或 → or.
+  - Condition: 若 / 只有…才 → have-condition-91. 面对 X (sentence-initial) → :condition or :temporal (面对-01 :ARG1 X).
+  - 除…外 / 此外 → (subtract-91 :ARG2 …) on the main event.
+  - 是否 X 还是 Y → umr-choice. 谁 / 什么 → umr-unknown.
+- Copulas: 是 / 为 / 即 / 系 between two nouns, or between a noun and a quantity (深度 为 15.5 千米) → identity-91. 不是 → :polarity -. 分别 是 → identity-91 :mod (分别).
+- Negation: 不 / 没 / 未 / 非 → `:polarity -` on the event, plus (author :full-negative e).
+- Pronouns:
+  - 他 / 她 → (person :refer-person 3rd :refer-number singular). 他们 → (person :refer-person 3rd :refer-number plural). 我们 → 1st plural. 您 / 你 → (person :refer-person 2nd).
+  - 这 / 此 standing alone for an event or situation → the gold writes the word: (这).
+  - 此 / 该 / 这 before a noun → (情况 :mod (此)).
+  - Inside a sentence, 其 / 自己 is a re-entrancy.
+- Reported speech: the content of 表示 / 称 / 说 / 指出 / 认为 / 宣布 is :ARG1 of the reporting verb. The addressee (对 维基 新闻 表示) is :ARG2. 认为 always keeps its content as :ARG1.
+- Aspect:
+  - Single past events → performance. Ongoing → activity. Future or planned events, and purposes → process.
+  - States, identity-91, have-91, adjectives, 知道, 需要, 让-02 → state.
+  - Customs, rules, what should or must generally be done (允许 神父 祝福, 不 强制 校服, 习惯), and what "usually" happens → habitual.
+  - Present descriptions of how a device or game works → state.
+- Modal triples:
+  - Write (root :modal author) once.
+  - Then write (author :full-affirmative e) for every event, and (author :full-negative e) for every event with :polarity -. Give each event exactly one triple, never both.
+  - The gold writes full-affirmative even under 可以 / 应 / 应该 / 要 / 必须 / 宜 / 容易. Do not use partial-affirmative for these.
+  - neutral-affirmative only for 可能 / 或 (meaning "may") and the content of 怀疑.
+  - Never give a triple to an and / consecutive / but-91 node.
+- Temporal triples:
+  - Past events → (document-creation-time :before e). Present descriptions → (document-creation-time :overlap e).
+  - Chain other events of the sentence to the main event: (main :overlap e), (main :after earlier), (main :before later).
+  - With a date: (document-creation-time :before date-entity) and (date-entity :overlap e).
+  - Keep the list modest: one triple per event. Never link an event to itself, or to a node that is not an event or a time.
+- Coreference:
+  - The gold writes few :coref triples. Add one only for pronouns, 此 / 该 / 这 noun phrases, and repeated mentions of the main named entity, chained to the previous mention.
+  - Do not chain every repeated common noun (学生, 学校, 神父), and do not add :same-event triples unless the event is clearly re-described.
+  - Both ends must be defined entity nodes: never a name node, an and node, or an undefined variable.
