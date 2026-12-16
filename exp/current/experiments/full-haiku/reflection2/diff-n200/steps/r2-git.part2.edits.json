@@ -1,0 +1,66 @@
+[
+ {
+  "op": "modify",
+  "why": "runs over-split compounds or wrote -00; gold keeps the whole word with -01",
+  "old": "- Compound verbs with no PropBank entry: look up the whole word first. If it is missing, the gold splits it into its verb morphemes:",
+  "new": "- Compound verbs with no PropBank entry: look up the whole word first (one batch call for all predicates of the document). Only the recorded cases below are split. Any other missing compound stays whole with -01: 停驶-01, 失联-01, 外宿-01, 移除-01, 急骤-01. NEVER cut it down to one morpheme plus :mod (停-01, 失-01, 倒-01 :mod 半, 宿-00 :mod 外 were wrong). These exist in PropBank: 半倒-01, 保暖-01, 做好-01, 异常-01, 离谱-01, 至上-01, 宜-01 (ARG1 the recommended action). The recorded splits:",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "gold in docs 5-7 drops the deontic auxiliaries; the runs kept them as :mod nodes",
+  "old": "- 应, 要, 会, 必须, 已, 仍 and 亦 stay as `:mod` words.",
+  "new": "- The auxiliaries 应, 应该, 要 (as 'should' or 'must'), 会, 必须 and 可以 get NO node in the graph. Keep 已, 仍, 仍然, 亦, 也 and 都 as `:mod` words. 宜 X → (宜-01 :ARG1 X).",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "both runs turned 5.6 万元 into 56000",
+  "old": "- NEVER convert numbers written in Chinese: 1760 万 → 1760万. 一亿五千万 港元 → (monetary-quantity :quant \"一亿五千万\" :unit 港元). Arabic 925 万 加元 → :quant 9250000 is accepted.",
+  "new": "- NEVER convert numbers written in Chinese: 1760 万 → 1760万. 一亿五千万 港元 → (monetary-quantity :quant \"一亿五千万\" :unit 港元). 5.6 万元 → (monetary-quantity :quant 5.6 :unit (万元)), not 56000.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "run 2 wrapped three clauses in 有-03; gold uses :quant 有",
+  "old": "",
+  "new": "- Existential 有 meaning 'some': 有 学校 强制…, 有 学生 发 视频, 有 家长 投诉 → put (有) as :quant on the noun, (学校 :quant (s2q / 有)), and make the following verb the event. Never wrap the clause in 有-03.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "gold attaches 随着 temporally and 面对 as a condition; the runs used cause, topic or and",
+  "old": "",
+  "new": "- 随着 X, Y → Y :temporal (随着 :op1 X). 面对 X, Y → Y :condition (面对-01 :ARG1 X). Never make them `:cause`, `:topic` or a sibling `and` op.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "the runs left the magnitude as a bare noun and dropped 地震 from the name",
+  "old": "",
+  "new": "- Earthquake magnitudes → (seismic-quantity :quant 7.2 :unit (级)). A named event keeps its head noun in the name: 恒春 地震 → (earthquake :name (name :op1 \"恒春\" :op2 \"地震\")).",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "add",
+  "why": "gold uses -91 for both role predicates; run 1 followed the specification's -92",
+  "old": "",
+  "new": "- Write have-org-role-91 (ARG1 holder, ARG2 organization, ARG3 title) and have-rel-role-91 for kinship, as the gold does, even though the specification lists -92. Run 1 wrote -92 throughout.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ },
+ {
+  "op": "modify",
+  "why": "both runs still wrote many nodes without variables, especially the root and and the -91 rolesets",
+  "old": "- EVERY node is `(variable / concept)`. `:mod (也)`, `:quant (部分)`, `:unit (种)`, `(include-91 :ARG1 ...)` and `(and :op1 ...)` with no variable were all lost in the last runs: write `:mod (s2y / 也)` and `(s9i / include-91 ...)`. Define each variable in its own sentence before you reuse it, never invent concepts (such as `城大-time-ref`), and check that the parentheses balance.",
+  "new": "- EVERY node is `(variable / concept)`, including the root `and` and every abstract roleset. The last runs lost a root `(and :op1 ...`, `(have-reason-91`, `(have-degree-91`, `(have-org-role-91`, `:mod (全)`, `:unit (度)` and `:mod (也)`, all written without a variable. Write `(s5a / and ...)`, `(s5r / have-reason-91 ...)` and `:unit (s2u / 度)`. Before you finish each graph, check that every `(` is followed by a variable and ` / `. Define each variable in its own sentence before you reuse it, never invent concepts (such as `城大-time-ref`), and check that the parentheses balance.",
+  "status": "applied",
+  "step": "r2-git.part2"
+ }
+]

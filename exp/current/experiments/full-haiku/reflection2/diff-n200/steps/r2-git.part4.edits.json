@@ -1,0 +1,58 @@
+[
+ {
+  "op": "modify",
+  "why": "PropBank 要求-02 = askee + predicate; gold doc 10 uses 要求-02 with the person asked",
+  "old": "- 要求 X 做 Y → 要求-01 :ARG0 asker :ARG1 (the requested action, with X as its ARG0). 授权 发行 X → (授权-01 :ARG0 authorizer :ARG1 (发行-01 :ARG1 X)). Do not use 要求-02 or 授权-02.",
+  "new": "- 要求 X 做 Y (the person asked is named) → (要求-02 :ARG0 asker :ARG1 X :ARG2 (Y-event)). 要求 Y with no person asked (要求 调查 事件) → (要求-01 :ARG0 asker :ARG1 Y). 授权 发行 X → (授权-01 :ARG0 authorizer :ARG1 (发行-01 :ARG1 X)). Do not use 授权-02.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "gold uses have-cause-91 for 由于/所以/致使 in docs 10-11; runs used have-reason-91",
+  "old": "- Cause and reason: 因此, 有见于, 因为, 由于, 令, 致使 and 导致 → (have-reason-91 :ARG1 the result :ARG2 the reason) or have-cause-91. With 有见于 X, Y, the whole sentence is have-reason-91: do not write 有见于-00.",
+  "new": "- Cause: 因为/由于 X，所以 Y, 因此, 令, 致使 and 导致 → (have-cause-91 :ARG1 Y the result :ARG2 X the cause). Gold used have-cause-91 in every such sentence of the last two documents; both runs wrongly wrote have-reason-91. 由于 X 等 缘故，Y → (Y :cause (缘故 :ARG2-of (include-91 :ARG1 X))). Keep have-reason-91 only for 有见于 X, Y: the whole sentence is have-reason-91, and do not write 有见于-00.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "add",
+  "why": "run 2 doc 10 attached temporal/modal triples to entity variables",
+  "old": "",
+  "new": "- Document-level triples point only to EVENT nodes (predicates and abstract rolesets) and, in :temporal, to date or time nodes. Never put a temporal or modal triple on an entity (人员, 狙击手, 地带, an organization or a person): run 2 did this throughout one document and left the real events with no parent. List every event variable of the sentence, including the embedded ones.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "bare nodes, unvariabled ordinal-entity and a duplicate variable lost whole sentences again",
+  "old": "- HARD RULE, broken again in BOTH documents: EVERY node is `(variable / concept)`, including the root `and`, every abstract roleset and every clock time. Last runs wrote a bare root `(and :op1 ...` in 14 sentences of one document, and also `:time (h23m00)`, `:unit (场)`, `:ARG2 (and ...`, `:ARG1-of (identity-91 ...` and `(have-org-role-91 ...` without variables. Write `(s5a / and ...)`, `:time (s7t / h23m00)`, `:unit (s1u / 场)`. Before you finish each graph, check that every `(` is followed by a variable and ` / `, and that the parentheses balance.",
+  "new": "- HARD RULE, broken again in BOTH documents: EVERY node is `(variable / concept)`, including the root `and`, every abstract roleset, every clock time, every `ordinal-entity`, `temporal-quantity` and `distance-quantity`, and every modifier word. Last runs wrote `(have-cause-91`, `(and`, `:mod (人道)`, `:unit (名)`, `:ord (ordinal-entity :value 1)`, `:duration (temporal-quantity ...` and bare `:mod 贞孝` / `:mod 文化`: all were lost. Write `(s5a / and ...)`, `:ord (s15o / ordinal-entity :value 1 :unit (s15u / 辆))`, `:mod (s1w / 文化)`. Variables are `s` + sentence number + letters/digits only (never `and20`), and each variable is defined only ONCE in the document: run 1 used `s17r` twice in one sentence and lost the whole sentence. Before you finish each graph, check that every `(` is followed by a new variable and ` / `, and that the parentheses balance.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "gold doc 10 makes 援助/行动/救援/裁决/遇袭/事发 predicates; runs kept nouns",
+  "old": "- Keep light verbs as written (发动-01, 进行-01, 遭到-01). Action nouns with a participant or as a cause are predicates: 军政府 的 袭击 → (袭击-01 :ARG0 军政府), 政变 → 政变-01, 进攻 → 进攻-01, 巴士 服务 → 服务-01. Never use :possessor for the agent. Only bare documents and messages stay nouns (通知, 申请 as \"the application\", 观测).",
+  "new": "- Keep light verbs as written (发动-01, 进行-01, 遭到-01). Action nouns with a participant or as a cause are predicates: 军政府 的 袭击 → (袭击-01 :ARG0 军政府), 政变 → 政变-01, 进攻 → 进攻-01, 巴士 服务 → 服务-01, 人道 援助 → (援助-01 :mod 人道), 援助 行动 → 行动-01, 救援 物资 → (物资 :mod (救援-01)), 临时 裁决 → 裁决-01, 遇袭 → 遇袭-00 (not 袭击-01), 事发 前 → (前 :op1 (事发-01)), not 发生-01 + 事件. Never use :possessor for the agent. Only bare documents and messages stay nouns (通知, 申请 as \"the application\", 观测).",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "gold doc 10: name \"国防军\" with the country attached; 以军 = 军队 + country",
+  "old": "- 缅军 and named armed groups (钦兰 国防军, 缅甸 国防军, 三兄弟 联盟, 若开 军部队) → military, with the head noun in the name. 以色列 国防军 → armed-organization tied to country. 哈马斯 → armed-organization. Named operations and wars → war, keeping the head noun: 1027 行动 → (war :name (name :op1 \"1027\" :op2 \"行动\")), 缅甸 内战 → (war :name (name :op1 \"缅甸\" :op2 \"内战\")). 联合国 and its agencies → international-organization. 民族 团结 政府 → (government-organization :name (name :op1 \"民族\" :op2 \"团结\" :op3 \"政府\")). 黑雨 and 台风 → natural-disaster. Nationality adjectives → nationality.",
+  "new": "- 缅军 and named armed groups (钦兰 国防军, 缅甸 国防军, 三兄弟 联盟, 若开 军部队) → military, with the head noun in the name. 以色列 国防军 → (armed-organization :name (name :op1 \"国防军\") :possessor (country :name (name :op1 \"以色列\"))): the country is not a name op. 以军 → (军队 :possessor (country :name (name :op1 \"以色列\"))). 哈马斯 → armed-organization. Named operations and wars → war, keeping the head noun: 1027 行动 → (war :name (name :op1 \"1027\" :op2 \"行动\")), 缅甸 内战 → (war :name (name :op1 \"缅甸\" :op2 \"内战\")). 联合国 and its agencies → international-organization. 民族 团结 政府 → (government-organization :name (name :op1 \"民族\" :op2 \"团结\" :op3 \"政府\")). 黑雨 and 台风 → natural-disaster. Nationality adjectives → nationality.",
+  "status": "applied",
+  "step": "r2-git.part4"
+ },
+ {
+  "op": "modify",
+  "why": "both runs split 各地 into 各 + 地",
+  "old": "- A single token stays one concept (贞孝节烈, 营养不良, 数码制式, 定义户, 电视节目).",
+  "new": "- A single token stays one concept (贞孝节烈, 营养不良, 数码制式, 定义户, 电视节目, 各地, 原居国). Never split it: 各地 → (s6x / 各地), not 地 :mod 各. The same words written as two tokens become two concepts: 贞孝 节烈 牌坊 → (牌坊 :mod (贞孝) :mod (节烈)).",
+  "status": "applied",
+  "step": "r2-git.part4"
+ }
+]
