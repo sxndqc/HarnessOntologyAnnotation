@@ -1,0 +1,33 @@
+- Chinese documents: every lexical concept is the Chinese word as written in the text. Do not use English translations such as `many`, `all`, `another`, `almost`, `first`, `society`, `scholar`, `teacher`, `afternoon` or `typhoon`. Write 多, 所有, 另, 几乎, 社会, 学者, 下午 instead. Only abstract concepts (person, city, thing, date-entity …) and NE types are English.
+- Follow the word segmentation, one concept per token. Split space-separated compounds: 贞孝 节烈 牌坊 → 牌坊 :mod 贞孝 :mod 节烈; 极端 情况 → 情况 :mod 极端; 建筑 形式 → 形式 :mod 建筑; 紧急 短讯 系统 → 系统 :mod (短讯 :mod 紧急). Keep a word whole only when the text writes it as one token (贞孝节烈, 节孝祠, 贞节牌坊). Never invent a merged concept like 封建时代, 政府当局, 五百年一遇 or 下暴雨.
+- Do not write `:modal-strength` inside the sentence graphs. Put modality only at document level: `(author :full-affirmative X)` for every event, nested events included. Use `:full-negative` for negated events. Keep author as the conceiver even inside reported speech, unless clearly needed otherwise.
+- Every event node, nested ones included (purpose clauses, relative clauses, `:ARG1-of` modifiers), gets `:aspect`. Copular identity-91 and have-mod-91 get `:aspect state`.
+- Document-level temporal: place each event directly against document-creation-time. Use `(document-creation-time :before X)` for past events and `(document-creation-time :overlap X)` for states that still hold (definitions, classifications, "现存", opinions). Do not use `past-reference :contained` or `present-reference :contained` for ordinary events.
+- When a date expression is present, use `(date :contained event)`. Add event–event links where order is clear (`:before`, `:after`, `:overlap`).
+- Coreference: link every later mention of a recurring entity to its first mention with `:same-entity`. This applies especially to the document's topic (e.g. 牌坊 in every sentence), recurring persons and organizations.
+- Coreference: never put a `name` node, a `date-entity` node or a sentence-internal re-entrancy in a `:coref` triple.
+- Number + classifier: write the number as a concept (Chinese numerals kept as written) and the classifier as `:unit`. 一种 → `:quant (一) :unit (种)`; 这座牌坊 → 牌坊 `:quant (这) :unit (座)`; 一个人 → 人 `:quant (一) :unit (个)`. Arabic numerals stay numbers (`:quant 10`, `:quant 11`).
+- Number words: vague quantity words stay as concepts (`:quant 所有`, `:quant "数"`, `:quant "一些"`, `:mod 至少`). Do not convert numbers (Chinese numerals stay as written), and do not convert calendars: 民国 十三 年 → 民国 `:year 十三`, not 1924.
+- Dynasties and periods (秦代, 明代, 清代, 古代, 封建 时代, 北洋 政府 时期) are plain concepts, not `date-entity :era`. Attach them with `:temporal`, or `:era` on the event/entity.
+- Clock times: never write a colon inside a value. Write `:time 23h44m` / `00h15m`. Weekdays and day periods use the Chinese words (`:weekday 星期五`, `:dayperiod 下午`).
+- 由于/因为 X，所以 Y → `(have-cause-91 :ARG1 Y :ARG2 X)` at the root, Y being the result. A simple 因为 X 而 Y inside a clause can be `:cause` on Y.
+- 但 / 但是 between clauses → `but-91` (clauses `:ARG1`/`:ARG2` or `:op1`/`:op2`), even though the spec says English rarely uses it. 而 / 则 contrasts between parallel clauses → `and-contrast`. 然后 / 于是 / 并 in sequence → `consecutive`. 虽然…但 → `but-91` with the 虽然 clause first.
+- 如 … at the start of a sentence giving an example: the gold wrapped it as `(have-example-91 :ARG1 (implicit-predicate) :ARG2 <event>)`, and did the same for 其他有名的 … 包括 ….
+- X 为/是 Y 的一种, X 是 … 产物 → `identity-91`. Each 是 clause is an identity-91 (no `是-01`). Do not use have-role-91 for 是.
+- 不同 → `同-00/01 :polarity -`, not `have-mod-91 … 不同`.
+- 有 / 存在 / location:
+  - Location + 有 + thing → `exist-91 (:ARG1 location, :ARG2 thing)` or `有-03 (:ARG1 possessor/place, :ARG2 thing)`.
+  - X 位于 Y → `位于-01 :ARG0 X :ARG1 Y`, not have-place-91.
+  - 只有 X 的情况下 → have-91 under `:condition`.
+- Possession: write it as possessum `:possessor-of` possessor (妇女的贞操 → 贞操 `:possessor-of` 妇女). Never use `:poss`, `:location`, `:domain`, `:and` or `:ARG2-of?`.
+- Persons with a post: person `:ARG1-of (have-org-role-91 :ARG2 organization :ARG3 职位)` (the gold also uses have-rel-role-91). Never attach the role reification with `:mod`, and never repeat the person inside it.
+- Named persons in Chinese: `individual-person`.
+- Names: one `:op` per segmented token. 香港 中文 大学 → "香港" "中文" "大学"; 四川 高等 检察厅 → three ops; 维基 新闻 → `newspaper` with "维基" "新闻".
+- Entity types: 香港 and 深圳 are `city`. The gold made 政府 / 官方 a government-organization only when it is used as a name. Common nouns (局, 当局, 政府 in general) stay plain concepts.
+- Degree words stay as concept nodes: 非常/十分/很 → `:degree (s / 非常)` or `:mod (很)`, not `:degree intensifier`. 最高 / 新高 / 最早 → `have-degree-91 (:ARG2 高 :ARG3 最)` on the entity.
+- Adverbs 仍, 亦, 也, 已经, 均, 都, 又, 只, 同样, 必须, 才能 are kept as `:mod` concepts on the event.
+- 无法 X / 只能 X / 不得不: keep X as the event, with `:mod 无法` (X full-negative) or `:mod 只能`. Do not make 无法-01 or 只能-00 a predicate.
+- Lines with two sentences (a 。 inside the line): the gold used `(and :snt1 … :snt2 …)` rather than multi-sentence.
+- Reported speech: the speech verb (表示, 说, 指) takes the content as `:ARG1`, or `:quote` when it is a direct quotation in “ ”. Do not add a back-pointing `:quote` on every inner clause.
+- Sense numbers: prefer `-01` for common verbs found in PropBank (建立-01, 执政-01, 开考-01, 重考-01, 准许-01, 允许-01). Check with `propbank_lookup` and use `-00` only when the word has no entry.
+- 等 after a list → `include-91` (list `:ARG1`, the category `:ARG2`), or list items under `and` plus 等.

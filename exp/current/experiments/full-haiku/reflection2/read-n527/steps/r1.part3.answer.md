@@ -1,0 +1,118 @@
+- Concepts: write the Chinese word as it appears. A verb with a PropBank entry gets `-01` or another sense. A predicate with no entry gets `-00` (e.g. 染疫-00, 送院-00, 告吹-00, 出演-00, 神隐-00, 礼拜-00, 走散-00, 改掉-00). Nouns, modifiers and adverbs keep the bare word with no sense number: 头盔, 大量, 仍然, 也, 亦, 曾, 已, 还, 却, 都, 便, 就, 只能, 再次, 先后.
+- Senses the gold uses:
+  - Speech and opinion: 表示-01 (ARG0 speaker, ARG1 content, ARG2 hearer such as 对/向 维基新闻). 认为-01 (ARG0 thinker, ARG1 belief). 认为-02 (ARG1 entity, ARG2 what it is regarded as). 称-02 / 声称-01 for "claim" (ARG0 claimer, ARG1 content). 称-01 for "call X Y" (ARG0 namer, ARG1 thing named, ARG2 name). 指-02 (to state).
+  - 设-01 for 设 / 设有 / 设于: ARG0 agent, ARG1 thing set up, ARG3 location. Example: 总部设于X → (设-01 :ARG1 总部 :ARG3 X). 背景设在X → 设在-01 :ARG1 背景 :ARG2 X.
+  - 要求: 要求-02 when someone (ARG1) is asked to do something (ARG2); 要求-01 when a thing is asked for (ARG1 thing, ARG2 the person asked).
+  - 让-02 (ARG0 causer or enabler, ARG1 the party allowed, ARG2 the action). 需要-02 (ARG0 needer, ARG2 the action needed); 需要-01 for a thing needed.
+  - 发现-01 (ARG0 discoverer, ARG1 thing found). For "发现/认定/揭露 X是Y", ARG1 is an identity-91 (ARG1 X, ARG2 Y), e.g. 发现真凶为A → (发现-01 :ARG1 (identity-91 :ARG1 真凶 :ARG2 A)). Also 认定-02 (ARG1 X, ARG2 what X is judged to be).
+  - 包括-01 (ARG0 the whole, ARG1 the members): (电影 :ARG0-of (包括-01 :ARG1 X)).
+  - Others: 播放-01 (ARG0 broadcaster, ARG1 program), 发布-01, 指出-01, 宣布-01, 创办-01, 申请-01 (ARG0, ARG1 what is applied for, ARG2 the authority applied to), 协助-02 (ARG0 helper, ARG1 person helped, ARG2 task), 试图-01 (ARG1 the attempted event), 吸引-02 (ARG0, ARG1 people, ARG2 activity).
+- Agentive nouns ending in 者 / 员 / 人士 keep the bare suffix as the concept, with the verb attached as an inverse role:
+  - The doer takes `:ARG0-of`: 袭击者 → (者 :ARG0-of (袭击-01)). Same for 死者 (死-01), 伤者 (伤-01), 掌权者 (掌权-01), 抄袭者 (抄袭-01), 礼拜者 (礼拜-00), 负责人 → (人 :ARG0-of 负责-01).
+  - The one affected takes `:ARG1-of`: 受害者 → (者 :ARG1-of 受害-01).
+  - "X岛的掌权者" → (者 :ARG0-of (掌权-01 :place X)).
+  - Relative clauses on nouns work the same way: 失踪人口 → (人口 :ARG0-of 失踪-01), 废弃矿坑 → (矿坑 :ARG1-of 废弃-01).
+- Existence and possession:
+  - 有 meaning "exists at a place / X has Y in it" (游戏有两个结局, 尸体附近有炸弹): use exist-91 (ARG1 location or container, ARG2 theme).
+  - Possession, e.g. 设计师会有1000美元的预算和一天的时间: have-91 (ARG1 possessor, ARG2 possessum). The amount goes on the possessum as `预算 :ARG1-of (identity-91 :ARG2 monetary-quantity)`. A purpose clause (完成作品) is `:purpose`.
+- Copula 是 / 为 / 即 "X is Y": use `identity-91` (ARG1 X, ARG2 Y) with `:aspect state`.
+  - 并非 / 不是 → the identity-91 gets `:polarity -` and `(author :full-negative ...)`.
+  - An apposition, an alias, a profession or a description of a named entity (简称, "即 X之父", 歌手 / 富商 / 导演 before a name, 子公司) hangs on the entity as `:ARG1-of (identity-91 :ARG2 ...)`. Example: 美国歌手亚莉安娜 → (individual-person :name … :ARG1-of (identity-91 :ARG2 (歌手 :place (country 美国)))).
+  - A list of descriptions in a biography ("于海，山东日照人，…指挥家，…") becomes an `and` of separate identity-91 nodes, all sharing the same person as ARG1.
+  - "X 是 a game / show / … that …" in descriptive text: the identity-91 is the root.
+- Modal verbs that are words of the sentence (须, 必须, 理应, 希望, 决定, 打算, 试图) are event concepts (须-01 :ARG0 subject :ARG1 complement). 须 / 必须 / 理应 / 希望 take `:aspect state`; 打算 and 试图 take the aspects in the aspect bullet below. In the modal block: `(author :full-affirmative 须-event)` and `(须-event :unspecified complement-event)`.
+- Reported speech, and the 引用报导 of a newspaper:
+  - The speech verb is the root, and the content is its ARG1.
+  - Every event inside the reported content carries `:quote <speech-event variable>`.
+  - In the modal block, the source is the conceiver: `(author :full-affirmative SOURCE-entity)` and `(SOURCE :full-affirmative content-event)`.
+  - Use `:partial-affirmative` instead when the content is dubious or hearsay (据传, 传, 声称, 称, 据...报导).
+- Every event node, including nested ones (relative clauses, `:mod` events, purposes, events inside 时 / 后, `者 :ARG0-of` verbs), gets `:aspect`. Aspect values the gold uses:
+  - `performance`: completed, bounded events. This includes plot events of a story or game even when told in the present (发现, 杀, 带走, 逃走, 找出, 击败, 来到, 发布, 宣布, 收购, 当选).
+  - `state`: copulas, have/exist, properties, 位于, 需要, 知道, 认为, 深信, 喜欢, 满意, 限于, 设 as a fixed arrangement, 担任 / 任 a post for a period, modal verbs, negated states, 让 / 能 abilities in game descriptions.
+  - `habitual`: generic or recurring facts. This covers what a station or newspaper regularly 播放 / 广播 / 报导 / 服务, programs broadcast every day, anything with 经常 / 常 / 每天, and 拍摄 / 取景 in production notes.
+  - `activity`: ongoing events (正在, 持续, 继续, 调查 in a 时 clause, 期间).
+  - `process`: unrealized events, meaning complements of plans, applications or purposes (申请 创办 → 创办 process; 计划 售 → 售 process; 打算 合成 → 合成 process; 试图 改造 → 改造 process).
+  - `endeavor`: 计划, 打算 and attempts.
+- Negation 不 / 没有 / 未 / 并未 / 无法 / 不再: put `:polarity -` on the event, and put `(author :full-negative event)` in the modal block. 不太可能 → `neutral-negative`. 不太满意 → `partial-negative`.
+- Modal words with no event of their own become a `:mod` node or nothing. In the modal block:
+  - 可以 / 能够 / 能 / 可 / 可能 / 让 (enabling) → `neutral-affirmative`. Example: 历史可追溯至 → (author :neutral-affirmative 追溯).
+  - 怀疑 (suspected of) → the content events get `neutral-affirmative`.
+  - 应该 / 要 / 将 / 估计 → `partial-affirmative`.
+  - Everything else asserted → `full-affirmative`.
+- Modal block format: start with `(root :modal author)`. Then write one triple for every event of every sentence: root, nested events, and identity-91 / have-91 / exist-91 / have-org-role / have-rel-role nodes. Do not leave sentences out.
+- Temporal block:
+  - Narrative history: put each sentence's main event against `document-creation-time` with `:before`.
+  - A present state or a generic description (现时, 目前, "X是一间电视台", how a game is played, what its commands do) gets `(document-creation-time :overlap X)`.
+  - A story plot (the summary of a TV episode or game): chain each sentence's main event to the main event of the previous sentence, e.g. `(s5x :after s6x)` when s6x happens later and `(s6x :overlap s7x)` for simultaneous events. Only the first event of the plot gets `(document-creation-time :before ...)`.
+  - A date-entity in the sentence is linked to its event with `:overlap`: `(s6d :overlap s6x4)`. The gold uses :overlap here far more often than :contained. Also anchor the date: `(document-creation-time :before s6d)`.
+  - Chain the other events of the sentence one after another: `(main :overlap sub1)`, `(sub1 :overlap sub2)`. Use `(main :after sub)` when sub happened later than main, and `(main :before sub)` when sub happened earlier (e.g. the 后 clause of "X后，Y" → `(Y :before X-clause)`). For plans and purposes still to come, use `(main :after sub)`.
+- Time expressions in the graph:
+  - Dates: `:temporal (sNd / date-entity :year 2024 :month 4 :day 3)`. A date with no year is `(date-entity :month 5 :day 23)`. Write :year, :month, :day, :weekday, :season, :dayperiod and :time inside the date-entity only.
+  - 1980年代 → `:decade 1980`.
+  - A period "1990年至2011年7月间" → `:duration (between :op1 (date-entity :year 1990) :op2 (date-entity :year 2011 :month 7))`.
+  - 每天播放两次 → `:frequency (rate-entity-91 :ARG1 2 :ARG2 (temporal-quantity :quant 1 :unit 天))`.
+  - Relative words keep their word as concept: (x / 当年), (x / 当时), (x / 当晚), (x / 第二天), (x / 现时), (x / 随后), (x / 随即), (x / 之后), (x / 后来), (x / 最终), (x / 最后), (x / 翌年), (x / 从小).
+- Event-relative time words take the anchoring event as :op1:
+  - Forms: `(时 :op1 event)`, `(后 :op1 event)`, `(之前 :op1 event)`, `(期间 :op1 event)`, `(前夕 :op1 event)`, `(至 :op1 date)`, `(截至 :op1 date)`. Example: 改组后 → `:temporal (后 :op1 (改组-01 ...))`.
+  - A clause "在…时 / 当…时" can also go straight on the event: `:temporal (调查-01 ...)`.
+  - A quantity: 25年前 → `(前 :op1 (temporal-quantity :quant 25 :unit (x / 年)))`. 数天后 and 两年内 work the same way.
+- Classifier phrases: numeral + classifier + noun becomes `(noun :quant N :unit (x / classifier))`. Examples: 一间 电视台 → :quant 1 :unit 间; 两条 频道 → :quant 2 :unit 条. Write numbers as digits (925万 → 9250000; 24,470 → 24470).
+  - Vague quantifiers become a :quant node holding the word: 许多, 一些, 部分, 大部分, 所有, 大批, 很多, 十余, 数, 几十.
+  - 这 / 该 / 此 / 那 / 这些 become `:mod (x / 这)`, using the word as written. 这集 / 该台 / 该刊 become `(集 :mod (x / 这))`, not a pronoun; link them by coref to the title or name.
+- Typed quantities:
+  - Money: `(monetary-quantity :quant 3499 :unit (x / 美元))`.
+  - Distance: `(distance-quantity :quant 2 :unit (x / 公里))`.
+  - Duration and age: `temporal-quantity`; age goes in `:age` (13岁 → :age (temporal-quantity :quant 13 :unit 岁)).
+  - Percentage: `percentage-entity`.
+  - Approximation: 约 / 左右 → `:quant (x / 约 :op1 100)`; 70多岁 → (多 :op1 70). More than (逾 / 超过): `(more-than :op1 N)`.
+  - Ordinals 第一 / 首次 / 首名 / 第十一届: `:ord (ordinal-entity :value 11)`; the gold often adds `:unit (x / 届)`.
+  - 最X: `have-degree-91` (ARG1 entity, ARG2 attribute, ARG3 (x / 最), ARG5 the superset). 销量第六高 → (销量 :ARG1-of (have-degree-91 :ARG2 高 :ARG3 (ordinal-entity :value 6))).
+  - Ratings (6.7 out of 10): `score-on-scale-91` (ARG1 score, ARG3 best score).
+- Named entities: put each token of the name in its own :opN, as tokenized ("新" "时代" "传媒" "集团"; "戴" "立克"; "胡佛" "村"). A token that is already a whole name such as "海蒂·克隆" or "夕闇岛" stays one :op. The middle dot "·" between parts of a name is its own :op ("戴维" "·" "田纳特"). In the gold, 《 and 》 tokens are sometimes kept as :op1 "《" … "》"; episode titles usually drop them.
+- Named-entity types the gold uses:
+  - Places: countries → `country`. 台湾 / 香港 / 中国大陆 / 加东 / 加西 → `country-region`. City → `city`, 卑诗省 / 安大略省 → `province`, 佛罗里达州 → `state`, 大温哥华地区 / 大曼彻斯特 → `local-region`, 中东 → `world-region`, districts and villages (华里区, 胡佛村) → `city-district`, islands → `island`, 欧洲 / 亚洲 → `continent`, 地球 / 火星 / 月球 → `planet`.
+  - Facilities: streets → `road`, malls / 白宫 / 帝国大厦 → `building`, arenas and stadiums → `sports-facility`, parks / 广场 → `park`, stations → `station`, theatres → `theater`, statues → `work-of-art`.
+  - Media: TV stations, newspapers' parent firms, 苹果 / Meta / BBC → `company`. Newspapers and news sites → `newspaper`. Magazines → `magazine`. Named TV programs, episodes and channels → `show` (or `broadcast-program`). Video games → `game`. Platforms such as 任天堂DS → `product` (as `:medium` of the game). Twitter → `cultural-artifact`. Bands → `social-group`.
+  - Organizations: football clubs and associations → `sports-organization`. Mosques → `religious-organization`. Armed groups → `armed-organization`. 联合国 and its agencies → `international-organization`. CRTC / 国务院 / 委员会 / 政府 / 部 / 教育局 → `government-organization`. 全国政协 / 人大常委会 → `political-organization` or `government-organization`. 学会 / 协会 → `association` or `organization`. 军乐团 → `armed-organization` or `military`.
+  - Others: universities → `university` (also `school`). Fictional races (戴立克) → `ethnic-group`. Matches and finals (欧霸杯决赛) → `game`. Named concerts and tours → `event` or `show`. Festivals → `festival`. Laws → `law`. Prizes → `award`. Named eras and attacks → `event` or `war`. 艾滋 → `disease`. 犹太 → `ethnic-group`. Political parties → `political-party`.
+  - Named people (including fictional characters) → `individual-person`. A role noun used alone as a character's name (博士) stays a bare concept. The owning country goes on a named organization as `:possessor` or `:place`.
+- Titles and roles: use have-org-role-92 (ARG1 holder, ARG2 org, ARG3 title), never -91.
+  - Pattern: `(person :name ... :ARG1-of (have-org-role-92 :ARG2 org :ARG3 (x / 团长)))`.
+  - When the role noun itself is the argument (任 解放军军乐团 团长), write `(团长 :ARG3-of (have-org-role-92 :ARG2 org))`. Several roles in the same org share one have-org-role node by re-entrancy.
+- Family and personal relations (女儿, 儿子, 哥哥, 弟弟, 母亲, 姊姊, 妻儿, 同学, 秘书, 导师, 共犯) use have-rel-role-92, never -91:
+  - With a named person: `(A :ARG1-of (have-rel-role-92 :ARG2 B :ARG3 (x / 女儿)))`.
+  - When only the role noun is there (袭击者的父亲): `(父亲 :ARG3-of (have-rel-role-92 :ARG2 袭击者))`.
+- Pronouns:
+  - 他 / 她 / 其 → `(sNp / person :refer-person 3rd :refer-number singular)` (the recent gold uses `person`, not individual-person, for pronouns).
+  - 他们 → `person :refer-person 3rd :refer-number plural`.
+  - 它 / 之 / 此 / 这 for a thing or event → `thing :refer-person 3rd :refer-number singular`. 为此 / 因此 / 故 referring back → `:purpose` / `:reason (thing …)`, linked by `:same-event` to the earlier event.
+  - 我们 → 1st plural (咱 = `incl`). 您 / 你 → 2nd.
+  - Link pronouns to their antecedents with :coref.
+- Lists ending in 等:
+  - "A、B、C等一行人 / X等人" → `(人 :ARG2-of (include-91 :ARG1 (and :op1 A :op2 B ... :opN (x / 等))))`.
+  - For examples of a category: `:example (and :op1 ... (x / 等))`.
+- Possession and parts:
+  - X的Y with an owner → `(Y :possessor X)`.
+  - A part of a whole (纸本 of 周报, 头骨 of 拿破仑, 学员 of 军乐团, a city inside a province, 曼彻斯特南部, 剧本 of 集) → `:part-of` on the part, or `:part` on the whole.
+  - A location adjunct (在X, 于X, X上 / X中 / X下) on an event → `:place`. When the localizer is kept, write it with :op1: `(下 :op1 (自由神像))`.
+  - A means 以普通话 / 以卫星 / 透过 / 利用 → `:medium` or `:instrument`. A purpose 以 / 为了 → `:purpose`.
+- Clause linking:
+  - 并 / 和 / 及 / 而 / 、 and listed clauses → `and`.
+  - A sequence of events in time (随后, 于是, 之后, 后来, 先后, 遂, 结果, 随即), and successive plot actions → `consecutive` (:op1, :op2 ...). This is common in biographies and plot summaries.
+  - 但 / 但是 / 然而 / 不过 / 可是 → `but-91` (ARG1 the first clause, ARG2 the 但 clause). A sentence that opens with 但 / 然而 and has no first clause gets only `:ARG2`.
+  - 虽然 / 尽管 …但 → `have-concession-91` or but-91.
+  - 因为 / 由于 / 因…而 / 因此 / 所以 / 故 / 因而 / 鉴于 / 有见于 → `have-reason-91` (ARG1 effect, ARG2 cause) as the root. Inside a clause, use `:reason`. A result clause 令 / 使得 / 致使 → `:cause-of` (event :cause-of result-event).
+  - 为了 / 以便 / 以 → `:purpose`.
+  - 如果 / 若 / 只有…才 → `have-condition-91` (ARG1 result, ARG2 condition) or `:condition`.
+  - 除了X外, Y亦… → `subtract-91` (ARG1 the main clause, ARG2 the X clause).
+  - 在…的同时 → `have-temporal-91`.
+  - 是否 X 还是 Y → `umr-choice` (:op1, :op2). 如何 / 谁 / 为何 → `umr-unknown` in the questioned slot.
+- Two sentences joined by 。 inside one line: use `multi-sentence` with :snt1, :snt2. The gold often uses a plain `and` instead.
+- Coreference:
+  - Chain every mention to the most recent earlier mention, not to the first: `(s1c :same-entity s2x3)`, `(s2x3 :same-entity s3x3)`. Include 该台, 该刊, 这集, pronouns, characters' repeated names, and repeated names of organizations, places and people.
+  - Link repeated events (申请 in s19 and the noun 申请 in s20; 事件 / 爆炸案 / 事发 referring back to the attack) with `:same-event`.
+  - Use `:subset-of` for a member of a group, e.g. one of two deals → 两项交易, one station → 两台, one of 二人 → 二人.
+- Degree:
+  - 很 / 非常 / 十分 / 甚广 / 太 / 极其 / 深 / 多达 → `:degree intensifier`.
+  - 更 → `:degree (x / 更)`.
+- Do not use :domain, :location, :beneficiary, :poss, :time outside date-entity, :li, :range, :end-state, :modal-predicate, have-org-role-91, have-rel-role-91, have-location-91 for a new annotation (use have-place-91), implicit-predicate, implicit-argument or strong-partial-affirmative, even though some gold graphs do. For a state reached (改组为X, 转型为Y, 改为X, 变成X), use :goal or ARG2.
