@@ -1,0 +1,182 @@
+- HARD FORMAT RULES. Breaking any of them costs whole sentences, which is worse than all content errors put together.
+  - Write ONE graph per `# ::snt N` line. If a line holds two or more sentences, the root is `(sNa / and :op1 … :op2 …)`.
+  - NEVER write `multi-sentence`. Both runs used it in zh-t0014, zh-t0015 and zh-t0016 (sentences 1, 6 and 14), and every time gold had `and`. Before you finish a graph, check that its root is not multi-sentence.
+  - No `#` comments, `...` or `?` inside graphs. Write no prose before the first graph.
+  - The first line of every graph is `(sN? / concept`.
+  - EVERY `(` is followed by `variable / concept`. Each of these became a broken `None` node: `(have-org-role-92 :ARG2 …)` (zh-t0013 and zh-t0016 sentences 13 and 15, run 1), `(have-rel-role-92 …)`, `(identity-91 :ARG2 …)`, `(ordinal-entity …)`, `(and :op1 …)`, `(种)`, `(元)`. Write `:ARG1-of (s9h / have-org-role-91 …)` and `:unit (s4u / 种)`. Check every `(` before you finish.
+  - NEVER write a bare word as a value. Wrong: `:mod 各`, `:mod 普遍`, `:mod 海葵`, `:mod 同样`, `:mod 所有`, `:mod 贞孝`, `:degree intensifier` (run 2 of zh-t0016 did this dozens of times). Right: `:mod (s2g / 各)`. Only Arabic numbers, `-`, `+` and quoted strings may be bare.
+  - Never define the same variable twice in a document. A variable is `s` + sentence number + lowercase letters + optional digits, never a concept name. A repeated mention inside one sentence reuses the same variable.
+  - Balance the parentheses. No spaces inside a concept. No `:modal-strength` inside a graph.
+  - Use only the relations of the specification, plus `:end-state`, which gold uses. Never write `:poss`, `:location`, `:domain`, `:range`, `:distance`, `:consecutive`, `:conj`, `:level`, or `:time` outside a date-entity.
+  - Never point `:quote` back to the node it hangs under.
+- Discourse rolesets (have-cause-91, have-reason-91, but-91, have-condition-91, …), `and`, `or` and `consecutive` get NO `:aspect`.
+- Tokens: each space-separated token is ONE concept, and modifiers hang off their head with `:mod`.
+  - Never split a fused token. These stay whole: 这场, 这次, 该次, 每一辆, 头两次, 定义户, 另一条, 数码制式, 子公司, 首款, 头戴 (头戴-01), 不得人心, 大操大办, 国家级, 多家 and 反军政府. So do 遇袭-00, 事发-01, 停驶-00, 失联-01, 送院-00, 写道-01, 移除-01, 购自-01, 购入-01, 自制-01, 迁至-01, 改为-01, 回放-00, 染疫-00 and 行之有效-01.
+  - Gold writes `-01` on most compounds and `-00` on some (染疫-00, 送院-00, 遇袭-00, 葬-00, 告吹-00, 回放-00, 一心-00, 开小差-00). It wrote 罹难-01, 半倒-01, 适逢-01, 外宿-01, 收礼-01, 着-01 and 不战而降-01.
+  - Idioms count as one predicate: 不 战而降 → 不战而降-01; 不治 身亡 → 不治身亡-01.
+  - Recorded splits:
+    - 获批 → 批-01 (no ARG1 needed).
+    - 批予 → (批-01 :ARG0 X :ARG1 (予-01 :ARG0 X :ARG1 thing :ARG2 recipient)).
+    - 售予 → 售-01.
+    - 设于 → 设-01 with :ARG3 the place. 于 X 设有 Y → (设-01 :ARG1 Y :ARG3 X).
+    - 水浸 → (浸-01 :ARG2 (水) :aspect process).
+    - 多地 → (地 :mod (多)).
+    - 不同 → 不同-01.
+  - 启播 → (启-01 :ARG0 station :ARG1 (播-01 :aspect habitual)).
+  - Recorded glues: 每 小时 → :frequency (每小时); 副 司长 → (副司长); 各 区 → (各区).
+- Keep words in Chinese, exactly as written. Use no English concepts except the NE types and abstract concepts of the specification. Quantity units are Chinese words.
+- Pronouns:
+  - In zh-t0015, zh-t0016 and zh-t0017 gold wrote first-person and plural pronouns as `person`: 我 → (sNp / person :refer-person 1st :refer-number singular); 他们 → (person :refer-person 3rd :refer-number plural). Never use `thing` for a human pronoun.
+  - In earlier documents gold kept 他, 其, 她 and 之 as word nodes with :refer-person and :refer-number.
+  - Do not reuse the antecedent's variable for a pronoun.
+- Indefinite 有 + noun as the subject (有 学校 强制 …, 有 学生 发 视频) → the noun with `:quant (sNx / 有)`. 有 is not a predicate here.
+- Light verbs:
+  - 进行 + event noun → the noun is the predicate and 进行 is dropped. 进行 改组 → (改组-01 :ARG0 X).
+  - 有 + verb (有 自制 节目) → the verb (自制-01).
+  - 作出 / 做出 要求 → in gold zh-t0016 作出-01 was kept, with :ARG1 (要求-02).
+- Aspectual verbs: 开始 X and 继续 X → X is the head, and the aspectual verb hangs off it. 开始 面临 问题 → (面临-01 :ARG0 … :ARG1-of (开始-01 :aspect performance)). 继续 进行 → (进行-01 :ARG1-of (继续-01)). Gold did this in zh-t0017 sentences 6, 13 and 16.
+- Keep the verb of every clause. 收入 来自 X → (来自-01 :ARG0 (收入) :ARG1 X).
+- 无需 / 不 需 + verb → the verb with `:polarity -`, and no 需要 node: 无需 上班 → (上班-01 :ARG0 上班族 :polarity -).
+- Cleft 是…的: X 是 由 A 设计 … 的 一种 金币 → no identity-91. The verb is the root: (设计-01 :ARG0 A :ARG1 X …). X 是 为了 Y → (identity-91 :ARG1 X :purpose Y).
+- Change of state:
+  - A 从 X 转型 为 Y → (转型-01 :ARG0 A :source X :end-state Y).
+  - 改组 为 Y → (改组-01 :ARG1 thing :end-state Y).
+  - 将 X 从 A 改为 B → (改为-01 :ARG1 X :ARG2 B :source A).
+  - 对象 由 A 转移 为 B → (转移-01 :ARG1 对象 :ARG2 A :ARG3 B).
+  - 降价 至 N → (降价-01 :ARG1 X :end-state money).
+- Numbers:
+  - Arabic digits are numbers: `:quant 173`. 半小时 → `:quant 0.5 :unit (小时)`.
+  - Money: 925 万 加元 → (monetary-quantity :quant 9250000 :unit (加元)). Gold wrote 14 万元 as `:quant 14 :unit (万元)`. A Chinese-character amount stays a string: 一亿五千万 港元 → (monetary-quantity :quant "一亿五千万" :unit (港元)).
+  - Counts of people with 万 (1760 万 人, 4 万 多 人) → keep the number as one word node: (人 :quant (sNq / 1760万)).
+  - A denomination that names a kind of coin or stamp is not a monetary-quantity: 3 美元 金币 → (金币 :quant 3 :unit (s1u / 美元)).
+  - Prices are monetary-quantity: 定价 3,499 美元 → (装置 :ARG1-of (have-value-91 :ARG2 (monetary-quantity :quant 3499 :unit (美元)))).
+  - Chinese numerals: vague ones stay as words or strings: 两天 → `:quant (s12q / 两)`; 数 小时 → `:quant "数"`; 几 → (几). In zh-t0016 gold turned plain 五百 and 三 into digits: 五百 年 → `:quant 500`.
+  - Classifier counts on nouns are digits: 两条 频道 → (频道 :quant 2 :unit (条)); 一 场 内战 → (内战 :quant 1 :unit (场)). 二度 参加 → `:frequency 2`.
+  - Approximators stay as words: 约 100 → `:quant (约 :op1 100)`.
+  - 大部分 X, 一些 X → (X :mod (大部分)). 小 部分 X → (X :quant (部分 :mod (小))). 所有 / 许多 → :quant or :mod (所有).
+  - Put `:quant` and `:unit` directly on the noun: 一间 电视台 → (电视台 :quant 1 :unit (间)).
+  - Earthquake magnitudes → seismic-quantity: 震级 达到 ML 7.2 级 → (达到-01 :ARG0 (震级) :ARG1 (seismic-quantity :quant 7.2 :unit (级))).
+  - A count of events: 发生 7 次 地震 → (发生-01 :mod (frequency-quantity :quant 7 :unit (次))).
+  - Temperatures: 3.3 度 → (度 :quant 3.3).
+  - N 年 一 遇 (a once-in-N-years event) → (遇-01 :aspect habitual :frequency (temporal-quantity :quant 500 :unit (年))). Do not make 五百年一遇 a single node.
+- Ordinals: 第二 辆 车 → (车 :ord (sNo / ordinal-entity :value 2 :unit (辆))). 首次 启动 → `:ord (sNo / ordinal-entity :value 1 :unit (次))` in zh-t0016. Fused 首款 → `:mod (首款)`.
+- Records:
+  - 创下 最高 / 创下 新高 → no 创下 node. The measured quantity gets (X :ARG1-of (have-degree-91 :ARG2 (高) :ARG3 (最 or 新))). Gold did this in zh-t0016 sentences 7 and 9.
+  - 1884 年 有 纪录 以来 → (纪录 :ARG1-of (have-start-91 :ARG2 (date-entity :year 1884))).
+- Materials: 银质 硬币 → (硬币 :material (银质)).
+- Possession and parts:
+  - X 的 Y, with X the owner → (Y :possessor X).
+  - Part and whole: nest the locations as a chain. 卑诗省 大 温哥华 地区 的 列治文 → (city 列治文 :part-of (local-region … :part-of (province 卑诗省))). In zh-t0013 gold put a whole administrative chain in one name: (county :name (name :op1 "花莲" :op2 "县" :op3 "秀林" …)).
+  - Parts of a station: 黄大仙 站 的 大堂 和 月台 → (and :op1 大堂 :op2 月台 :part (station …)).
+  - X 子公司 → (公司 :mod (子) :part X). 以军 → (军队 :possessor (country "以色列")).
+- Office holders and relations: write `have-org-role-91` and `have-rel-role-91`, NOT the -92 of the specification. Gold used -91 in every document. Always give them a variable. ARG1 is the holder, ARG2 the org or the other person, ARG3 the role.
+  - 政务司 司长 陈国基 → (individual-person :name … :ARG1-of (s13h / have-org-role-91 :ARG2 (government-organization "政务司") :ARG3 (s13r / 司长))). Do not attach the title with `:mod`.
+  - 章建国 （ 即 章小蕙 之父 ） → (person :ARG1-of (have-rel-role-91 :ARG2 (person 章小蕙) :ARG3 (父))).
+  - 同事 of the speaker → (同事 :ARG2-of (have-rel-role-91 :ARG1 speaker)).
+  - 维基 新闻 记者 → (记者 :ARG1-of (have-rel-role-91 :ARG2 (newspaper "维基" "新闻"))).
+- Modality (document level only): the conceiver is `author`. Write `(author :full-affirmative e)` for EVERY event, including events inside relative clauses and reported speech.
+  - Negated events (不, 没, 没有, 未, 无法, 非, 不应, 不能, 不要, 无需) get `:polarity -` and `(author :full-negative e)`.
+  - 无意 X → 无意-01 is itself the predicate.
+  - 可能 and 似乎 → `(author :neutral-affirmative e)`; gold also kept `:mod (可能)`. 可以 (permission) → full-affirmative.
+  - 难以 / 难 X → :polarity - on X and full-negative (gold zh-t0016: 难 以 大幅 提早 应对 → (应对-01 :polarity -)).
+  - 应, 要, 会, 只能, 必须, 已, 仍 and 才能 stay as `:mod` words, or are dropped.
+  - Modal and temporal triples always name an EVENT variable.
+- Temporal group. Every event needs a temporal parent.
+  - Link each main event, and each op of a root `and`, directly to `document-creation-time`: :before for past events, :overlap for states still true now. Gold zh-t0017 did this for nearly every clause.
+  - Link subordinate events to their neighbour: `(s1b :overlap s1x)`. For X 后 Y write `(X :after Y)`.
+  - Generic or habitual statements (五百年一遇, 位于, 邻近) → `(present-reference :overlap e)`.
+  - A date-entity may also be linked, as in zh-t0016: `(document-creation-time :before s9d)` `(s9d :contained s9x)`. Either way the event must get a parent.
+  - Never write `root :depends-on`.
+  - 同年, 当年 or 同时 referring to a date already in the sentence → reuse that date variable.
+- Coreference: gold is very sparse: zh-t0014 had 0 links, zh-t0016 2 and zh-t0017 5. Write at most about five links per document, only for clearly identical central participants.
+  - Do NOT chain recurring generic nouns (学生, 学校, 政府, 当局, 暴雨, 雨势, 军政府) or recurring city names, and do not link repeated events.
+  - Link each mention to the previous one. Never link different entities, `name` nodes, or a node to itself.
+- Predicates: look up Chinese predicates before writing a sense.
+  - Recorded senses: 贴出-01, 捐出-01, 刻有-01, 批准-01, 有限-01, 困难-01, 运-02, 离-02, 作为-02, 设-01, 讲-01, 无意-01, 有利于-01, 称-02, 表示-01, 指出-01, 指-02 (reported speech), 宣布-01, 称为-01, 估计-01, 承认-01, 来自-01, 居-02, 用于-01, 追溯-02, 处于-01, 限制-02, 落地-01, 加入-02, 发展-05, 属-02 (state), 收费-01, 想-01, 相同-01, 一样-01, 开考-01, 发挥-01, 落下-01, 重考-01, 配有-01, 批评-01, 发出-01, 至-02, 决定-01, 吸引-01, 升级-02, 降-01 (降 暴雨), 下-05 (下 暴雨, ARG0 the rain), 开往-01 (ARG0 the vehicle, ARG1 the source, ARG2 the goal), 隔-01 (一 河 之 隔 → 隔-01 :ARG1 (河 :quant 1)), 邻近-01 (ARG0 the thing near, ARG1 the landmark), 要求-02, 准备-02 and 告知-01.
+  - 形容 with a "described as" phrase → 形容-03 (ARG2 the description). Gold also wrote 形容-01 once.
+  - Adjectives used as predicates get a PropBank sense, never `-00` or bare: 大-01, 突然-01, 低-01, 严重-01, 强大-01, 精良-01, 稀少-01, 普遍-01, 低落-01, 高-02. Look them up.
+  - 刻有: 硬币 正面 刻有 X → (刻有-01 :ARG1 (硬币) :ARG2 X :place (正面) :aspect state).
+  - 限于: X 限于 Y → (限于-01 :ARG0 X :ARG1 Y).
+  - 满足 条款 → (满足-01 :ARG2 条款). 告吹 → (告吹-00 :ARG0 计划).
+  - 包括-01: ARG0 the whole, ARG1 the parts.
+  - 需要 + verb → (需要-01 :ARG1 verb). 发生-01: the event is ARG1. 视 X 为 Y → 视-01 (ARG1 X, ARG2 Y).
+  - 允许-01: ARG1 the action allowed.
+  - 要求 someone to do something → 要求-02 (ARG0 the asker, ARG1 the askee, ARG2 the action).
+  - 提醒 and 通知: as verbs → 提醒-01 and 通知-01; as nouns → bare 提醒 and 通知.
+  - X 位于 Y → have-place-91 in zh-t0013; 位于-01 (ARG0 X, ARG1 Y) in zh-t0016.
+  - 有 / 拥有 / 具有 meaning "has" → have-91 (ARG1 the possessor, ARG2 the thing). Never 有-03 or 拥有-01.
+- Event nouns:
+  - These get `-01`: 援助-01, 救援-01, 行动-01, 裁决-01, 解放-01, 倡议-01, 政变-01, 袭击-01, 进攻-01, 服务-01, 安排-01, 关注-01 and 授权-01 (as a verb).
+  - These stay bare: 授权 (a noun), 申请, 争议, 计划 (a noun), 限制 (a noun), 考究, 反攻, 冲突 and 通知.
+  - 收费 X → (X :mod (收费-01 :aspect state)). 起步 阶段 → (阶段 :temporal-of (起步-01)).
+- Named operations and wars: 1027 行动, 1111 行动 → (war :name (name :op1 "1027" :op2 "行动")). Never (行动-01 :name …). 缅甸 内战 → (war :name "缅甸" "内战").
+- Property predication: an adjective is itself the event, never have-mod-91.
+  - Degree words: 很 / 极为 → `:degree (极为)` or `:mod (很)`. 非常 → (… :ARG1-of (have-degree-92 :ARG2 (非常))). 最X → (have-degree-91 :ARG1 thing :ARG2 (X) :ARG3 (最)).
+- Possession and existence:
+  - 在 X 有 Y, with X a location → exist-91 (ARG1 the location, ARG2 the thing) or have-91 with :place X.
+  - 缅甸 有 N 人 需要 援助 → drop 有; the country goes on :place of the main event.
+  - 没有 新 产品 发布 → (发布-01 :polarity -).
+- Subsets and lists:
+  - X、Y 等 Z → (Z :example (and :op1 X :op2 Y)), with no node for 等.
+  - 其中 / 中, picking a subset → include-91 (ARG1 the subset, ARG2 the whole). 特别 是 X → :example X.
+- Distributive coordination: 韩语 及 越南语 节目 时段 → (and :op1 (时段 … :medium 韩语) :op2 (时段 … :medium 越南语)). Alternatives → `or`.
+- Relative-like trailing clauses attach to the object they describe, not to a new `and` op. 播放 三套 电视剧 ， 主要 购自 X → (电视剧 :ARG1-of (购自-01 :ARG2 X)).
+- Coordinated subjects: X 联同 Y 宣布 → (宣布-01 :ARG0 (and X Y)). 斥资 X 收购 Y → (斥资-01 :ARG1 (收购-01) :ARG2 money).
+- Speech:
+  - Indirect speech → (表示-01 / 指-02 / 说-01 :ARG1 content).
+  - A direct quotation in “ ” → :ARG1 content too. All the clauses of the quote go under that ARG1.
+- Sources: 根据 X → (main :ARG1-of (have-source-91 :ARG2 X)). 据 X 显示 → (显示-01 :ARG0 X).
+- Instruments and media: 以 X 语言 广播 → :medium language. 以 X 技术 → :instrument. 以 N 元 收购 → :instrument money. 使用 N 元 搭建 → (搭建-01 :manner (使用-01 :ARG1 money)).
+- Times:
+  - Gregorian dates → date-entity. Never invent a year.
+  - Clock times: in zh-t0016 gold wrote `05h30m`, `23h44m`, `00h15m`, `00h00m`; earlier gold wrote `h7m58s18`. Keep the seconds when given.
+  - weekday and dayperiod values are word nodes with variables, not quoted strings: (date-entity :weekday (s6w / 星期五) :dayperiod (s6p / 下午)).
+  - 每晚 7 : 30 → (rate-entity-91 :ARG2 (date-entity :time …)).
+  - 今后, 当时, 当年, 现时, 此前, 近年, 同时, 随后, 后来, 今年, 今日, 次年, 近期, 过去, 不久 and 至今 → `:temporal (word)`.
+  - 截至, 到, 直至 + DATE → `:temporal (截至 :op1 date)`. NEVER make 截至 a predicate or the root (run 1 of zh-t0017 did this three times).
+  - X 后 → (后 :op1 X). X 时 → (时 :op1 X). X 内 → (内 :op1 X). X 期间 → (期间 :op1 X). 随着 X → :temporal (随着 :op1 X). 2023 年 11 月 上旬 → (date-entity :year 2023 :month 11) with 上旬 on it.
+  - 在 暴雨 中 → `:temporal (暴雨)`.
+- Copulas and appositions:
+  - 是, 为, 即 and 系 → identity-91 (ARG1 X, ARG2 Y).
+  - Appositions → (X :ARG1-of (identity-91 :ARG2 Y)), including descriptive titles: 公立 医疗 机构 医管局 → (government-organization "医管局" :ARG1-of (identity-91 :ARG2 (机构 :mod 公立 :mod 医疗))).
+  - A foreign name in parentheses → a second person node in an apposition.
+  - 节目 《X》 → (show :name … :ARG1-of (identity-91 :ARG2 (节目))). 简称 X → (org :ARG1-of (简称-01 :ARG2 (X))).
+- Discourse connectives:
+  - Inline 因, 因为 and 受 X 影响 (而 Y) → `:cause` on the main event: (降-01 … :cause (影响-01 :ARG0 X)).
+  - 所以, 因此, 有见于 and 令 X 得以 → have-reason-91 (ARG1 the result, ARG2 the cause); nest the chains of 所以. 导致 written as a verb → keep 导致-01 (ARG0 the cause, ARG1 the result).
+  - When a sentence ends with "… 因此 Y", have-reason-91 is the ROOT, with ARG1 Y and ARG2 (and …) of the preceding clauses.
+  - 但, 但是, 然而 and 虽然…但 → but-91 (ARG1 the first clause, ARG2 the contrast). A sentence that BEGINS with 不过 or 但 → (but-91 :ARG2 the whole sentence).
+  - 尽管 X → `:concession` on the main event, or have-concession-91 when it joins two whole clauses.
+  - A sentence that begins with 例如 → (have-example-91 :ARG2 the whole sentence).
+  - X，而 Y 则 Z with contrasting subjects → contrast-91. Parallel 并, 又, 另外 and lists → `and`.
+  - 不是 X 而是 Y → and-but. 除了 X 外, 还 Y → (subtract-91 :ARG1 Y :ARG2 X).
+  - 于是, 然后, 随即 and 随后 linking a sequence of separate actions → consecutive. Gold zh-t0017 also used consecutive for "A 联合 起来 ， 向 B 发起 进攻" and "行动 继续 进行 ， X 落入 Y 之 手".
+  - 以, 以便 and 为了 → `:purpose`.
+  - 通过 X 来 Y → (Y :manner X). 必须 X 才能 Y → (Y :condition X).
+  - 恰逢 X → `:temporal (恰逢 :op1 X)`.
+- Named entities:
+  - Include the type word that is part of the name, with one `:opN` per space-separated token: "黄大仙" "中心"; "深圳" "火车站".
+  - A name written as ONE token stays ONE op: 中横公路 → :op1 "中横公路".
+  - Leave out punctuation tokens.
+  - A brand plus its generic noun forms one product name: M2 处理器 → "M2" "处理器".
+  - A place word inside a name that belongs to another entity → `:place`. 广州 市 教育局 → (教育局 :place (city "广州")).
+  - An abbreviation in parentheses → one name with an extra op ("联合国" "UN"), or an apposition.
+  - Do not invent a country or province.
+- NE type choices:
+  - Persons → `person` or `individual-person` (gold used both).
+  - Armies and armed groups (国防军, 缅军, 防卫军, 联盟, 若开 军部队) → military.
+  - 政府 used as a common noun stays the word 政府. 港府 → (government-organization :name "港府"). 铸币局 → government-organization. 天文台 and 国家 行政 委员会 → organization.
+  - The UN and its organs → international-organization. TV stations and companies → company. Programmes → broadcast-program. 圣诞 → festival. Languages → language (by :medium). Named earthquakes and storms (海葵, 黑雨) → earthquake / natural-disaster. Railway lines → railway-line, stations → station, roads → road.
+  - 中国 → country. 台湾 → country-region or region. 香港 and 深圳 → city. 罗湖 → city-district. 广东 → province. 梵蒂冈 → country.
+- Adverbs:
+  - `:mod` words: 也, 亦, 又, 都, 均, 仍, 仍然, 已经, 还, 只, 仅, 曾, 原, 重新, 再次, 遂, 一直, 主要, 分别, 全面, 一度, 旗下, 陆续, 最后, 同样, 通常, 正如 and 随后.
+  - `:manner`: 逐步, 逐渐, 相继, 轮流, 集中, 直接, 亲, 适度, 普遍, 暴力, 稳定, 一并 and 正面.
+  - `:frequency`: 每天, 每年. `:extent`: 大幅, 广泛.
+  - 为 X (for someone) → `:affectee X`.
+- Aspect:
+  - `habitual`: customs, rules, policies, regular broadcasting, and N年一遇.
+  - `state`: identity-91, have-91, exist-91, have-place-91, 来自, 认为, 知道, 限于, 属, 讲 / 操 a language, 设有, 刻有, 位于, 邻近, 需要, 必要, descriptions of what an object carries, adjectives (大, 严重, 普遍, 强大), and results that persist (被 困, 浸泡, 漂浮, 停驶 in gold zh-t0016).
+  - `performance`: single completed past actions (发布, 宣布, 启动, 暂停, 恢复, 占领, 夺取, 承认).
+  - `process`: unfinished events under a plan or purpose, and ongoing changes (水浸, 倾泻, 准备).
+  - `endeavor`: 计划 itself, and actions begun but not completed.
+  - `activity`: ongoing processes (持续, 行驶, 维持, 排洪, 进行, 控制 as an ongoing hold, 伴随).
