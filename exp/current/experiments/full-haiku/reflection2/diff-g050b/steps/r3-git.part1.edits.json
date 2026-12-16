@@ -1,0 +1,50 @@
+[
+ {
+  "op": "modify",
+  "why": "Run 2 again lost sentences to variable-less and/have-mod-91 nodes, and run 1 wrote a bare have-org-role-92 three times.",
+  "old": "- Every concept is a node with its own variable, including the ROOT and every `and`, `but-91`, `后`, `temporal-quantity` and `country`: `(s2r / and …)`, `:mod (s2x4 / 自由)`, `:temporal (s3x16 / 后 :op1 …)`. A node without a variable, `(全员)`, `(and …)`, or two words in one node, `(基本 生活所需)`, makes the WHOLE sentence unscorable: give each word its own node. Never write a bare word as a value (`:mod 自由`). The only bare values are numbers, quoted strings, `-`/`+` and attribute values. Define every variable before you reuse it, and never append notes or fixes after the graphs.",
+  "new": "- Every concept is a node with its own variable, including the ROOT and every `and`, `but-91`, `后`, `temporal-quantity` and `country`: `(s2r / and …)`, `:mod (s2x4 / 自由)`, `:temporal (s3x16 / 后 :op1 …)`. A node without a variable, `(全员)`, `(and …)`, or two words in one node, `(基本 生活所需)`, makes the WHOLE sentence unscorable: give each word its own node. The nodes most often left without a variable are `and`, `have-org-role-92`, `have-rel-role-92`, `have-mod-91`, `have-91` and `identity-91`. Always write `:ARG1-of (s9h / have-org-role-92 …)` and `:op1 (s10a / and …)`. Before you finish, scan every `(` and check that a variable and ` / ` follow it. Never write a bare word as a value (`:mod 自由`). The only bare values are numbers, quoted strings, `-`/`+` and attribute values. Define every variable before you reuse it, and never append notes or fixes after the graphs.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "The runs split single-token road names and merged a multi-token party name.",
+  "old": "- Chinese personal names are ONE `:op1` with the whole name as segmented: `:op1 \"傅崐萁\"`, `:op1 \"张维倩\"`, `:op1 \"王如意\"`. Never split surname and given name into separate ops.",
+  "new": "- Name ops follow the document's tokens exactly: one op per token, never re-split or merged. A token like 中横公路, 苏花公路, 苏花改 or 傅崐萁 is one `:op1`. The separate tokens 民主 进步 党 are three ops, never \"民主进步党\". Chinese personal names are ONE `:op1` with the whole name as segmented: `:op1 \"傅崐萁\"`, `:op1 \"张维倩\"`, `:op1 \"王如意\"`. Never split surname and given name into separate ops.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "The gold uses -01 for unlisted verbs (失联/停驶/移除/外宿) and the compound 贴出-01; the runs wrote -00 and 贴-01.",
+  "old": "- Predicates: look up every verb with propbank_lookup and use the sense it has. Common verbs (设计, 授权, 认为, 发行, 生产, 通过, 出产, 接受, 批评, 宣布, 造成, 发布, 地震, 位于) all have entries, so never write -00 for them without looking up. Use `-00` only when the lookup returns nothing. Examples: 空袭-01, 停产-01, 中止-01, 援助-01, 刻有-01 (ARG1 = the thing carved on, ARG2 = what is carved), 身亡-01 (ARG0 = the one who dies), 发生-01, 致使-01, 授权-01 ('授权发行 X': ARG1 = 发行-01), 方便-01, 地震-01. Keep the word as segmented: 刻有-01, not 刻-01; 头戴-01, not 戴-01.",
+  "new": "- Predicates: look up every verb with propbank_lookup and use the sense it has. Common verbs (设计, 授权, 认为, 发行, 生产, 通过, 出产, 接受, 批评, 宣布, 造成, 发布, 地震, 位于, 接驳, 半倒) all have entries. When the lookup returns nothing, the gold still writes `-01`, never `-00`: 失联-01, 停驶-01, 移除-01, 外宿-01. Examples: 空袭-01, 停产-01, 中止-01, 援助-01, 刻有-01 (ARG1 = the thing carved on, ARG2 = what is carved), 身亡-01 (ARG0 = the one who dies), 发生-01, 致使-01, 授权-01 ('授权发行 X': ARG1 = 发行-01), 方便-01, 地震-01. Keep the word as segmented: 刻有-01, not 刻-01; 头戴-01, not 戴-01. A verb + complement written as two tokens is looked up as one word first: 贴 出 → 贴出-01 (ARG2 = where it is posted).",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "modify",
+  "why": "The gold uses adjective -01 senses and a 设计-01 root; the runs used have-mod-91 and identity-91/and roots.",
+  "old": "- Copula 是 with a nominal predicate becomes `identity-91` (ARG1 subject, ARG2 predicate noun), never `be-01`. \"X 是 为了 Y\" becomes `(identity-91 :ARG1 X :purpose Y)`. An adjective predicate gives the adjective as its own predicate or `have-mod-91`.",
+  "new": "- Copula 是 with a nominal predicate becomes `identity-91` (ARG1 subject, ARG2 predicate noun), never `be-01`. \"X 是 为了 Y\" becomes `(identity-91 :ARG1 X :purpose Y)`. An adjective predicate is its own PropBank sense whenever the lookup has one, not `have-mod-91`: `(有限-01 :ARG0 流通-01 :degree (非常))`, `(少-01 :ARG1 铸造量)`, `(离谱-01 :ARG0 金额)`, `(薄-01 :ARG0 坯饼)`. Use `have-mod-91` only when there is no sense. The definitional \"X 是 由 A 设计、… 生产 的 一种 N\", where N repeats X, gets no identity-91: the main relative-clause verb is the root, `(设计-01 :ARG0 A :ARG1 X)`, and the other events hang on X (`:ARG1-of 生产-01`).",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "Both runs used :mod for materials and made 正面/周围 the arguments.",
+  "old": "",
+  "new": "- Materials take `:material`: 银质 硬币 → `(硬币 :material (银质))`, 铜质 分币 → `:material (铜质)`. A side or part of an object as the site of a description is `:place`: \"硬币 正面 刻有 X\" → `(刻有-01 :ARG1 (硬币) :ARG2 X :place (正面))`. \"周围 有 X\" (said of that object) → `(有-03 :ARG1 <object> :ARG2 X :place (周围))`. \"背面 的 中间 是 Y\" → `(identity-91 :ARG1 <object> :ARG2 Y :place (背面 :part (中间)))`.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ },
+ {
+  "op": "add",
+  "why": "The gold keeps the referring 地震 plain in sentences 3-7 with no coref; the runs made 地震-01 nodes and chained them.",
+  "old": "",
+  "new": "- An event noun that only names or refers back to an event already introduced (地震 期间, 受 地震 影响, 该 次 地震, 地震 发生 时) is a plain node `地震`: no `-01`, no aspect, no modal triple. Give the sense only where the event itself is asserted, e.g. the first 发生 逆冲 地震. Do not `:same-event` chain such repeated mentions across sentences.",
+  "status": "applied",
+  "step": "r3-git.part1"
+ }
+]
