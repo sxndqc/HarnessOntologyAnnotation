@@ -49,11 +49,13 @@ def main():
             for c in calls:
                 total += 1
                 a = c["args"]
-                for k in a.get("keywords") or a.get("lemmas") or []:
+                ks = a.get("keywords") or a.get("lemmas") or []
+                for k in ([ks] if isinstance(ks, (str, int)) else ks):      # a model sometimes sends one word, not a list
                     keys[str(k).lower()] += 1
                 for h in c.get("returned", []) if c["tool"] == "search_guidelines" else []:
                     heads[h.split(" > ")[-1]] += 1
-                snts = [s for s in a.get("sentences") or [] if isinstance(s, int)]
+                sn = a.get("sentences") or []
+                snts = [s for s in ([sn] if isinstance(sn, int) else sn if isinstance(sn, list) else []) if isinstance(s, int)]
                 no_snt += not snts
                 for s in set(snts):
                     looked[s] += 1
