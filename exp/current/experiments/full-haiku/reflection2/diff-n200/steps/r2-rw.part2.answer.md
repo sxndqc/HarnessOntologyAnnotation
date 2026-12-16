@@ -1,0 +1,103 @@
+- HARD FORMAT RULES. Breaking any of these loses whole sentences or the whole document, and the last runs broke them again:
+  - Write exactly ONE graph per `# ::snt N` line, numbered as in the input. Never write `# ::snt 15b`, a second top-level graph under one sentence, `#` comments, `...`, or `?` in a role. If a sentence holds several clauses, put them all under one `and`, `but-91` and so on. If the line holds two sentences, use `multi-sentence` with `:snt1` and `:snt2`.
+  - EVERY opening parenthesis is followed by `variable / concept`, with no exceptions. The last runs wrote all of these without a variable, and each became a broken node (scored `None`): `(and :op1 ...)` (even at the top of a graph), `(have-reason-91 ...)`, `(have-degree-91 ...)`, `(value-interval ...)`, `(ordinal-entity ...)`, `:unit (度)`, `:unit (份)`, `:mod (全)`, `:mod (某些)`, `:mod (应)`, `:mod (所有)`. Write `(s4a / and :op1 ...)` and `:unit (s2u / 度)`. Check every `(` before you finish.
+  - A variable is `s` + sentence number + lowercase letters + optional digits. Never write `country-region-tw / 台湾` or `s12have-org-role-91`.
+  - Every variable you use must be defined in the same sentence. When an entity comes back in a new sentence, define a new node there and link it by `:coref`.
+  - Balance the parentheses. Never invent concepts.
+  - NEVER put a space inside a concept: `(x / 自然 灾害)` is wrong. One token makes one concept.
+  - Never write `:modal-strength` inside a graph.
+  - NEVER write a bare value: `:manner 标清` is wrong; write `:place (s4x9 / 全国)`. Only numbers, `-` and quoted strings are bare.
+  - Clock times: never write a value with a colon, and keep the seconds. 7 时 58 分 18 秒 → `:time (x / h7m58s18)`. 11 时 45 分 → `(x / h11m45)`.
+  - Use only the relations of the specification. NEVER write `:poss` (write `:possessor`), `:location` (write `:place`), `:time` outside date-entity (write `:temporal`), `:quote`, `:op-list`, `:conj` or `:domain`.
+- Segmentation: each space-separated token is its own concept, and modifier tokens hang off their head with `:mod`.
+  - 头戴 显示器 → (显示器 :mod 头戴).
+  - Never glue separate tokens together. A single token stays one concept: 营养不良, 别具一格, 民脂民膏, 保暖服, 返校生.
+- Compound verbs: a single token stays ONE concept, even with no PropBank entry. Never split it: 停驶 is not 停-01, 失联 is not 失-01, 移除 is not 移-01, 外宿 is not 宿-00 :mod 外.
+  - Gold usually writes the sense `-01` on these too: 失联-01, 停驶-01, 外宿-01, 移除-01, 半倒-01, 收礼-01, 避寒-01, 开考-01, 重考-01. Also 染疫-00, 下定决心, 失常 (as `:manner` of 发挥-01).
+  - PropBank has 保暖-01 and 做好-01. Never write them with -00.
+  - Split only these recorded cases from earlier documents: 启播 → (启-01 :ARG1 (播-01)); 获批 → 批-01; 批予 → (批-01 :ARG1 (予-01)); 售予 → 售-01 (ARG2 the buyer); 设于 → (设-01 :ARG1 X :ARG3 location).
+- Keep words in Chinese, exactly as written. Never use English concepts: write 不同-01, 历史, 年, 小时, 天, 约, 多, 所有 and 只.
+  - Quantity units are Chinese: (temporal-quantity :quant 16 :unit (s1u / 小时)).
+  - Pronouns stay as the word, with attributes: (他 :refer-person 3rd :refer-number singular). Use `thing` only when 之 or 其 refers to an object.
+  - Only the NE types of the specification stay in English.
+- Demonstrative noun phrases keep their words: 该台 → (台 :mod (该)). 这种 金币 → (金币 :mod (这) :unit (种)). Link them by coreference.
+- Modality (document level only): the conceiver is always `author`. Write one `(author :full-affirmative e)` triple for every event node.
+  - Negated events (不, 没, 未, 无法, 非) get `:polarity -` in the graph and `(author :full-negative e)`.
+  - 可, 可能, 可以 and 能够 → `(author :neutral-affirmative e)`.
+  - 难 X and 难以 X → X with `:polarity -`. Do not keep 难 as a `:mod` word.
+  - 应, 要, 会, 只能, 必须, 已 and 仍 stay as `:mod` words.
+- Temporal group: give EVERY event a temporal parent.
+  - Past events: `(document-creation-time :before e)`.
+  - Present or generic states: `(document-creation-time :overlap e)`.
+  - Explicit date: `(document-creation-time :before date)`, then `(date :contained e)`.
+  - Within a sentence, chain events from the main event: `(main :overlap e2)`, `(main :after earlier)` and so on.
+  - Never write `root :depends-on`.
+- Coreference: link clear repeated mentions of the same entity or event: the earthquake, the person, the organization.
+  - Each later mention links to the first mention or the previous one.
+  - Never link related but different entities. Never corefer `name` nodes.
+- Predicates: look up Chinese predicates before writing a sense. Recorded senses:
+  - 贴出-01, 捐出-01, 刻有-01, 批准-01, 有限-01, 困难-01, 运-02, 离-02, 作为-02, 包括-01 (ARG0 the whole, ARG1 the parts), 设-01, 讲-01, 无意-01, 有利于-01, 称-02, 表示-01, 指出-01, 宣布-01.
+  - 发生-01: the event that happens is ARG1. 地震 发生 → (发生-01 :ARG1 (地震)).
+  - 视 X 为 Y → 视-01 with ARG0, ARG1 X and ARG2 Y. NEVER 视-02; both runs wrote 视-02 again and lost the triples.
+  - 允许-01: ARG1 the allowed action. 神父 被 允许 为 伴侣 祝福 → (允许-01 :ARG1 (祝福-01 :ARG0 神父 :ARG1 伴侣)). Do not write ARG1 神父 + ARG2 祝福.
+  - 授权-01: ARG0 the authorizer, ARG1 the action authorized.
+  - 要求-01 / 要求-02: ARG0 the asker, ARG1 the askee or the thing asked for, ARG2 the predicate when an askee is present. 强制 要求 → (要求-01 :manner (强制)).
+  - 想 办法 → 想-01. 需要-01. 回复-01. 带 您 了解 → 带-01.
+  - Keep light verbs as written. Event nouns stay bare (授权, 申请, 提醒, 通知, 关注, 争议).
+- Property predication: an adjective or stative predicate is itself the event, never have-mod-91. 坯饼 更 薄 → (薄-01 :ARG0 坯饼). 不 一样 → 一样-01 with `:polarity -`.
+- Degree words stay as concepts on `:degree`: 非常 有限 → (有限-01 :degree (s7x / 非常)). Never `:mod 很`.
+- Superlatives: 最X → (have-degree-91 :ARG1 thing :ARG2 (X) :ARG3 (最)). The have-degree-91 node needs its own variable.
+- Possession and existence: 有 meaning "has" → have-91 (ARG1 the possessor, ARG2 the thing), never 有-03.
+  - A 和 B 有 区别 → (exist-91 :ARG1 (and A B) :ARG2 区别).
+  - 有 + noun meaning "some" (有 学校 强制…, 有 学生 发 视频, 也 有 家长 投诉) → (学校 :quant (s2q / 有)) on the actor of the real verb. Never a 有-03 or have-91 node.
+  - 没有 新 产品 发布 → (发布-01 :polarity - :ARG1 产品).
+- Prices: 定价 X 美元 → (product :ARG1-of (have-value-91 :ARG2 (monetary-quantity :quant 3499 :unit (美元)))).
+- Frequencies: X 年 一 遇 → (遇-01 :frequency (rate-entity-91 :ARG1 1 :ARG3 (temporal-quantity ...))). 二度 参加 → `:frequency 2`.
+- Times:
+  - Weekdays: `:temporal (s2d / date-entity :weekday (s2w / 星期一))`.
+  - 今后, 当时, 此前, 近年, 同时, 其后, 今年 and 近期 → `:temporal (word)`. X 后 → (后 :op1 X). X 时 → (时 :op1 X). X 期间 → (期间 :op1 X).
+  - 随着 X, Y → (Y :temporal (随着 :op1 X)).
+  - 面对 X, Y → (Y :condition (面对-01 :ARG1 X)). Do not make it a coordinated clause.
+  - 在 某些 情况 下 → `:condition (情况 :mod (某些))`.
+  - Use date-entity only for Gregorian dates, and never invent a year.
+- Copulas:
+  - 是, 为, 即 and 系 → identity-91 (ARG1 X, ARG2 Y). Never have-role-91.
+  - Appositions: (X :ARG1-of (identity-91 :ARG2 Y)). A foreign name in parentheses is handled the same way: 费尔南德斯 （Víctor Manuel Fernández） → a second person node on identity-91.
+  - X 位于 Y → 位于-01.
+- Discourse connectives:
+  - 但, 但是, 不过, 然而 and 虽然…但 → but-91 (ARG1 the first clause, ARG2 the contrast).
+  - 而 / 则 between parallel clauses → `and`. 而非 X, 而是 Y, 不是 X 而是 Y → and-but (:op1 the rejected clause, :op2 the asserted one), not instead-of-91.
+  - 尽管 X → `:concession`.
+  - 因为, 由于, 导致 and 致使 → (have-reason-91 :ARG1 result :ARG2 reason). The node needs a variable. 因 X … 而 Y → (Y :cause X).
+  - 除了 X 外, 还 Y → (subtract-91 :ARG1 Y :ARG2 X).
+  - 于是, 然后, 随即 and 随后 → consecutive. 并 and lists → `and`.
+  - 例如, sentence-initial → (have-example-91 :ARG2 main-event).
+  - 通过 X 来 Y → (Y :manner X). Not 通过-05.
+  - 据 X 显示 → (显示-01 :ARG0 X); drop 据.
+- Examples: X、Y 等 Z → (Z :example (and :op1 X :op2 Y)). Drop 等.
+- Quantities: put `:quant` and `:unit` directly on the noun, keeping the classifier or currency as written.
+  - 一间 电视台 → (电视台 :quant 1 :unit (间)). 一份 文件 → (文件 :quant 1 :unit (份)). Write the number in digits, never `"一"`.
+  - Use monetary-quantity only for a sum that stands alone.
+  - NEVER convert numbers. 5.6 万元 → `:quant 5.6 :unit (s11u / 万元)`; the last runs wrote 56000. 14 万元 → `:quant 14 :unit (万元)`. 超过 10 万 枚 → `:quant "10万"`.
+- Ordinals: 首次, 首批 and 第一 批 attached to a noun → (学生 :unit (s2c / 次 :ord (s2o / 首))) and (学生 :unit (批 :ord (第一))). A fused token stays a `:mod` word: 首款 → :mod (首款).
+- Approximators stay as Chinese words: 约 100 → :quant (约 :op1 100). 至少 → :mod (至少).
+- Named entities: one `:opN` per token. Drop the separator `·`. Do not invent a country or province.
+- NE type choices:
+  - A named individual → `person`. One document's gold used `individual-person`.
+  - TV stations and companies → company.
+  - Legislatures and governments → government-organization with the word as name: 国会 → (government-organization :name (name :op1 "国会")).
+  - Products: a model code plus its head noun form one product name: M2 处理器 → ops "M2" "处理器".
+  - Languages → `language`, attached by `:medium`. 中国 → country. 香港 and 广州 → city. 广东 → province. 梵蒂冈 → country. 天主教 → religious-organization.
+  - Festivals → festival. Programmes → broadcast-program. Buildings → building. Roads → road. Railway lines → railway-line.
+- Office holders: gold writes have-org-role-91 / have-rel-role-91 with ARG1 the holder, ARG2 the organization or the other person, ARG3 the role. Example: 天主教 教宗 方济各 → (person :name "方济各" :ARG1-of (have-org-role-91 :ARG2 (religious-organization :name "天主教") :ARG3 (教宗))). Never write `:mod (have-org-role ...)`.
+- Purpose and adverbs:
+  - 以便, 为了 and 以 → `:purpose`.
+  - Adverbs → `:mod` words: 也, 亦, 又, 都, 均, 仍然, 已经, 还, 只, 一度, 全面 and 同样.
+  - 陆续, 逐步 and 适度 → `:manner`. 透过 X 技术 → `:instrument`.
+- Possession: X 的 Y → (Y :possessor X).
+- Aspect:
+  - `habitual`: customs, rules and what institutions regularly do (播放, 视, 允许, 执行).
+  - `state`: descriptions, identity-91, have-91, 有限, 认为, 具有, 坚定 and 适逢.
+  - `performance`: single completed past actions (发布, 推出, 批准, 宣布, 表示, 造成, 封闭).
+  - `process`: an event under a modal or purpose, not completed.
+  - `activity`: ongoing undirected processes.
