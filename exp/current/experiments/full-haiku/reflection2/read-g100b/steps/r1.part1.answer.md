@@ -1,0 +1,81 @@
+- These notes record how the gold (UMR 2.2 Chinese release) annotates. Where they differ from the specification, follow the notes.
+- **Concepts.** Use the Chinese word as written. A predicated verb or adjective gets a sense: use the PropBank zh sense if it exists, else `-00` (`接触-00`, `尽显-00`, `理应-00`). Nouns, and verbal nouns used as nouns (体检, 考核, 欢迎, 祝福 as object), get no sense.
+- **Senses seen in the gold:**
+  - 担任-01 (ARG0 holder, ARG1 position); 任-01, 现任-01, 出任-01 work the same way.
+  - 表示-01 (ARG0 speaker, ARG1 content); 认为-02 for "X thinks that…"; 希望-01.
+  - 获得-01 / 得到-01 (ARG0 receiver, ARG1 thing).
+  - 通过-03 (pass a test); 通过-01 (pass a law).
+  - 提出-01; 考入-01; 当选-01 (ARG0 person, ARG1 role); 毕业-01 (ARG1 school).
+  - 须-01 (ARG0 the one obliged, ARG1 the obligated event); 成为-01 (ARG0, ARG1); 让-02 (ARG1 causee, ARG2 event).
+- **People.**
+  - A named person is `individual-person` with `:name`; the name is one `:op1` ("于海", "海蒂·克隆").
+  - 他/她 → `(individual-person :refer-person 3rd :refer-number singular)`. 我们 → `(person :refer-person 1st :refer-number plural)`.
+  - A dropped subject that refers to someone known gets a node `(sNi2 / implicit-argument)`. Reuse that node elsewhere in the sentence, and corefer it across sentences.
+- **Named-entity names.** Split the name into its tokens, one `:opN` per token: "中国" "人民" "解放军" "军乐团"; "全国" "政协"; "北京" "大学".
+- **Named-entity types seen in the gold:**
+  - organizations: 解放军军乐团 → `armed-organization`; 国务院 / 人大常委会 → `government-organization`; 政协 / 人大 → `political-organization` (sometimes `government-organization`); 文联 / 协会 → `organization` or `association`;
+  - places: `country`, `province`, `city`, `county`;
+  - others: universities → `university`; 节 → `festival`; TV show → `show`; 法 → `law`; 报 → `newspaper`; 周报 / 杂志 → `magazine`; named prize title → `award`; companies → `company`.
+  - Nested places: `(city :name 日照 :place (province :name 山东))`. "山东日照人" → `(人 :place (city …))`.
+- **Organization roles.** Make the role noun the head. The gold writes the roleset name as `have-org-role-91`, with the numbering ARG1 holder, ARG2 organization, ARG3 role:
+  - `(委员 :ARG3-of (have-org-role-91 :ARG2 (political-organization :name …)))`.
+  - When a person carries the role directly: `(person :ARG1-of (have-org-role-91 :ARG2 org :ARG3 (教宗)))`.
+  - Kinship (妻子) is written `have-rel-role-91` with ARG1 / ARG2 the two people and ARG4 (妻子).
+  - When several role nouns share one organization, reuse a single have-org-role node: `:op2 (指挥 :ARG3-of s2h)`.
+- **Copula and apposition.**
+  - 是 / 为 and appositive descriptions ("于海，山东日照人，…指挥家，…") → `identity-91` (:ARG1 subject, :ARG2 predicate noun, `:aspect state`).
+  - Several appositions → `and` with one identity-91 per description, all with the same ARG1 node.
+  - Pre-nominal descriptive titles become `:ARG1-of (identity-91 :ARG2 (名模 :mod 超级))` on the person.
+- **有.**
+  - Existential 有 (在X有Y, X只有8个名额, 没有统一标准) → `exist-91` (:ARG1 location, :ARG2 theme). Its negation gets `:polarity -`.
+  - Possessive 有 (每队设计师会有1000美元的预算和一天的时间完成作品) → `have-91` (ARG1 possessor, ARG2 possessed), with `:purpose` for the following VP.
+  - "X有Y美元的预算": write `(预算 :ARG1-of (identity-91 :ARG2 (monetary-quantity :quant 1000 :unit (美元))))`.
+- **Classifiers and numbers.**
+  - Classifiers are always `:unit`: 一个节目 → `(节目 :quant 1 :unit (个))`; 16位设计师 → `:quant 16 :unit (位)`; 5款制服 → `:quant 5 :unit (款)`. With no classifier, use plain `:quant N`.
+  - Vague quantifiers are concepts under `:quant`: `(一些)`, `(许多)`, `(几十)`, `(十余)`, `(所有)`.
+  - Write numbers in digits (五万美元 → 50000).
+  - Ordinals: 第十一届 → `:ord (ordinal-entity :value 11 :unit (届))`; 第一 → `(ordinal-entity :value 1)`.
+- **Quantities.**
+  - 十年 → `(temporal-quantity :quant 10 :unit (年))` under `:duration`.
+  - 13岁的X → `:age (temporal-quantity :quant 13 :unit (岁))`.
+  - 数天后 → `(后 :op1 (temporal-quantity :quant (数) :unit (天)))`.
+  - Money → `monetary-quantity` with :unit (美元) or (元).
+- **Time and relational nouns.**
+  - Make 后, 之前, 时, 期间, 以来, 截至, 至, 上, 中 concept nodes with `:op1` = the event or thing, then attach them by `:temporal` (or `:place` for 上 / 中): "当选后" → `:temporal (后 :op1 (当选-01 …))`; "在会上" → `:place (上 :op1 (会))`.
+  - Dates: `:temporal (date-entity :year 2008 :month 3)`.
+  - 1968年底 → `(底 :part-of (date-entity :year 1968))`.
+  - A span "1990年至2003年3月间" → `:duration (between :op1 (date-entity …) :op2 (date-entity …))`.
+  - Time words (当时, 之后, 翌年, 从小, 近年来, 先后) are lexical concepts under `:temporal`.
+- **Adverbs and lists.**
+  - Discourse and focus adverbs are `:mod` concepts on the event: 曾, 也, 都, 才, 只, 并, 却, 同样, 还, 成功, 全部.
+  - 多次 / 经常 / 再次 → `:frequency`. 顺利 / 随意 / 亲自 → `:manner`.
+  - "X、Y、Z等N" → `(N :example (and :op1 X :op2 Y :op3 Z :op4 (等)))`. 等 is kept as the last op.
+- **Clause linking.**
+  - Clauses in time sequence (之后, 后来, 从此, 并 + later event, 结果) → `consecutive`. Simultaneous or listed facts → `and`.
+  - 虽然…但 / 但 → `but-91` (ARG1 first clause, ARG2 the 但 clause). 不过 / 却 contrast of two statements → `contrast-91`.
+  - 因…而 / 因为 / 由于 → `have-reason-91` (ARG1 result, ARG2 reason), or `:reason` on the event.
+  - 凭借X → `:reason (凭借-01 :ARG0 … :ARG1 X)`.
+  - 为了 / 来 / 去 + VP, and 报名参加 → `:purpose`.
+- **Modifiers.**
+  - Relative clauses become inverse roles: 国务院颁发的津贴 → `(津贴 :ARG1-of (颁发-01 :ARG0 …))`.
+  - Pronoun + 的, and 自己的 → `:possessor`.
+  - Noun–noun compounds → `:mod` (a material or domain may be `:topic`).
+- **Passives.** In a 被 passive the patient is the ARG1 of the verb; the agent, if given, is ARG0.
+- **Aspect:**
+  - `state` for 是, 有, holding a post (任 / 担任), 喜欢, 希望, 认为, 须, and non-verbal predications;
+  - `performance` for completed single events (考入, 出生, 当选, 宣布, 表示-01 speech acts);
+  - `habitual` for repeated events (连续十年提出, 咳嗽, an assigned regular practice);
+  - `process` for nominalized ongoing events (立法, 淘汰 in 豁免权);
+  - `activity` / `endeavor` for ongoing actions.
+- **Modals.**
+  - 可, 可以, 能, 能够 are NOT concepts: the event under them gets `(author :neutral-affirmative event)`.
+  - 须 / 必须 / 理应 / 应该 / 希望 are concept nodes. Their complement event is linked under the modal word: `(须-node :unspecified complement)` or a stronger value.
+  - A negated event (`:polarity -`) gets `(author :full-negative event)`.
+  - All other events, including those in subordinate clauses, get `(author :full-affirmative event)`.
+  - `(root :modal author)` appears for each sentence.
+- **Temporal triples.** Give every event one triple:
+  - a dated event: `(date-entity-node :overlap event)`;
+  - a past main event with no date: `(document-creation-time :before main-event)`; a current state: `(document-creation-time :overlap state)`;
+  - subordinate or sister events are chained to the main event with `:overlap` / `:before` / `:after`;
+  - a 后 / 前 node is linked as reference: `(后-node :overlap main-event)`.
+- **Coreference.** Chain each mention of a recurring entity to its mention in the previous sentence (`sNi :same-entity sMi`), sentence by sentence. Do this for the main person (pronouns, names, dropped-subject implicit-arguments), for places and organizations mentioned again, and for events referred back to (为此, 这) with `:same-event`. A pronoun or 这 that refers to an earlier event becomes `(thing :refer-person 3rd :refer-number singular)` in its graph, linked by :same-event.

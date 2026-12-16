@@ -1,0 +1,56 @@
+- Concepts in Chinese: keep each word as it is written and segmented in the sentence. Nouns, modifiers and adverbs (现时, 亦, 也, 仍, 主要, 一直, 再次, 重新, 遂) are bare words. Predicates take a PropBank sense (`播放-01`, `设-01`, `申请-01`, `表示-01`, `控制-01`, `批-01`, `创办-01`, `收购-01`). Look a verb up, and use `-00` only if PropBank has no entry. Adverbs and particles usually become `:mod` on their event, e.g. `:mod (x / 亦)`.
+- Copula 是/为 between two noun phrases ("X 是 加拿大 一间 电视台", "最大 股东 为 Y") is `identity-91` with `:ARG1` the subject, `:ARG2` the predicate noun and `:aspect state`. An appositive or a "即/简称" gloss is also `identity-91`, hung off the entity with `:ARG1-of`: "Y（CRTC）" → `(Y :ARG1-of (identity-91 :ARG2 (organization :name "CRTC")))`.
+- Sentences that string several clauses together with commas or 并/而/又 get a root `and` with one `:op1`, `:op2`, … per clause. Each clause keeps its own predicate. Repeat a shared subject as a re-entrant variable, e.g. `:ARG0 s1c`.
+- Discourse connectives:
+  - 因为/由于/因此/所以/有见于 → `have-cause-91` or `have-reason-91`, with `:ARG1` the result clause and `:ARG2` the cause clause.
+  - 但/然而 → `but-91`, with `:ARG1` the first clause and `:ARG2` the "but" clause. The gold uses this in Chinese.
+  - 尽管/虽然 → `have-concession-91`, or `:concession` on the main event.
+  - 除了…外 → `subtract-91`.
+  - 为了/以 + purpose → `:purpose`.
+- Classifier phrases: numeral + classifier + noun → noun `:quant N :unit (x / 间|条|座|个|名|种|项|套)`. Write the numeral in digits: 一 → 1, 两 → 2, 925万 → 9250000. A vague quantity is a concept: `:quant (x / 数千|几|一些|大部分)`. A demonstrative is `:mod (x / 该|此|这)`. Keep words such as 该台 as one concept if that is how they are written.
+- Named-entity types used by the gold:
+  - TV stations and companies (城市电视, 新时代集团, 贝尔): `company`.
+  - Regulators (CRTC, 礼部, 医管局): `government-organization`. The UN: `international-organization`.
+  - People: `individual-person` or `person`.
+  - 香港, 台湾, 中国大陆, 加西/加东: `country-region`.
+  - 中国 and 加拿大: `country`. 卑诗省 and 安大略省: `province`. 温哥华, 列治文, 深圳: `city`. 大温哥华地区: `local-region`.
+  - Streets: `road`. Malls: `building`. TV channels and programmes: `broadcast-program` or `show`.
+  - Military operations (1027行动): `war`. Armies: `military`. Newspapers: `newspaper`. Languages (普通话, 粤语): `language`.
+- Split a name into `:opN` along the word segmentation, one op per token: `:op1 "新" :op2 "时代" :op3 "集团"`.
+- Containment of places is a `:part-of` chain from the smaller place: city `:part-of` region `:part-of` province.
+- Recurring participant roles:
+  - 以 + language/medium ("以普通话广播", 以有线电视接收) → `:medium`.
+  - 在/于 + place → `:place`.
+  - 于 + time → `:temporal (date-entity :year … :month … :day …)`.
+  - 从 X → `:source`; 到/为/转型为 Y → `:end-state` or the verb's `:ARG`.
+  - 联同 X → `:companion`. 每天 → `:frequency`.
+  - 由 X 创办 → `创办-01 :ARG0 X`.
+  - Possessive 的 linking an owner (该台的股东, 城市电视的牌照) → `:possessor`.
+  - Typifying nouns (电视 牌照, 新闻 节目) → `:mod`.
+- Relational time words become concepts that take an `:op1`: "改组后" → `:temporal (x / 后 :op1 (改组-01))`, and likewise 前, 之前, 以来, 初期, 内, 截至, 直至. 现时, 当年, 当时, 后来 and 同时 are plain `:temporal` concepts.
+- Lists closed with 等: `(x / 语言 :ARG2-of (include-91 :ARG1 (and :op1 … :op2 … :op3 (等))))`, or `:example (and …)` on the head noun.
+- Superlatives and comparatives: 最大 → `:ARG1-of (have-degree-91 :ARG2 (大) :ARG3 (最))`. An adverb of degree on a stative verb (非常, 十分, 很) is `:degree (x / 非常)`.
+- Roles and kinship: "国家行政委员会主席 敏昂莱" → `(individual-person :name … :ARG1-of (have-org-role-92 :ARG2 org :ARG3 (主席)))`. "章小蕙之父" → `have-rel-role-92`, with `:ARG2` the other person and `:ARG3 (父)`. Always write -92, never -91.
+- Pronouns 他/其/它 → `(person :refer-person 3rd :refer-number singular)`, or `thing` for a non-human referent. 我们 → `:refer-number plural`.
+- Negation 不/未/没有/无法 → `:polarity -` on the event. In the modal graph that event is `(author :full-negative e)`.
+- Aspect:
+  - `state`: stative verbs and non-verbal predicates (identity-91, 设有, 限于, 属, 不同, 介乎).
+  - `habitual`: what a station regularly does (broadcasting, 接收, 担任 by rotation, 每天播放).
+  - `performance`: completed one-off events (创办, 获, 申请, 批准, 收购, 迁至, 启播).
+  - `process`: unrealized events under 计划/申请/允许/宣布 (售, 加入, 创办 as the thing applied for).
+  - `endeavor`: the 计划-01 event itself.
+  - `activity`: ongoing, open-ended events (维持, 持续, 进行).
+  - Every event, including reified -91 predicates that are events, needs `:aspect`.
+- Modal graph: put `(root :modal author)` first. Give every event `(author :full-affirmative e)` unless something marks it otherwise:
+  - Negated events: `:full-negative`.
+  - Events under 可/可能/可以: `:neutral-affirmative`.
+  - Events under 难以, or something judged unlikely: `:partial-negative`.
+- Events under a complement-taking predicate (计划, 无意, 允许, 改为) may also be linked to it as conceiver/modal parent: `(s16x5 :unspecified s16x6)`. The default is still author `:full-affirmative`.
+- Temporal graph:
+  - Past events, or the first event of a sentence: `(document-creation-time :before e)`.
+  - Current states and habits (现时, ongoing descriptions): `(document-creation-time :overlap e)`.
+  - An absolute date: `(date :overlap e)` or `(date :contained e)`, and `(document-creation-time :before date)` for the date itself.
+  - Other events of the same sentence attach to the main event with `:overlap`, `:before` or `:after`.
+  - Link the first event of a new sentence to an event of the previous sentence when the narrative continues: `(s14x :overlap s15x)`.
+  - Vague times (现时, 过往) take `present-reference` or `past-reference` as parent.
+- Coreference: chain the same entity across sentences, each time from its previous mention to its next. The pattern is `(s1c :same-entity s2x3)`, `(s2x3 :same-entity s3x3)`, …, and it covers 该台/其/他 pointing back to a named entity. When a later noun (申请, 此限制, 计划) names an earlier event, use `:same-event`. A member or part of a set goes first in `:subset-of`. Inside one sentence, reuse the variable instead of writing a `:coref` triple.

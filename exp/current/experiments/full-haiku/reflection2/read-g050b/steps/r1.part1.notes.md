@@ -1,0 +1,63 @@
+- Concepts: Chinese words are written exactly as segmented in the sentence. A verb or predicate adjective with a PropBank entry gets its sense, e.g. `设计-01`, `命中-01`, `身亡-01`, `离谱-01`, `有限-01`. A predicate with no entry gets `-00`, e.g. `遇袭-00`, `诉-00`, `葬-00`. Nouns, measure words (classifiers) and modifiers stay bare: `金币`, `名`, `大量`.
+- Look up the roles in PropBank; do not assume ARG0 is the agent. Common frames: `身亡-01` has only ARG0 (the one who dies). `死亡-01`: ARG1 is the one who dies, ARG0 the cause. `发生-01`: ARG0 is the event that happens, ARG1 the place or entity it happens to. `造成-01`: ARG0 cause, ARG1 result. `提供-01`: ARG0 giver, ARG1 thing given, ARG2 receiver (为/向 X). `要求-02`: ARG0 asker, ARG1 the person asked, ARG2 the requested action; `要求-01`: ARG2 is the person asked (向 X). `授权-01`: ARG0 authorizer, ARG1 the thing authorized. `宣布-01`: ARG1 is what is announced.
+- Every event node, including events inside noun modifiers and relative clauses, needs `:aspect` plus one modal triple and one temporal triple. Aspect values the gold uses:
+  - `performance`: completed past actions (most narrative verbs and 了-verbs).
+  - `state`: copulas and `identity-91`, `have-91`, `exist-91`, `have-place-91`; 有, 位于, 认为, 坚持, 是; adjective predicates.
+  - `activity`: ongoing or backgrounded events (正在…, 当时…, events inside 时 clauses).
+  - `habitual`: generic or repeated events.
+  - `endeavor`: a process that stopped without its result, or a planned one.
+- 是 copula (X 是 Y) → `identity-91` with `:ARG1` X, `:ARG2` Y, `:aspect state`. "X 是指 Y" is handled the same way.
+- 有/存在: possession → `have-91` (ARG1 possessor, ARG2 possessum). Thetic existence ("there is a Y at X") → `exist-91` (ARG1 location, ARG2 theme). "X 位于 Y" → `have-place-91` or `位于-01`.
+- Numeral + measure word: "7 名 工作者" → `(工作者 :quant 7 :unit (名))`, and the same pattern for 2 则 警报, 3 辆 汽车, 一辆. Currency with a noun: "3 美元 金币" → `(金币 :quant 3 :unit (美元))`. A bare amount of money → `(monetary-quantity :quant 5.6 :unit (万元))`.
+- Other quantity types:
+  - distance: `distance-quantity` (千米, 公里, 米)
+  - earthquake magnitude or intensity: `seismic-quantity`
+  - durations and "N 天/小时": `temporal-quantity`
+- Approximate and vague quantities: 约 100 → `:quant (约 :op1 100)`. A quantifier word such as 多种, 许多, 数十, 多家 goes in `:quant` as a concept.
+- Ordinals: 第二辆车 → `(车 :ord (ordinal-entity :value 2 :unit (辆)))`. 第三次袭击 is handled the same way, with `:unit (次)`.
+- Dates: "2024 年 4 月 1 日 晚" → `(date-entity :year 2024 :month 4 :day 1 :dayperiod (晚))`, attached with `:temporal`. A clock time goes in `:time` inside the date-entity, e.g. `"7h58m09s"`.
+- Relational time words become concepts with `:op1` and are attached by `:temporal`:
+  - "X 后" → `:temporal (后 :op1 X)`
+  - "X 时" → `(时 :op1 X)`
+  - "X 期间" → `(期间 :op1 X)`
+  - "截至 DATE" → `(截至 :op1 date-entity)`
+  - "两年后" → `(后 :op1 (两年))`
+- "事发前 3 天" → `:temporal (temporal-quantity :quant 3 :unit (天) :mod (前 :op1 (事发-01)))`. Words like 立刻, 当时, 今后, 次年, 事先 go under `:temporal` as plain concepts.
+- Clause linking:
+  - 并/及/和, and parallel clauses → `and` with `:op1`, `:op2`, ...
+  - a sequence of events (随后, 后续, 尔后, 次年…; 然后/于是) → `consecutive`
+  - 但/但是/而 (contrast) → `contrast-91` or `but-91`, ARG1 the first clause, ARG2 the contrasted clause
+  - 虽然…但… → `have-concession-91` or `:concession`
+  - 因为/由于/因…而 → `:cause` or `:reason` on the main event
+  - 致使/导致 when it is the main verb → `have-cause-91` (ARG1 result, ARG2 cause) or the PropBank verb
+  - 为了/以便/用以 → `:purpose`
+  - 如果/才能 → `have-condition-91`
+- Named entities: one `:opN` per segmented word, e.g. "世界" "中央" "厨房". Types the gold uses:
+  - `international-organization`: 世界中央厨房, 联合国…, UNRWA
+  - `armed-organization`: 国防军, 哈马斯, 海军陆战队
+  - `government-organization`: 国会, 铸币局, 中央气象署
+  - `political-party`: 国民党, 民主进步党
+  - `country`: 以色列, 美国, 英国
+  - `local-region`: 加沙, 加沙地带
+  - `city`: 代尔拜莱赫, 拉法
+  - `county`: 花莲县
+  - `war`, `earthquake`, `event`: named wars, earthquakes and operations
+  - `road`, `railway-line`
+- Nationality and origin: "澳大利亚籍的工作者" → `:mod (nationality :name ...)`. "巴勒斯坦人" → `(person :mod (country :name ...))`. "来自 X" → `来自-01 :ARG1 country`, `:aspect state`.
+- English gloss or abbreviation in parentheses (英语：three-dollar piece; 简称 UNRWA; deconflicted zone) → put it on the Chinese node as `:ARG1-of (identity-91 :ARG2 (three-dollar-piece))`, i.e. a lowercase hyphenated concept. For 简称, use `简称-01 :ARG2 (unrwa)`.
+- Possession and parts:
+  - X 的 Y (possession) → `(Y :possessor X)`
+  - part of a whole: `(whole :part (part))`, e.g. `(背面 :part (中间))`
+  - places like 南部/北部/中部 + a region → `(港口 :part (北部 :part (加沙…)))`
+  - "X 的 法官" (person and organization) → `have-org-role-92` (ARG1 person, ARG2 org, ARG3 title)
+  - kinship (妻子) → `have-rel-role-92` (ARG1 person, ARG2 the other person, ARG4 the role word)
+- Subsets: "31 人…其中 27 人为儿童" → `(人 :quant 31 :ARG2-of (include-91 :ARG1 (人 :quant 27)))`. 等 / 等缘故 (one example of several) → `include-91` or `:example`. Embedded yes/no questions (是否 X) → `(truth-value :polarity-of X)`.
+- Degree: 很/非常/最/太 → `:degree intensifier` on the property or event, or `:degree (非常)`. 不 + verb → `:polarity -` on that event, and that event gets a `full-negative` modal triple.
+- Modal triples: write `(root :modal author)` once. Then give `(author :full-affirmative e)` to every event the author reports as fact, including events inside reported speech, quotes and 指出/表示/称 clauses (the gold does not lower them).
+- Other modal values:
+  - negated events (不/没/未/再也没有/停止…): `full-negative`
+  - 难得 (rarely): `partial-negative`
+  - beliefs attributed to sources (部分来源认为): `partial-affirmative`
+  - planned, requested or purposed events: `full-affirmative` in most gold cases, `neutral-affirmative` only for real possibility (能够/可能)
+- Temporal triples: past events get `(document-creation-time :before e)`; under the spec reading, e lies before the document date. Current states (descriptions of a coin, nationality) get `(present-reference :overlap e)`. Link dependent events to their main event: `(main :after sub)` when sub happens after main, `(main :overlap sub)` when simultaneous. Link time-anchored events to their date: `(date :contained e)`. Give a temporal parent to every event, including subordinate ones.
+- Coreference: add `:same-entity` and `:same-event` across sentences for repeated mentions, e.g. the same organization, coin or attack ("这场袭击" = the attack in s1). Use `:subset-of` when the first, second… attack is part of the whole air strike.
