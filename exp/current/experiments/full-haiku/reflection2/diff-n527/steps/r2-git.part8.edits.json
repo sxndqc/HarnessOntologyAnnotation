@@ -1,0 +1,66 @@
+[
+ {
+  "op": "modify",
+  "why": "Doc 15: bare nodes, truncation and a disclaimer again cost most of the score",
+  "old": "- READ FIRST: most points are lost to structure, not to labels. Both runs on the latest document (an 82-sentence article about a video game) made these errors again.",
+  "new": "- READ FIRST: most points are lost to structure, not to labels. In doc 15 (51 sentences about a tabloid), run 1 began with a disclaimer, wrote nearly every node bare, put `...` in sentence 29 and truncated sentences 30–33. Run 2 wrote `?` roles. Every sentence, including the last one, gets a complete graph with a variable on every node. No preface, no disclaimers, no shortcuts in long documents.",
+  "status": "applied",
+  "step": "r2-git.part8"
+ },
+ {
+  "op": "modify",
+  "why": "Gold doc 15 marked every reported event with :quote; both runs had none",
+  "old": "- Reported speech: the content of 表示 / 称 / 声称 / 说 / 宣布 is :ARG1 of the reporting verb, nested inside it. Write :quote only on the main event of a direct quotation in “ ”, and only rarely. Never put :quote on events under 指出 / 建议 / 强调 / 提醒 / 呼吁 / 要求, and never on every embedded event.",
+  "new": "- Reported speech: the content of 表示 / 称 / 声称 / 说 / 宣布 / 报导 / 指 is :ARG1 of the reporting verb, nested inside it. In a news report of claims (X 引用 报导, 该 新闻 表示, 被 指, 声称), the doc 15 gold put `:quote <reporting-event variable>` on EVERY event inside the reported content. Content attributed to a document with no reporting verb (据 照片 显示, 这个 消息 是 … 得知 的) → `:quote (sNi / implicit-predicate)` on the root and on its events. Still never put :quote on events under 指出 / 建议 / 强调 / 提醒 / 呼吁 / 要求.",
+  "status": "applied",
+  "step": "r2-git.part8"
+ },
+ {
+  "op": "add",
+  "why": "Doc 15 gold used partial-affirmative for all reported content; runs used full-affirmative",
+  "old": "",
+  "new": "- Modality of reported, unverified claims (tabloid stories, rumours, X 引用 报导, 据传, 传, 称 that an odd thing happened): the reporting events (引用-01, 报导-01) are (author :full-affirmative e). Each event of the reported content gets (author :partial-affirmative e), plus (source :partial-affirmative e), where the source is the reporting newspaper or person node. A claim the text presents as false → full-negative.",
+  "status": "applied",
+  "step": "r2-git.part8"
+ },
+ {
+  "op": "add",
+  "why": "Both runs mis-built the 引用 报导 frame in about 15 sentences",
+  "old": "",
+  "new": "- X 引用 报导 ， CONTENT → (引用-01 :ARG0 X :ARG1 (报导-01 :ARG1 CONTENT)), or (consecutive :op1 (引用-01 :ARG0 X :ARG1 (implicit-argument)) :op2 (报导-01 :ARG0 X :ARG1 CONTENT)). Several sources → :ARG0 (and :op1 … :op2 …), with (等) as the last op when written. 据 X 报导 → (据-02 :ARG1 (报导-01 :ARG0 X)). Online news sites (新华网, 凤凰网, 环球网, 新浪网) → newspaper.",
+  "status": "applied",
+  "step": "r2-git.part8"
+ },
+ {
+  "op": "add",
+  "why": "Gold doc 15 used but-91 for every 虽然/尽管 sentence; runs used have-concession-91",
+  "old": "",
+  "new": "- 虽然 / 尽管 X ， (但 / 不过 / 可是 / 仍) Y → (but-91 :ARG1 X :ARG2 Y), in every case. Never write have-concession-91 or :concession for Chinese.",
+  "status": "applied",
+  "step": "r2-git.part8"
+ },
+ {
+  "op": "add",
+  "why": "Gold doc 15 senses; runs wrote 有-01, have-91 and dropped 必须",
+  "old": "",
+  "new": "- 有 as a verb when have-91 / exist-91 does not fit: X 与 Y 有 关系 → (有-03 :ARG0 (and X Y) :ARG1 (关系)); 有 能力 V → (有-06 :ARG0 X :ARG1 (能力 :ARG1-of (identity-91 :ARG2 V))); 有 (这么) 一回事 → (有-04 :ARG1 (事 :mod (这么) :unit (回) :quant 1)). 必须 + verb → (必须-01 … :ARG1 event :aspect state), like 须. 被 称为 → 称为-01 (:ARG1 named, :ARG2 name).",
+  "status": "applied",
+  "step": "r2-git.part8"
+ },
+ {
+  "op": "add",
+  "why": "Gold doc 15 sentences 18–20; runs expanded the titles into events",
+  "old": "",
+  "new": "- A quoted headline or article title in 「 」 → (publication :name (name :op1 \"「\" :op2 … :opN \"」\")), one op per token, plus :quant 1 :unit (篇). Never 文章 :topic (event). A news item that is identified with a title → (新闻 :ARG1-of (identity-91 :ARG2 (publication …))).",
+  "status": "applied",
+  "step": "r2-git.part8"
+ },
+ {
+  "op": "add",
+  "why": "Gold doc 15 sentence 9",
+  "old": "",
+  "new": "- 1980 年代 → (date-entity :era 1980), not :decade. (20 世纪 30 年代 stays :decade 30 :century 20.)",
+  "status": "applied",
+  "step": "r2-git.part8"
+ }
+]

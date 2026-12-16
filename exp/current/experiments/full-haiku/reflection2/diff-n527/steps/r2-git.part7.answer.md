@@ -1,0 +1,28 @@
+## Errors
+
+- **Bare nodes, in both runs again.** Run 1 wrote `(and`, `:mod (本)`, `(have-reason-91`, `(temporal-quantity`, `(后`, `(ordinal-entity`, `(have-91`, `(exist-91` and more without variables. Run 2 left almost every leaf bare (`(设计师 :mod (队 …))`, `(identity-91 …)`, `(科技)`). Most graphs lost their content this way. The rule is already in the notes, but it sits low in a long list, so it needs to move into the READ FIRST bullet.
+- **须 was dropped every time.** It appears in about 12 sentences and the gold made it the predicate each time: (须-01 :ARG0 agent :ARG1 event :aspect state). Run 2 once wrote 须-00. The note "modal words stay as :mod" made the annotator drop or misplace it.
+- **Wrong temporal anchor for the season.** The text recounts a TV season that aired in 2013, and the gold puts every event as (document-creation-time :before e), even when the sentence uses 会 / 可. Both runs treated these as current rules and wrote :overlap. Run 2 also chained events across sentences and left most of them without a document-creation-time parent.
+- **The budget and time pattern was wrong.** For 有 1000 美元 的 预算 和 一天 的 时间 完成 作品, the gold has (have-91 :ARG1 designers :ARG2 (and :op1 (预算 :ARG1-of (identity-91 :ARG2 monetary-quantity)) :op2 (时间 :ARG1-of (identity-91 :ARG2 temporal-quantity))) :purpose 完成-01). The runs dropped 预算 / 时间 or put the quantity straight on them. This pattern appears 8 times.
+- **优胜者 and 豁免权 were rewritten.** Runs wrote (者 :ARG0-of 胜出-01) and a plain 豁免权 node. The gold keeps 优胜者 whole and writes (权 :mod (豁免-01 :ARG1 (淘汰-01 :place (挑战 :mod (下一场))))).
+- **Wrong frames for 以 X 为 / 作为 Y.** For 以 X 为 灵感 the gold has (为-02 :ARG0 X :ARG1 灵感 :purpose design-event). For 以 X 作为 材料 it has (作为-01 :ARG1 X :ARG2 材料). Run 1 wrote 作为-02 or :source; run 2 wrote :manner / :material.
+- **A name with an internal · was split.** 海蒂·克隆, 提姆·冈恩, 乔丹娜·布鲁斯特 and 所罗门·R·古根汉美术馆 are each one token. The gold gives each one `:op1`. The runs split them at the dot because the current note says the dot is always its own op.
+- **本季 有 16 位 设计师 争取 … was built as have-91 / exist-91.** The gold makes the verb the root, with :temporal (本季).
+- **结果 was mishandled.** For a clause opening with 结果 the gold uses consecutive and puts :mod (结果) on the second event. Run 2 made 结果 an argument; run 1 made the clause a have-reason-91.
+- **A sentence-initial 但 got a but-91 again.** Both runs did it in sentence 32, and run 1 used an implicit-argument filler. This is already in the notes.
+- **Run 1 split the single token 本季 into (季 :mod 本).** This is covered by the existing token rule.
+
+## Edits
+
+```json
+[
+  {"op": "modify", "old": "  - Write exactly ONE rooted graph per sentence. Run 2 still wrote 2–3 root graphs in several sentences (21, 28, 32, 46, 50, 58, 61, 68, 74). Every extra root is lost, and so is everything inside it.", "new": "  - Write exactly ONE rooted graph per sentence, and give EVERY node a variable, leaves too: `:mod (s4b / 本季)`, `(s9a / and`, `:unit (s9u / 美元)`. In doc 14 both runs again wrote `(and`, `:mod (本)`, `(identity-91`, `(设计师 :mod (队 …))` bare, and lost most of every graph. Type `(s<N><letters> / ` every time you open a parenthesis.", "why": "Bare nodes were still the largest loss in both runs of doc 14"},
+  {"op": "add", "new": "- 须 (must) + verb is a predicate, not a :mod: (须-01 :ARG0 agent :ARG1 event :aspect state), with the event and its sub-events under ARG1. Write (author :full-affirmative 须-01) and (须-01 :unspecified event). The gold used this in about 12 sentences of doc 14; both runs dropped 须.", "why": "Gold doc 14 always made 须 the root predicate"},
+  {"op": "add", "new": "- A recap of a TV season, competition or episode that has already aired (天桥 骄子 第十一季, 本次 挑战 …) is past, even when it uses 会 / 可 / 须: link each main event as (document-creation-time :before e), not :overlap. Give each sentence's main event its own document-creation-time parent; do not chain events across sentences instead.", "why": "Gold doc 14 used :before throughout; runs used :overlap or chained events across sentences"},
+  {"op": "add", "new": "- 有 N 美元 的 预算 和 M 天 的 时间 完成 作品 → (have-91 :ARG1 X :ARG2 (and :op1 (预算 :ARG1-of (identity-91 :ARG2 (monetary-quantity :quant N :unit (美元)))) :op2 (时间 :ARG1-of (identity-91 :ARG2 (temporal-quantity :quant M :unit (天))))) :purpose (完成-01 :ARG0 X :ARG1 (作品))). 不足 一天 的 时间 → (时间 :ARG0-of (不足-01 :ARG2 (temporal-quantity …))).", "why": "Repeated 8 times in doc 14; runs dropped 预算 and 时间"},
+  {"op": "add", "new": "- 优胜者 stays one whole node (never 者 :ARG0-of 胜出-01). 下一场 挑战 的 淘汰 豁免权 → (权 :mod (豁免-01 :ARG1 (淘汰-01 :place (挑战 :mod (下一场))))). 优胜 设计 → (设计-01 :mod (优胜)).", "why": "Both runs rewrote 优胜者 and left 豁免权 as one node"},
+  {"op": "add", "new": "- 以 X 为 灵感 ， V → (为-02 :ARG0 X :ARG1 (灵感) :purpose V). 以 X 作为 (本次 挑战 的) 材料 ， V → (作为-01 :ARG1 X :ARG2 (材料 :place …) :purpose V). Never :source, :manner or :material for these.", "why": "Gold doc 14 frames; runs used 作为-02, :source and :material"},
+  {"op": "modify", "old": "  - The dot · is always its own op: 亚莉安娜 · 格兰德 → \"亚莉安娜\" \"·\" \"格兰德\".", "new": "  - A dot · written as a separate token is its own op: 亚莉安娜 · 格兰德 → \"亚莉安娜\" \"·\" \"格兰德\". A dot inside one token stays inside one op: 海蒂·克隆 → :op1 \"海蒂·克隆\"; 所罗门·R·古根汉美术馆 → :op1 \"所罗门·R·古根汉美术馆\".", "why": "Both runs split one-token names at the dot; the gold kept each as one op"},
+  {"op": "add", "new": "- PERIOD 有 N 位 X V … (本季 有 16 位 设计师 争取 冠军 头衔) → V is the root, with X as its agent and :temporal (本季). No have-91 or exist-91 here. A clause opening with 结果 → (consecutive :op1 first :op2 (second :mod (结果))). 鉴于 X (的 关系) → :reason X on the main event.", "why": "Runs used have-91 / exist-91 and made 结果 an argument"}
+]
+```
