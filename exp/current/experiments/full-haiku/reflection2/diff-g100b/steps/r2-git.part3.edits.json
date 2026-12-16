@@ -1,0 +1,58 @@
+[
+ {
+  "op": "add",
+  "why": "Both runs lost dozens of leaf nodes per sentence by writing concepts without variables",
+  "old": "",
+  "new": "- EVERY concept gets its own variable, leaves included: `:mod (s1x5 / 同性)`, `:ARG3 (s1x18 / 教宗)`, `:condition (s3x8 / 情况 :mod (s3x9 / 某些))`, `(s2a / and :op1 (s2m / 男) :op2 (s2f / 女))`, `:topic (s1x11 / 道德)`, `:temporal (s9t / 事先)`. A bare word after a role (`:mod 同性`, `:ARG2 罪`) is scored as missing. Only `-`, `+`, numbers, quoted name strings and date-entity values stay bare.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Runs used implicit-argument or the wrong entity for the shared subject of 认为",
+  "old": "- A dropped subject is `(sX / implicit-argument)`.",
+  "new": "- A dropped subject whose referent is already in the sentence (方济各 批准…，认为… : 认为 has the subject 方济各) is that node's variable again (`:ARG0 s1p`). Use `(sX / implicit-argument)` only when the referent is not in the sentence.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Gold puts but-91 at the root in s2 and s6; runs dropped it or nested it",
+  "old": "",
+  "new": "- Placing but-91: a sentence-initial 不过/但是 that links back to the previous sentence → the whole sentence is `(but-91 :ARG2 main-event)` with no ARG1. 'X 表示 A，但 Y 指出 B', where the 但 clause has its own subject and reporting verb → but-91 is the root: `:ARG1 表示-01 :ARG2 指出-01`. Do not put it inside the content of 表示. A 但 that contrasts two parts of one reported content → `contrast-91` inside that content.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Gold used :condition for 情况下 and :manner for 通过…来; runs used :mod and invented 通过-05",
+  "old": "",
+  "new": "- 在 (某些/各种) 情况 下 → `:condition (情况 :mod 某些)` on the event. 通过 X 来 V → `V :manner X`, with no 通过 node: 通过改变教义来吸引群体 → `(吸引-01 :ARG1 群体 :manner (改变-01 :ARG1 教义))`. 视 X 为 一男一女之间 → `:ARG2 (exist-91 :ARG1 (之间 :op1 (and …)))`.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Gold gives 祝福 under 批准…可以 full-affirmative; run used neutral",
+  "old": "- Modal verbs that are words of the sentence become concepts, written as the word: 必须 → `(必须-01 :ARG0 the necessary event)`, 须 → 须-01, 理应 → `(理应-00 :ARG0 event)`, all with `:aspect state`. 要 after 呼吁/希望 (呼吁，要让孩子…) is not a concept: `呼吁-01 :ARG2 让-02`. 可/可以 (may) is not a concept: give its event `(author :neutral-affirmative event)`. 会 (future or habitual) adds nothing: the event stays full-affirmative. 不应/不可/不能 → `:polarity -` on the event.",
+  "new": "- Modal verbs that are words of the sentence become concepts, written as the word: 必须 → `(必须-01 :ARG0 the necessary event)`, 须 → 须-01, 理应 → `(理应-00 :ARG0 event)`, all with `:aspect state`. 要 after 呼吁/希望 (呼吁，要让孩子…) is not a concept: `呼吁-01 :ARG2 让-02`. 可/可以 (may) is not a concept: give its event `(author :neutral-affirmative event)`. Exception: under a permission verb (批准 神父 可以 祝福, 被允许) the permitted event is `full-affirmative`. 会 (future or habitual) adds nothing: the event stays full-affirmative. 不应/不可/不能 → `:polarity -` on the event.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "modify",
+  "why": "Gold used 坚定-01, runs used have-mod-91",
+  "old": "- An adjective predicate (人数不均, 不统一) → `have-mod-91`.",
+  "new": "- An adjective predicate (人数不均, 不统一) → `have-mod-91`, unless PropBank has a sense for the adjective. Then use it: 声明 仍然 坚定 → `(坚定-01 :ARG1 声明 :aspect state)`. Look it up first.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ },
+ {
+  "op": "add",
+  "why": "Runs split the titles into separate roles or an identity, and dropped the bracketed name",
+  "old": "",
+  "new": "- Several titles before one name (教义部部长、总主教 费尔南德斯) → one `have-org-role-91 :ARG2 org :ARG3 (and :op1 部长 :op2 总主教)`. A name in another script in brackets after it → `:ARG1-of (identity-91 :ARG2 (person :name (name :op1 \"Víctor\" :op2 \"Manuel\" :op3 \"Fernández\")))`. Do not drop it.",
+  "status": "applied",
+  "step": "r2-git.part3"
+ }
+]
