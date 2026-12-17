@@ -1,0 +1,1082 @@
+[
+ {
+  "id": 1,
+  "stratum": "a",
+  "note": "L191: Audit every inverse attachment once … Do not write `:ARG0` back to that same 人 inside 工作.",
+  "occurrences": "全部 236 句 x 6 轮（查 a:ARGx b 且 b:ARGy a 的二元环）",
+  "with_notes": [
+   1416,
+   1416
+  ],
+  "control": [
+   1416,
+   1416
+  ],
+  "gold_agrees": true,
+  "verdict": "遵循且正确，但对照组本来就不犯（无行为变化）",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 18,
+   "with": "(s18w / 人员 :ARG0-of (s18r / 工作-01 :aspect habitual))",
+   "control": "(s18w / 人员 :mod (s18j / 工作))",
+   "gold": "(s18x2 / 工作人员)"
+  },
+  "comment": "脚本在 1416 个带笔记的句图和 1416 个对照句图里都没有找到“反向角色再指回自己”的二元环；gold 也没有。这条笔记针对的是练习文档上的错误，在测试文档上有无笔记都不出现，所以它“被遵循”，但看不出是笔记的功劳。"
+ },
+ {
+  "id": 2,
+  "stratum": "a",
+  "note": "L163: Write lexical modifiers, quantifier words and classifier units as concept nodes, e.g. `:mod (m / 该) :unit (u / 篇)`, not symbolic attribute constants.",
+  "occurrences": "所有 :mod / :unit 边（带笔记约 803 条/轮）",
+  "with_notes": [
+   4818,
+   4818
+  ],
+  "control": [
+   4428,
+   4428
+  ],
+  "gold_agrees": true,
+  "verdict": "遵循且正确；对照组同样 0 违例",
+  "example": {
+   "doc": "zh-0031",
+   "sentence": 3,
+   "with": ":unit (s3u / 栋)",
+   "control": "(对照同为节点)",
+   "gold": ":unit (s3x10 / 栋)"
+  },
+  "comment": "带笔记 6 轮共约 4818 条 :mod/:unit 边，没有一条把值写成常量；对照也是 0。gold 里反而有 1 处常量（zh-0026 s34 `:unit \"名\"`）。同第 1 条：遵循，但没有可观察的行为变化。"
+ },
+ {
+  "id": 3,
+  "stratum": "a",
+  "note": "L346: prefer `h22m33` for both 22:33 and 22点33分; normalize an explicitly post-noon 1点32分 to `h13m32`（与 L248 `Write exact clock readings with both hour digits, e.g. `00h15m`` 相互矛盾）",
+  "occurrences": "zh-0026 的 7 个钟点（s11 三个、s16、s19、s30 两个）x 6 轮",
+  "with_notes": [
+   34,
+   42
+  ],
+  "control": [
+   0,
+   42
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循（5/6 轮用 hHHmMM，1 轮用另一条笔记的 HHhMMm）；写法族与 gold 一致，但数值与 gold 不同（gold 不换算 24 小时、不补零）",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 19,
+   "with": ":time (s19t / h16m03)",
+   "control": ":time \"16:03\"",
+   "gold": ":time (s19h / h4m3)"
+  },
+  "comment": "“下午 4 时 03 分”：带笔记 5 轮写 `h16m03`，p2r2 整篇写成 `16h03m`（那是 L248 的格式——两条笔记给了两种写法，模型在不同轮次各取其一）；对照写字符串 `\"16:03\"` 或只写小时。gold 是 `h4m3`、`h7m15`、`h4m56`、`h4许`：同属 h..m.. 写法，但不做 24 小时换算也不补零，所以笔记要求的“规范化”在 AnCast 上并不能与 gold 对上。p1r1 的 s11 还把前两个钟点并成一个 `and`，只留下 2 个 :time。"
+ },
+ {
+  "id": 4,
+  "stratum": "a",
+  "note": "L6: Keep current `-92` names and numbering even where older graphs spell them `-91`.",
+  "occurrences": "have-org-role / have-rel-role 节点（带笔记 247 个 / 6 轮）",
+  "with_notes": [
+   247,
+   247
+  ],
+  "control": [
+   213,
+   213
+  ],
+  "gold_agrees": false,
+  "verdict": "遵循，对照同样全用 -92；测试 gold 多数是 -91（29 个 -91 对 8 个 -92）——笔记与测试 gold 相左，gold 自身也不一致",
+  "example": {
+   "doc": "zh-0032",
+   "sentence": 3,
+   "with": ":ARG1-of (s3h / have-org-role-92 :ARG2 (s3j / country … \"日本\") :ARG3 (s3t / 首相) :aspect state)",
+   "control": "同（have-org-role-92）",
+   "gold": ":ARG1-of (s3h / have-org-role-91 :ARG3 (s3x1 / 首相) :ARG2 (s3c1 / country …))"
+  },
+  "comment": "规格说明本来就写 -92，所以有无笔记模型都 100% 用 -92。测试 gold 里 have-org-role-91 有 25 个、-92 只有 8 个，have-rel-role 4 个全是 -91。笔记预料到了“older graphs spell them -91”，但让模型坚持 -92，在这批文档上每个这样的节点都算概念不匹配；另外带笔记的输出还给这些关系加 `:aspect state`，gold 没有。"
+ },
+ {
+  "id": 5,
+  "stratum": "a",
+  "note": "L22: Look up senses after checking segmentation … A missing roleset calls for `-00`, not an invented `-01`.",
+  "occurrences": "全部谓词；gold 有 35 个 -00 谓词",
+  "with_notes": [
+   79,
+   210
+  ],
+  "control": [
+   76,
+   210
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "部分遵循、无法完全核对：-00 总数从 62.5/轮降到 40.5/轮（gold 35），但与 gold 同句同词的 -00 命中没有提高（13.2 对 12.7 / 35）",
+  "example": {
+   "doc": "zh-0021",
+   "sentence": 9,
+   "with": "(s9x / 斜贯-00 …) … :ARG1-of (s9j / 继续-01 :aspect activity)",
+   "control": "(斜贯-00 …)",
+   "gold": "斜贯-00；继续-00"
+  },
+  "comment": "我不能离线核对每个 -01 是否“编造”（没有重跑 PropBank 查询），只能数 -00：带笔记后 -00 少了三分之一，数量更接近 gold，但 gold 标 -00 的 35 处里模型只在约 13 处也标 -00，与对照相同。其余的差别多是切分不同（gold `联系-01`，模型 `联系上-00`；gold `继续-00`，模型 `继续-01`）。细粒度评分里词义一项反而从 89.7 降到 85.8。"
+ },
+ {
+  "id": 6,
+  "stratum": "b",
+  "note": "L333/L177/L320: use `individual-person` consistently for specifically named humans, including surname-only mentions …",
+  "occurrences": "所有带 :name 的人（带笔记 672 个 / 6 轮）",
+  "with_notes": [
+   672,
+   672
+  ],
+  "control": [
+   3,
+   698
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循且基本正确（gold 89/108 是 individual-person）；gold 在 zh-0027、0029、0034、0035 里另有 19 个 `person :name`",
+  "example": {
+   "doc": "zh-0024",
+   "sentence": 18,
+   "with": "(s18m / individual-person :name (s18n / name :op1 \"马云\"))",
+   "control": "(s18p / person :name (s18n / name :op1 \"马云\"))",
+   "gold": "(s18i2 / individual-person :name (s18n / name :op1 \"马云\"))"
+  },
+  "comment": "这是行为变化最大的一条：对照 698 个有名字的人里只有 3 个 `individual-person`，带笔记 672 个全部是。gold 82% 一致；不一致的全是 gold 自己换了写法（zh-0034 的 6 个、zh-0027 的 7 个、zh-0035 的 4 个是 `person`）。笔记里“Overt 他/他们 can still be `person`”也照做了（代词 person 12.3/轮，individual-person 2/轮；gold 是 10 和 5）。"
+ },
+ {
+  "id": 7,
+  "stratum": "b",
+  "note": "L31: Check each classifier independently: 款、套、名、个、具、篇、首、辆 etc.; demonstratives may also have units.",
+  "occurrences": "gold 的 143 个 :unit（按 句+量词 对齐）",
+  "with_notes": [
+   686,
+   858
+  ],
+  "control": [
+   429,
+   858
+  ],
+  "gold_agrees": true,
+  "verdict": "遵循且正确：gold 量词召回 80%（对照 50%），精确率 77%（对照 79%）",
+  "example": {
+   "doc": "zh-0023",
+   "sentence": 9,
+   "with": "(s9t / 任务 :quant 2 :unit (s9c / 次) …)",
+   "control": "6 轮都没有 `:unit (次)`",
+   "gold": "(任务 … :quant (s9x14 / 两) :unit (s9x15 / 次))"
+  },
+  "comment": ":unit 边从 94.5/轮升到 150.2/轮（gold 144）。没对上的主要是 gold 不写量词的地方（`一所私立学校` gold 只有 `:quant`）和把“万美元”“亿元”当单位的地方。"
+ },
+ {
+  "id": 8,
+  "stratum": "b",
+  "note": "L94: Put the classifier of an ordinal inside the ordinal: `第二辆车` → 车 `:ord (ordinal-entity :value 2 :unit 辆)`; likewise 第三次 and 第一批次.",
+  "occurrences": "含“第N+量词 / 首次 / 首位”的 34 句 x 6 轮（含少量噪声句）",
+  "with_notes": [
+   124,
+   204
+  ],
+  "control": [
+   36,
+   204
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；gold 有 ordinal-entity 的 15 句里 10 句也把量词放在里面，但 zh-0023 的 gold 写成 `:ord (第一) :unit (批)`",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 6,
+   "with": "(s6h / 元首 :mod (s6u2 / 卸任) :ord (s6o / ordinal-entity :value 1 :unit (s6w / 位)))",
+   "control": "(s6h / 元首 … :ord (s6o / ordinal-entity :range-start (s6d / 分治-01 …) :value 1))",
+   "gold": "(s6x12 / 元首 … :ord (s6o / ordinal-entity :value (s6x15 / 1) :unit (s6x16 / 位)))"
+  },
+  "comment": "`首位`、`第二次`、`第三个`、`第一名` 都得到 `:unit`，对照基本不写。zh-0026、zh-0029、zh-0035 的 gold 同此；zh-0023 的 gold 则完全不用 ordinal-entity（`动物 :ord (第一) :unit (批)`），所以同一条笔记在不同文档上得分相反。“首次”一律写成 `ordinal-entity :value 1`（30/30，对照也是 30/30），gold 5 处里 3 处如此、1 处是 `:mod 首次`。"
+ },
+ {
+  "id": 9,
+  "stratum": "b",
+  "note": "L26: `P，但Q` normally `but-91 :ARG1 P :ARG2 Q`, not `and-unexpected` merely because Q is surprising. Initial 但/可是/但是 can leave one operand implicit …",
+  "occurrences": "含 但/却/虽然/尽管 的 27 句 x 6 轮",
+  "with_notes": [
+   150,
+   162
+  ],
+  "control": [
+   8,
+   162
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；gold 14/27 句是 but-91，10/27 句是 contrast-91（zh-0029、0030、0034、0036），在后者上属于照字面过度套用",
+  "example": {
+   "doc": "zh-0036",
+   "sentence": 9,
+   "with": "(s9b / but-91 :ARG1 (可以-01 …) :ARG2 (缓-01 :ARG1 (归属感) :mod (却) :polarity - :aspect state))",
+   "control": "(and-contrast :op1 … :op2 …)",
+   "gold": "(contrast-91 :ARG1 (缓-01 …) :ARG2 (缓-01 :aspect state :ARG2 (归属感) :modal-strength full-negative :polarity -))"
+  },
+  "comment": "对照用 `and-but / and-contrast / and-unexpected / :concession`（84+38 次），带笔记几乎全部改成 `but-91`，句首“但”也按笔记写成只有 `:ARG2` 的单边 but-91（zh-0024 s3）。gold 在新闻、百科类文档里确实是 but-91；在四篇评论类文档里同样的“但…却”标成 `contrast-91`，模型 6 轮里只有 1 次用 contrast-91。笔记里其实写了“`而…则…` opposing the fates of two groups favors contrast-91”，但没有被用到“但…却”上。"
+ },
+ {
+  "id": 10,
+  "stratum": "b",
+  "note": "L32: Preserve overt focus on the predicate it qualifies: `还/亦发现`, `更发现`, `亦附设`, `都声称`, `则声称`, `却是Y` often take :mod … 共 qualifies the sale, 已 its attained status",
+  "occurrences": "也/还/都/则/却/就/已/已经/曾 共 106 个词 x 6 轮",
+  "with_notes": [
+   519,
+   636
+  ],
+  "control": [
+   117,
+   636
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；gold 只在 45/106 处有这个节点——一半是对的，一半是过度套用",
+  "example": {
+   "doc": "zh-0031",
+   "sentence": 3,
+   "with": "(s3c / 造成-01 … :mod (s3y / 已) :aspect performance)",
+   "control": "(造成-01 …)（无 已）",
+   "gold": "(s3x / 造成-02 :ARG0 (野火 :mod (这些)) :ARG1 (死亡-01 …) :aspect performance)（无 已）"
+  },
+  "comment": "带笔记后“已”12/12、“已经”8/8、“曾”9/9、“也”24.8/28 都成了 `:mod` 节点，对照只有 1、0.2、0.8、7.3。gold 分别只有 6、2、5、11 个。也就是说模型把“often take :mod”当成了“一律写”，每多写一个 gold 没有的节点都是一次精确率损失；写了的地方标签也常不同（gold `:temporal (曾)`，模型有时 `:mod (曾)`）。"
+ },
+ {
+  "id": 11,
+  "stratum": "b",
+  "note": "L38: Build the content argument first; decide `:quote` by attribution, not punctuation alone. An indirect police tally under 声称 or `有消息指P` can have no quote edges.",
+  "occurrences": ":quote 边；gold 只有 4 句有（都在 zh-0024）",
+  "with_notes": [
+   6,
+   24
+  ],
+  "control": [
+   24,
+   24
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循过头：无引语处的多余 :quote 从 272/1392 句次降到 77/1392，但 gold 有 :quote 的 4 句也只剩 6/24",
+  "example": {
+   "doc": "zh-0024",
+   "sentence": 8,
+   "with": "(s8b2 / 表示-01 :ARG0 … :ARG1 (重返-01 …))（无 :quote）",
+   "control": "… :aspect performance :quote s8s)",
+   "gold": "gold 该句有 :quote"
+  },
+  "comment": ":quote 边从 93.3/轮降到 18.7/轮（gold 5）。方向是对的，但笔记把间接引语的 :quote 一并劝掉了：zh-0024 s8、s13、s19 的“表示/告诉”gold 有 :quote，带笔记 0/18 保留（对照 18/18）；只有直接引语 s7（“他说：‘…’”）6/6 保留。同时仍在 zh-0026 s20–22、zh-0029 s2/s11/s18、zh-0034 s2–3 等 gold 没有 :quote 的带引号句上 6/6 地加 :quote。"
+ },
+ {
+  "id": 12,
+  "stratum": "b",
+  "note": "L12: **Keep referential event nouns bare:** 惨剧 …, 宴会 …, 演唱会 …, also 事件、事故、比赛、爆炸案、仪式、挑战 in comparable uses. Do not create a `-00` event …",
+  "occurrences": "典礼 11 句、仪式 4 句、会面 13 句、比赛 1 句、表演 3 句（x 6 轮）",
+  "with_notes": [
+   152,
+   192
+  ],
+  "control": [
+   45,
+   192
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；对 典礼/仪式/事件 正确，对 会面/比赛/表演 是过度套用（gold 12/13 句写 会面-01）",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 14,
+   "with": "(s14j / 举行-01 :ARG1 (s14m / 会面) :place …)",
+   "control": "(s14m / 会面-01 :place …)",
+   "gold": "(举行-01 :ARG1 (s14x2 / 会面) …)；但 s29：(结束-01 :ARG0 (会面-01 :aspect activity))"
+  },
+  "comment": "典礼：光杆 65/66（对照 32/66，其余写成 `典礼-00`），gold 9/11 光杆；仪式 24/24（对照 13/24），gold 4/4。这部分是笔记的直接收益。但模型把同一条规则推到“会面”上：48/78 写成光杆 `会面`，对照 78/78 是 `会面-01`，gold 12/13 句是 `会面-01`（只有 s14 这一句光杆）。“比赛”5/6 光杆、gold `比赛-01`。笔记列的是练习文档里的名词，模型按类比扩大了范围。"
+ },
+ {
+  "id": 13,
+  "stratum": "b",
+  "note": "L11: In a press history normally retain printed 《 … 》 in a newspaper name …；L178: In an episode profile omit 《 》 from show, film and cited outlet names；L291: … can have unbracketed names",
+  "occurrences": "带《》的 5 句 x 6 轮",
+  "with_notes": [
+   12,
+   30
+  ],
+  "control": [
+   0,
+   30
+  ],
+  "gold_agrees": false,
+  "verdict": "笔记互相冲突，行为不稳定：12/30 把《》写进 name；gold 0/5、对照 0/30 —— 遵循 L11 时与 gold 相左",
+  "example": {
+   "doc": "zh-0033",
+   "sentence": 8,
+   "with": "(s8n / newspaper :name (s8n2 / name :op1 \"《\" :op2 \"纽约时报\" :op3 \"》\"))",
+   "control": "(s8n / newspaper :name (s8m / name :op1 \"纽约时报\"))",
+   "gold": "(s8n / newspaper :name (s8n2 / name :op1 \"纽约时报\"))"
+  },
+  "comment": "三条笔记按体裁给了相反的做法。测试文档不属于其中任何一种体裁，模型就按“报纸名”触发 L11：《成都晚报》《纽约时报》在多数轮次带书名号，《新闻联播》、公约名、歌名不带。gold 一律不带。这是“记录了具体语料的做法、但没有可迁移的判别条件”的典型。"
+ },
+ {
+  "id": 14,
+  "stratum": "b",
+  "note": "L16: Country-region suits 加东、加西、中国大陆 …；L277: Taiwan in this account is country-region.",
+  "occurrences": "“中国大陆”“大陆”“台湾”的命名实体（带笔记 126 个 / 6 轮）",
+  "with_notes": [
+   126,
+   126
+  ],
+  "control": [
+   63,
+   117
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；gold 多数一致（大陆 7/7、台湾 6/10 是 country-region；台湾另有 province 2、country 2）",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 35,
+   "with": "(s35k / 客人 :source (s35g / country-region :name … \"台湾\"))",
+   "control": "p1r1 同为 country-region；p3r1：(客人 :mod (country-partition :name … \"台湾\"))",
+   "gold": "(s35x7 / 客人 :place (s35c / country-region :name … \"台湾\"))"
+  },
+  "comment": "对照把“台湾”写成 territory（26）、country-region（18）、country-partition（9）、geo-political-entity（9）、location（4）；带笔记 66/66 是 country-region。类型对了，挂接角色仍常不同（上例 `:source` 对 `:place`）。"
+ },
+ {
+  "id": 15,
+  "stratum": "b",
+  "note": "L81/L254: Keep Chinese magnitudes when they characterize a population: `have-quant-91 :ARG2 (x / 1760万) :unit 人` …；L50: retain scaled units such as `:quant 14 :unit 万元`.",
+  "occurrences": "5 处带 万/亿 的数量（zh-0021 s5、zh-0031 s3、zh-0024 s11、zh-0032 s5、zh-0029 s2）x 6 轮",
+  "with_notes": [
+   16,
+   30
+  ],
+  "control": [
+   0,
+   30
+  ],
+  "gold_agrees": false,
+  "verdict": "约一半遵循；测试 gold 5 处里 4 处写成阿拉伯数字（200000、300000、100000），have-quant-91 一次也没有——笔记与 gold 相左",
+  "example": {
+   "doc": "zh-0032",
+   "sentence": 5,
+   "with": "(s5w / 核废水 :quant (s5m / 30万) :unit (s5t / 吨) …)",
+   "control": "(核废水 … :quant (mass-quantity :quant 300000 :unit (吨)))",
+   "gold": "(s5x2 / 核废水 :unit (s5x3 / 吨) :quant 300000 …)"
+  },
+  "comment": "对照一律展开成数字（652000000、200000、18000000000）。带笔记后 zh-0021 s5 有 5/6 轮保留 `6.52亿`（其中 3 轮套上 `have-quant-91 … :unit 人`），zh-0024 s11 6/6 写 `:unit (亿元 …)`，zh-0032 s5 2/6 写 `30万`。gold 只有 zh-0021 s5 是 `:quant 6.52 :unit (亿)`，其余都是展开的数字。这条是练习语料某一篇的写法，照做在测试集上多数是丢分。"
+ },
+ {
+  "id": 16,
+  "stratum": "b",
+  "note": "L36: Separate the generic function (`process` for a command's purpose, a phase's characteristic act, a game's topic) from the bounded move performed (`performance`) …；L35: Aspect describes the construal …",
+  "occurrences": "p1r1 中与 gold 同句同词的 717 个带体貌的谓词",
+  "with_notes": [
+   483,
+   717
+  ],
+  "control": [
+   405,
+   682
+  ],
+  "gold_agrees": false,
+  "verdict": "体貌笔记整体收益小（一致率 67% 对 59%）；`process` 仍然滥用：模型标 process 的 103 处里 gold 只有 5 处是 process",
+  "example": {
+   "doc": "zh-0035",
+   "sentence": 24,
+   "with": "(捐款-01 :ARG0 s24p … :aspect process)",
+   "control": "(捐款-01 … :aspect process)",
+   "gold": "(捐款-01 :aspect state …)"
+  },
+  "comment": "带笔记后 `perfective` 从 26/轮降到 0.5/轮、`activity` 从 117 降到 64，这是对的。但 `process` 仍有 113/轮（gold 全部只有 26）：笔记多处写“proposed acts as process”“intended … process”，模型把几乎所有内嵌的、未实现的事件都标成 process，而 gold 在这些位置是 state（31）、performance（12）或干脆不标体貌（42）。另有约 200 个节点是模型标了体貌、gold 没标（identity-91、have-org-role-92 上的 `:aspect state` 等）。"
+ },
+ {
+  "id": 17,
+  "stratum": "c",
+  "note": "L2: **Test for equation before using `:mod`, 是-01 or have-role-91.** `《X》是一款…游戏` → `identity-91` ARG1 named `game`, ARG2 …",
+  "occurrences": "gold 含 identity-91 的 67 句 x 6 轮",
+  "with_notes": [
+   293,
+   402
+  ],
+  "control": [
+   80,
+   402
+  ],
+  "gold_agrees": true,
+  "verdict": "遵循且正确（对照多用 have-role-91 / have-mod-91 / 是-01）",
+  "example": {
+   "doc": "zh-0023",
+   "sentence": 16,
+   "with": "(s16i / identity-91 :ARG1 (s16d / 狗) :ARG2 (s16a / 动物 :mod (哺乳) :mod (大型) :ord (ordinal-entity :value 1 :unit (批)) :ARG0-of (进入-01 …)) :aspect state)",
+   "control": "(s16h / have-role-91 :ARG1 (s16d / 狗) :ARG3 (s16m / 动物 …) :aspect state)",
+   "gold": "(s16i / identity-91 :ARG1 (s16d / 狗) :ARG2 (s16a / 动物 :mod (大型) :mod (哺乳) :ord (第一) :unit (批) :mod (进入-01 …)) :aspect state)"
+  },
+  "comment": "identity-91 从 20/轮升到 102/轮（gold 86），have-role-91 从 21.8 降到 0.8（gold 2）。细粒度评分里抽象谓词核心论元一项从 29.6 升到 48.1，主要来自这里。"
+ },
+ {
+  "id": 18,
+  "stratum": "c",
+  "note": "L13: Preserve an overt head whose content is specified. `X被杀事件`, `自杀事件` … → 事件 identified with 杀-01 … Similarly 能力、机会、情报、准备工作、标语、方式、形式 can be identified with their content.",
+  "occurrences": "gold 没有 identity-91 的 169 句 x 6 轮（看多出来的 identity-91）；另精读 4 例",
+  "with_notes": [
+   153,
+   1014
+  ],
+  "control": [
+   21,
+   1014
+  ],
+  "gold_agrees": false,
+  "verdict": "照字面过度套用：15% 的句次多出 gold 没有的 identity-91；精读的 4 例 gold 都是 `:mod` / `:purpose`",
+  "example": {
+   "doc": "zh-0024",
+   "sentence": 17,
+   "with": "(令 :ARG1-of (identity-91 :ARG2 (重组-01 :ARG1 s17o :aspect process) :aspect state))",
+   "control": "(令 :topic (s17z / 重组-01 :ARG1 s17a :aspect performance))",
+   "gold": "(下达-01 … :ARG1 (令 :mod (重组)) :aspect performance)"
+  },
+  "comment": "笔记给的名词是 事件、能力、机会、方式等；模型把模板推广到任何“名词 + 内容”的组合：`重组令`→令=重组-01，`登月的壮举`→壮举=登月-00（zh-0023 s14），`没能返回地球的情况`→情况=返回-01（zh-0023 s15），`政府安抚投资者的举动`→举动=安抚-01（zh-0024 s5，gold 是 `举动 :purpose 安抚-01`）。每次都多出一个 identity-91 节点、一个多余的 `:aspect state`，以及文档层多余的时间、情态三元组。"
+ },
+ {
+  "id": 19,
+  "stratum": "c",
+  "note": "L15: For `X等人` … admits `include-91 :ARG1 (and X … 等) :ARG2 人/一行人`；L56/L137: the named items illustrate the head: attach `:example` to 巨擎/邻国/地区 and do not add 等 as another member.",
+  "occurrences": "`X等人` 3 句（zh-0026 s16、s18，zh-0027 s15）+ `X等N` 8 句，x 6 轮",
+  "with_notes": [
+   58,
+   66
+  ],
+  "control": [
+   42,
+   66
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；`等人`→include-91 18/18（gold 仅 1/3）；`等+名词`→:example 40/48（对照 42/48、gold 8/8），另 8/48 被换成 include-91（变差）",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 16,
+   "with": "(开门-01 :ARG0 (s16g / 人 :ARG2-of (s16i / include-91 :ARG1 (s16a2 / and :op1 (individual-person … \"习近平\") :op2 … \"宋涛\" …))))",
+   "control": "(and :op1 (person … \"习近平\") … :op5 (等))",
+   "gold": "gold 该句没有 include-91，也没有 :example"
+  },
+  "comment": "“等+名词”对照组本来就会写 `:example`，笔记没有带来收益，反而让 zh-0032 s2、zh-0034 s7、zh-0035 s7 在 2–3 轮里改成 include-91（两条笔记的适用条件靠“是否跟踪某一行人”来区分，模型分不稳）。“X等人”则 100% 按笔记写成 include-91；gold 三句里只有 zh-0026 s18（“马英九一行人”）用了 include-91。"
+ },
+ {
+  "id": 20,
+  "stratum": "c",
+  "note": "L37: Distinguish embedded choice (`确定-01 :ARG1 (umr-choice :op1 P :op2 Q)`) from binary 是否P (`truth-value :polarity-of P`) or a disjunction.",
+  "occurrences": "含“是否”的 5 句 x 6 轮",
+  "with_notes": [
+   30,
+   30
+  ],
+  "control": [
+   14,
+   30
+  ],
+  "gold_agrees": false,
+  "verdict": "遵循，但与测试 gold 相左：gold 0/5 用 truth-value（用 `:polarity umr-unknown`/`amr-unknown` 或 umr-choice）",
+  "example": {
+   "doc": "zh-0033",
+   "sentence": 6,
+   "with": "(评论-01 :ARG0 s6g :ARG1 (s6q / truth-value :polarity-of (s6f / 发动-01 :ARG0 s6g :ARG1 (连环爆炸) :aspect performance)) :manner (直接) :polarity - …)",
+   "control": "(评论-01 … :ARG1 (truth-value :polarity-of (发动-01 …)))",
+   "gold": "(评论-02 :ARG0 (政府 …) :ARG1 (s6u / umr-choice :op1 (s6x6 / 发动-01 :ARG1 (爆炸-01 :manner (连环)))) :manner (直接 :polarity -) …)"
+  },
+  "comment": "对照一半用 truth-value、一半在内嵌谓词上写 `:mode interrogative :polarity umr-unknown`；带笔记 30/30 是 truth-value。gold 在 zh-0024 s5 写 `能-01 … :polarity amr-unknown`，在 zh-0029 s17 写 `:polarity umr-unknown :mode interrogative`，在 zh-0033 s6 写 `umr-choice :op1`——恰好是笔记说“不要”的那几种。"
+ },
+ {
+  "id": 21,
+  "stratum": "c",
+  "note": "L28: `若P则Q` admits have-condition-91, but 当P时/后就Q often expresses time.",
+  "occurrences": "含“如果”的 3 句（zh-0021 s2、zh-0030 s5、s9）x 6 轮",
+  "with_notes": [
+   18,
+   18
+  ],
+  "control": [
+   3,
+   18
+  ],
+  "gold_agrees": true,
+  "verdict": "遵循且正确（gold 3/3 是 have-condition-91；对照 15/18 用 `:condition`）",
+  "example": {
+   "doc": "zh-0021",
+   "sentence": 2,
+   "with": "(s2c / have-condition-91 :ARG1 (s2h / 出现-01 :ARG1 (日食) :aspect performance) :ARG2 (s2a3 / and :op1 (have-place-91 …) …))",
+   "control": "(出现-01 :ARG1 (日食-00 …) :condition (and :op1 (在-01 …) …))",
+   "gold": "(s2h / have-condition-91 :ARG1 (s2x / 出现-01 :ARG1 (日食) :aspect performance) :ARG2 (s2a / and :op1 (穿过-01 …) …))"
+  },
+  "comment": "样本很小（3 句），但 6 轮全部一致。全语料 gold 有 11 个 have-condition-91，带笔记只有 3.8/轮：没有显式“如果”的条件句（zh-0030 s7 “证照不全那岂不是…”，gold 用 have-condition-91）模型 6 轮里只偶尔写出；“即使/即便”两句既没有 have-condition-91 也没有让步关系。"
+ },
+ {
+  "id": 22,
+  "stratum": "c",
+  "note": "L93: `其中/…中` introducing a breakdown favors include-91, not an extra top-level claim.",
+  "occurrences": "含“其中”的 4 句 x 6 轮",
+  "with_notes": [
+   12,
+   24
+  ],
+  "control": [
+   8,
+   24
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "部分遵循；gold 只有 1/4 用 include-91，另外 `:mod 其中` 节点 13/24（gold 1/4）",
+  "example": {
+   "doc": "zh-0021",
+   "sentence": 10,
+   "with": "(geographic-entity :name … \"尼亚加拉\" \"瀑布\" :ARG1-of (include-91 :ARG2 (瀑布 :quant 3 :mod (大) :place (世界)) :ARG3 1 :aspect state)) :mod (其中) :mod (也)",
+   "control": "(… :ARG1-of (include-91 :ARG2 (瀑布 :quant 3 …) :aspect state)) :mod (完全) :mod (也)",
+   "gold": "(river :name … :ARG1-of (include-91 :ARG2 (瀑布 :mod (and :op1 (世界) :op2 (三-大)))))"
+  },
+  "comment": "这句的 include-91 来自“之一”而不是“其中”，对照也写了。真正由“其中”引出的 zh-0021 s5（“其中超过 6.52 亿人…”）带笔记 6/6 加 include-91，gold 没有；zh-0022 s2（“其中太平洋玳瑁分布于…”）gold 把两个分句挂成 `:example`，模型写成并列。"
+ },
+ {
+  "id": 23,
+  "stratum": "c",
+  "note": "L85: Keep the informative predicate as head when a phase only qualifies it: `开始面临问题` → 面临-01 `:ARG1-of (开始-01)`; likewise 联合起来 with 开始, or 进行 with 继续.",
+  "occurrences": "含 开始/继续 的 13 句 x 6 轮",
+  "with_notes": [
+   23,
+   78
+  ],
+  "control": [
+   2,
+   78
+  ],
+  "gold_agrees": false,
+  "verdict": "部分遵循（4 句上稳定套用）；只有 1 句（zh-0023 s17）与 gold 一致，gold 多数把 开始/继续 作中心语",
+  "example": {
+   "doc": "zh-0021",
+   "sentence": 9,
+   "with": "(斜贯-00 … :temporal (后 :op1 (此)) :ARG1-of (s9j / 继续-01 :aspect activity) :aspect activity)",
+   "control": "(继续-01 :ARG1 (斜贯-00 …))",
+   "gold": "gold：继续-00 作中心语（`:op1 (继续-00 …)`）"
+  },
+  "comment": "zh-0023 s17“也开始迈向商业化”带笔记 6/6 写成 `迈向-01 :ARG1-of (开始-01)`，与 gold 一致，对照 0/6——这是这条笔记唯一的命中。zh-0021 s9、zh-0027 s14、zh-0032 s5 同样被翻转，gold 却是 `继续-00`/`开始-01` 作中心语或 `:mod`。其余 9 句（“继续打击”“开始运营”等）模型保持中心语，与 gold 一致。"
+ },
+ {
+  "id": 24,
+  "stratum": "c",
+  "note": "L30: Use `前 :op1 (temporal-quantity :quant 25 :unit 年)` for 25年前",
+  "occurrences": "“N 年前 / N 天后 / 半分钟后”7 处 x 6 轮",
+  "with_notes": [
+   27,
+   42
+  ],
+  "control": [
+   1,
+   42
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循，较对照更接近 gold（对照写 `后 :extent (temporal-quantity)`）；gold 7 处里 2 处完全同形、3 处是 `后 :op1` 其他写法",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 18,
+   "with": "(consecutive :temporal (s18h / 后 :op1 (s18d / temporal-quantity :quant 0.5 :unit (分钟))) …)",
+   "control": "(… :temporal (后 :extent (temporal-quantity …)))",
+   "gold": "(示意-01 … :temporal (s18x3 / 后 :op1 (s18t / temporal-quantity :quant (s18x4 / 半) :unit (s18x5 / 分钟))) …)"
+  },
+  "comment": "结构对了；剩下的差别是数值写法（gold `半`、`四`、`三十`，模型 `0.5`、`4`、`30`）和 gold 自己的变体（zh-0027 s9 `后 :quant (四) :unit (天)`，zh-0023 s6 `后 :op1 (have-duration-91 …)`）。"
+ },
+ {
+  "id": 25,
+  "stratum": "c",
+  "note": "L208: For `在/当P时Q`, first try `Q :temporal P` directly … Retain 后 or 期间 when the phrase actually denotes an offset or interval.",
+  "occurrences": "含“时/时分”的 17 句 x 6 轮",
+  "with_notes": [
+   99,
+   102
+  ],
+  "control": [
+   99,
+   102
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循（对照同样不写 时 节点，无变化）；gold 5/17 句保留 `时 :op1 P`",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 22,
+   "with": "(说-01 :ARG0 … :temporal (s22g / 握手-01 :ARG0 (and …) :aspect performance) …)",
+   "control": "(说-01 … :temporal (握手-01 …))",
+   "gold": "(… :temporal (s22x2 / 时 :op1 (s22x3 / 握手-01 :aspect activity)) :aspect activity)"
+  },
+  "comment": "笔记把模型本来的做法固定了下来。gold 在 zh-0023（3 句）、zh-0026 s22、zh-0027 s13 保留“时”节点，其余 12 句直接挂 :temporal。"
+ },
+ {
+  "id": 26,
+  "stratum": "c",
+  "note": "L259: Test `据X报告，P` by paraphrasing `X报告P`: when X is the reporter, root at 报告-01 with X ARG0 and P ARG1.",
+  "occurrences": "zh-0030 s1、zh-0024 s18（各 6 轮）",
+  "with_notes": [
+   12,
+   12
+  ],
+  "control": [
+   12,
+   12
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循（对照相同）；zh-0024 s18 与 gold 一致，zh-0030 s1 gold 以 `根据-01` 为根",
+  "example": {
+   "doc": "zh-0030",
+   "sentence": 1,
+   "with": "(s1r / 报道-01 :ARG0 (newspaper :name … \"北京\" \"晚报\") :ARG1 (出-04 :ARG0 (网站 …) :ARG1 (故障) :frequency (频) …) :aspect performance)",
+   "control": "同（报道-01 为根）",
+   "gold": "(s1x / 根据-01 :ARG1 (报道-01 :ARG0 (newspaper …) :aspect performance) :ARG0 (出-04 :ARG1 (故障-01) …))"
+  },
+  "comment": "只有两处可查，都靠读图。情态上 gold 对这句的 报道、出 都标 `neutral-affirmative`，模型按笔记（“author affirms the reported acts”）标 `full-affirmative`。"
+ },
+ {
+  "id": 27,
+  "stratum": "c",
+  "note": "L192: `T发生爆炸，致使P、Q` → root 爆炸-01 … and `:cause-of (and P Q)`；L78: … with an overt causal verb, keep that verb；L28: `P，使Q` often gives P `:cause-of Q`",
+  "occurrences": "含 导致/造成/使/引发 的 13 句 x 6 轮",
+  "with_notes": [
+   68,
+   78
+  ],
+  "control": [
+   78,
+   78
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "笔记相互牵制：因果动词保留为谓词 68/78（gold 8/13），`:cause(-of)` 12/78（gold 4/13）；zh-0033 s1 上 3 轮按 L192、3 轮按 L78",
+  "example": {
+   "doc": "zh-0033",
+   "sentence": 1,
+   "with": "p1r1：(造成-01 :ARG0 (爆炸-01 …) :ARG1 (and :op1 (死-01 …) :op2 (受伤-01 …)))；p2r1：(爆炸-01 … :cause-of (and …))",
+   "control": "(造成-01 :ARG0 (爆炸-01 …) …)",
+   "gold": "(爆炸-01 :ARG1 (and :op1 (传呼机) :op2 (对讲机) …) … :cause-of (造成-01 :ARG1 (and :op1 (死-01 …) :op2 (受伤-01 …))))"
+  },
+  "comment": "gold 自己两种写法都有（8 句保留因果动词，4 句用 :cause/:cause-of，zh-0033 s1 两者并用）。三条笔记各描述了一种，没有给出可判别的条件，所以同一句在不同轮次得到不同的根。zh-0027 s3“禁止…，导致…加重”6/6 以 `导致-01` 为根，gold 是 `consecutive` 加 `:cause`。"
+ },
+ {
+  "id": 28,
+  "stratum": "c",
+  "note": "L133: Keep the overt necessity predicates rather than representing their entire contribution by modal strengths.（另见 L143 `X须VP` normally has stative 须-01、L331 overt stative 可-02）",
+  "occurrences": "含“应该/应”的 3 句、“可以/可”的 4 句 x 6 轮",
+  "with_notes": [
+   21,
+   42
+  ],
+  "control": [
+   0,
+   42
+  ],
+  "gold_agrees": false,
+  "verdict": "半数遵循；gold 0/3（应该）和 1/4（可以）把情态词写成谓词——与测试 gold 相左",
+  "example": {
+   "doc": "zh-0029",
+   "sentence": 1,
+   "with": "(s1x / 应该-02 :ARG0 (and :op1 (出面-01 :ARG0 (机构 …) :ARG1 (调查-01 …)) :op2 (公布-01 …)) :aspect state)；情态：应该-02 :unspecified 出面-01",
+   "control": "(and :op1 (出面-01 … ) :op2 (公布-01 …))；情态：author :partial-affirmative",
+   "gold": "(and :op1 (公布-01 …) :op2 (出面-01 …))；情态：(author :partial-affirmative 出面-01)"
+  },
+  "comment": "对照 0/42 把“应该/可以”写成谓词，带笔记 12/18 和 9/24。gold 的做法是不建节点，只把强度降为 partial-/neutral-affirmative。带笔记的图多一层谓词，文档层又多出 `应该-02 :unspecified …` 这样的链，两边都对不上。“需要/需”本来就多写成谓词（24/24 对 20/24，gold 3/4），不受影响。"
+ },
+ {
+  "id": 29,
+  "stratum": "d",
+  "note": "L42: **Choose the main temporal anchor before adding date links.** News commonly starts or resets with `(document-creation-time :before 发布/推出/表示)` directly …；L206/L172: Use `(date :overlap …)` rather than automatically :contained",
+  "occurrences": "全部时间三元组（带笔记 1506 条/轮，gold 717 条）",
+  "with_notes": [
+   228,
+   239
+  ],
+  "control": [
+   80,
+   239
+  ],
+  "gold_agrees": true,
+  "verdict": "遵循且方向正确：以 DCT 为父的三元组 228/轮（对照 80，gold 239），:contained 83/轮（对照 318，gold 57）；但按（句,词）近似对齐的精确率只有 10.8%（对照 9.0%）",
+  "example": {
+   "doc": "zh-0030",
+   "sentence": 1,
+   "with": "(document-creation-time :before 报道-01) (document-creation-time :depends-on 最近) (最近 :contained 出-04) (报道-01 :overlap 出-04)",
+   "control": "—",
+   "gold": "gold 该句没有时间三元组"
+  },
+  "comment": "两栏是“每轮以 DCT 为父的三元组数 / gold 的同类条数（239）”。DCT 锚点的数量几乎与 gold 持平，这是时间分从 13.8 升到 17.7 的来源。但模型仍然每句平均写 6.4 条时间三元组（gold 3.0），其中 909 条/轮是事件间 `:overlap`（gold 228）；带笔记的 `:overlap` 反而比对照（682）多，因为笔记反复示范 `(A :overlap B)` 这种“直接连接”。"
+ },
+ {
+  "id": 30,
+  "stratum": "d",
+  "note": "L43: Don't mediate every transition through 最终、之后、随即 via `:depends-on` …；L42: Don't construct a root scaffold or redundant paths through every time modifier.",
+  "occurrences": ":depends-on 三元组与经由时间词节点的链",
+  "with_notes": [
+   99,
+   28
+  ],
+  "control": [
+   166,
+   28
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "部分遵循：:depends-on 98.7/轮（对照 165.5，gold 28）；精读 35 句中仍有约 12 句经由 最近/曾/后/截至/date-entity 等节点绕行",
+  "example": {
+   "doc": "zh-0024",
+   "sentence": 4,
+   "with": "(document-creation-time :overlap 最近) (表示-01 :contained 最近) … (婉拒-01 :overlap 曾) (邀请-01 :depends-on 回国-01)",
+   "control": "—",
+   "gold": "(document-creation-time :before 表示-01) (表示-01 :after 支持-01) (婉拒-01 :before 邀请) (邀请 :after 回国-01)"
+  },
+  "comment": "“with_notes/control”两栏这里是每轮 :depends-on 的条数对 gold 的 28 条。笔记用了十几行反复说“不要经过每个时间修饰语”，模型减少了但没有停：`曾`、`最近`、`后`、`截至` 这些被 L32/L29/L30 要求写成节点的词，随后又被当成时间图里的节点连进去（zh-0023 s15：`(document-creation-time :before 曾) (曾 :overlap 进入-01)`）。两组笔记在这里互相抵消。"
+ },
+ {
+  "id": 31,
+  "stratum": "d",
+  "note": "L41: … identity definitions, narrated acts, ordinary reported contents and many purposes receive author `full-affirmative` … Avoid automatic `purpose`, `have-condition` or `null-conceiver` intermediary constants；L47/L100/L204",
+  "occurrences": "全部情态三元组（带笔记 1223 条/轮，gold 933 条）",
+  "with_notes": [
+   1090,
+   1223
+  ],
+  "control": [
+   1033,
+   1426
+  ],
+  "gold_agrees": true,
+  "verdict": "遵循且正确：非 author 的父节点 131.5/轮（对照 341.3，gold 56）；purpose / have-condition 常量 0（对照 30.4）；近似精确率 49%（对照 34%）",
+  "example": {
+   "doc": "zh-0035",
+   "sentence": 24,
+   "with": "p1r1：(author :full-affirmative 表示-01) (author :full-affirmative individual-person) (individual-person :full-affirmative 捐款-01)；p2r1：(author :full-affirmative 捐款-01)",
+   "control": "(author :full-affirmative person) (person :full-affirmative 捐款-01)",
+   "gold": "(author :full-affirmative 表示-01) (author :unspecified 捐款-01) (author :full-affirmative 捐款-01)"
+  },
+  "comment": "两栏是“父节点为 author 的条数 / 全部条数”。这是情态分从 48.0 升到 58.4 的来源。残留的 130 条/轮链式结构主要是两类：言说者链（外界→会面、政府→设有、individual-person→捐款；同一句在不同轮次时有时无，上例即是）和“情态谓词→unspecified”（应该-02、可以-01、要求-02、难以-00）。gold 对这两类几乎都直接挂 author。"
+ },
+ {
+  "id": 32,
+  "stratum": "d",
+  "note": "L44/L45/L220: Keep reference selective … test a proposed coreference triple by removing it: is there an anaphor whose interpretation would be lost? … A repeated bare name … isn't by itself a reason to build a chain",
+  "occurrences": "全部共指三元组（带笔记 403 条/轮，gold 68 条）",
+  "with_notes": [
+   403,
+   68
+  ],
+  "control": [
+   620,
+   68
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "部分遵循：条数减少三分之一，但仍是 gold 的 6 倍；近似精确率 3.8%（对照 1.8%），召回 22%（对照 17%）",
+  "example": {
+   "doc": "zh-0024",
+   "sentence": 4,
+   "with": "(s3.individual-person :same-entity individual-person) (s1.government-organization :same-entity government-organization)",
+   "control": "另有 (s1.表示-01 :same-event 表示-01) 等",
+   "gold": "gold 该句没有共指"
+  },
+  "comment": "“with_notes/control”两栏是每轮条数对 gold 的 68 条。测试 gold 的共指极稀（15 篇共 68 条，zh-0021、zh-0030 为 0），而笔记一边说“selective”，一边又有多行要求“maintain chains for each returning protagonist”“Follow the repeated city and venue as well as people”（L322、L347）。模型的做法是：重复出现的专名一律连（马云、中国政府、马英九），这正是 L44 说不要的。还有关系类型错误：实体之间用 `:same-event`（zh-0021 s4 `日食 :same-event 日全食`）。"
+ },
+ {
+  "id": 33,
+  "stratum": "d",
+  "note": "L41: Suspected claims under 怀疑、疑似、可能 often receive author `neutral-affirmative`",
+  "occurrences": "含“可能”的 10 句 x 6 轮（看该句是否出现 neutral-* 强度）",
+  "with_notes": [
+   38,
+   60
+  ],
+  "control": [
+   48,
+   60
+  ],
+  "gold_agrees": false,
+  "verdict": "遵循（多数用 neutral-affirmative），但测试 gold 对“可能”8/10 句用 partial-affirmative——与 gold 相左",
+  "example": {
+   "doc": "zh-0031",
+   "sentence": 6,
+   "with": "(author :full-affirmative government-organization) (government-organization :neutral-affirmative 发生-01)",
+   "control": "同左，另有 (government-organization :neutral-affirmative 火灾)",
+   "gold": "(author :partial-affirmative 发生-01)"
+  },
+  "comment": "带笔记后含“可能”的句子里 partial-* 只出现在 9/60 句次、neutral-* 出现在 38/60；gold 10 句里 8 句有 partial-affirmative、3 句有 neutral-*。全语料看，gold 有 15 个 neutral-negative，模型只有 3/轮；笔记没有改变强度的选择，只减少了数量（中性/部分强度的三元组从 185/轮降到 99/轮，gold 103）。"
+ },
+ {
+  "id": 34,
+  "stratum": "e",
+  "note": "L8: 工作人员 → `人员 :ARG0-of (工作-01 :place … :aspect habitual)`; 负责人 → 人 ARG0 of 负责-01",
+  "occurrences": "zh-0026 s18“工作 人员”x 6 轮",
+  "with_notes": [
+   6,
+   6
+  ],
+  "control": [
+   0,
+   6
+  ],
+  "gold_agrees": false,
+  "verdict": "遵循，但测试 gold 写成一个概念 `工作人员`——笔记与 gold 相左",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 18,
+   "with": "(示意-01 :ARG0 (s18w / 人员 :ARG0-of (s18r / 工作-01 :aspect habitual)) …)",
+   "control": "(示意-01 :ARG0 (人员 :mod (工作)) …)",
+   "gold": "(示意-01 :ARG0 (s18x2 / 工作人员) …)"
+  },
+  "comment": "词条被原样执行（连 `:aspect habitual` 都带上了）。gold 在这里既不拆词也不建事件，于是多出一个事件节点、一条情态三元组和一条时间三元组。"
+ },
+ {
+  "id": 35,
+  "stratum": "e",
+  "note": "L174: 前 in 前总统 usually modifies 总统, not a separate date.",
+  "occurrences": "“前 总统/主席/委员/参议员/男友”5 句 x 6 轮",
+  "with_notes": [
+   30,
+   30
+  ],
+  "control": [
+   22,
+   30
+  ],
+  "gold_agrees": true,
+  "verdict": "遵循且正确（gold 可查的 3 句都是 `:mod (前)`）",
+  "example": {
+   "doc": "zh-0026",
+   "sentence": 1,
+   "with": "have-org-role-92 :ARG2 (country … \"中华民国\") :ARG3 (s1z / 总统 :mod (s1q / 前))",
+   "control": "同；另有 4/30 写成 :temporal / former",
+   "gold": "have-org-role-91 :ARG2 (中华民国) :ARG3 (s1x7 / 总统 :mod (s1x8 / 前))"
+  },
+  "comment": "对照有 8/30 次写成 `:temporal`、`former` 或漏掉，带笔记 30/30。"
+ },
+ {
+  "id": 36,
+  "stratum": "e",
+  "note": "L51: 中国政府 or 美国铸币局 may name the institution 政府/铸币局 and attach the country separately.",
+  "occurrences": "“中国 政府”5 句 x 6 轮",
+  "with_notes": [
+   30,
+   30
+  ],
+  "control": [
+   0,
+   30
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；gold 3/5 同形（`government-organization :name \"政府\" :place country`），1/5 是普通名词 `政府 :place country`",
+  "example": {
+   "doc": "zh-0024",
+   "sentence": 17,
+   "with": "(government-organization :name (name :op1 \"政府\") :place (country :name (name :op1 \"中国\")))",
+   "control": "(政府 :mod (country :name … \"中国\"))",
+   "gold": "(government-organization :name (name :op1 \"政府\") :place (country :name (name :op1 \"中国\")))"
+  },
+  "comment": "这是词条级笔记迁移成功的例子：对照 0/30，带笔记 30/30，而且模型把它推广到“以色列政府”“匈牙利政府”。但 gold 在 zh-0024 s4 写 `政府 :place country`，在 zh-0033 写 `政府 :mod country` / `government :place country`，所以推广出去的部分并不都对。"
+ },
+ {
+  "id": 37,
+  "stratum": "e",
+  "note": "L10: BBC as reporter `company`, Twitter as platform `cultural-artifact`.",
+  "occurrences": "zh-0027 s4、s7 的“Twitter”x 6 轮",
+  "with_notes": [
+   12,
+   12
+  ],
+  "control": [
+   0,
+   12
+  ],
+  "gold_agrees": false,
+  "verdict": "遵循，但测试 gold 是 `company`（且挂 `:place`，模型挂 `:medium`）——笔记与 gold 相左",
+  "example": {
+   "doc": "zh-0027",
+   "sentence": 7,
+   "with": "(表示-01 :ARG0 … :medium (cultural-artifact :name (name :op1 \"Twitter\")) …)",
+   "control": "(:medium (computer-program :name … \"Twitter\"))",
+   "gold": "(表示-01 … :place (company :name (name :op1 \"twitter\")) …)"
+  },
+  "comment": "同一句笔记里“BBC … company”和“Twitter … cultural-artifact”并列，模型准确取了后一个。gold 两处一处是 company，另一处未见命名实体。"
+ },
+ {
+  "id": 38,
+  "stratum": "e",
+  "note": "L107: For dynastic history use the era as expressed: 秦代 or 清代 can be lexical time nodes",
+  "occurrences": "zh-0022 s8“唐代”x 6 轮",
+  "with_notes": [
+   6,
+   6
+  ],
+  "control": [
+   2,
+   6
+  ],
+  "gold_agrees": true,
+  "verdict": "遵循且正确（按类比从 秦代/清代 推到 唐代）",
+  "example": {
+   "doc": "zh-0022",
+   "sentence": 8,
+   "with": "(达-01 … :temporal (s8t / 唐代) :mod (已) :aspect performance)",
+   "control": "4/6 轮写 date-entity :era / dynasty",
+   "gold": "(… :mod (已) :temporal (s8x10 / 唐代) :aspect state)"
+  },
+  "comment": "只有 1 处，但 6 轮一致；笔记里没有“唐代”这个词，模型做了正确的类推。"
+ },
+ {
+  "id": 39,
+  "stratum": "e",
+  "note": "L30: `截至 :op1 date-entity` for a cutoff",
+  "occurrences": "zh-0031 s3“截至 1 月 15 日”x 6 轮",
+  "with_notes": [
+   6,
+   6
+  ],
+  "control": [
+   1,
+   6
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；gold 同样以 截至 为节点挂日期，但角色写的是 `:ARG0`",
+  "example": {
+   "doc": "zh-0031",
+   "sentence": 3,
+   "with": "(and :temporal (s3t / 截至 :op1 (s3d / date-entity :month 1 :day 15)) …)",
+   "control": "多数轮次不建 截至 节点",
+   "gold": "(and :temporal (s3x15 / 截至 :ARG0 (s3d2 / date-entity :month 1 :day 15)) …)"
+  },
+  "comment": "结构、挂接位置（挂在句根 and 上）都与 gold 相同，只差一个看起来是 gold 笔误的角色名。"
+ },
+ {
+  "id": 40,
+  "stratum": "e",
+  "note": "L95: 此后 may be `后 :op1 此`, with 此 resuming a prior event.",
+  "occurrences": "zh-0021 s9“此后”x 6 轮",
+  "with_notes": [
+   6,
+   6
+  ],
+  "control": [
+   0,
+   6
+  ],
+  "gold_agrees": false,
+  "verdict": "遵循，但测试 gold 是整体 `此后`——笔记与 gold 相左",
+  "example": {
+   "doc": "zh-0021",
+   "sentence": 9,
+   "with": ":temporal (s9h / 后 :op1 (s9p / 此))",
+   "control": ":temporal (s9t / 此后)",
+   "gold": ":temporal (s9x3 / 此后)"
+  },
+  "comment": "笔记写的是“may be”，模型当作“一律”。对照本来与 gold 一致，带笔记后变错，并多出一条 `此` 的共指三元组。"
+ },
+ {
+  "id": 41,
+  "stratum": "e",
+  "note": "L91: 以方/以色列方面 resuming Israel as actor can use the country directly.（与 L16 `美方` → 方 `:mod` country 冲突）",
+  "occurrences": "zh-0033 s8“以方”x 6 轮",
+  "with_notes": [
+   2,
+   6
+  ],
+  "control": [
+   0,
+   6
+  ],
+  "gold_agrees": true,
+  "verdict": "未稳定遵循：2/6 直接用国家（与 gold 一致），2/6 按 L16 写 `方 :mod country`，2/6 保留 `以方`",
+  "example": {
+   "doc": "zh-0033",
+   "sentence": 8,
+   "with": "p1r1：(安装-01 :ARG0 (s8f / 方 :mod (s8i / country :name (s8n3 / name :op1 \"以\"))) …)",
+   "control": "(安装-01 :ARG0 (s8a / 以方) …)",
+   "gold": "(安装-01 :ARG0 s8c …)（s8c 为前文的 country 以色列）"
+  },
+  "comment": "这条词条正好出现在测试集里，而且笔记是对的，但笔记里另有一条同类词条（L16）给了相反的模板，模型在两者之间摇摆。"
+ },
+ {
+  "id": 42,
+  "stratum": "e",
+  "note": "L6: Keep lexical kin nouns when sufficient (`父亲 :possessor 他们`). For `X的女儿Y`, a classmate … use `have-rel-role-92`",
+  "occurrences": "zh-0027 s8“其 父亲”、s7“父母”x 6 轮",
+  "with_notes": [
+   11,
+   12
+  ],
+  "control": [
+   2,
+   12
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；gold 一处同形（父亲 :possessor），一处用 have-rel-role-91（父母）",
+  "example": {
+   "doc": "zh-0027",
+   "sentence": 8,
+   "with": "(拖到-01 :ARG0 (s8f / 父亲 :possessor s8w) …)",
+   "control": "(person :ARG1-of (have-rel-role-92 :ARG2 s8w :ARG3 (父亲) …))",
+   "gold": "(拖到-01 :ARG0 (s8x14 / 父亲 :possessor s8i2) …)"
+  },
+  "comment": "对照 10/12 用 have-rel-role-92，带笔记 11/12 用词汇化亲属名词。gold 同一篇文档里两种都有。"
+ },
+ {
+  "id": 43,
+  "stratum": "e",
+  "note": "L1: Use `person` for 他们 and lexical `人 :quant 2` for 二人.",
+  "occurrences": "“二人/两人”6 句 x 6 轮",
+  "with_notes": [
+   27,
+   36
+  ],
+  "control": [
+   2,
+   36
+  ],
+  "gold_agrees": false,
+  "verdict": "遵循，但测试 gold 写整体 `二人`（0/6 是 `人 :quant 2`）——笔记与 gold 相左",
+  "example": {
+   "doc": "zh-0027",
+   "sentence": 2,
+   "with": "(出售-01 :ARG1 (胶囊) :ARG2 (s2p / 人 :quant 2) …)",
+   "control": "(出售-01 :ARG1 (胶囊) :ARG2 (s2u / person :refer-person 3rd :refer-number dual :quant 2) …)",
+   "gold": "(出售-01 :ARG1 (s2x8 / 胶囊) :ARG2 (s2x22 / 二人))"
+  },
+  "comment": "zh-0027 s4 里模型还进一步把 `人 :quant 2` 用 identity-91 等同于 `(and 阿程 阿聪)`（照 L15“他们四人 can identify counted 人 with the plural person”），gold 只有 `二人`。"
+ },
+ {
+  "id": 44,
+  "stratum": "e",
+  "note": "L16: Look through 的 and adjacent nouns for the relation they express: `英国人` → 人 `:place` country",
+  "occurrences": "“美国人”“中国人”2 句 x 6 轮",
+  "with_notes": [
+   11,
+   12
+  ],
+  "control": [
+   0,
+   12
+  ],
+  "gold_agrees": "mixed",
+  "verdict": "遵循；拆分与 gold 一致，但 gold 的角色是 `:mod`（可查的 1 句）",
+  "example": {
+   "doc": "zh-0036",
+   "sentence": 3,
+   "with": "(比-01 :ARG1 (s3p / 人 :place (s3c / country :name (s3n / name :op1 \"美国\"))) …)",
+   "control": "(s3u / 美国人 :refer-number plural)",
+   "gold": "(s3x8 / 人 :refer-number non-singular :mod (s3c / country :name (s3n / name :op1 \"美国\")))"
+  },
+  "comment": "对照不拆（`美国人`、`中国人`），带笔记 11/12 拆成 `人 :place country`。节点对了，边的标签仍与 gold 不同。"
+ },
+ {
+  "id": 45,
+  "stratum": "e",
+  "note": "L18: 检查关键词 retains 检查-01 ARG1 `词 :mod 关键`；L358: In a keyword system use 系统 :part (词 :mod 关键)",
+  "occurrences": "zh-0029 s15“关键词”x 6 轮",
+  "with_notes": [
+   6,
+   6
+  ],
+  "control": [
+   0,
+   6
+  ],
+  "gold_agrees": false,
+  "verdict": "照字面套用到不该用的地方：笔记出自一篇游戏说明，这里是评论文里的普通名词，gold 是 `关键词`",
+  "example": {
+   "doc": "zh-0029",
+   "sentence": 15,
+   "with": "(放到-01 :ARG1 (s15w / 词 :mod (s15j / 关键) :part-of (文字 :mod (这样) :quant 1 :unit (组))) …)",
+   "control": "(放到-01 :ARG1 (s15g / 关键词 :part-of (文字 …)) …)",
+   "gold": "(放到-01 … :ARG1 (s15x4 / 关键词 :ARG1-of (include-91 :ARG2 (文字 :quant 1 :mod (这样) :unit (组)))) …)"
+  },
+  "comment": "过度套用最干净的例子：触发条件只是“出现了这个词”，6 轮全部照做，对照 6 轮全部与 gold 一致。"
+ }
+]

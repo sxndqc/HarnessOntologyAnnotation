@@ -3,7 +3,7 @@
     python3 repair_rescore.py --exp full-haiku [--runs DIR]    -> analysis/repair.json, analysis/repair.md
 
 The repair (lib/umrdoc.py, name_bare_nodes): a node written without a variable, "(concept :role ...)", gets a
-variable and keeps the word as its concept. AnCast++ cannot read a graph with such a node, so a document that
+variable and keeps the word as its concept; a reference to a variable written in brackets, "(s3e)", stays a reference. AnCast++ cannot read a graph with such a node, so a document that
 has them throughout scores 0. Nothing else is changed: the raw answer (<doc>.raw.txt) is read again with the same
 parser, and only answers in which the repair changes something are scored again. The scores of score.py
 (analysis/scores.json) are not touched; this file reports both, per condition and group of documents:
@@ -42,14 +42,15 @@ def one(item):
         return None
     doc = umrdoc.load_blind(os.path.join(MAT, "data", "input", d + ".txt"))
     text, report = umrdoc.parse_answer(doc, open(raw, encoding="utf-8").read(), repair=True)
-    nodes = sum(int(p.split(": ")[1].split()[0]) for p in report["problems"] if p.endswith("without a variable given one"))
+    done = [p for p in report["problems"] if p.endswith("without a variable given one") or p.endswith("kept as references")]
+    nodes = sum(int(p.split(": ")[1].split()[0]) for p in done)
     if not nodes:
         return None
     work = tempfile.mkdtemp(prefix="repair-")
     p = os.path.join(work, d + ".umr")
     open(p, "w", encoding="utf-8").write(text)
     a = scoring.ancast(p, os.path.join(MAT, "data", "gold", d + ".umr"))
-    return {"nodes": nodes, "sentences": sum(1 for q in report["problems"] if q.endswith("without a variable given one")),
+    return {"nodes": nodes, "sentences": len({p.split(":")[0] for p in done}),
             "ancast": a["doc"], "error": a.get("error")}
 
 

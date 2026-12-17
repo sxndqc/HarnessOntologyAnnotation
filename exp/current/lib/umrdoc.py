@@ -160,11 +160,18 @@ def balance(text):
 
 
 def name_bare_nodes(g, index, problems):
-    """Repair (used only when asked for, by repair_rescore.py): a node written without a variable,
-    "(concept :role ...)". penman reads "(X ...)" as a node whose variable is X and which has no concept, and the
-    scorer cannot read such a graph; here X becomes the concept and the node gets a new variable s<N>v<k>."""
-    bare = [s for s, r, t in g.triples if r == ":instance" and t is None and isinstance(s, str)]
-    if not bare:
+    """Repair (used only when asked for, by repair_rescore.py): a node written without a concept, "(X :role ...)".
+    penman reads X as a variable that has no concept, and the scorer cannot read such a graph. Three cases:
+    X is a variable that has its concept elsewhere in the sentence ("(s3e)", a reference in brackets): the empty
+    node is dropped and the reference stays; X looks like a variable but is defined nowhere: left as it is;
+    otherwise X is a concept written without a variable: the node gets a new variable s<N>v<k> and X as concept."""
+    defined = {s for s, r, t in g.triples if r == ":instance" and t is not None}
+    empty = list(dict.fromkeys(s for s, r, t in g.triples if r == ":instance" and t is None and isinstance(s, str)))
+    if not empty:
+        return g
+    refs = [v for v in empty if v in defined]
+    bare = [v for v in empty if v not in defined and not re.match(r"^s\d+[a-z][a-z0-9]*$", v)]
+    if not refs and not bare:
         return g
     used, new, k = {v for v in g.variables() if isinstance(v, str)}, {}, 0
     for v in bare:
@@ -175,11 +182,17 @@ def name_bare_nodes(g, index, problems):
         used.add(new[v])
     triples = []
     for s, r, t in g.triples:
-        if r == ":instance" and s in new:
-            triples.append((new[s], r, s))
+        if r == ":instance" and t is None and s in refs:
+            continue
+        if r == ":instance" and t is None and s in new:
+            if (new[s], r, s) not in triples:
+                triples.append((new[s], r, s))
         else:
             triples.append((new.get(s, s), r, new.get(t, t) if isinstance(t, str) else t))
-    problems.append("sentence %d: %d nodes without a variable given one" % (index, len(new)))
+    if bare:
+        problems.append("sentence %d: %d nodes without a variable given one" % (index, len(bare)))
+    if refs:
+        problems.append("sentence %d: %d references in brackets kept as references" % (index, len(refs)))
     return penman.Graph(triples, top=new.get(g.top, g.top))
 
 
