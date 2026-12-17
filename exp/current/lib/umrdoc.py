@@ -159,7 +159,31 @@ def balance(text):
     return "".join(out) + ")" * depth
 
 
-def sentence_sections(index, graph_text, align_text, strict=True, problems=None, words=None):
+def name_bare_nodes(g, index, problems):
+    """Repair (used only when asked for, by repair_rescore.py): a node written without a variable,
+    "(concept :role ...)". penman reads "(X ...)" as a node whose variable is X and which has no concept, and the
+    scorer cannot read such a graph; here X becomes the concept and the node gets a new variable s<N>v<k>."""
+    bare = [s for s, r, t in g.triples if r == ":instance" and t is None and isinstance(s, str)]
+    if not bare:
+        return g
+    used, new, k = {v for v in g.variables() if isinstance(v, str)}, {}, 0
+    for v in bare:
+        k += 1
+        while "s%dv%d" % (index, k) in used:
+            k += 1
+        new[v] = "s%dv%d" % (index, k)
+        used.add(new[v])
+    triples = []
+    for s, r, t in g.triples:
+        if r == ":instance" and s in new:
+            triples.append((new[s], r, s))
+        else:
+            triples.append((new.get(s, s), r, new.get(t, t) if isinstance(t, str) else t))
+    problems.append("sentence %d: %d nodes without a variable given one" % (index, len(new)))
+    return penman.Graph(triples, top=new.get(g.top, g.top))
+
+
+def sentence_sections(index, graph_text, align_text, strict=True, problems=None, words=None, repair=False):
     """(graph, alignment, variables) of one sentence; an unparseable graph becomes (sNx0 / empty).
     With words, a variable the alignment text does not give is aligned by autoalign (the answer has no
     alignment); without, it gets 0-0."""
@@ -175,6 +199,8 @@ def sentence_sections(index, graph_text, align_text, strict=True, problems=None,
     if g is None or not g.triples:
         problems.append("sentence %d: graph does not parse (%s)" % (index, (err if g is None else "empty")[:160]))
         return "(s%dx0 / empty)" % index, "s%dx0: 0-0" % index, {"s%dx0" % index}
+    if repair:
+        g = name_bare_nodes(g, index, problems)
     if any(not isinstance(v, str) for v in g.variables()):   # a node without a variable, "( / concept)"
         problems.append("sentence %d: graph does not parse (a node has no variable)" % index)
         return "(s%dx0 / empty)" % index, "s%dx0: 0-0" % index, {"s%dx0" % index}
@@ -283,7 +309,7 @@ SNT = re.compile(r"^\s*#\s*::\s*snt\s*(\d+)\b.*$", re.M | re.I)
 FINAL = re.compile(r"^\s*#\s*document[ -]level relations\s*:?\s*$", re.M | re.I)
 
 
-def parse_answer(doc, text):
+def parse_answer(doc, text, repair=False):
     """(.umr text, report). report: {"problems": [...], "sentences_found": n, "relations": n}."""
     problems = []
     text = text.replace("\r", "")
@@ -315,7 +341,7 @@ def parse_answer(doc, text):
             parts = split_sections(body)
             doc_text += "\n" + parts.get(SECTIONS[2], "")    # per-sentence relations, if the model wrote any
             graphs[i], aligns[i], vs = sentence_sections(i, parts.get(SECTIONS[0], ""), parts.get(SECTIONS[1], ""),
-                                                         problems=problems, words=s["words"])
+                                                         problems=problems, words=s["words"], repair=repair)
         variables |= vs
     triples = read_doc(doc_text)
     indices = [s["index"] for s in doc["sents"]]
