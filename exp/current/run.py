@@ -58,7 +58,10 @@ def task(cond, doc, notes=None):
                      "document-level relations. Annotate the document the way they are annotated.\n\n" + read(MAT, "prepared", "fewshot", f))
     if extra == "notes":
         if notes is None:                             # a test run: the notes this model wrote (reflect.py)
-            notes = read(EXP, cond.get("notes_root", "reflection"), *cond["notes"].split("/"), "notes.md")
+            if cond.get("notes_from"):                # the notes written for another annotator model (its experiment)
+                notes = read(os.path.dirname(EXP), cond["notes_from"], "reflection2", *cond["notes"].split("/"), "notes.md")
+            else:
+                notes = read(EXP, cond.get("notes_root", "reflection"), *cond["notes"].split("/"), "notes.md")
         if notes.strip():
             parts.append("## Your notes\n\nNotes you wrote for yourself while practising on other documents with their gold "
                          "annotation. Annotate by the specification and by these notes.\n\n" + notes.strip())
