@@ -2,7 +2,7 @@
 
 AnCast++ comp, mean over documents, then mean and standard deviation over the runs. `as scored`: the figures of scores.md. `repaired`: the same answers after nodes written without a variable were given one (lib/umrdoc.py, name_bare_nodes); answers the repair does not touch keep their score. Conditions in which no answer changes are left out.
 
-Answers changed by the repair: 1500 of 4636.
+Answers changed by the repair: 2049 of 5356.
 
 ## all
 
@@ -51,6 +51,14 @@ Answers changed by the repair: 1500 of 4636.
 | n-read-g100b-r1 | 6 | 82 | 1 / 0 | 36.3 ± 2.1 | 37.2 ± 1.0 | +0.9 |
 | n-read-n200-r1 | 6 | 77 | 1 / 0 | 40.0 ± 2.3 | 38.2 ± 2.1 | -1.8 |
 | n-read-n527-r1 | 6 | 70 | 0 / 0 | 39.1 ± 1.5 | 38.4 ± 1.2 | -0.7 |
+| x-sonnet-diff-g050a-r1 | 6 | 33 | 0 / 0 | 38.0 ± 1.7 | 37.8 ± 1.9 | -0.1 |
+| x-sonnet-diff-g050a-r3-rw | 6 | 76 | 8 / 0 | 39.2 ± 3.8 | 39.9 ± 0.6 | +0.6 |
+| x-sonnet-diff-n527-r1 | 6 | 81 | 10 / 0 | 35.5 ± 5.0 | 37.9 ± 0.9 | +2.4 |
+| x-sonnet-diff-n527-r3-git | 6 | 74 | 22 / 1 | 30.2 ± 3.5 | 37.9 ± 1.6 | +7.7 |
+| x-sonnet-diff-n527-r3-rw | 6 | 83 | 8 / 1 | 32.5 ± 4.9 | 36.3 ± 2.6 | +3.8 |
+| x-sonnet-gepa-n527-final | 6 | 43 | 0 / 0 | 37.4 ± 1.4 | 37.6 ± 1.2 | +0.2 |
+| x-sonnet-read-g050a-r1 | 6 | 81 | 5 / 0 | 35.7 ± 2.5 | 38.5 ± 0.6 | +2.8 |
+| x-sonnet-read-n527-r1 | 6 | 78 | 7 / 0 | 36.2 ± 3.0 | 38.4 ± 1.0 | +2.2 |
 
 ## cs
 
@@ -110,3 +118,11 @@ Answers changed by the repair: 1500 of 4636.
 | n-read-g100b-r1 | 6 | 82 | 1 / 0 | 36.3 ± 2.1 | 37.2 ± 1.0 | +0.9 |
 | n-read-n200-r1 | 6 | 77 | 1 / 0 | 40.0 ± 2.3 | 38.2 ± 2.1 | -1.8 |
 | n-read-n527-r1 | 6 | 70 | 0 / 0 | 39.1 ± 1.5 | 38.4 ± 1.2 | -0.7 |
+| x-sonnet-diff-g050a-r1 | 6 | 33 | 0 / 0 | 38.0 ± 1.7 | 37.8 ± 1.9 | -0.1 |
+| x-sonnet-diff-g050a-r3-rw | 6 | 76 | 8 / 0 | 39.2 ± 3.8 | 39.9 ± 0.6 | +0.6 |
+| x-sonnet-diff-n527-r1 | 6 | 81 | 10 / 0 | 35.5 ± 5.0 | 37.9 ± 0.9 | +2.4 |
+| x-sonnet-diff-n527-r3-git | 6 | 74 | 22 / 1 | 30.2 ± 3.5 | 37.9 ± 1.6 | +7.7 |
+| x-sonnet-diff-n527-r3-rw | 6 | 83 | 8 / 1 | 32.5 ± 4.9 | 36.3 ± 2.6 | +3.8 |
+| x-sonnet-gepa-n527-final | 6 | 43 | 0 / 0 | 37.4 ± 1.4 | 37.6 ± 1.2 | +0.2 |
+| x-sonnet-read-g050a-r1 | 6 | 81 | 5 / 0 | 35.7 ± 2.5 | 38.5 ± 0.6 | +2.8 |
+| x-sonnet-read-n527-r1 | 6 | 78 | 7 / 0 | 36.2 ± 3.0 | 38.4 ± 1.0 | +2.2 |

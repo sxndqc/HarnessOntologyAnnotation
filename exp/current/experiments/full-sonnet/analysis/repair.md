@@ -2,7 +2,7 @@
 
 AnCast++ comp, mean over documents, then mean and standard deviation over the runs. `as scored`: the figures of scores.md. `repaired`: the same answers after nodes written without a variable were given one (lib/umrdoc.py, name_bare_nodes); answers the repair does not touch keep their score. Conditions in which no answer changes are left out.
 
-Answers changed by the repair: 71 of 6018.
+Answers changed by the repair: 81 of 6738.
 
 ## all
 
@@ -41,6 +41,10 @@ Answers changed by the repair: 71 of 6018.
 | n-read-g100b-r1 | 6 | 1 | 0 / 0 | 41.6 ± 1.5 | 41.6 ± 1.5 | +0.0 |
 | n-read-n200-r1 | 6 | 1 | 0 / 0 | 43.9 ± 0.9 | 43.9 ± 0.9 | +0.0 |
 | n-read-n527-r1 | 6 | 8 | 0 / 0 | 43.6 ± 1.5 | 43.1 ± 1.1 | -0.5 |
+| x-haiku-diff-g050a-r1 | 6 | 1 | 0 / 0 | 39.6 ± 0.7 | 39.6 ± 0.6 | +0.0 |
+| x-haiku-diff-n527-r1 | 6 | 7 | 0 / 0 | 43.7 ± 0.9 | 43.4 ± 0.7 | -0.4 |
+| x-haiku-read-g050a-r1 | 6 | 1 | 0 / 0 | 40.7 ± 0.8 | 40.7 ± 0.8 | -0.0 |
+| x-haiku-read-n527-r1 | 6 | 1 | 0 / 0 | 42.4 ± 0.4 | 42.4 ± 0.4 | +0.0 |
 
 ## zh
 
@@ -79,3 +83,7 @@ Answers changed by the repair: 71 of 6018.
 | n-read-g100b-r1 | 6 | 1 | 0 / 0 | 41.6 ± 1.5 | 41.6 ± 1.5 | +0.0 |
 | n-read-n200-r1 | 6 | 1 | 0 / 0 | 43.9 ± 0.9 | 43.9 ± 0.9 | +0.0 |
 | n-read-n527-r1 | 6 | 8 | 0 / 0 | 43.6 ± 1.5 | 43.1 ± 1.1 | -0.5 |
+| x-haiku-diff-g050a-r1 | 6 | 1 | 0 / 0 | 39.6 ± 0.7 | 39.6 ± 0.6 | +0.0 |
+| x-haiku-diff-n527-r1 | 6 | 7 | 0 / 0 | 43.7 ± 0.9 | 43.4 ± 0.7 | -0.4 |
+| x-haiku-read-g050a-r1 | 6 | 1 | 0 / 0 | 40.7 ± 0.8 | 40.7 ± 0.8 | -0.0 |
+| x-haiku-read-n527-r1 | 6 | 1 | 0 / 0 | 42.4 ± 0.4 | 42.4 ± 0.4 | +0.0 |
