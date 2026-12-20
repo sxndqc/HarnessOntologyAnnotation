@@ -1,0 +1,5 @@
+# Changes
+
+The user narrowed the supplied eight conditions to one prior best set and added a fixed-example comparison on three models. selected_conditions.json and run.py implement this scope, using the original campaign answer checks. run_selected.py and run_test_en.py coordinate the runs. run_clean_en.py is the original runner. materials/test-en contains the English design, blind input and fixed examples. experiments/test-en-* contain configs, logs and outputs. experiments/full-gpt-* contain the Chinese logs and outputs and the additional unchanged Sol notes. Unused offline training-input preparations were excluded from all runs and packaging.
+
+local_exec.py resolves the bundled CLI in Terminal. lib/harness_codex.py recognizes only the minimal exec/wait wrapper event format when tools are enabled, retaining the underlying UMR allowlist. The virtual environment is shared with the parent project. Login, runtime files, diagnostics and caches are project-local and excluded. finish_selected.py verifies results and creates validation.json, CROSS_NOTES_REPORT.md and the archive.
