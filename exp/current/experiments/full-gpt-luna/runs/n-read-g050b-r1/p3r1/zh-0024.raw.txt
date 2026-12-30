@@ -1,0 +1,446 @@
+# ::snt 1
+# sentence level graph:
+(s1r / and
+    :op1 (s1a / 客居-01
+        :ARG0 (s1p / person
+            :name (s1n / name :op1 "马云"))
+        :ARG1 (s1c / 中国)
+        :duration (s1q / temporal-quantity :quant (s1m / more) :unit (s1y / 年))
+        :aspect state)
+    :op2 (s1b / and
+        :op1 (s1ret / 返回-01 :ARG0 s1p :ARG1 s1c :aspect performance)
+        :op2 (s1v / 访问-01
+            :ARG0 s1p
+            :ARG1 (s1school / school :name (s1sn / name :op1 "杭州" :op2 "云谷" :op3 "学校"))
+            :ARG2 (s1d / 讨论-01
+                :ARG0 s1p
+                :ARG1 (s1impact / 影响-01
+                    :ARG0 (s1chat / 机器人 :mod (s1AI / 聊天))
+                    :ARG1 (s1edu / 教育 :mod (s1industry / 行业)))
+                :aspect performance)
+            :aspect performance)
+        :op3 (s1say / 表示-01
+            :ARG0 (s1gov / government :name (s1gn / name :op1 "中国" :op2 "政府"))
+            :ARG1 (s1support / 支持-01 :ARG0 s1gov :ARG1 (s1private / 企业 :mod (s1privateadj / 民营)) :aspect performance)
+            :aspect performance)
+        :op4 (s1ref / 婉拒-01 :ARG0 s1p :ARG1 (s1invite / 邀请 :mod (s1home / 回国)) :aspect performance)))
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :depends-on s1ret)
+               (s1ret :overlap s1v)
+               (s1v :overlap s1d)
+               (s1a :before s1ret))
+    :modal ((root :modal author)
+            (author :full-affirmative s1a)
+            (author :full-affirmative s1ret)
+            (author :full-affirmative s1v)
+            (author :full-affirmative s1d)
+            (author :full-affirmative s1say)
+            (author :full-affirmative s1ref))
+    :coref ())
+
+# ::snt 2
+# sentence level graph:
+(s2r / and
+    :op1 (s2bel / 认为-01
+        :ARG1 (s2leave / 离开-01 :ARG0 (s2p / person :name (s2n / name :op1 "马云")) :ARG1 (s2c / 中国) :aspect performance)
+        :aspect state)
+    :op2 (s2visit / 访问-01
+        :ARG0 s2p
+        :ARG1 (s2places / place :mod (s2var / 各个))
+        :aspect activity)
+    :op3 (s2confirm / 确认-01 :ARG1 (s2ret / 返回-01 :ARG0 s2p :ARG1 s2c :aspect performance) :aspect performance))
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :depends-on s2confirm)
+               (s2leave :before s2confirm)
+               (s2confirm :overlap s2visit))
+    :modal ((author :full-affirmative s2bel)
+            (author :full-affirmative s2visit)
+            (author :full-affirmative s2confirm))
+    :coref ((s1p :same-entity s2p)
+            (s1ret :same-event s2ret)))
+
+# ::snt 3
+# sentence level graph:
+(s3r / and
+    :op1 (s3unknown / 清楚-02
+        :polarity -
+        :ARG1 (s3tv / truth-value :polarity-of (s3leave / 离开-01 :ARG0 (s3p / person :refer-person 3rd) :ARG1 (s3c / 中国) :aspect performance)))
+    :op2 (s3again / 再次 :op1 (s3leave :aspect performance))
+    :op3 (s3after / 后 :op1 (s3end / 结束-01 :ARG1 (s3visit / 访问-01 :ARG0 s3p :aspect performance) :aspect performance)))
+# document level relations:
+(d / document
+    :temporal ((s2confirm :after s3unknown)
+               (s3end :before s3leave))
+    :modal ((author :full-affirmative s3unknown)
+            (author :full-affirmative s3end))
+    :coref ((s2p :same-entity s3p)))
+
+# ::snt 4
+# sentence level graph:
+(s4r / and
+    :op1 (s4say / 表示-01
+        :ARG0 (s4gov / government :name (s4gn / name :op1 "中国" :op2 "政府"))
+        :ARG1 (s4support / 支持-01 :ARG0 s4gov :ARG1 (s4private / 企业 :mod (s4adj / 民营)) :aspect performance)
+        :aspect performance)
+    :op2 (s4ref / 婉拒-01
+        :ARG0 (s4p / person :name (s4n / name :op1 "马云"))
+        :ARG1 (s4invite / 邀请 :mod (s4home / 回国))
+        :aspect performance))
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :depends-on s4say)
+               (s4say :overlap s4ref))
+    :modal ((author :full-affirmative s4say)
+            (author :full-affirmative s4ref))
+    :coref ((s1gov :same-entity s4gov)
+            (s1p :same-entity s4p)))
+
+# ::snt 5
+# sentence level graph:
+(s5r / and
+    :op1 (s5view / 视为-01
+        :ARG1 (s5this / thing)
+        :ARG2 (s5act / 举动 :ARG0-of (s5soothe / 安抚-01 :ARG0 (s5gov / 政府) :ARG1 (s5investor / 投资者) :aspect performance)))
+    :op2 (s5tv / truth-value :polarity-of (s5restore / 恢复-01
+        :ARG0 (s5confidence / 信心 :ARG0-of (s5entre / 企业家 :quant (s5n / 们)) :topic (s5economy / 经济 :possessor (s5china / 中国)))
+        :aspect performance))
+    :op3 (s5need / 需要-03 :ARG1 (s5observe / 观察-01 :ARG1 s5tv :aspect activity) :aspect state))
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :depends-on s5need))
+    :modal ((author :full-affirmative s5view)
+            (author :unspecified s5tv)
+            (author :full-affirmative s5need))
+    :coref ())
+
+# ::snt 6
+# sentence level graph:
+(s6r / 透露-01
+    :ARG0 (s6school / school :name (s6sn / name :op1 "杭州" :op2 "云谷" :op3 "学校"))
+    :ARG1 (s6and / and
+        :op1 (s6visit / 参观-01 :ARG0 (s6p / person :name (s6pn / name :op1 "马云")) :ARG1 (s6school) :aspect performance)
+        :op2 (s6discuss / 讨论-01
+            :ARG0 s6p
+            :ARG1 (s6impact / 影响-01
+                :ARG0 (s6chat / 机器人 :mod (s6ai / 人工智能))
+                :ARG1 (s6edu / 行业 :mod (s6ed / 教育)))
+            :ARG2 (s6teachers / person :quant (s6tq / 们) :mod (s6teacher / 老师))
+            :aspect performance))
+    :temporal (s6date / date-entity :month 3 :day 27)
+    :aspect performance)
+# document level relations:
+(d / document
+    :temporal ((document-creation-time :depends-on s6date)
+               (s6date :contained s6r)
+               (s6r :overlap s6visit)
+               (s6visit :after s1ret))
+    :modal ((author :full-affirmative s6r)
+            (author :full-affirmative s6visit)
+            (author :full-affirmative s6discuss))
+    :coref ((s1p :same-entity s6p)
+            (s1school :same-entity s6school)))
+
+# ::snt 7
+# sentence level graph:
+(s7say / 说-01
+    :ARG0 (s7p / person :refer-person 1st :refer-number plural)
+    :ARG1 (s7and / and
+        :op1 (s7need / 需要-03 :ARG1 (s7solve / 解决-01 :ARG1 (s7problem / 问题) :aspect performance) :aspect state)
+        :op2 (s7not / 控制-01
+            :ARG0 (s7ai / 人工智能)
+            :ARG1 s7p
+            :polarity -
+            :aspect performance))
+    :aspect performance)
+# document level relations:
+(d / document
+    :temporal ((s6r :before s7say))
+    :modal ((author :full-affirmative s7say)
+            (author :full-affirmative s7need)
+            (author :full-negative s7not))
+    :coref ((s6p :same-entity s7say)))
+
+# ::snt 8
+# sentence level graph:
+(s8r / and
+    :op1 (s8career / 生涯
+        :possessor (s8p / person :name (s8n / name :op1 "马云"))
+        :ARG1-of (s8begin / 开始-01
+            :ARG1 (s8teacher / 教师 :mod (s8english / 英语))
+            :aspect performance))
+    :op2 (s8say / 表示-01
+        :ARG0 s8p
+        :ARG1 (s8and / and
+            :op1 (s8announce / 宣布-01 :ARG0 s8p :ARG1 (s8retire / 退休-01 :ARG0 s8p :ARG1 (s8alibaba / 集团 :name (s8an / name :op1 "阿里巴巴")) :aspect performance) :temporal (s8date / date-entity :year 2019) :aspect performance)
+            :op2 (s8return / 重返-01 :ARG0 s8p :ARG1 (s8teach / 岗位 :mod (s8teaching / 教学)) :aspect performance))
+        :aspect performance))
+# document level relations:
+(d / document
+    :temporal ((s8begin :before s8announce)
+               (s8date :contained s8announce))
+    :modal ((author :full-affirmative s8begin)
+            (author :full-affirmative s8say)
+            (author :partial-affirmative s8announce)
+            (author :partial-affirmative s8return))
+    :coref ((s1p :same-entity s8p)))
+
+# ::snt 9
+# sentence level graph:
+(s9r / 是-00
+    :ARG1 (s9p / person :name (s9n / name :op1 "马云"))
+    :ARG2 (s9merchant / 商人 :mod (s9frank / 直言不讳) :ord (s9ord / ordinal-entity :value 1 :range (s9best / 最)))
+    :aspect state)
+# document level relations:
+(d / document
+    :temporal ((s8say :before s9r))
+    :modal ((author :full-affirmative s9r))
+    :coref ((s1p :same-entity s9p)))
+
+# ::snt 10
+# sentence level graph:
+(s10r / and
+    :op1 (s10pressure / 承受-01
+        :ARG0 (s10empire / 帝国 :possessor (s10p / person :name (s10n / name :op1 "马云")))
+        :ARG1 (s10pressurething / 压力 :mod (s10huge / 巨大) :source (s10gov / 政府))
+        :temporal (s10since / date-entity :year 2020 :month 10)
+        :aspect state)
+    :op2 (s10and / and
+        :op1 (s10attack / 攻击-01 :ARG0 s10p :ARG1 (s10reg / 机构 :mod (s10financial / 金融) :mod (s10china / 中国)) :medium (s10speech / 演讲) :aspect performance)
+        :op2 (s10critic / 批评-01 :ARG0 s10p :ARG1 (s10system / 体系 :mod (s10fin / 金融)) :ARG2 (s10obsolete / 过时) :aspect performance)))
+# document level relations:
+(d / document
+    :temporal ((s9r :before s10pressure)
+               (s10since :contained s10pressure)
+               (s10pressure :overlap s10attack)
+               (s10attack :before s10critic))
+    :modal ((author :full-affirmative s10pressure)
+            (author :full-affirmative s10attack)
+            (author :full-affirmative s10critic))
+    :coref ((s1p :same-entity s10p)))
+
+# ::snt 11
+# sentence level graph:
+(s11r / and
+    :op1 (s11fine / 处以-01
+        :ARG0 (s11alibaba / organization :name (s11an / name :op1 "阿里巴巴"))
+        :ARG1 (s11money / monetary-quantity :quant (s11amt / more-than :op1 18000000000) :unit (s11yuan / 人民币))
+        :aspect performance)
+    :op2 (s11suspend / 暂停-01
+        :ARG0 (s11ant / organization :name (s11antn / name :op1 "蚂蚁" :op2 "集团"))
+        :ARG1 (s11ipo / 募股 :mod (s11public / 公开) :ord (s11first / ordinal-entity :value 1))
+        :aspect performance))
+# document level relations:
+(d / document
+    :temporal ((s10attack :before s11fine)
+               (s11fine :overlap s11suspend))
+    :modal ((author :full-affirmative s11fine)
+            (author :full-affirmative s11suspend))
+    :coref ((s1gov :same-entity s11alibaba)
+            (s1school :same-entity s11ant)))
+
+# ::snt 12
+# sentence level graph:
+(s12r / and
+    :op1 (s12disappear / 消失-01
+        :ARG0 (s12p / person :name (s12n / name :op1 "马云"))
+        :ARG1 (s12public / 视野 :mod (s12crowd / 大众))
+        :temporal (s12after / 后 :op1 (s12crack / 打压-01 :ARG0 (s12gov / government :name (s12gn / name :op1 "中国" :op2 "政府")) :ARG1 s12p :aspect performance))
+        :aspect performance)
+    :op2 (s12stay / 待-01 :ARG0 s12p :ARG1 (s12japan / country :name (s12jn / name :op1 "日本")) :duration (s12months / temporal-quantity :quant (s12few / 几个) :unit (s12month / 月)) :aspect performance)
+    :op3 (s12appear / 现踪-00 :ARG0 s12p :ARG1 (s12places / and :op1 (s12th / country :name (s12tn / name :op1 "泰国")) :op2 (s12hk / city :name (s12hkn / name :op1 "香港")) :op3 (s12au / country :name (s12aun / name :op1 "澳大利亚"))) :aspect performance))
+# document level relations:
+(d / document
+    :temporal ((s11suspend :before s12disappear)
+               (s12disappear :overlap s12stay)
+               (s12stay :before s12appear))
+    :modal ((author :full-affirmative s12disappear)
+            (author :full-affirmative s12stay)
+            (author :full-affirmative s12appear))
+    :coref ((s1p :same-entity s12p)))
+
+# ::snt 13
+# sentence level graph:
+(s13r / have-concession-91
+    :ARG1 (s13say / 表示-01
+        :ARG0 (s13gov / government :name (s13gn / name :op1 "中国" :op2 "当局"))
+        :ARG1 (s13and / and
+            :op1 (s13end / 结束-01 :ARG1 (s13crack / 打击-01 :ARG1 (s13reg / 监管) :aspect performance) :aspect performance)
+            :op2 (s13seek / 寻找-01 :ARG0 s13gov :ARG1 (s13method / 方法 :purpose (s13support / 支持-01 :ARG1 (s13sector / 部门 :mod (s13private / 私营)) :aspect performance)) :aspect performance))
+        :temporal (s13months / temporal-quantity :quant (s13few / 几个) :unit (s13month / 月))
+        :aspect performance)
+    :ARG2 (s13say2 / 表示-01
+        :ARG0 (s13entre / person :mod (s13business / 企业家) :quant (s13plural / 们))
+        :ARG1 (s13obstacle / 是-00
+            :ARG1 (s13remain / 留在-01 :ARG0 (s13p / person :name (s13pn / name :op1 "马云")) :ARG1 (s13overseas / 海外) :aspect state)
+            :ARG2 (s13factor / 因素 :mod (s13obstruct / 阻碍-01 :ARG1 (s13confidence / 信心 :ARG0-of (s13recover / 恢复-01 :ARG0 (s13businessworld / 企业界) :aspect performance)) :aspect performance)))
+        :aspect performance))
+# document level relations:
+(d / document
+    :temporal ((s12appear :before s13say))
+    :modal ((author :full-affirmative s13say)
+            (author :full-affirmative s13say2))
+    :coref ((s1p :same-entity s13p)))
+
+# ::snt 14
+# sentence level graph:
+(s14r / and
+    :op1 (s14return / 回归-01 :ARG0 (s14p / person :name (s14n / name :op1 "马云")) :ARG1 (s14china / 中国) :aspect performance)
+    :op2 (s14possible / 有助-01
+        :ARG1 (s14believe / 相信-01
+            :ARG0 (s14entre / 企业家 :quant (s14plural / 们))
+            :ARG1 (s14support / 支持-01 :ARG0 (s14gov / 政府 :mod (s14china / 中国)) :ARG1 (s14private / 企业 :mod (s14privateadj / 民营)) :aspect performance)
+            :aspect state)
+        :aspect state)
+    :op3 (s14observe / 观察-01 :ARG1 s14possible :aspect state))
+# document level relations:
+(d / document
+    :temporal ((s13say2 :before s14return)
+               (s14return :before s14observe))
+    :modal ((author :full-affirmative s14return)
+            (author :neutral-affirmative s14possible)
+            (author :full-affirmative s14observe))
+    :coref ((s1p :same-entity s14p)))
+
+# ::snt 15
+# sentence level graph:
+(s15r / and
+    :op1 (s15view / 视为-01
+        :ARG1 (s15this / thing)
+        :ARG2 (s15act / 举动 :ARG0-of (s15soothe / 安抚-01 :ARG0 (s15gov / 政府) :ARG1 (s15investor / 投资者) :aspect performance)))
+    :op2 (s15tv / truth-value :polarity-of (s15restore / 恢复-01
+        :ARG0 (s15confidence / 信心 :ARG0-of (s15entre / 企业家 :quant (s15plural / 们)) :topic (s15economy / 经济 :possessor (s15china / 中国)))
+        :aspect performance))
+    :op3 (s15need / 需要-03 :ARG1 (s15observe / 观察-01 :ARG1 s15tv :aspect activity) :aspect state))
+# document level relations:
+(d / document
+    :temporal ((s14observe :before s15need))
+    :modal ((author :full-affirmative s15view)
+            (author :unspecified s15tv)
+            (author :full-affirmative s15need))
+    :coref ())
+
+# ::snt 16
+# sentence level graph:
+(s16r / and
+    :op1 (s16giveup / 放弃-01
+        :ARG0 (s16p / person :name (s16n / name :op1 "马云"))
+        :ARG1 (s16control / 控制权 :topic (s16ant / organization :name (s16an / name :op1 "蚂蚁" :op2 "集团")))
+        :temporal (s16date / date-entity :year 2026 :month 1)
+        :aspect performance)
+    :op2 (s16reduce / 降至-01
+        :ARG0 (s16vote / 投票权 :possessor s16p :mod (s16effective / 有效) :mod (s16business / 经营))
+        :ARG1 (s16percent / percentage-entity :value 6.2)
+        :ARG2 (s16start / percentage-entity :value 53.46)
+        :aspect performance)
+    :op3 (s16cause / have-cause-91
+        :ARG1 s16giveup
+        :ARG2 (s16require / 要求-02
+            :ARG0 (s16beijing / government :name (s16bn / name :op1 "北京" :op2 "当局"))
+            :ARG1 s16ant
+            :ARG2 (s16distance / 保持-01 :ARG0 s16ant :ARG1 (s16distance2 / 距离 :ARG2 (s16ali / 集团 :name (s16alin / name :op1 "阿里巴巴")) :aspect state))
+            :aspect performance)))
+# document level relations:
+(d / document
+    :temporal ((s15need :before s16giveup)
+               (s16date :contained s16giveup)
+               (s16giveup :overlap s16reduce))
+    :modal ((author :full-affirmative s16giveup)
+            (author :full-affirmative s16reduce)
+            (author :full-affirmative s16require))
+    :coref ((s1p :same-entity s16p)
+            (s11ant :same-entity s16ant)))
+
+# ::snt 17
+# sentence level graph:
+(s17r / 改革-01
+    :ARG0 (s17ant / organization :name (s17an / name :op1 "蚂蚁" :op2 "集团"))
+    :ARG1 (s17series / 一系列 :mod (s17reform / 全面))
+    :temporal (s17after / 后 :op1 (s17order / 下达-01
+        :ARG0 (s17gov / government :name (s17gn / name :op1 "中国" :op2 "政府"))
+        :ARG1 (s17restruct / 令 :mod (s17reorg / 重组))
+        :aspect performance))
+    :aspect activity)
+# document level relations:
+(d / document
+    :temporal ((s16require :before s17order)
+               (s17order :before s17r))
+    :modal ((author :full-affirmative s17order)
+            (author :full-affirmative s17r))
+    :coref ((s11ant :same-entity s17ant)))
+
+# ::snt 18
+# sentence level graph:
+(s18r / 透露-01
+    :ARG0 (s18source / person :mod (s18informed / 知情) :mod (s18people / 人士))
+    :ARG1 (s18and / and
+        :op1 (s18refuse / 婉拒-01 :ARG0 (s18p / person :name (s18n / name :op1 "马云")) :ARG1 (s18invite / 邀请) :aspect performance)
+        :op2 (s18choose / 选择-01 :ARG0 s18p :ARG1 (s18stay / 留在-01 :ARG0 s18p :ARG1 (s18overseas / 海外) :aspect state) :aspect performance)
+        :op3 (s18say / 称-02
+            :ARG0 s18p
+            :ARG1 (s18and2 / and
+                :op1 (s18withdraw / 撤退-01 :ARG0 s18p :ARG1 (s18company / 公司) :aspect performance)
+                :op2 (s18focus / 专注于-01 :ARG0 s18p :ARG1 (s18research / 研究-01 :ARG1 (s18agri / 技术 :mod (s18ag / 农业)) :aspect activity) :temporal (s18future / 未来) :aspect state))
+            :aspect performance))
+    :temporal (s18at / 当时)
+    :aspect performance)
+# document level relations:
+(d / document
+    :temporal ((s17r :before s18r)
+               (s18r :overlap s18refuse)
+               (s18refuse :before s18choose))
+    :modal ((author :full-affirmative s18r)
+            (author :full-affirmative s18refuse)
+            (author :full-affirmative s18choose)
+            (author :full-affirmative s18say))
+    :coref ((s1p :same-entity s18p)))
+
+# ::snt 19
+# sentence level graph:
+(s19r / and
+    :op1 (s19tell / 告诉-01
+        :ARG0 (s19p / person :name (s19n / name :op1 "马云"))
+        :ARG1 (s19aud / and
+            :op1 (s19ant / organization :name (s19an / name :op1 "蚂蚁" :op2 "集团"))
+            :op2 (s19ali / organization :name (s19alin / name :op1 "阿里巴巴")))
+        :ARG2 (s19not / 耿耿于怀-00
+            :ARG0 s19aud
+            :ARG1 (s19return / 回国 :possessor s19p)
+            :polarity -
+            :aspect state)
+        :aspect performance)
+    :op2 (s19emphasize / 强调-01
+        :ARG0 s19p
+        :ARG1 (s19commit / 致力于-01
+            :ARG0 s19p
+            :ARG1 (s19success / 成功 :possessor s19aud)
+            :manner (s19far / 远 :degree intensifier)
+            :aspect activity)
+        :aspect performance))
+# document level relations:
+(d / document
+    :temporal ((s18r :before s19tell)
+               (s19tell :overlap s19emphasize))
+    :modal ((author :full-affirmative s19tell)
+            (author :full-negative s19not)
+            (author :full-affirmative s19emphasize)
+            (author :full-affirmative s19commit))
+    :coref ((s1p :same-entity s19p)
+            (s11ant :same-entity s19ant)))
+
+# ::snt 20
+# sentence level graph:
+(s20r / and
+    :op1 (s20appear / 现身-00
+        :ARG0 (s20p / person :name (s20n / name :op1 "马云"))
+        :ARG1 (s20place / city :name (s20pn / name :op1 "中国" :op2 "浙江省" :op3 "杭州市"))
+        :temporal (s20after / 后 :op1 (s20expose / 曝光-01 :ARG1 (s20news / 消息) :aspect performance))
+        :aspect performance))
+# document level relations:
+(d / document
+    :temporal ((s19emphasize :before s20expose)
+               (s20expose :before s20appear))
+    :modal ((author :full-affirmative s20appear))
+    :coref ((s1p :same-entity s20p)
+            (s6p :same-entity s20p)))

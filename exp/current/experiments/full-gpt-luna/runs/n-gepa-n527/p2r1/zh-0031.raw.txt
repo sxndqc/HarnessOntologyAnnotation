@@ -1,0 +1,335 @@
+# ::snt 1
+# sentence level graph:
+(s1y / 一系列
+    :quant (s1yq / 持续)
+    :mod (s1w / 野火
+        :quant s1y)
+    :ARG0-of (s1i / 影响-01
+        :ARG1 (s1a / region
+            :name (s1an / name :op1 "美国" :op2 "加利福尼亚州" :op3 "洛杉矶")
+            :mod (s1m / 都会区)
+            :mod (s1r / 地区
+                :mod (s1around / 周边))
+            :mod (s1and / 及))
+        :aspect performance)
+    :temporal (s1date / date-entity :year 2025 :month 1 :day 7 :mod (s1from / 自)))
+# document level relations:
+(s1doc / document
+    :temporal ((document-creation-time :before s1i))
+    :modal ((root :modal author)
+            (author :full-affirmative s1i)))
+
+# ::snt 2
+# sentence level graph:
+(s2and / and
+    :op1 (s2inc / 包括-01
+        :ARG0 (s2fires / 火灾 :mod (s2these / 这些))
+        :ARG1 (s2p / 火灾 :name (s2pn / name :op1 "帕利塞兹"))
+        :aspect state)
+    :op2 (s2inc2 / 包括-01
+        :ARG0 s2fires
+        :ARG1 (s2e / 火灾 :name (s2en / name :op1 "伊顿"))
+        :aspect state)
+    :op3 (s2inc3 / 包括-01
+        :ARG0 s2fires
+        :ARG1 (s2h / 火灾 :name (s2hn / name :op1 "赫斯特"))
+        :aspect state)
+    :op4 (s2inc4 / 包括-01
+        :ARG0 s2fires
+        :ARG1 (s2s / 火灾 :name (s2sn / name :op1 "日落"))
+        :aspect state)
+    :op5 (s2worse / 加剧-01
+        :ARG0 (s2causes / and
+            :op1 (s2humidity / 湿度 :mod (s2low / 低 :mod (s2ext / 极)))
+            :op2 (s2drought / 干旱 :mod (s2long / 长期))
+            :op3 (s2wind / 风 :mod (s2santa / 圣塔安那)))
+        :ARG1 (s2int / 火势)
+        :aspect performance)
+    :op6 (s2exceed / 超过-01
+        :ARG0 (s2speed / 风速 :mod (s2some / 某些))
+        :ARG1 (s2mph / 速度 :quant 80 :unit (s2mphunit / 英里) :frequency (s2hour / 每小时))
+        :ARG2 (s2converted / 速度 :quant 130 :unit (s2km / 公里) :frequency (s2hour2 / 小时))
+        :aspect performance))
+# document level relations:
+(s2doc / document
+    :temporal ((document-creation-time :overlap s2fires))
+    :modal ((root :modal author)
+            (author :full-affirmative s2inc)
+            (author :full-affirmative s2inc2)
+            (author :full-affirmative s2inc3)
+            (author :full-affirmative s2inc4)
+            (author :full-affirmative s2worse)
+            (author :full-affirmative s2exceed))
+    :coref ((s1w :same-entity s2fires)))
+
+# ::snt 3
+# sentence level graph:
+(s3and / and
+    :op1 (s3death / 死亡-01
+        :ARG1 (s3people / 人 :quant 25)
+        :cause (s3fires / 野火 :mod (s3these / 这些))
+        :aspect performance)
+    :op2 (s3damage / 受损-01
+        :ARG0 (s3buildings / 建筑物 :quant (s3over / 超过-01 :ARG0 (s3count / 数量) :ARG1 (s3thirteen / 数量 :quant 13000)))
+        :aspect performance)
+    :op3 (s3force / 迫使-01
+        :ARG0 s3fires
+        :ARG1 (s3people2 / 人 :quant (s3over2 / 超过-01 :ARG0 (s3count2 / 数量) :ARG1 (s3twohundred / 数量 :quant 200000)))
+        :ARG2 (s3evacuate / 撤离-01 :ARG0 s3people2 :aspect performance)
+        :aspect performance)
+    :temporal (s3cutoff / date-entity :month 1 :day 15 :mod (s3to / 截至)))
+# document level relations:
+(s3doc / document
+    :temporal ((document-creation-time :before s3cutoff)
+               (s3cutoff :before s3death)
+               (s3death :overlap s3damage)
+               (s3damage :overlap s3force))
+    :modal ((root :modal author)
+            (author :full-affirmative s3death)
+            (author :full-affirmative s3damage)
+            (author :full-affirmative s3force))
+    :coref ((s2fires :same-entity s3fires)))
+
+# ::snt 4
+# sentence level graph:
+(s4state / 有-03
+    :ARG0 (s4warning / 预兆 :mod (s4early / 早))
+    :ARG1 (s4and / and
+        :op1 (s4storm / 风暴 :mod (s4this / 此次))
+        :op2 (s4danger / 危险
+            :mod (s4fire / 火灾)
+            :ARG0-of (s4cause / 引发-01 :aspect performance)))
+    :aspect state)
+# document level relations:
+(s4doc / document
+    :temporal ((s4state :before s1i))
+    :modal ((root :modal author)
+            (author :full-affirmative s4state))
+    :coref ((s2fires :same-entity s4fire)))
+
+# ::snt 5
+# sentence level graph:
+(s5warn / 警告-01
+    :ARG0 (s5agency / organization
+        :name (s5n / name :op1 "美国" :op2 "国家" :op3 "跨" :op4 "部门" :op5 "消防" :op6 "中心"))
+    :ARG1 (s5soc / place :name (s5sn / name :op1 "南" :op2 "加州"))
+    :ARG2 (s5potential / 火灾 :mod (s5pot / 潜力
+        :degree (s5high / 高)
+        :mod (s5above / 高于 :ARG1 (s5normal / 正常 :mod (s5level / 水平)))))
+    :temporal (s5date / date-entity :year 2025 :month 1 :day 2 :mod (s5early / 早在))
+    :aspect performance)
+# document level relations:
+(s5doc / document
+    :temporal ((document-creation-time :before s5date)
+               (s5date :before s5warn))
+    :modal ((root :modal author)
+            (author :full-affirmative s5warn)
+            (s5warn :partial-affirmative s5potential))
+    :coref ((s4warning :same-entity s5potential))
+
+# ::snt 6
+# sentence level graph:
+(s6mention / 提及-01
+    :ARG0 (s6agency / organization :name (s6n / name :op1 "国家" :op2 "气象局"))
+    :ARG1 (s6poss / 可能-01
+        :ARG1 (s6fire / 火灾
+            :ARG0-of (s6occur / 发生-01 :mod (s6strong / 强烈) :aspect performance)))
+    :ARG2 (s6forecast / 预报 :mod (s6local / 地方))
+    :mod (s6also / 也)
+    :temporal (s6date / date-entity :year 2025 :month 1 :day 2 :mod (s6same / 同日))
+    :aspect performance)
+# document level relations:
+(s6doc / document
+    :temporal ((s5date :overlap s6date)
+               (s6date :overlap s6mention))
+    :modal ((root :modal author)
+            (author :full-affirmative s6mention)
+            (s6mention :neutral-affirmative s6occur))
+    :coref ((s5agency :same-entity s6agency))
+
+# ::snt 7
+# sentence level graph:
+(s7and / and
+    :op1 (s7predict / 预测-01
+        :ARG0 (s7center / organization :name (s7cn / name :op1 "风暴" :op2 "预测" :op3 "中心"))
+        :ARG1 (s7level / 达到-01
+            :ARG0 (s7weather / 火灾 :mod (s7weather2 / 天气) :temporal (s7jan8 / date-entity :month 1 :day 8))
+            :ARG1 (s7severe / 风险 :mod (s7severe2 / 严重))
+            :aspect performance)
+        :temporal (s7jan3 / date-entity :month 1 :day 3)
+        :mod (s7further / 进一步)
+        :aspect performance)
+    :op2 (s7raise / 提升-02
+        :ARG0 s7center
+        :ARG1 (s7risk / 风险 :mod (s7extreme / 极端) :mod (s7critical / 关键))
+        :ARG2 (s7date8 / date-entity :month 1 :day 8)
+        :ARG3 (s7previous / 风险)
+        :temporal (s7jan7 / date-entity :month 1 :day 7 :mod (s7first / 首个))
+        :aspect performance))
+# document level relations:
+(s7doc / document
+    :temporal ((s6mention :before s7predict)
+               (s7jan3 :overlap s7predict)
+               (s7predict :before s7raise)
+               (s7jan7 :overlap s7raise))
+    :modal ((root :modal author)
+            (author :full-affirmative s7predict)
+            (s7predict :partial-affirmative s7level)
+            (author :full-affirmative s7raise)
+            (s7raise :partial-affirmative s7risk))
+    :coref ((s6fire :same-entity s7weather))
+
+# ::snt 8
+# sentence level graph:
+(s8and / and
+    :op1 (s8publish / 发布-01
+        :ARG0 (s8agency / organization :name (s8n / name :op1 "国家" :op2 "气象局"))
+        :ARG1 (s8warning / 警告 :mod (s8red / 红旗))
+        :place (s8target / and
+            :op1 (s8la / city :name (s8lan / name :op1 "洛杉矶"))
+            :op2 (s8county / county :name (s8cn / name :op1 "文图拉")))
+        :aspect performance)
+    :op2 (s8point / 指出-01
+        :ARG0 s8agency
+        :ARG1 (s8risk / 风险 :degree (s8high / 极高))
+        :aspect performance)
+    :op3 (s8describe / 形容-03
+        :ARG0 s8agency
+        :ARG1 (s8this / 这)
+        :ARG2 (s8condition / 情况
+            :mod (s8dangerous / 危险 :mod (s8special / 特别)))
+        :aspect performance)
+    :op4 (s8threat / 威胁-01
+        :ARG0 (s8condition2 / s8condition)
+        :ARG1 (s8people / 生命)
+        :ARG2 (s8property / 财产)
+        :mod (s8major / 重大)
+        :aspect performance))
+# document level relations:
+(s8doc / document
+    :temporal ((s8publish :overlap s8point)
+               (s8point :overlap s8describe)
+               (s8describe :overlap s8threat))
+    :modal ((root :modal author)
+            (author :full-affirmative s8publish)
+            (author :full-affirmative s8point)
+            (s8point :partial-affirmative s8risk)
+            (author :full-affirmative s8describe)
+            (author :full-affirmative s8threat))
+    :coref ((s1a :same-entity s8la))
+
+# ::snt 9
+# sentence level graph:
+(s9emphasize / 强调-01
+    :ARG0 (s9warning / 警告 :mod (s9that / 该))
+    :ARG1 (s9cause / 导致-01
+        :ARG0 (s9and / and
+            :op1 (s9wind / 风 :mod (s9strong / 强))
+            :op2 (s9humidity / 湿度 :mod (s9low / 低)))
+        :ARG1 (s9spread / 蔓延-01
+            :ARG1 (s9fire / 火灾)
+            :mod (s9quick / 迅速)
+            :aspect performance)
+        :aspect performance)
+    :aspect performance)
+# document level relations:
+(s9doc / document
+    :temporal ((s8publish :before s9emphasize)
+               (s9emphasize :before s9spread))
+    :modal ((root :modal author)
+            (author :full-affirmative s9emphasize)
+            (s9emphasize :full-affirmative s9cause))
+    :coref ((s8warning :same-entity s9warning))
+
+# ::snt 10
+# sentence level graph:
+(s10dry / 进入-01
+    :ARG0 (s10south / place :name (s10sn / name :op1 "南" :op2 "加州"))
+    :ARG1 (s10state / 状态 :mod (s10drymod / 干燥))
+    :mod (s10gradual / 逐渐)
+    :temporal (s10since / 自
+        :op1 (s10summer / date-entity :year 2024 :season (s10late / 夏末)))
+    :cause (s10cause / 因为
+        :op1 (s10storm / 风暴 :mod (s10system / 系统)
+            :ARG0-of (s10impact / 影响-01
+                :ARG1 (s10and / and
+                    :op1 (s10pacific / region :name (s10pn / name :op1 "太平洋" :op2 "西北部"))
+                    :op2 (s10north / place :name (s10nn / name :op1 "北加州")))
+                :aspect performance))
+        :op2 (s10no / 未
+            :op1 (s10rain / 降雨 :mod (s10effective / 有效))
+            :ARG0-of (s10bring / 带来-01
+                :ARG1 s10rain
+                :ARG2 (s10south2 / place :name (s10sn2 / name :op1 "南" :op2 "加州"))
+                :aspect performance)))
+    :aspect process)
+# document level relations:
+(s10doc / document
+    :temporal ((s10since :depends-on s10summer)
+               (s10dry :overlap s10since))
+    :modal ((root :modal author)
+            (author :full-affirmative s10dry)
+            (author :full-affirmative s10impact)
+            (author :full-negative s10bring))
+    :coref ((s10south :same-entity s10south2))
+
+# ::snt 11
+# sentence level graph:
+(s11identity / identity-91
+    :ARG1 (s11phen / 现象 :mod (s11this / 这))
+    :ARG2 (s11result / 结果
+        :ARG0-of (s11transition / 过渡-01
+            :ARG0 (s11enso / 现象 :name (s11en / name :op1 "厄尔尼诺" :op2 "南方" :op3 "涛动"))
+            :ARG1 (s11baby / 圣婴)
+            :ARG2 (s11nina / 拉尼娜)))
+    :aspect state)
+# document level relations:
+(s11doc / document
+    :temporal ((s10dry :before s11identity))
+    :modal ((root :modal author)
+            (author :full-affirmative s11identity))
+    :coref ((s11phen :same-entity s10state))
+
+# ::snt 12
+# sentence level graph:
+(s12form / 形成-01
+    :ARG1 (s12pattern / 模式 :mod (s12weak / 弱势))
+    :ARG0 (s12nina / 现象 :name (s12nn / name :op1 "拉尼娜"))
+    :temporal (s12date / date-entity :year 2025 :month 1)
+    :aspect performance)
+# document level relations:
+(s12doc / document
+    :temporal ((document-creation-time :before s12date)
+               (s12date :overlap s12form))
+    :modal ((root :modal author)
+            (author :full-affirmative s12form))
+    :coref ((s11nina :same-entity s12nina))
+
+# ::snt 13
+# sentence level graph:
+(s13and / and
+    :op1 (s13dry / 陷入-01
+        :ARG0 (s13county / county :name (s13cn / name :op1 "洛杉矶" :op2 "县")
+            :quant (s13most / 大部分))
+        :ARG1 (s13drought / 干旱 :mod (s13moderate / 中度))
+        :temporal (s13date / date-entity :year 2024 :month 12 :dayperiod (s13late / 下旬))
+        :aspect performance)
+    :op2 (s13cause / 导致-01
+        :ARG0 (s13condition / 情况 :mod (s13this / 这种))
+        :ARG1 (s13rise / 攀升-01
+            :ARG0 (s13risk / 风险 :mod (s13fire / 火灾)
+                :temporal (s13rainy / 雨季))
+            :mod (s13continuous / 持续)
+            :aspect process)
+        :aspect performance))
+# document level relations:
+(s13doc / document
+    :temporal ((s13date :before s13dry)
+               (s13dry :overlap s13cause)
+               (s13cause :overlap s13rise))
+    :modal ((root :modal author)
+            (author :full-affirmative s13dry)
+            (author :full-affirmative s13cause))
+    :coref ((s13condition :same-event s13dry)
+            (s2wind :same-entity s4storm)
+            (s11nina :same-entity s13risk)))
